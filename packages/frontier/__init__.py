@@ -9,6 +9,15 @@ from packages.frontier.assessment import (
     WeightProfile,
     WeightSensitivityScenario,
 )
+from packages.frontier.hypotheses import (
+    CompetingExplanation,
+    DiscriminatingEvidenceSpec,
+    FrontierHypothesis,
+    HypothesisGenerationInput,
+    HypothesisGenerationResult,
+    ResearchHypothesisGenerator,
+    ResearchQuestion,
+)
 from packages.frontier.contracts import (
     METHODOLOGY_VERSION,
     CandidateProblemCriteria,
@@ -117,5 +126,12 @@ __all__ = [
     "UncertaintyPolicy",
     "ValidationDimensionAssessment",
     "ValidationState",
+    "CompetingExplanation",
+    "DiscriminatingEvidenceSpec",
+    "FrontierHypothesis",
+    "HypothesisGenerationInput",
+    "HypothesisGenerationResult",
+    "ResearchHypothesisGenerator",
+    "ResearchQuestion",
     "is_valid_candidate_problem",
 ]

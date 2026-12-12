@@ -27,6 +27,11 @@ from packages.frontier.assessment import (
     OpportunityAssessmentResult,
     WeightProfile,
 )
+from packages.frontier.hypotheses import (
+    HypothesisGenerationInput,
+    HypothesisGenerationResult,
+    ResearchHypothesisGenerator,
+)
 from packages.frontier.prior_art import (
     PriorArtInvestigationResult,
     PriorArtInvestigator,
@@ -59,6 +64,7 @@ class FrontierService:
         self._validation_engine = ProblemValidationEngine()
         self._prior_art_investigator = PriorArtInvestigator()
         self._impact_assessor = ImpactOpportunityAssessor()
+        self._hypothesis_generator = ResearchHypothesisGenerator()
 
     def get_contract(self) -> FrontierMethodologyContract:
         """Return the active FRONTIER methodology contract."""
@@ -242,3 +248,7 @@ class FrontierService:
                 f"only {len(evidence_items)} evidence item(s) available."
             )
         return "Moderate uncertainty: grounded in fixture evidence; external validation pending."
+
+    def generate_hypotheses(self, item: HypothesisGenerationInput) -> HypothesisGenerationResult:
+        """Generate falsifiable research questions, competing explanations, and hypotheses (PR 2.8)."""
+        return self._hypothesis_generator.generate(item)
