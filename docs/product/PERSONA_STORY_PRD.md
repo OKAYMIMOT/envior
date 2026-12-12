@@ -1,0 +1,41 @@
+# Envior — Persona Story PRD
+
+**Project:** Envior (Software Intelligence Foundry & Isolated POC Lab)  
+**Primary Persona:** Miles — Solo Builder / Technical Founder & Systems Operator
+
+---
+
+## 1. Narrative Arc: From Idea to Verified Product
+
+### Act 1 — The Trigger (The Old Way Hurts)
+Miles has a new product idea: a **Field Dispatch & Operations Workspace** with document intake, shared customer inbox, task tracking, inventory, analytics, RBAC, and audit trails.  
+In the old workflow, he would open a blank repo, burn hours prompting an LLM to scaffold boilerplate, discover half-broken auth and missing migrations, forget how he solved a Postgres/SQLite adapter bug two months ago on another project, and ship with no SBOM or license audit.
+
+### Act 2 — Discovery & Planning in Envior
+1. Miles opens **Envior** from his standalone Desktop shortcut (`POC Lab Overview` / `POC Lab Control Plane`) or runs `envior` in his terminal.
+2. He submits his plain-English idea to `POST /api/v1/compositions/runs`.
+3. **Without wasting frontier tokens**, Envior:
+   - Searches its canonical persistent catalog (`GET /api/v1/capabilities/indexes`) across its 9 ingested OSS repos and 4 first-party projects.
+   - Runs the 15-dimension Compatibility Engine v2: automatically blocks `AGPL-3.0` repos (`paperless-ngx`, `plane`, `erpnext`) from direct source copy while selecting permissive `MIT`/`Apache-2.0` and first-party modules (`envior-rbac`, `inventree`, `chatwoot`, `superset`).
+   - Queries `DurableEngineeringMemory` for prior verified fixes matching Python/FastAPI/SQLite and surfaces known failed approaches to avoid.
+   - Emits an explainable **Planner v2** plan (`gemini-neon-low` only when architectural reasoning is needed) and pauses at a **human approval checkpoint**.
+
+### Act 3 — Safe Assembly, Isolated Verification & Deployment
+4. Miles reviews the plan (what is reused, what is adapted, what is newly generated, and why) and approves it.
+5. Envior resolves exact source files from immutable Git commits (`resolve_capability_source`), verifies every SHA-256 hash, preserves `LICENSE` notices, and writes `assembly.manifest.json`.
+6. Envior wires the real workflows, migrations, and RBAC, then executes the full unit/integration/E2E test suite inside a **fail-closed isolated sandbox** (`IsolatedSandboxRunner`) with zero control-plane secrets and default network blocking, followed by `SecurityGate`.
+7. Once verified, Envior generates the hardened `Dockerfile`, deploys the live preview, and runs smoke verification.
+
+### Act 4 — Compounding Intelligence (The Flywheel)
+8. `finalize_foundry_run` records the verified run, fixes, and environment conditions into `DurableEngineeringMemory` and updates the truthful 10-section **Envior Overview Dashboard** (`https://enviorlab.app/overview`).
+9. Any newly built reusable module is queued as `pending_approval` for catalog promotion—never auto-promoted without tests, security evidence, license clarity, and human approval.
+10. When Miles starts his next project, Envior already knows what worked, what failed, and which permissive building blocks are ready—making every subsequent product faster, safer, and cheaper to build.
+
+---
+
+## 2. Acceptance Criteria for the Persona Story
+- [x] User can go from plain-English idea to approved plan without fabricating catalog or telemetry data.
+- [x] Real source from ≥2 independent repositories is hash-verified and integrated into a runnable app.
+- [x] Copyleft boundaries (`AGPL-3.0`) are enforced automatically with clear explanations.
+- [x] All untrusted execution runs in an isolated sandbox with fail-closed security gates.
+- [x] Verified lessons persist across restarts and advise future runs.
