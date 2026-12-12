@@ -74,6 +74,54 @@ def delete_inbox_file(folder: str, filename: str) -> dict[str, str]:
     return {"status": "deleted", "filename": Path(filename).name}
 
 
+_RUNNER_PROC: subprocess.Popen[str] | None = None
+_RUNNER_STATUS = INBOX_ROOT / "runner_status.json"
+_PYTHON_EXE = r"C:\Users\miles\ENVIOR\.venv\Scripts\python.exe"
+_RUNNER_SCRIPT = r"C:\Users\miles\ENVIOR\scripts\envior_autonomous_runner.py"
+
+
+@app.post("/inbox/go")
+def start_autonomous_build() -> dict[str, object]:
+    global _RUNNER_PROC
+    if _RUNNER_PROC is not None and _RUNNER_PROC.poll() is None:
+        return {"status": "already_running", "pid": _RUNNER_PROC.pid}
+    _RUNNER_PROC = subprocess.Popen(
+        [_PYTHON_EXE, _RUNNER_SCRIPT],
+        cwd=r"C:\Users\miles\ENVIOR",
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    return {"status": "started", "pid": _RUNNER_PROC.pid}
+
+
+@app.post("/inbox/stop")
+def stop_autonomous_build() -> dict[str, str]:
+    global _RUNNER_PROC
+    if _RUNNER_PROC is not None and _RUNNER_PROC.poll() is None:
+        _RUNNER_PROC.terminate()
+        _RUNNER_PROC = None
+        return {"status": "stopped"}
+    return {"status": "idle"}
+
+
+@app.get("/inbox/status")
+def get_autonomous_status() -> dict[str, object]:
+    alive = _RUNNER_PROC is not None and _RUNNER_PROC.poll() is None
+    if _RUNNER_STATUS.exists():
+        import json
+
+        data = json.loads(_RUNNER_STATUS.read_text(encoding="utf-8"))
+        data["process_alive"] = alive
+        return data
+    return {"running": alive, "total_prs": 0, "completed_prs": [], "current_pr": None, "logs": []}
+
+
+AGY_EXE = r"C:\Users\miles\AppData\Local\agy\bin\agy.exe"
+_SHELL_PREFIXES = ("git ", "pytest", "python", "dir", "ls", "cd ", "npm ", "aws ", "curl", "agy", "!")
+
+
 class ExecRequest(BaseModel):
     command: str
     cwd: str = r"C:\Users\miles\ENVIOR"
@@ -86,12 +134,21 @@ def health() -> dict[str, str]:
 
 @app.post("/exec")
 def exec_command(body: ExecRequest) -> dict[str, object]:
+    cmd = body.command.strip()
+    lower = cmd.lower()
+    if cmd.startswith("!"):
+        args = ["powershell", "-NoProfile", "-Command", cmd[1:].strip()]
+    elif any(lower.startswith(p) for p in _SHELL_PREFIXES):
+        args = ["powershell", "-NoProfile", "-Command", cmd]
+    else:
+        args = [AGY_EXE, "-p", cmd]
     proc = subprocess.run(
-        ["powershell", "-NoProfile", "-Command", body.command],
+        args,
         cwd=body.cwd,
+        stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
-        timeout=120,
+        timeout=300,
     )
     return {
         "exit_code": proc.returncode,

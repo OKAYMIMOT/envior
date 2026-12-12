@@ -1,10 +1,20 @@
 import { useEffect, useState } from "react";
-import { FileText, Trash2, Upload } from "lucide-react";
+import { FileText, Play, Square, Trash2, Upload } from "lucide-react";
 
 interface InboxFile {
   name: string;
   size: number;
   content: string;
+}
+
+interface RunnerStatus {
+  running: boolean;
+  total_prs: number;
+  completed_prs: string[];
+  current_pr: string | null;
+  catalog_capabilities?: number;
+  catalog_verified_l3?: number;
+  logs: string[];
 }
 
 const BRIDGE = "http://localhost:8787";
@@ -15,6 +25,34 @@ export function ProjectInboxView() {
   const [selected, setSelected] = useState<{ folder: string; file: InboxFile } | null>(null);
   const [statusMsg, setStatusMsg] = useState("");
   const [dragTarget, setDragTarget] = useState<"roadmap" | "prs" | null>(null);
+  const [runner, setRunner] = useState<RunnerStatus | null>(null);
+
+  async function refreshStatus() {
+    try {
+      const res = await fetch(`${BRIDGE}/inbox/status`);
+      if (res.ok) setRunner(await res.json());
+    } catch {
+      // ignore if bridge offline
+    }
+  }
+
+  async function handleGo() {
+    setStatusMsg("Launching ENVIOR Autonomous PR Builder...");
+    try {
+      const res = await fetch(`${BRIDGE}/inbox/go`, { method: "POST" });
+      const data = await res.json();
+      setStatusMsg(`Autonomous Runner: ${data.status} (PID ${data.pid ?? "-"})`);
+      await refreshStatus();
+    } catch {
+      setStatusMsg("Could not reach local bridge at http://localhost:8787");
+    }
+  }
+
+  async function handleStop() {
+    await fetch(`${BRIDGE}/inbox/stop`, { method: "POST" });
+    setStatusMsg("Autonomous Runner stopped.");
+    await refreshStatus();
+  }
 
   async function refresh() {
     try {
@@ -29,6 +67,9 @@ export function ProjectInboxView() {
 
   useEffect(() => {
     void refresh();
+    void refreshStatus();
+    const id = setInterval(() => void refreshStatus(), 4000);
+    return () => clearInterval(id);
   }, []);
 
   async function uploadFiles(folder: "roadmap" | "prs", fileList: FileList | null) {
@@ -137,11 +178,42 @@ export function ProjectInboxView() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div className="card" style={{ padding: 18 }}>
-        <h2 style={{ margin: "0 0 6px 0" }}>Project Inbox — Roadmap &amp; PR Drop Zone</h2>
-        <p style={{ margin: 0, fontSize: 13, opacity: 0.75 }}>
-          Drag and drop your <code>.md</code> roadmap, mission, and PR spec files here so Envior always remembers your plan and executes PRs autonomously.
-        </p>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
+          <div>
+            <h2 style={{ margin: "0 0 6px 0" }}>Project Inbox — Roadmap &amp; PR Drop Zone</h2>
+            <p style={{ margin: 0, fontSize: 13, opacity: 0.75 }}>
+              Drop your <code>.md</code> roadmap and PR spec files below, then hit <b>GO</b> to let ENVIOR build every PR autonomously using its reuse-first catalog.
+            </p>
+          </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button
+              className="btn-primary"
+              onClick={() => void handleGo()}
+              disabled={Boolean(runner?.running)}
+              style={{ padding: "10px 20px", fontSize: 14, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 8 }}
+            >
+              <Play size={16} /> {runner?.running ? "Running Autonomous Build..." : "GO — Build Project Autonomously"}
+            </button>
+            {runner?.running && (
+              <button className="btn-secondary" onClick={() => void handleStop()} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <Square size={14} /> Stop
+              </button>
+            )}
+          </div>
+        </div>
         {statusMsg && <div style={{ marginTop: 10, fontSize: 12.5, fontWeight: 600, color: "#6b4c35" }}>{statusMsg}</div>}
+        {runner && (runner.total_prs > 0 || runner.logs.length > 0) && (
+          <div style={{ marginTop: 14, padding: 12, borderRadius: 8, background: "#161412", color: "#f7f5f2", fontSize: 12 }}>
+            <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 8, color: "#c6956e", fontWeight: 600 }}>
+              <span>Status: {runner.running ? "RUNNING" : "IDLE"}</span>
+              <span>Progress: {runner.completed_prs.length} / {runner.total_prs} PRs</span>
+              {runner.current_pr && <span>Current: {runner.current_pr}</span>}
+            </div>
+            <pre style={{ margin: 0, maxHeight: 160, overflowY: "auto", whiteSpace: "pre-wrap" }}>
+              {runner.logs.slice(-12).join("\n")}
+            </pre>
+          </div>
+        )}
       </div>
 
       <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
