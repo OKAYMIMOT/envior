@@ -9,6 +9,7 @@ from packages.discovery_contracts.models import (
     ProblemCandidate,
     ProblemStatus,
 )
+from packages.frontier.intake import InvestigationIntakePlanner, InvestigationPlan
 from packages.frontier.contracts import (
     DimensionScore,
     FrontierInvestigationInput,
@@ -24,10 +25,15 @@ class FrontierService:
 
     def __init__(self, contract: FrontierMethodologyContract | None = None) -> None:
         self.contract = contract or FrontierMethodologyContract()
+        self._intake_planner = InvestigationIntakePlanner()
 
     def get_contract(self) -> FrontierMethodologyContract:
         """Return the active FRONTIER methodology contract."""
         return self.contract
+
+    def plan_investigation(self, investigation: FrontierInvestigationInput) -> InvestigationPlan:
+        """Convert an investigation intake request into a bounded InvestigationPlan."""
+        return self._intake_planner.plan(investigation)
 
     def run_on_fixture(
         self,
