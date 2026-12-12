@@ -23,7 +23,10 @@ def evaluate_compatibility(
             "adapters_required": [],
         }
 
-    license_name = str(capability.get("license", "unknown")).strip().lower()
+    source = capability.get("source") if isinstance(capability.get("source"), dict) else {}
+    contract = capability.get("contract") if isinstance(capability.get("contract"), dict) else {}
+
+    license_name = str(capability.get("license") or source.get("license") or "unknown").strip().lower()
     if license_name in RESTRICTED_LICENSES:
         return {
             "outcome": "blocked",
@@ -38,8 +41,9 @@ def evaluate_compatibility(
             "adapters_required": [],
         }
 
-    target_lang = target_stack.get("language", "").lower()
-    cap_langs = [str(x).lower() for x in capability.get("languages", [])]
+    target_lang = (target_stack.get("language") or target_stack.get("backend") or "").lower()
+    raw_langs = capability.get("languages") or contract.get("supported_stacks") or []
+    cap_langs = [str(x).lower() for x in raw_langs]
     if not target_lang or not cap_langs:
         return {
             "outcome": "insufficient_evidence",

@@ -33,12 +33,13 @@ def build_composition_manifest(
     limitations: list[str] = []
 
     for cap in candidates:
+        source = cap.get("source") if isinstance(cap.get("source"), dict) else {}
         compat = evaluate_compatibility(target_stack=target_stack, capability=cap)
         mode = _OUTCOME_TO_MODE[compat["outcome"]]
         entry = {
             "capability_name": cap.get("name", "unnamed"),
-            "source_commit": cap.get("source_commit", ""),
-            "license": cap.get("license", "unknown"),
+            "source_commit": cap.get("source_commit") or source.get("commit") or "",
+            "license": cap.get("license") or source.get("license") or "unknown",
             "maturity": cap.get("maturity", "L0"),
             "compatibility_outcome": compat["outcome"],
             "reuse_mode": mode,
