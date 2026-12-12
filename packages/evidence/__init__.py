@@ -37,6 +37,17 @@ from packages.evidence.claims import (
     extract_claims,
     localize_citation,
 )
+from packages.evidence.synthesis import (
+    ContradictionRecord,
+    CorroborationStatus,
+    DependentCitationLink,
+    DuplicatedDatasetGroup,
+    EvidenceStance,
+    SourceEvidenceRecord,
+    SynthesisResult,
+    TopicSynthesis,
+    synthesize_evidence,
+)
 from packages.evidence.service import EvidenceService
 
 __all__ = [
@@ -52,10 +63,15 @@ __all__ = [
     "ConnectorRecord",
     "ConnectorRegistry",
     "ConnectorResult",
+    "ContradictionRecord",
+    "CorroborationStatus",
     "DEFAULT_DOMAIN_GRADING_RULES",
+    "DependentCitationLink",
     "DomainGradingRule",
+    "DuplicatedDatasetGroup",
     "EvidenceGrade",
     "EvidenceService",
+    "EvidenceStance",
     "ExtractedClaim",
     "FederalRegisterConnector",
     "GradedEvidence",
@@ -67,9 +83,13 @@ __all__ = [
     "ScreeningDecision",
     "SecEdgarConnector",
     "SourceDocument",
+    "SourceEvidenceRecord",
     "SourceProvenance",
+    "SynthesisResult",
+    "TopicSynthesis",
     "evaluate_source_inclusion",
     "extract_claims",
     "grade_source_evidence",
     "localize_citation",
+    "synthesize_evidence",
 ]
