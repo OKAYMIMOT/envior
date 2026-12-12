@@ -42,9 +42,11 @@ import {
   type TestRun,
   type ValidationReport,
 } from "./api/client";
-import { Rocket } from "lucide-react";
+import { Monitor, Rocket, Terminal } from "lucide-react";
+import { AgyTerminalView } from "./components/AgyTerminalView";
 import { AssistantDrawer } from "./components/AssistantDrawer";
 import { PreviewsView } from "./components/PreviewsView";
+import { ProductViewerView } from "./components/ProductViewerView";
 import {
   ObservabilityView,
   ReportsView,
@@ -66,7 +68,9 @@ type Section =
   | "observability"
   | "reports"
   | "settings"
-  | "previews";
+  | "previews"
+  | "product-viewer"
+  | "agy-terminal";
 
 const NEXT_STATE: Record<string, string> = {
   REQUESTED: "VALIDATING",
@@ -89,6 +93,8 @@ const NAV_ITEMS: { id: Section; num: string; label: string; icon: typeof LayoutD
   { id: "reports", num: "08", label: "Reports & Evidence", icon: FileText },
   { id: "settings", num: "09", label: "Settings & Team", icon: Settings },
   { id: "previews", num: "10", label: "Previews", icon: Rocket },
+  { id: "product-viewer", num: "11", label: "Product Viewer", icon: Monitor },
+  { id: "agy-terminal", num: "12", label: "AGY Terminal", icon: Terminal },
 ];
 
 function MiniSparkline({ color, points }: { color: string; points: string }) {
@@ -746,6 +752,8 @@ export function App() {
 
           {section === "settings" && <SettingsView />}
           {section === "previews" && <PreviewsView onNotify={notify} onError={setError} />}
+          {section === "product-viewer" && <ProductViewerView />}
+          {section === "agy-terminal" && <AgyTerminalView />}
         </main>
       </div>
 
