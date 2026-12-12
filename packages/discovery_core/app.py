@@ -10,10 +10,12 @@ from fastapi import APIRouter, FastAPI, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from packages.discovery_core.artifacts import ArtifactStore
 from packages.discovery_core.auth import IdentityTenancyStore
 from packages.discovery_core.config import DiscoveryCoreSettings, get_settings
 from packages.discovery_core.errors import register_exception_handlers
 from packages.discovery_core.observability import configure_logging, tracing_middleware
+from packages.discovery_core.routes_artifacts import build_artifact_router
 from packages.discovery_core.routes_schemas import build_schema_router
 from packages.discovery_core.routes_sources import build_source_router
 from packages.discovery_core.routes_tenancy import build_tenancy_router
@@ -53,6 +55,7 @@ def create_app(
     tenancy_store: IdentityTenancyStore | None = None,
     schema_registry: SchemaRegistry | None = None,
     source_registry: SourceRegistry | None = None,
+    artifact_store: ArtifactStore | None = None,
 ) -> FastAPI:
     """Create and configure the Discovery Core FastAPI service."""
     cfg = settings or get_settings()
@@ -78,6 +81,8 @@ def create_app(
     service.state.schema_registry = registry
     src_registry = source_registry or SourceRegistry()
     service.state.source_registry = src_registry
+    art_store = artifact_store or ArtifactStore()
+    service.state.artifact_store = art_store
 
     if cfg.tracing_enabled:
         service.middleware("http")(tracing_middleware)
@@ -137,6 +142,7 @@ def create_app(
     service.include_router(tenancy_router, prefix=f"/api/{cfg.api_version}")
     service.include_router(build_schema_router(registry))
     service.include_router(build_source_router(src_registry))
+    service.include_router(build_artifact_router(art_store))
 
     return service
 
