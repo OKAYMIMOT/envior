@@ -9,6 +9,16 @@ from packages.frontier.assessment import (
     WeightProfile,
     WeightSensitivityScenario,
 )
+from packages.frontier.dossier import (
+    DossierAlternative,
+    DossierCitation,
+    DossierGap,
+    DossierInput,
+    DossierWorkflow,
+    ExpertReviewRecord,
+    ProblemDossier,
+    ReviewStatus,
+)
 from packages.frontier.hypotheses import (
     CompetingExplanation,
     DiscriminatingEvidenceSpec,
@@ -101,7 +111,14 @@ __all__ = [
     "ProblemCluster",
     "ProblemClusterer",
     "ProblemClusteringResult",
+    "DossierAlternative",
+    "DossierCitation",
+    "DossierGap",
+    "DossierInput",
+    "DossierWorkflow",
+    "ExpertReviewRecord",
     "ProblemDossier",
+    "ReviewStatus",
     "ProblemSignal",
     "ProblemSignalDiscoverer",
     "ProblemStatement",

@@ -27,6 +27,12 @@ from packages.frontier.assessment import (
     OpportunityAssessmentResult,
     WeightProfile,
 )
+from packages.frontier.dossier import (
+    DossierInput,
+    DossierWorkflow,
+    ExpertReviewRecord,
+    ProblemDossier,
+)
 from packages.frontier.hypotheses import (
     HypothesisGenerationInput,
     HypothesisGenerationResult,
@@ -65,6 +71,7 @@ class FrontierService:
         self._prior_art_investigator = PriorArtInvestigator()
         self._impact_assessor = ImpactOpportunityAssessor()
         self._hypothesis_generator = ResearchHypothesisGenerator()
+        self._dossier_workflow = DossierWorkflow()
 
     def get_contract(self) -> FrontierMethodologyContract:
         """Return the active FRONTIER methodology contract."""
@@ -252,3 +259,15 @@ class FrontierService:
     def generate_hypotheses(self, item: HypothesisGenerationInput) -> HypothesisGenerationResult:
         """Generate falsifiable research questions, competing explanations, and hypotheses (PR 2.8)."""
         return self._hypothesis_generator.generate(item)
+
+    def build_dossier(self, data: DossierInput) -> ProblemDossier:
+        """Build a structured problem dossier with citations, gaps, and alternatives (PR 2.9)."""
+        return self._dossier_workflow.build_dossier(data)
+
+    def submit_dossier_review(
+        self,
+        dossier: ProblemDossier,
+        review: ExpertReviewRecord,
+    ) -> ProblemDossier:
+        """Record an independent expert review without mutating AI claims (PR 2.9)."""
+        return self._dossier_workflow.submit_review(dossier, review)
