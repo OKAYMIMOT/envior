@@ -1,0 +1,137 @@
+"""FastAPI application factory for the Discovery Core service (PR 1.1)."""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Callable
+from typing import Any
+
+from fastapi import APIRouter, FastAPI, status
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+
+from packages.discovery_core.config import DiscoveryCoreSettings, get_settings
+from packages.discovery_core.errors import register_exception_handlers
+from packages.discovery_core.observability import configure_logging, tracing_middleware
+
+ReadinessCheck = Callable[[], tuple[bool, str]]
+
+
+class HealthResponse(BaseModel):
+    status: str
+    service: str
+    version: str
+    schema_version: str
+    environment: str
+    uptime_seconds: float
+
+
+class ReadinessResponse(BaseModel):
+    status: str
+    service: str
+    checks: dict[str, str]
+
+
+class VersionResponse(BaseModel):
+    service: str
+    version: str
+    api_version: str
+    schema_version: str
+    environment: str
+    envior_control_plane_url: str
+
+
+def create_app(
+    settings: DiscoveryCoreSettings | None = None,
+    readiness_checks: dict[str, ReadinessCheck] | None = None,
+) -> FastAPI:
+    """Create and configure the Discovery Core FastAPI service."""
+    cfg = settings or get_settings()
+    configure_logging(cfg.log_level)
+    started_at = time.monotonic()
+
+    checks: dict[str, ReadinessCheck] = {
+        "config": lambda: (True, "ok"),
+        "contracts": lambda: (bool(cfg.schema_version), "ok"),
+    }
+    if readiness_checks:
+        checks.update(readiness_checks)
+
+    service = FastAPI(
+        title="ENVIOR Discovery Core",
+        version=cfg.service_version,
+        description="Discovery Network core service boundary (PR 1.1).",
+    )
+    service.state.settings = cfg
+    service.state.readiness_checks = checks
+
+    if cfg.tracing_enabled:
+        service.middleware("http")(tracing_middleware)
+
+    register_exception_handlers(service)
+
+    router = APIRouter(tags=["system"])
+
+    @router.get("/health", response_model=HealthResponse)
+    def health() -> HealthResponse:
+        return HealthResponse(
+            status="ok",
+            service=cfg.service_name,
+            version=cfg.service_version,
+            schema_version=cfg.schema_version,
+            environment=cfg.environment,
+            uptime_seconds=round(time.monotonic() - started_at, 3),
+        )
+
+    @router.get("/ready", response_model=ReadinessResponse)
+    def ready() -> JSONResponse:
+        results: dict[str, str] = {}
+        all_ready = True
+        for name, check_fn in checks.items():
+            try:
+                ok, detail = check_fn()
+            except Exception as exc:  # pragma: no cover - defensive guard
+                ok, detail = False, f"error: {exc}"
+            results[name] = detail
+            if not ok:
+                all_ready = False
+
+        payload = ReadinessResponse(
+            status="ready" if all_ready else "not_ready",
+            service=cfg.service_name,
+            checks=results,
+        )
+        return JSONResponse(
+            status_code=status.HTTP_200_OK if all_ready else status.HTTP_503_SERVICE_UNAVAILABLE,
+            content=payload.model_dump(mode="json"),
+        )
+
+    @router.get("/version", response_model=VersionResponse)
+    def version() -> VersionResponse:
+        return VersionResponse(
+            service=cfg.service_name,
+            version=cfg.service_version,
+            api_version=cfg.api_version,
+            schema_version=cfg.schema_version,
+            environment=cfg.environment,
+            envior_control_plane_url=cfg.envior_control_plane_url,
+        )
+
+    service.include_router(router)
+    service.include_router(router, prefix=f"/api/{cfg.api_version}")
+
+    return service
+
+
+app = create_app()
+
+
+def get_app_metadata() -> dict[str, Any]:
+    """Return lightweight metadata for service discovery and diagnostics."""
+    cfg: DiscoveryCoreSettings = app.state.settings
+    return {
+        "service": cfg.service_name,
+        "version": cfg.service_version,
+        "api_version": cfg.api_version,
+        "schema_version": cfg.schema_version,
+    }
