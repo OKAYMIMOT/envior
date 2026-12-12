@@ -15,6 +15,12 @@ from packages.frontier.signals import (
     ProblemSignalDiscoverer,
     SignalDiscoveryResult,
 )
+from packages.frontier.taxonomy import (
+    ClusteringBenchmarkResult,
+    ProblemClusterer,
+    ProblemClusteringResult,
+    ProblemStatement,
+)
 from packages.frontier.contracts import (
     DimensionScore,
     FrontierInvestigationInput,
@@ -32,6 +38,7 @@ class FrontierService:
         self.contract = contract or FrontierMethodologyContract()
         self._intake_planner = InvestigationIntakePlanner()
         self._signal_discoverer = ProblemSignalDiscoverer()
+        self._problem_clusterer = ProblemClusterer()
 
     def get_contract(self) -> FrontierMethodologyContract:
         """Return the active FRONTIER methodology contract."""
@@ -44,6 +51,29 @@ class FrontierService:
     def discover_signals(self, sources: list[ApprovedSourceRecord]) -> SignalDiscoveryResult:
         """Detect and cluster problem signals from approved sources (PR 2.3)."""
         return self._signal_discoverer.discover(sources)
+
+    def cluster_problems(
+        self,
+        problems: list[ProblemStatement],
+        duplicate_threshold: float = 0.75,
+    ) -> ProblemClusteringResult:
+        """Classify, cluster, and detect duplicate problem statements (PR 2.4)."""
+        return self._problem_clusterer.cluster(problems, duplicate_threshold=duplicate_threshold)
+
+    def evaluate_clustering_benchmark(
+        self,
+        problems: list[ProblemStatement],
+        expected_labels: dict[str, str],
+        expected_duplicates: set[tuple[str, str]] | None = None,
+        duplicate_threshold: float = 0.75,
+    ) -> ClusteringBenchmarkResult:
+        """Evaluate problem clustering quality against a labelled benchmark (PR 2.4)."""
+        return self._problem_clusterer.evaluate_benchmark(
+            problems=problems,
+            expected_labels=expected_labels,
+            expected_duplicates=expected_duplicates,
+            duplicate_threshold=duplicate_threshold,
+        )
 
     def run_on_fixture(
         self,
