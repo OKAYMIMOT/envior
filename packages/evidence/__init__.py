@@ -1,18 +1,14 @@
 """EVIDENCE: Research Intelligence package (Project 3)."""
 
-from packages.evidence.methodology import (
-    DEFAULT_DOMAIN_GRADING_RULES,
-    CandidateSource,
-    DomainGradingRule,
-    EvidenceGrade,
-    GradedEvidence,
-    InclusionExclusionCriteria,
-    ResearchProtocol,
-    ReviewOutput,
-    ReviewStage,
-    ScreeningDecision,
-    evaluate_source_inclusion,
-    grade_source_evidence,
+from packages.evidence.claims import (
+    CitationSpan,
+    ClaimExtractionResult,
+    ClaimExtractor,
+    ClaimType,
+    ExtractedClaim,
+    SourceDocument,
+    extract_claims,
+    localize_citation,
 )
 from packages.evidence.connectors import (
     AccessPolicy,
@@ -27,26 +23,29 @@ from packages.evidence.connectors import (
     SecEdgarConnector,
     SourceProvenance,
 )
-from packages.evidence.claims import (
-    CitationSpan,
-    ClaimExtractionResult,
-    ClaimExtractor,
-    ClaimType,
-    ExtractedClaim,
-    SourceDocument,
-    extract_claims,
-    localize_citation,
+from packages.evidence.gaps import (
+    ExperimentRecommendation,
+    GapAnalysisResult,
+    GapReason,
+    RecommendationStatus,
+    ResearchGap,
+    analyze_gaps_and_recommend,
+    identify_research_gap,
+    recommend_experiment,
 )
-from packages.evidence.synthesis import (
-    ContradictionRecord,
-    CorroborationStatus,
-    DependentCitationLink,
-    DuplicatedDatasetGroup,
-    EvidenceStance,
-    SourceEvidenceRecord,
-    SynthesisResult,
-    TopicSynthesis,
-    synthesize_evidence,
+from packages.evidence.methodology import (
+    DEFAULT_DOMAIN_GRADING_RULES,
+    CandidateSource,
+    DomainGradingRule,
+    EvidenceGrade,
+    GradedEvidence,
+    InclusionExclusionCriteria,
+    ResearchProtocol,
+    ReviewOutput,
+    ReviewStage,
+    ScreeningDecision,
+    evaluate_source_inclusion,
+    grade_source_evidence,
 )
 from packages.evidence.quality import (
     DEFAULT_DOMAIN_RUBRICS,
@@ -61,17 +60,29 @@ from packages.evidence.quality import (
     assess_batch_quality,
     assess_evidence_quality,
 )
-from packages.evidence.gaps import (
-    ExperimentRecommendation,
-    GapAnalysisResult,
-    GapReason,
-    RecommendationStatus,
-    ResearchGap,
-    analyze_gaps_and_recommend,
-    identify_research_gap,
-    recommend_experiment,
+from packages.evidence.report import (
+    ReportClaimEntry,
+    ReportContradictionEntry,
+    ReportSourceEntry,
+    ReproducibilityCheckResult,
+    ResearchReport,
+    RetrievalVariability,
+    generate_research_report,
+    render_report_markdown,
+    verify_report_reproducibility,
 )
 from packages.evidence.service import EvidenceService
+from packages.evidence.synthesis import (
+    ContradictionRecord,
+    CorroborationStatus,
+    DependentCitationLink,
+    DuplicatedDatasetGroup,
+    EvidenceStance,
+    SourceEvidenceRecord,
+    SynthesisResult,
+    TopicSynthesis,
+    synthesize_evidence,
+)
 
 __all__ = [
     "AccessPolicy",
@@ -111,8 +122,14 @@ __all__ = [
     "QualityAssessment",
     "QualityRating",
     "RecommendationStatus",
+    "ReportClaimEntry",
+    "ReportContradictionEntry",
+    "ReportSourceEntry",
+    "ReproducibilityCheckResult",
     "ResearchGap",
     "ResearchProtocol",
+    "ResearchReport",
+    "RetrievalVariability",
     "ReviewOutput",
     "ReviewStage",
     "ScreeningDecision",
@@ -129,9 +146,12 @@ __all__ = [
     "assess_evidence_quality",
     "evaluate_source_inclusion",
     "extract_claims",
+    "generate_research_report",
     "grade_source_evidence",
     "identify_research_gap",
     "localize_citation",
     "recommend_experiment",
+    "render_report_markdown",
     "synthesize_evidence",
+    "verify_report_reproducibility",
 ]
