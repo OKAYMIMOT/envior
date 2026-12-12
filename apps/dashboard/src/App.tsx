@@ -752,7 +752,12 @@ export function App() {
 
           {section === "settings" && <SettingsView />}
           {section === "previews" && <PreviewsView onNotify={notify} onError={setError} />}
-          {section === "product-viewer" && <ProductViewerView />}
+          {section === "product-viewer" && (
+            <ProductViewerView
+              activeProject={projects.find((p) => p.id === activeProjectId) ?? null}
+              projects={projects}
+            />
+          )}
           {section === "agy-terminal" && <AgyTerminalView />}
         </main>
       </div>

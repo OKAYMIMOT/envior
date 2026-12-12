@@ -1,11 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ExternalLink, Play, RefreshCw } from "lucide-react";
+import type { Project } from "../api/client";
 
-export function ProductViewerView() {
-  const [baseUrl, setBaseUrl] = useState("http://127.0.0.1:8088");
-  const [iframeSrc, setIframeSrc] = useState("http://127.0.0.1:8088/");
+const PROJECT_URLS: Record<string, string> = {
+  pulsedesk: "http://127.0.0.1:8088",
+  vaultflow: "http://127.0.0.1:8089",
+  envior: "https://enviorlab.app",
+};
+
+interface ProductViewerProps {
+  activeProject?: Project | null;
+  projects?: Project[];
+}
+
+export function ProductViewerView({ activeProject, projects = [] }: ProductViewerProps) {
+  const resolveUrl = (slug?: string) => PROJECT_URLS[(slug || "").toLowerCase()] || "http://127.0.0.1:8088";
+  const [baseUrl, setBaseUrl] = useState(() => resolveUrl(activeProject?.slug));
+  const [iframeSrc, setIframeSrc] = useState(() => `${resolveUrl(activeProject?.slug)}/`);
   const [probeResult, setProbeResult] = useState<string>("");
   const [probing, setProbing] = useState(false);
+
+  useEffect(() => {
+    if (!activeProject?.slug) return;
+    const next = resolveUrl(activeProject.slug);
+    setBaseUrl(next);
+    setIframeSrc(`${next}/?t=${Date.now()}`);
+    setProbeResult("");
+  }, [activeProject?.id, activeProject?.slug]);
 
   async function probe(path: string) {
     setProbing(true);
