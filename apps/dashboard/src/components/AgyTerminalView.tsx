@@ -8,14 +8,14 @@ interface LogEntry {
 }
 
 export function AgyTerminalView() {
-  const [bridgeUrl, setBridgeUrl] = useState("http://127.0.0.1:8787");
+  const [bridgeUrl, setBridgeUrl] = useState("http://localhost:8787");
   const [command, setCommand] = useState("");
   const [running, setRunning] = useState(false);
   const [logs, setLogs] = useState<LogEntry[]>([
     {
       cmd: "info",
       output:
-        "AGY Embedded Terminal ready (local bridge: http://127.0.0.1:8787).\nRun any agy, envior, git, or PowerShell command below.",
+        "AGY Embedded Terminal connected to local bridge (http://localhost:8787).\nType any agy CLI command (e.g. agy --help) or PowerShell command below.",
       exitCode: 0,
     },
   ]);

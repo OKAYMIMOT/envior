@@ -128,6 +128,62 @@ def _select_design_archetype(requirements: str) -> dict[str, str]:
     return best_item
 
 
+_ARCHETYPE_THEMES: dict[str, dict[str, str]] = {
+    "mantine": {
+        "bg": "#f8f9fa",
+        "surface": "#ffffff",
+        "sidebar": "#1a1b1e",
+        "sidebar_text": "#f1f3f5",
+        "text": "#212529",
+        "muted": "#868e96",
+        "border": "#dee2e6",
+        "accent": "#228be6",
+        "accent_hover": "#1c7ed6",
+        "pill_bg": "#e7f5ff",
+        "pill_text": "#1971c2",
+    },
+    "tremor": {
+        "bg": "#f8fafc",
+        "surface": "#ffffff",
+        "sidebar": "#0f172a",
+        "sidebar_text": "#f8fafc",
+        "text": "#0f172a",
+        "muted": "#64748b",
+        "border": "#e2e8f0",
+        "accent": "#2563eb",
+        "accent_hover": "#1d4ed8",
+        "pill_bg": "#eff6ff",
+        "pill_text": "#1d4ed8",
+    },
+    "heroui": {
+        "bg": "#0b0f19",
+        "surface": "#131a2a",
+        "sidebar": "#070a12",
+        "sidebar_text": "#f8fafc",
+        "text": "#f1f5f9",
+        "muted": "#94a3b8",
+        "border": "#1e293b",
+        "accent": "#7c3aed",
+        "accent_hover": "#6d28d9",
+        "pill_bg": "rgba(124,58,237,0.18)",
+        "pill_text": "#c4b5fd",
+    },
+    "shadcn-ui": {
+        "bg": "#fafafa",
+        "surface": "#ffffff",
+        "sidebar": "#09090b",
+        "sidebar_text": "#fafafa",
+        "text": "#09090b",
+        "muted": "#71717a",
+        "border": "#e4e4e7",
+        "accent": "#18181b",
+        "accent_hover": "#27272a",
+        "pill_bg": "#f4f4f5",
+        "pill_text": "#18181b",
+    },
+}
+
+
 def _render_web_ui_html(
     project_name: str,
     primary: str,
@@ -137,6 +193,7 @@ def _render_web_ui_html(
     title = project_name.replace('"', "&quot;")
     archetype = (design or {}).get("archetype", "Precision Minimalist SaaS")
     design_id = (design or {}).get("id", "shadcn-ui")
+    t = _ARCHETYPE_THEMES.get(design_id, _ARCHETYPE_THEMES["shadcn-ui"])
     cap_joined = " ".join(cap_names).lower()
     has_agents = any(k in cap_joined for k in ("swarm", "pydantic-ai", "instructor"))
     has_search = "qdrant" in cap_joined
@@ -147,67 +204,105 @@ def _render_web_ui_html(
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{title} — Envior App</title>
+  <title>{title} — {archetype}</title>
   <style>
     * {{ box-sizing: border-box; }}
-    body {{ margin: 0; font-family: Inter, system-ui, sans-serif; background: #faf8f5; color: #161412; }}
-    header {{ background: #ffffff; border-bottom: 1px solid #e6e1db; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }}
-    .brand {{ display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }}
-    .badge {{ background: #161412; color: #fff; width: 28px; height: 28px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }}
-    .pill {{ background: rgba(107,76,53,0.12); color: #6b4c35; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }}
-    main {{ max-width: 1120px; margin: 24px auto; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }}
-    .card {{ background: #ffffff; border: 1px solid #e6e1db; border-radius: 12px; padding: 18px; }}
-    .card h3 {{ margin: 0 0 10px 0; font-size: 15px; }}
-    input, textarea {{ width: 100%; padding: 9px 12px; border: 1px solid #d8d2ca; border-radius: 8px; font-size: 13px; margin-bottom: 8px; }}
-    button {{ background: #6b4c35; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }}
-    button:hover {{ background: #563c29; }}
-    button.sec {{ background: #faf8f5; color: #161412; border: 1px solid #d8d2ca; }}
-    ul {{ list-style: none; padding: 0; margin: 10px 0 0 0; }}
-    li {{ padding: 8px 10px; border: 1px solid #efeae4; border-radius: 8px; margin-bottom: 6px; font-size: 13px; background: #faf8f5; }}
-    pre {{ background: #161412; color: #f7f5f2; padding: 10px; border-radius: 8px; font-size: 12px; overflow-x: auto; white-space: pre-wrap; }}
-    a {{ color: #6b4c35; font-size: 13px; font-weight: 600; text-decoration: none; }}
+    body {{ margin: 0; font-family: Inter, system-ui, sans-serif; background: {t["bg"]}; color: {t["text"]}; display: flex; min-height: 100vh; }}
+    aside {{ width: 240px; background: {t["sidebar"]}; color: {t["sidebar_text"]}; padding: 20px 16px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }}
+    .brand {{ display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; margin-bottom: 16px; }}
+    .badge {{ background: {t["accent"]}; color: #fff; width: 30px; height: 30px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }}
+    .nav-btn {{ background: transparent; color: {t["sidebar_text"]}; border: none; text-align: left; padding: 9px 12px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; opacity: 0.85; }}
+    .nav-btn:hover, .nav-btn.active {{ background: rgba(255,255,255,0.12); opacity: 1; }}
+    .shell {{ flex: 1; display: flex; flex-direction: column; min-width: 0; }}
+    header {{ background: {t["surface"]}; border-bottom: 1px solid {t["border"]}; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }}
+    .pills {{ display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }}
+    .pill {{ background: {t["pill_bg"]}; color: {t["pill_text"]}; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }}
+    .kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; padding: 20px 28px 0; }}
+    .kpi {{ background: {t["surface"]}; border: 1px solid {t["border"]}; border-radius: 10px; padding: 14px 16px; }}
+    .kpi-label {{ font-size: 12px; color: {t["muted"]}; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }}
+    .kpi-val {{ font-size: 24px; font-weight: 700; margin-top: 4px; }}
+    main {{ padding: 20px 28px 36px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }}
+    .card {{ background: {t["surface"]}; border: 1px solid {t["border"]}; border-radius: 12px; padding: 20px; }}
+    .card h3 {{ margin: 0 0 12px 0; font-size: 15px; }}
+    input {{ width: 100%; padding: 9px 12px; border: 1px solid {t["border"]}; border-radius: 8px; font-size: 13px; margin-bottom: 8px; background: {t["bg"]}; color: {t["text"]}; }}
+    button.primary {{ background: {t["accent"]}; color: #fff; border: none; padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }}
+    button.primary:hover {{ background: {t["accent_hover"]}; }}
+    button.sec {{ background: {t["bg"]}; color: {t["text"]}; border: 1px solid {t["border"]}; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }}
+    table {{ width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }}
+    th, td {{ text-align: left; padding: 8px 10px; border-bottom: 1px solid {t["border"]}; }}
+    th {{ color: {t["muted"]}; font-size: 11px; text-transform: uppercase; }}
+    pre {{ background: #111318; color: #e2e8f0; padding: 12px; border-radius: 8px; font-size: 12px; overflow-x: auto; white-space: pre-wrap; margin: 10px 0 0 0; }}
+    a {{ color: {t["accent"]}; font-size: 13px; font-weight: 600; text-decoration: none; }}
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand"><span class="badge">{title[:1].upper()}</span><span>{title}</span><span class="pill">Live · SQLite</span><span class="pill">UI: {archetype} ({design_id})</span><span class="pill">{len(cap_names)} Capabilities Wired</span></div>
-    <a href="/docs" target="_blank">API Docs &rarr;</a>
-  </header>
-  <main>
-    <section class="card">
-      <h3>Create &amp; Manage {primary.title()}</h3>
-      <input id="item-name" placeholder="Name or title..." />
-      <input id="item-notes" placeholder="Notes or source URL..." />
-      <button onclick="createItem()">+ Save to SQLite</button>
-      <ul id="items-list"></ul>
-    </section>
-    {"" if not has_agents else '''<section class="card">
-      <h3>AI Agent Runner (Swarm + Instructor)</h3>
-      <input id="agent-task" placeholder="Describe a research or analysis task..." />
-      <button onclick="runAgent()">Run Agent</button>
-      <pre id="agent-out">Ready.</pre>
-    </section>'''}
-    {"" if not has_search else '''<section class="card">
-      <h3>Semantic Search (Qdrant Pattern)</h3>
-      <input id="search-q" placeholder="Search saved items..." />
-      <button onclick="runSearch()">Search</button>
-      <pre id="search-out">Enter a query.</pre>
-    </section>'''}
-    {"" if not (has_flags or has_billing) else '''<section class="card">
-      <h3>Feature Flags &amp; Billing</h3>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <button class="sec" onclick="toggleFlag()">Toggle Deep Research Flag</button>
-        <button onclick="runCheckout()">Upgrade to Pro (Stripe)</button>
+  <aside>
+    <div class="brand"><span class="badge">{title[:1].upper()}</span><span>{title}</span></div>
+    <button class="nav-btn active" onclick="scrollToEl('sec-records')">Records &amp; Data</button>
+    {"" if not has_agents else '<button class="nav-btn" onclick="scrollToEl(\'sec-agents\')">AI Agents</button>'}
+    {"" if not has_search else '<button class="nav-btn" onclick="scrollToEl(\'sec-search\')">Semantic Search</button>'}
+    {"" if not (has_flags or has_billing) else '<button class="nav-btn" onclick="scrollToEl(\'sec-ops\')">Flags &amp; Billing</button>'}
+    <div style="margin-top:auto;font-size:11px;opacity:.65;">Design: {archetype} ({design_id})</div>
+  </aside>
+  <div class="shell">
+    <header>
+      <div class="pills">
+        <span class="pill">Design: {archetype}</span>
+        <span class="pill">{len(cap_names)} Capabilities Wired</span>
+        <span class="pill" id="health-pill">Checking health...</span>
       </div>
-      <pre id="ops-out">Loading flags...</pre>
-    </section>'''}
-  </main>
+      <a href="/docs" target="_blank">OpenAPI Docs &rarr;</a>
+    </header>
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Saved {primary.title()}</div><div class="kpi-val" id="kpi-count">0</div></div>
+      <div class="kpi"><div class="kpi-label">Wired Modules</div><div class="kpi-val">{len(cap_names)}</div></div>
+      <div class="kpi"><div class="kpi-label">Design System</div><div class="kpi-val" style="font-size:16px;">{design_id}</div></div>
+      <div class="kpi"><div class="kpi-label">Storage Engine</div><div class="kpi-val" style="font-size:16px;">SQLite Live</div></div>
+    </div>
+    <main>
+      <section class="card" id="sec-records">
+        <h3>Manage {primary.title()}</h3>
+        <input id="item-name" placeholder="Enter {primary[:-1]} title..." />
+        <input id="item-notes" placeholder="Description, owner, or URL..." />
+        <button class="primary" onclick="createItem()">+ Create {primary[:-1].title()}</button>
+        <table><thead><tr><th>ID</th><th>Title</th><th>Details</th></tr></thead><tbody id="items-body"></tbody></table>
+      </section>
+      {"" if not has_agents else '''<section class="card" id="sec-agents">
+        <h3>AI Agent Orchestrator</h3>
+        <input id="agent-task" placeholder="Run an automated analysis or approval task..." />
+        <button class="primary" onclick="runAgent()">Execute Agent</button>
+        <pre id="agent-out">Ready.</pre>
+      </section>'''}
+      {"" if not has_search else '''<section class="card" id="sec-search">
+        <h3>Semantic Search</h3>
+        <input id="search-q" placeholder="Query across saved records..." />
+        <button class="primary" onclick="runSearch()">Search</button>
+        <pre id="search-out">Enter a query.</pre>
+      </section>'''}
+      {"" if not (has_flags or has_billing) else '''<section class="card" id="sec-ops">
+        <h3>Feature Flags &amp; Billing</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="sec" onclick="toggleFlag()">Toggle Deep Research Flag</button>
+          <button class="primary" onclick="runCheckout()">Upgrade to Pro (Stripe)</button>
+        </div>
+        <pre id="ops-out">Loading...</pre>
+      </section>'''}
+    </main>
+  </div>
   <script>
     const ROUTE = "/api/v1/{primary}";
+    function scrollToEl(id) {{ document.getElementById(id)?.scrollIntoView({{ behavior: "smooth" }}); }}
+    async function checkHealth() {{
+      try {{
+        const r = await fetch("/health");
+        document.getElementById("health-pill").textContent = r.ok ? "API Healthy" : "Degraded";
+      }} catch {{ document.getElementById("health-pill").textContent = "Offline"; }}
+    }}
     async function loadItems() {{
       const items = await (await fetch(ROUTE)).json();
-      const ul = document.getElementById("items-list");
-      ul.innerHTML = items.length ? items.map(i => `<li><b>#${{i.id}} ${{i.name || "Untitled"}}</b><div style="opacity:.75">${{i.notes || ""}}</div></li>`).join("") : "<li>No saved items yet.</li>";
+      document.getElementById("kpi-count").textContent = String(items.length);
+      const tb = document.getElementById("items-body");
+      tb.innerHTML = items.length ? items.map(i => `<tr><td>#${{i.id}}</td><td><b>${{i.name || "Untitled"}}</b></td><td>${{i.notes || "-"}}</td></tr>`).join("") : '<tr><td colspan="3">No records yet.</td></tr>';
     }}
     async function createItem() {{
       const name = document.getElementById("item-name").value.trim();
@@ -219,7 +314,7 @@ def _render_web_ui_html(
       loadItems();
     }}
     async function runAgent() {{
-      const task = document.getElementById("agent-task").value.trim() || "Summarize workspace";
+      const task = document.getElementById("agent-task").value.trim() || "Analyze workspace";
       const r = await (await fetch("/api/v1/agents/run", {{ method: "POST", headers: {{"Content-Type":"application/json"}}, body: JSON.stringify({{ task }}) }})).json();
       document.getElementById("agent-out").textContent = JSON.stringify(r, null, 2);
     }}
@@ -241,6 +336,7 @@ def _render_web_ui_html(
       const r = await (await fetch("/api/v1/billing/checkout", {{ method: "POST", headers: {{"Content-Type":"application/json"}}, body: JSON.stringify({{ plan: "pro" }}) }})).json();
       document.getElementById("ops-out").textContent = JSON.stringify(r, null, 2);
     }}
+    checkHealth();
     loadItems();
     loadFlags();
   </script>
