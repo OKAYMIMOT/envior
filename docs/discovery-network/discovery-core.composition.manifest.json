@@ -1,0 +1,816 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-12T22:19:14.358142+00:00",
+  "project_name": "discovery-core",
+  "requirements": "Build Discovery Core for Discovery Network: canonical research object schemas (SourceRecord, EvidenceItem, Claim, ProblemCandidate, Hypothesis, Experiment), immutable provenance ledger, knowledge graph, multi-tenant RBAC, async ingestion queues, structured LLM output validation, semantic vector retrieval, event bus, and audit logging.",
+  "target_stack": {
+    "backend": "python",
+    "frontend": "typescript",
+    "infra": "aws-ecs"
+  },
+  "selected_capabilities": [
+    {
+      "capability_name": "pydantic-ai-data-models",
+      "source_commit": "14fe0e18a7ab181c586af65ede1f5e3d29626447",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "unverified",
+      "reuse_mode": "fork",
+      "reasons": [
+        "Capability maturity is L2; L3+ evidence required for verified."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "pydantic-ai-api-subsystem",
+      "source_commit": "14fe0e18a7ab181c586af65ede1f5e3d29626447",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "unverified",
+      "reuse_mode": "fork",
+      "reasons": [
+        "Capability maturity is L2; L3+ evidence required for verified."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "instructor-container-blueprint",
+      "source_commit": "b01fff4e01ecab2bdcea6ad24e795bc3f549b89d",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "instructor-data-models",
+      "source_commit": "b01fff4e01ecab2bdcea6ad24e795bc3f549b89d",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "instructor-api-subsystem",
+      "source_commit": "b01fff4e01ecab2bdcea6ad24e795bc3f549b89d",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "resend-python-container-blueprint",
+      "source_commit": "c28680564d9b46dbe0218cef1760f0f0da1ada57",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "openai-swarm-data-models",
+      "source_commit": "6af0b4caf37dca4526dfd98e9fbd8ce36e7eeb22",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "qdrant-client-data-models",
+      "source_commit": "7323cefc2e3fc72b2b3f3b83d8baed4d0a90d8c4",
+      "license": "Apache-2.0",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "unleash-client-python-container-blueprint",
+      "source_commit": "a7bd92d8b364404140de27b12843867d5667c553",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "stripe-python-api-subsystem",
+      "source_commit": "ea6ebd2a9e177805a7bfd01a45cc488baea02ba6",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "fastapi-users-data-models",
+      "source_commit": "e9c57ff7ff2fd385bb0f6f795b524e9736b64290",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "fastapi-users-api-subsystem",
+      "source_commit": "e9c57ff7ff2fd385bb0f6f795b524e9736b64290",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "movingon-container-blueprint",
+      "source_commit": "local-head",
+      "license": "first-party",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "movingon-data-models",
+      "source_commit": "local-head",
+      "license": "first-party",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "movingon-api-subsystem",
+      "source_commit": "local-head",
+      "license": "first-party",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "harborlight-container-blueprint",
+      "source_commit": "local-head",
+      "license": "first-party",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "harborlight-data-models",
+      "source_commit": "local-head",
+      "license": "first-party",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "harborlight-api-subsystem",
+      "source_commit": "local-head",
+      "license": "first-party",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    }
+  ],
+  "reuse_decisions": [
+    {
+      "capability_name": "ui-primereact-data-models",
+      "source_commit": "2e8d7ab65e0a4ada086584350986bac849f08f9e",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['javascript', 'typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-ariakit-data-models",
+      "source_commit": "b6bf91400f09c9514a0379804e1634ad47026e15",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-park-ui-container-blueprint",
+      "source_commit": "102769cc91a9d36753dbc5893c74b7954b495efe",
+      "license": "MIT",
+      "maturity": "L1",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-park-ui-data-models",
+      "source_commit": "102769cc91a9d36753dbc5893c74b7954b495efe",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-magicui-data-models",
+      "source_commit": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-arco-design-data-models",
+      "source_commit": "ad263bd20b441e09a13e8221a45c29d86a194d75",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['javascript', 'typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-skeleton-data-models",
+      "source_commit": "61e36f2a9d05f948fd8a1b3b708d7734d5440336",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['javascript', 'typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-tabler-container-blueprint",
+      "source_commit": "beab5215a10f56117ab27c0f1f1063e290495742",
+      "license": "MIT",
+      "maturity": "L1",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-tabler-data-models",
+      "source_commit": "beab5215a10f56117ab27c0f1f1063e290495742",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-mantine-data-models",
+      "source_commit": "17bb934e0eb1cd2993a3d95da988be33f7586b69",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['javascript', 'typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-shadcn-ui-data-models",
+      "source_commit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['javascript', 'typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-heroui-data-models",
+      "source_commit": "6c75c9c64d93325548f2c2affa98aa404bceba37",
+      "license": "Apache-2.0",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-flowbite-react-data-models",
+      "source_commit": "699cbcf34eef10ea9c1f3707624e0c56479a0431",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['javascript', 'typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-preline-data-models",
+      "source_commit": "0dfbc35c10360c2608fd134021bc1dbc18d8c8eb",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['javascript', 'typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-daisyui-data-models",
+      "source_commit": "6b542047b900ec4c5a864c8397afc7486883b8be",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['javascript', 'typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-taxonomy-data-models",
+      "source_commit": "298a8857c7128a0d121e7f699dfd729f23b3966d",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['javascript', 'typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-vercel-commerce-data-models",
+      "source_commit": "f7521d57d29f0eb3d23c1399cf9bb299d61fcd21",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-radix-primitives-data-models",
+      "source_commit": "a45c1dfac45c50e0ccfb0a1f6c3b7dae16e82ef1",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['javascript', 'typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-headlessui-data-models",
+      "source_commit": "eea57cf46fd6767ed1059012f7073b88eb159fba",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['javascript', 'typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "ui-tremor-data-models",
+      "source_commit": "ca4d588f47820ff3d514d37fa4ee08a4222dec11",
+      "license": "Apache-2.0",
+      "maturity": "L2",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['javascript', 'typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "pydantic-ai-data-models",
+      "source_commit": "14fe0e18a7ab181c586af65ede1f5e3d29626447",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "unverified",
+      "reuse_mode": "fork",
+      "reasons": [
+        "Capability maturity is L2; L3+ evidence required for verified."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "pydantic-ai-api-subsystem",
+      "source_commit": "14fe0e18a7ab181c586af65ede1f5e3d29626447",
+      "license": "MIT",
+      "maturity": "L2",
+      "compatibility_outcome": "unverified",
+      "reuse_mode": "fork",
+      "reasons": [
+        "Capability maturity is L2; L3+ evidence required for verified."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "instructor-container-blueprint",
+      "source_commit": "b01fff4e01ecab2bdcea6ad24e795bc3f549b89d",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "instructor-data-models",
+      "source_commit": "b01fff4e01ecab2bdcea6ad24e795bc3f549b89d",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "instructor-api-subsystem",
+      "source_commit": "b01fff4e01ecab2bdcea6ad24e795bc3f549b89d",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "resend-python-container-blueprint",
+      "source_commit": "c28680564d9b46dbe0218cef1760f0f0da1ada57",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "openai-swarm-data-models",
+      "source_commit": "6af0b4caf37dca4526dfd98e9fbd8ce36e7eeb22",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "zustand-data-models",
+      "source_commit": "e76346b36c1e29e4de747996748fda3b22cda6d9",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "incompatible",
+      "reuse_mode": "reject",
+      "reasons": [
+        "Target 'python' not in capability languages ['javascript', 'typescript']."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "qdrant-client-data-models",
+      "source_commit": "7323cefc2e3fc72b2b3f3b83d8baed4d0a90d8c4",
+      "license": "Apache-2.0",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "unleash-client-python-container-blueprint",
+      "source_commit": "a7bd92d8b364404140de27b12843867d5667c553",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "stripe-python-api-subsystem",
+      "source_commit": "ea6ebd2a9e177805a7bfd01a45cc488baea02ba6",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "fastapi-users-data-models",
+      "source_commit": "e9c57ff7ff2fd385bb0f6f795b524e9736b64290",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "fastapi-users-api-subsystem",
+      "source_commit": "e9c57ff7ff2fd385bb0f6f795b524e9736b64290",
+      "license": "MIT",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "movingon-container-blueprint",
+      "source_commit": "a4effb8b3a63fc82d13f45b273c1ffdd7359c2d4",
+      "license": "unknown",
+      "maturity": "L1",
+      "compatibility_outcome": "blocked",
+      "reuse_mode": "reject",
+      "reasons": [
+        "License 'unknown' is blocked or requires legal review."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "movingon-data-models",
+      "source_commit": "a4effb8b3a63fc82d13f45b273c1ffdd7359c2d4",
+      "license": "unknown",
+      "maturity": "L2",
+      "compatibility_outcome": "blocked",
+      "reuse_mode": "reject",
+      "reasons": [
+        "License 'unknown' is blocked or requires legal review."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "movingon-api-subsystem",
+      "source_commit": "a4effb8b3a63fc82d13f45b273c1ffdd7359c2d4",
+      "license": "unknown",
+      "maturity": "L2",
+      "compatibility_outcome": "blocked",
+      "reuse_mode": "reject",
+      "reasons": [
+        "License 'unknown' is blocked or requires legal review."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "harborlight-container-blueprint",
+      "source_commit": "f313e1dd78e2574c2a5ed7fdc1738c9ee9e60496",
+      "license": "unknown",
+      "maturity": "L1",
+      "compatibility_outcome": "blocked",
+      "reuse_mode": "reject",
+      "reasons": [
+        "License 'unknown' is blocked or requires legal review."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "harborlight-data-models",
+      "source_commit": "f313e1dd78e2574c2a5ed7fdc1738c9ee9e60496",
+      "license": "unknown",
+      "maturity": "L2",
+      "compatibility_outcome": "blocked",
+      "reuse_mode": "reject",
+      "reasons": [
+        "License 'unknown' is blocked or requires legal review."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "harborlight-api-subsystem",
+      "source_commit": "f313e1dd78e2574c2a5ed7fdc1738c9ee9e60496",
+      "license": "unknown",
+      "maturity": "L2",
+      "compatibility_outcome": "blocked",
+      "reuse_mode": "reject",
+      "reasons": [
+        "License 'unknown' is blocked or requires legal review."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "movingon-container-blueprint",
+      "source_commit": "local-head",
+      "license": "first-party",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "movingon-data-models",
+      "source_commit": "local-head",
+      "license": "first-party",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "movingon-api-subsystem",
+      "source_commit": "local-head",
+      "license": "first-party",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "harborlight-container-blueprint",
+      "source_commit": "local-head",
+      "license": "first-party",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "harborlight-data-models",
+      "source_commit": "local-head",
+      "license": "first-party",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "harborlight-api-subsystem",
+      "source_commit": "local-head",
+      "license": "first-party",
+      "maturity": "L3",
+      "compatibility_outcome": "verified",
+      "reuse_mode": "reuse_unchanged",
+      "reasons": [
+        "Runtime, license, security, and L3+ maturity checks passed."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "envior-container-blueprint",
+      "source_commit": "1357c9d",
+      "license": "unknown",
+      "maturity": "L1",
+      "compatibility_outcome": "blocked",
+      "reuse_mode": "reject",
+      "reasons": [
+        "License 'unknown' is blocked or requires legal review."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "envior-data-models",
+      "source_commit": "1357c9d",
+      "license": "unknown",
+      "maturity": "L2",
+      "compatibility_outcome": "blocked",
+      "reuse_mode": "reject",
+      "reasons": [
+        "License 'unknown' is blocked or requires legal review."
+      ],
+      "adapters_required": []
+    },
+    {
+      "capability_name": "envior-api-subsystem",
+      "source_commit": "1357c9d",
+      "license": "unknown",
+      "maturity": "L2",
+      "compatibility_outcome": "blocked",
+      "reuse_mode": "reject",
+      "reasons": [
+        "License 'unknown' is blocked or requires legal review."
+      ],
+      "adapters_required": []
+    }
+  ],
+  "required_adapters": [],
+  "evidence_gate": {
+    "human_approval_required": true,
+    "all_selected_verified": false
+  },
+  "limitations": [
+    "Capability 'pydantic-ai-data-models' is unverified; requires L3 tests.",
+    "Capability 'pydantic-ai-api-subsystem' is unverified; requires L3 tests."
+  ]
+}
