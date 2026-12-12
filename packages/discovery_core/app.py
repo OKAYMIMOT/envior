@@ -10,9 +10,11 @@ from fastapi import APIRouter, FastAPI, status
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
+from packages.discovery_core.auth import IdentityTenancyStore
 from packages.discovery_core.config import DiscoveryCoreSettings, get_settings
 from packages.discovery_core.errors import register_exception_handlers
 from packages.discovery_core.observability import configure_logging, tracing_middleware
+from packages.discovery_core.routes_tenancy import build_tenancy_router
 
 ReadinessCheck = Callable[[], tuple[bool, str]]
 
@@ -44,6 +46,7 @@ class VersionResponse(BaseModel):
 def create_app(
     settings: DiscoveryCoreSettings | None = None,
     readiness_checks: dict[str, ReadinessCheck] | None = None,
+    tenancy_store: IdentityTenancyStore | None = None,
 ) -> FastAPI:
     """Create and configure the Discovery Core FastAPI service."""
     cfg = settings or get_settings()
@@ -64,6 +67,7 @@ def create_app(
     )
     service.state.settings = cfg
     service.state.readiness_checks = checks
+    service.state.tenancy_store = tenancy_store or IdentityTenancyStore()
 
     if cfg.tracing_enabled:
         service.middleware("http")(tracing_middleware)
@@ -119,6 +123,8 @@ def create_app(
 
     service.include_router(router)
     service.include_router(router, prefix=f"/api/{cfg.api_version}")
+    tenancy_router = build_tenancy_router()
+    service.include_router(tenancy_router, prefix=f"/api/{cfg.api_version}")
 
     return service
 
