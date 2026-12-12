@@ -102,8 +102,41 @@ def _safe_route_segment(entities: list[str]) -> str:
     return f"{raw}s" if entities else "records"
 
 
-def _render_web_ui_html(project_name: str, primary: str, cap_names: list[str]) -> str:
+def _select_design_archetype(requirements: str) -> dict[str, str]:
+    """Match project requirements to the best UI/UX archetype from knowledge/design_catalog.json."""
+    catalog_path = Path(__file__).resolve().parents[2] / "knowledge" / "design_catalog.json"
+    default = {
+        "id": "shadcn-ui",
+        "archetype": "Precision Minimalist SaaS",
+        "best_fit": "AI tools, developer platforms, modern B2B SaaS",
+    }
+    if not catalog_path.exists():
+        return default
+    try:
+        designs = json.loads(catalog_path.read_text(encoding="utf-8")).get("designs", [])
+    except Exception:
+        return default
+    lower = requirements.lower()
+    best_item = default
+    best_score = -1
+    for d in designs:
+        haystack = f"{d.get('id', '')} {d.get('archetype', '')} {d.get('best_fit', '')}".lower()
+        score = sum(1 for tok in re.findall(r"[a-z]{4,}", lower) if tok in haystack)
+        if score > best_score:
+            best_score = score
+            best_item = d
+    return best_item
+
+
+def _render_web_ui_html(
+    project_name: str,
+    primary: str,
+    cap_names: list[str],
+    design: dict[str, str] | None = None,
+) -> str:
     title = project_name.replace('"', "&quot;")
+    archetype = (design or {}).get("archetype", "Precision Minimalist SaaS")
+    design_id = (design or {}).get("id", "shadcn-ui")
     cap_joined = " ".join(cap_names).lower()
     has_agents = any(k in cap_joined for k in ("swarm", "pydantic-ai", "instructor"))
     has_search = "qdrant" in cap_joined
@@ -137,7 +170,7 @@ def _render_web_ui_html(project_name: str, primary: str, cap_names: list[str]) -
 </head>
 <body>
   <header>
-    <div class="brand"><span class="badge">{title[:1].upper()}</span><span>{title}</span><span class="pill">Live · SQLite</span><span class="pill">{len(cap_names)} Capabilities Wired</span></div>
+    <div class="brand"><span class="badge">{title[:1].upper()}</span><span>{title}</span><span class="pill">Live · SQLite</span><span class="pill">UI: {archetype} ({design_id})</span><span class="pill">{len(cap_names)} Capabilities Wired</span></div>
     <a href="/docs" target="_blank">API Docs &rarr;</a>
   </header>
   <main>
@@ -219,6 +252,7 @@ def _render_fastapi_app(
     project_name: str,
     entities: list[str],
     selected_capabilities: list[dict[str, Any]] | None = None,
+    design: dict[str, str] | None = None,
 ) -> str:
     safe_name = validate_project_name(project_name)
     primary = _safe_route_segment(entities)
@@ -227,7 +261,7 @@ def _render_fastapi_app(
     cap_names = [str(c.get("capability_name", "")) for c in (selected_capabilities or [])]
     cap_names_literal = json.dumps(cap_names)
     cap_joined = " ".join(cap_names).lower()
-    ui_html_literal = json.dumps(_render_web_ui_html(safe_name, primary, cap_names))
+    ui_html_literal = json.dumps(_render_web_ui_html(safe_name, primary, cap_names, design))
 
     extra_routes: list[str] = []
     if "fastapi-users" in cap_joined:
@@ -407,11 +441,12 @@ def assemble_workspace(
         generated_adapters.append(adapter_file.relative_to(workspace_dir).as_posix())
 
     selected_caps = manifest.get("selected_capabilities", [])
+    design = _select_design_archetype(requirements)
     app_dir = workspace_dir / "app"
     app_dir.mkdir(exist_ok=True)
     (app_dir / "__init__.py").write_text("", encoding="utf-8")
     (app_dir / "main.py").write_text(
-        _render_fastapi_app(project_name, spec["entities"], selected_caps), encoding="utf-8"
+        _render_fastapi_app(project_name, spec["entities"], selected_caps, design), encoding="utf-8"
     )
 
     tests_dir = workspace_dir / "tests"
