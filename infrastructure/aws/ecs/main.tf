@@ -35,6 +35,12 @@ variable "acm_certificate_arn" {
   description = "ACM certificate ARN for ALB HTTPS listener. When set, HTTP:80 redirects 301 to HTTPS:443."
 }
 
+variable "allowed_ingress_cidrs" {
+  type        = list(string)
+  default     = ["47.149.177.84/32"]
+  description = "CIDR blocks allowed to reach the ENVIOR ALB (ports 80/443). Restrict to your IP(s) to block public access while keeping ECS outbound access open."
+}
+
 locals {
   enable_https        = var.acm_certificate_arn != ""
   active_listener_arn = local.enable_https ? aws_lb_listener.https[0].arn : aws_lb_listener.http.arn
@@ -297,21 +303,21 @@ data "aws_subnets" "default" {
 
 resource "aws_security_group" "alb" {
   name        = "envior-${var.environment_name}-alb-sg"
-  description = "Allow HTTP inbound to ENVIOR ALB"
+  description = "Allow HTTP/HTTPS inbound to ENVIOR ALB from allowed CIDRs only"
   vpc_id      = data.aws_vpc.default.id
 
   ingress {
     from_port   = 80
     to_port     = 80
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = var.allowed_ingress_cidrs
   }
 
   ingress {
     from_port   = 443
     to_port     = 443
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = var.allowed_ingress_cidrs
   }
 
   egress {
