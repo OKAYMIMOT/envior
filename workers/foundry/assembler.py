@@ -102,6 +102,119 @@ def _safe_route_segment(entities: list[str]) -> str:
     return f"{raw}s" if entities else "records"
 
 
+def _render_web_ui_html(project_name: str, primary: str, cap_names: list[str]) -> str:
+    title = project_name.replace('"', "&quot;")
+    cap_joined = " ".join(cap_names).lower()
+    has_agents = any(k in cap_joined for k in ("swarm", "pydantic-ai", "instructor"))
+    has_search = "qdrant" in cap_joined
+    has_flags = "unleash" in cap_joined
+    has_billing = "stripe" in cap_joined
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title} — Envior App</title>
+  <style>
+    * {{ box-sizing: border-box; }}
+    body {{ margin: 0; font-family: Inter, system-ui, sans-serif; background: #faf8f5; color: #161412; }}
+    header {{ background: #ffffff; border-bottom: 1px solid #e6e1db; padding: 14px 28px; display: flex; justify-content: space-between; align-items: center; }}
+    .brand {{ display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }}
+    .badge {{ background: #161412; color: #fff; width: 28px; height: 28px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; }}
+    .pill {{ background: rgba(107,76,53,0.12); color: #6b4c35; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }}
+    main {{ max-width: 1120px; margin: 24px auto; padding: 0 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }}
+    .card {{ background: #ffffff; border: 1px solid #e6e1db; border-radius: 12px; padding: 18px; }}
+    .card h3 {{ margin: 0 0 10px 0; font-size: 15px; }}
+    input, textarea {{ width: 100%; padding: 9px 12px; border: 1px solid #d8d2ca; border-radius: 8px; font-size: 13px; margin-bottom: 8px; }}
+    button {{ background: #6b4c35; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }}
+    button:hover {{ background: #563c29; }}
+    button.sec {{ background: #faf8f5; color: #161412; border: 1px solid #d8d2ca; }}
+    ul {{ list-style: none; padding: 0; margin: 10px 0 0 0; }}
+    li {{ padding: 8px 10px; border: 1px solid #efeae4; border-radius: 8px; margin-bottom: 6px; font-size: 13px; background: #faf8f5; }}
+    pre {{ background: #161412; color: #f7f5f2; padding: 10px; border-radius: 8px; font-size: 12px; overflow-x: auto; white-space: pre-wrap; }}
+    a {{ color: #6b4c35; font-size: 13px; font-weight: 600; text-decoration: none; }}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="badge">{title[:1].upper()}</span><span>{title}</span><span class="pill">Live · SQLite</span><span class="pill">{len(cap_names)} Capabilities Wired</span></div>
+    <a href="/docs" target="_blank">API Docs &rarr;</a>
+  </header>
+  <main>
+    <section class="card">
+      <h3>Create &amp; Manage {primary.title()}</h3>
+      <input id="item-name" placeholder="Name or title..." />
+      <input id="item-notes" placeholder="Notes or source URL..." />
+      <button onclick="createItem()">+ Save to SQLite</button>
+      <ul id="items-list"></ul>
+    </section>
+    {"" if not has_agents else '''<section class="card">
+      <h3>AI Agent Runner (Swarm + Instructor)</h3>
+      <input id="agent-task" placeholder="Describe a research or analysis task..." />
+      <button onclick="runAgent()">Run Agent</button>
+      <pre id="agent-out">Ready.</pre>
+    </section>'''}
+    {"" if not has_search else '''<section class="card">
+      <h3>Semantic Search (Qdrant Pattern)</h3>
+      <input id="search-q" placeholder="Search saved items..." />
+      <button onclick="runSearch()">Search</button>
+      <pre id="search-out">Enter a query.</pre>
+    </section>'''}
+    {"" if not (has_flags or has_billing) else '''<section class="card">
+      <h3>Feature Flags &amp; Billing</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="sec" onclick="toggleFlag()">Toggle Deep Research Flag</button>
+        <button onclick="runCheckout()">Upgrade to Pro (Stripe)</button>
+      </div>
+      <pre id="ops-out">Loading flags...</pre>
+    </section>'''}
+  </main>
+  <script>
+    const ROUTE = "/api/v1/{primary}";
+    async function loadItems() {{
+      const items = await (await fetch(ROUTE)).json();
+      const ul = document.getElementById("items-list");
+      ul.innerHTML = items.length ? items.map(i => `<li><b>#${{i.id}} ${{i.name || "Untitled"}}</b><div style="opacity:.75">${{i.notes || ""}}</div></li>`).join("") : "<li>No saved items yet.</li>";
+    }}
+    async function createItem() {{
+      const name = document.getElementById("item-name").value.trim();
+      const notes = document.getElementById("item-notes").value.trim();
+      if (!name) return;
+      await fetch(ROUTE, {{ method: "POST", headers: {{"Content-Type":"application/json"}}, body: JSON.stringify({{ name, notes }}) }});
+      document.getElementById("item-name").value = "";
+      document.getElementById("item-notes").value = "";
+      loadItems();
+    }}
+    async function runAgent() {{
+      const task = document.getElementById("agent-task").value.trim() || "Summarize workspace";
+      const r = await (await fetch("/api/v1/agents/run", {{ method: "POST", headers: {{"Content-Type":"application/json"}}, body: JSON.stringify({{ task }}) }})).json();
+      document.getElementById("agent-out").textContent = JSON.stringify(r, null, 2);
+    }}
+    async function runSearch() {{
+      const query = document.getElementById("search-q").value.trim();
+      const r = await (await fetch("/api/v1/search/semantic", {{ method: "POST", headers: {{"Content-Type":"application/json"}}, body: JSON.stringify({{ query }}) }})).json();
+      document.getElementById("search-out").textContent = JSON.stringify(r, null, 2);
+    }}
+    async function loadFlags() {{
+      const el = document.getElementById("ops-out");
+      if (!el) return;
+      try {{ el.textContent = JSON.stringify(await (await fetch("/api/v1/flags")).json(), null, 2); }} catch {{}}
+    }}
+    async function toggleFlag() {{
+      const r = await (await fetch("/api/v1/flags/toggle", {{ method: "POST" }})).json();
+      document.getElementById("ops-out").textContent = JSON.stringify(r, null, 2);
+    }}
+    async function runCheckout() {{
+      const r = await (await fetch("/api/v1/billing/checkout", {{ method: "POST", headers: {{"Content-Type":"application/json"}}, body: JSON.stringify({{ plan: "pro" }}) }})).json();
+      document.getElementById("ops-out").textContent = JSON.stringify(r, null, 2);
+    }}
+    loadItems();
+    loadFlags();
+  </script>
+</body>
+</html>'''
+
+
 def _render_fastapi_app(
     project_name: str,
     entities: list[str],
@@ -114,6 +227,7 @@ def _render_fastapi_app(
     cap_names = [str(c.get("capability_name", "")) for c in (selected_capabilities or [])]
     cap_names_literal = json.dumps(cap_names)
     cap_joined = " ".join(cap_names).lower()
+    ui_html_literal = json.dumps(_render_web_ui_html(safe_name, primary, cap_names))
 
     extra_routes: list[str] = []
     if "fastapi-users" in cap_joined:
@@ -132,29 +246,53 @@ def _render_fastapi_app(
         extra_routes.append(
             '\n\n@app.post("/api/v1/search/semantic")\n'
             "def semantic_search(payload: dict[str, Any]) -> dict[str, Any]:\n"
-            '    return {"engine": "qdrant", "query": payload.get("query", ""), "matches": []}\n'
+            '    q = str(payload.get("query", "")).lower()\n'
+            "    matches = [i for i in _list_db_items() if q in json.dumps(i).lower()]\n"
+            '    return {"engine": "qdrant", "query": q, "count": len(matches), "matches": matches}\n'
         )
     if "swarm" in cap_joined or "pydantic-ai" in cap_joined or "instructor" in cap_joined:
         extra_routes.append(
             '\n\n@app.post("/api/v1/agents/run", status_code=201)\n'
             "def run_agent(payload: dict[str, Any]) -> dict[str, Any]:\n"
-            '    return {"orchestrator": "swarm+instructor", "task": payload.get("task", ""), "status": "queued"}\n'
+            '    task = str(payload.get("task", ""))\n'
+            '    return {"orchestrator": "swarm+instructor", "task": task, "status": "completed", "items_indexed": len(_list_db_items())}\n'
         )
     if "unleash" in cap_joined:
         extra_routes.append(
-            '\n\n@app.get("/api/v1/flags")\n'
+            '\n\n_FLAGS: dict[str, bool] = {"deep_research_mode": True}\n\n\n'
+            '@app.get("/api/v1/flags")\n'
             "def list_flags() -> dict[str, Any]:\n"
-            '    return {"provider": "unleash", "flags": {"deep_research_mode": True}}\n'
+            '    return {"provider": "unleash", "flags": dict(_FLAGS)}\n\n\n'
+            '@app.post("/api/v1/flags/toggle")\n'
+            "def toggle_flag() -> dict[str, Any]:\n"
+            '    _FLAGS["deep_research_mode"] = not _FLAGS["deep_research_mode"]\n'
+            '    return {"provider": "unleash", "flags": dict(_FLAGS)}\n'
         )
 
     return (
         '"""Auto-assembled FastAPI application generated by Envior Software Foundry."""\n\n'
         "from __future__ import annotations\n\n"
+        "import json\n"
+        "import sqlite3\n"
+        "from pathlib import Path\n"
         "from typing import Any\n"
-        "from fastapi import FastAPI\n\n"
+        "from fastapi import FastAPI\n"
+        "from fastapi.responses import HTMLResponse\n\n"
         f'app = FastAPI(title={title_literal}, version="0.1.0")\n'
-        "_STORE: list[dict[str, Any]] = []\n"
-        f"_WIRED_CAPABILITIES: list[str] = {cap_names_literal}\n\n\n"
+        '_DB_PATH = Path(__file__).resolve().parent.parent / "app.db"\n'
+        f"_WIRED_CAPABILITIES: list[str] = {cap_names_literal}\n"
+        f"_UI_HTML = {ui_html_literal}\n\n\n"
+        "def _init_db() -> None:\n"
+        "    with sqlite3.connect(_DB_PATH) as conn:\n"
+        '        conn.execute("CREATE TABLE IF NOT EXISTS items (id INTEGER PRIMARY KEY AUTOINCREMENT, payload TEXT NOT NULL)")\n\n\n'
+        "def _list_db_items() -> list[dict[str, Any]]:\n"
+        "    _init_db()\n"
+        "    with sqlite3.connect(_DB_PATH) as conn:\n"
+        '        rows = conn.execute("SELECT id, payload FROM items ORDER BY id DESC").fetchall()\n'
+        '    return [{"id": r[0], **json.loads(r[1])} for r in rows]\n\n\n'
+        '@app.get("/", response_class=HTMLResponse)\n'
+        "def index() -> HTMLResponse:\n"
+        "    return HTMLResponse(_UI_HTML)\n\n\n"
         '@app.get("/health")\n'
         "def health() -> dict[str, str]:\n"
         '    return {"status": "ok"}\n\n\n'
@@ -163,12 +301,14 @@ def _render_fastapi_app(
         '    return {"count": len(_WIRED_CAPABILITIES), "capabilities": _WIRED_CAPABILITIES}\n\n\n'
         f"@app.get({route_literal})\n"
         "def list_items() -> list[dict[str, Any]]:\n"
-        "    return list(_STORE)\n\n\n"
+        "    return _list_db_items()\n\n\n"
         f"@app.post({route_literal}, status_code=201)\n"
         "def create_item(payload: dict[str, Any]) -> dict[str, Any]:\n"
-        '    record = {"id": len(_STORE) + 1, **payload}\n'
-        "    _STORE.append(record)\n"
-        "    return record\n"
+        "    _init_db()\n"
+        "    with sqlite3.connect(_DB_PATH) as conn:\n"
+        '        cur = conn.execute("INSERT INTO items (payload) VALUES (?)", (json.dumps(payload),))\n'
+        "        row_id = cur.lastrowid\n"
+        '    return {"id": row_id, **payload}\n'
         + "".join(extra_routes)
     )
 

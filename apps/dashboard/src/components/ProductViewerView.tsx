@@ -3,7 +3,7 @@ import { ExternalLink, Play, RefreshCw } from "lucide-react";
 
 export function ProductViewerView() {
   const [baseUrl, setBaseUrl] = useState("http://127.0.0.1:8088");
-  const [iframeSrc, setIframeSrc] = useState("http://127.0.0.1:8088/docs");
+  const [iframeSrc, setIframeSrc] = useState("http://127.0.0.1:8088/");
   const [probeResult, setProbeResult] = useState<string>("");
   const [probing, setProbing] = useState(false);
 
@@ -42,8 +42,11 @@ export function ProductViewerView() {
             placeholder="http://127.0.0.1:8088"
             style={{ flex: 1, minWidth: 240, padding: "8px 12px", borderRadius: 8, border: "1px solid var(--border)" }}
           />
-          <button className="btn-primary" onClick={() => loadPreview("/docs")}>
-            <RefreshCw size={14} style={{ marginRight: 6 }} /> Load API Docs
+          <button className="btn-primary" onClick={() => loadPreview("/")}>
+            <RefreshCw size={14} style={{ marginRight: 6 }} /> Load App UI
+          </button>
+          <button className="btn-secondary" onClick={() => loadPreview("/docs")}>
+            API Docs
           </button>
           <button className="btn-secondary" onClick={() => probe("/health")} disabled={probing}>
             <Play size={14} style={{ marginRight: 6 }} /> Test /health
@@ -52,7 +55,7 @@ export function ProductViewerView() {
             <Play size={14} style={{ marginRight: 6 }} /> Wired Capabilities
           </button>
           <a
-            href={`${baseUrl.replace(/\/$/, "")}/docs`}
+            href={`${baseUrl.replace(/\/$/, "")}/`}
             target="_blank"
             rel="noreferrer"
             className="btn-secondary"
