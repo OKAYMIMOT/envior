@@ -27,6 +27,16 @@ from packages.evidence.connectors import (
     SecEdgarConnector,
     SourceProvenance,
 )
+from packages.evidence.claims import (
+    CitationSpan,
+    ClaimExtractionResult,
+    ClaimExtractor,
+    ClaimType,
+    ExtractedClaim,
+    SourceDocument,
+    extract_claims,
+    localize_citation,
+)
 from packages.evidence.service import EvidenceService
 
 __all__ = [
@@ -34,6 +44,10 @@ __all__ = [
     "ArxivConnector",
     "BaseConnector",
     "CandidateSource",
+    "CitationSpan",
+    "ClaimExtractionResult",
+    "ClaimExtractor",
+    "ClaimType",
     "ConnectorFailure",
     "ConnectorRecord",
     "ConnectorRegistry",
@@ -42,6 +56,7 @@ __all__ = [
     "DomainGradingRule",
     "EvidenceGrade",
     "EvidenceService",
+    "ExtractedClaim",
     "FederalRegisterConnector",
     "GradedEvidence",
     "InclusionExclusionCriteria",
@@ -51,7 +66,10 @@ __all__ = [
     "ReviewStage",
     "ScreeningDecision",
     "SecEdgarConnector",
+    "SourceDocument",
     "SourceProvenance",
     "evaluate_source_inclusion",
+    "extract_claims",
     "grade_source_evidence",
+    "localize_citation",
 ]
