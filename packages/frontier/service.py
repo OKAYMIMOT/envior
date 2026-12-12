@@ -1,0 +1,132 @@
+"""FRONTIER standalone service for problem discovery against fixtures (PR 2.1)."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from packages.discovery_contracts.models import (
+    EvidenceItem,
+    ProblemCandidate,
+    ProblemStatus,
+)
+from packages.frontier.contracts import (
+    DimensionScore,
+    FrontierInvestigationInput,
+    FrontierMethodologyContract,
+    ProblemDossier,
+    ResearchStage,
+    is_valid_candidate_problem,
+)
+
+
+class FrontierService:
+    """Independent FRONTIER service implementing the PR 2.1 methodology contract."""
+
+    def __init__(self, contract: FrontierMethodologyContract | None = None) -> None:
+        self.contract = contract or FrontierMethodologyContract()
+
+    def get_contract(self) -> FrontierMethodologyContract:
+        """Return the active FRONTIER methodology contract."""
+        return self.contract
+
+    def run_on_fixture(
+        self,
+        investigation: FrontierInvestigationInput,
+        fixtures: list[dict[str, Any]],
+    ) -> list[ProblemDossier]:
+        """Run FRONTIER against test fixtures and return schema-valid ProblemDossiers."""
+        dossiers: list[ProblemDossier] = []
+        for item in fixtures:
+            evidence_items = self._build_evidence(item)
+            if not evidence_items:
+                continue
+
+            candidate = ProblemCandidate(
+                title=str(item["title"]),
+                domain=investigation.domain,
+                description=str(item["description"]),
+                affected_groups=[str(g) for g in item.get("affected_groups", [])],
+                evidence_ids=[ev.id for ev in evidence_items],
+                status=ProblemStatus.CANDIDATE,
+            )
+            if not is_valid_candidate_problem(candidate, self.contract.candidate_criteria):
+                continue
+
+            dimension_scores = self._build_dimension_scores(item, [ev.id for ev in evidence_items])
+            uncertainty_summary = self._summarize_uncertainty(evidence_items)
+
+            dossier = ProblemDossier(
+                investigation_id=investigation.investigation_id,
+                problem=candidate,
+                stages_completed=[
+                    ResearchStage.INTAKE,
+                    ResearchStage.SIGNAL_DISCOVERY,
+                    ResearchStage.VALIDATION,
+                    ResearchStage.IMPACT_ASSESSMENT,
+                    ResearchStage.DOSSIER_SYNTHESIS,
+                ],
+                dimension_scores=dimension_scores,
+                uncertainty_summary=uncertainty_summary,
+                evidence_items=evidence_items,
+                gaps=[str(g) for g in item.get("gaps", ["Further field validation needed."])],
+                recommended_next_steps=[
+                    str(s)
+                    for s in item.get(
+                        "recommended_next_steps",
+                        ["Verify signal frequency with primary source data."],
+                    )
+                ],
+            )
+            dossiers.append(dossier)
+        return dossiers
+
+    def _build_evidence(self, item: dict[str, Any]) -> list[EvidenceItem]:
+        raw_evidence = item.get("evidence", [])
+        results: list[EvidenceItem] = []
+        for ev in raw_evidence:
+            results.append(
+                EvidenceItem(
+                    source_id=str(ev.get("source_id", "fixture-source")),
+                    excerpt=str(ev["excerpt"]),
+                    citation_locator=str(ev.get("citation_locator", "fixture:line-1")),
+                    quality_score=float(ev.get("quality_score", 0.7)),
+                    limitations=[str(lim) for lim in ev.get("limitations", [])],
+                )
+            )
+        return results
+
+    def _build_dimension_scores(
+        self,
+        item: dict[str, Any],
+        evidence_ids: list[str],
+    ) -> list[DimensionScore]:
+        raw_scores: dict[str, float] = item.get("dimension_scores", {})
+        scores: list[DimensionScore] = []
+        min_ev = self.contract.uncertainty_policy.min_evidence_for_validation
+        has_sufficient = len(evidence_ids) >= min_ev
+        confidence = 0.6 if has_sufficient else 0.35
+        note = (
+            "Supported by multiple fixture evidence items; subject to field bias."
+            if has_sufficient
+            else "Preliminary fixture-based estimate; requires independent corroboration."
+        )
+        for dim in self.contract.ranking_dimensions:
+            val = float(raw_scores.get(dim.value, 0.5))
+            scores.append(
+                DimensionScore(
+                    dimension=dim,
+                    score=max(0.0, min(1.0, val)),
+                    confidence=confidence,
+                    evidence_ids=evidence_ids,
+                    uncertainty_note=note,
+                )
+            )
+        return scores
+
+    def _summarize_uncertainty(self, evidence_items: list[EvidenceItem]) -> str:
+        if len(evidence_items) < self.contract.uncertainty_policy.min_evidence_for_validation:
+            return (
+                f"{self.contract.uncertainty_policy.insufficient_evidence_label}: "
+                f"only {len(evidence_items)} evidence item(s) available."
+            )
+        return "Moderate uncertainty: grounded in fixture evidence; external validation pending."
