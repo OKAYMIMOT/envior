@@ -61,6 +61,16 @@ from packages.evidence.quality import (
     assess_batch_quality,
     assess_evidence_quality,
 )
+from packages.evidence.gaps import (
+    ExperimentRecommendation,
+    GapAnalysisResult,
+    GapReason,
+    RecommendationStatus,
+    ResearchGap,
+    analyze_gaps_and_recommend,
+    identify_research_gap,
+    recommend_experiment,
+)
 from packages.evidence.service import EvidenceService
 
 __all__ = [
@@ -90,13 +100,18 @@ __all__ = [
     "EvidenceGrade",
     "EvidenceService",
     "EvidenceStance",
+    "ExperimentRecommendation",
     "ExtractedClaim",
     "FederalRegisterConnector",
+    "GapAnalysisResult",
+    "GapReason",
     "GradedEvidence",
     "InclusionExclusionCriteria",
     "PubMedConnector",
     "QualityAssessment",
     "QualityRating",
+    "RecommendationStatus",
+    "ResearchGap",
     "ResearchProtocol",
     "ReviewOutput",
     "ReviewStage",
@@ -109,11 +124,14 @@ __all__ = [
     "StudyMetadata",
     "SynthesisResult",
     "TopicSynthesis",
+    "analyze_gaps_and_recommend",
     "assess_batch_quality",
     "assess_evidence_quality",
     "evaluate_source_inclusion",
     "extract_claims",
     "grade_source_evidence",
+    "identify_research_gap",
     "localize_citation",
+    "recommend_experiment",
     "synthesize_evidence",
 ]
