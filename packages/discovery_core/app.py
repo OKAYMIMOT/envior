@@ -15,8 +15,10 @@ from packages.discovery_core.auth import IdentityTenancyStore
 from packages.discovery_core.config import DiscoveryCoreSettings, get_settings
 from packages.discovery_core.data_quality import DataQualityStore
 from packages.discovery_core.errors import register_exception_handlers
+from packages.discovery_core.evidence_ledger import EvidenceLedgerStore
 from packages.discovery_core.observability import configure_logging, tracing_middleware
 from packages.discovery_core.routes_artifacts import build_artifact_router
+from packages.discovery_core.routes_evidence import build_evidence_router
 from packages.discovery_core.routes_quality import build_quality_router
 from packages.discovery_core.routes_schemas import build_schema_router
 from packages.discovery_core.routes_sources import build_source_router
@@ -59,6 +61,7 @@ def create_app(
     source_registry: SourceRegistry | None = None,
     artifact_store: ArtifactStore | None = None,
     data_quality_store: DataQualityStore | None = None,
+    evidence_ledger_store: EvidenceLedgerStore | None = None,
 ) -> FastAPI:
     """Create and configure the Discovery Core FastAPI service."""
     cfg = settings or get_settings()
@@ -87,6 +90,7 @@ def create_app(
     art_store = artifact_store or ArtifactStore()
     service.state.artifact_store = art_store
     service.state.data_quality_store = data_quality_store or DataQualityStore()
+    service.state.evidence_ledger_store = evidence_ledger_store or EvidenceLedgerStore()
 
     if cfg.tracing_enabled:
         service.middleware("http")(tracing_middleware)
@@ -148,6 +152,7 @@ def create_app(
     service.include_router(build_source_router(src_registry))
     service.include_router(build_artifact_router(art_store))
     service.include_router(build_quality_router())
+    service.include_router(build_evidence_router())
 
     return service
 
