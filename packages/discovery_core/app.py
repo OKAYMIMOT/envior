@@ -15,8 +15,10 @@ from packages.discovery_core.config import DiscoveryCoreSettings, get_settings
 from packages.discovery_core.errors import register_exception_handlers
 from packages.discovery_core.observability import configure_logging, tracing_middleware
 from packages.discovery_core.routes_schemas import build_schema_router
+from packages.discovery_core.routes_sources import build_source_router
 from packages.discovery_core.routes_tenancy import build_tenancy_router
 from packages.discovery_core.schema_registry import SchemaRegistry
+from packages.discovery_core.sources import SourceRegistry
 
 ReadinessCheck = Callable[[], tuple[bool, str]]
 
@@ -50,6 +52,7 @@ def create_app(
     readiness_checks: dict[str, ReadinessCheck] | None = None,
     tenancy_store: IdentityTenancyStore | None = None,
     schema_registry: SchemaRegistry | None = None,
+    source_registry: SourceRegistry | None = None,
 ) -> FastAPI:
     """Create and configure the Discovery Core FastAPI service."""
     cfg = settings or get_settings()
@@ -73,6 +76,8 @@ def create_app(
     service.state.tenancy_store = tenancy_store or IdentityTenancyStore()
     registry = schema_registry or SchemaRegistry()
     service.state.schema_registry = registry
+    src_registry = source_registry or SourceRegistry()
+    service.state.source_registry = src_registry
 
     if cfg.tracing_enabled:
         service.middleware("http")(tracing_middleware)
@@ -131,6 +136,7 @@ def create_app(
     tenancy_router = build_tenancy_router()
     service.include_router(tenancy_router, prefix=f"/api/{cfg.api_version}")
     service.include_router(build_schema_router(registry))
+    service.include_router(build_source_router(src_registry))
 
     return service
 
