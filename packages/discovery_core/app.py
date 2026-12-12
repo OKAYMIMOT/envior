@@ -29,6 +29,7 @@ from packages.discovery_core.routes_evidence import build_evidence_router
 from packages.discovery_core.routes_experiments import build_experiments_router
 from packages.discovery_core.routes_knowledge_graph import build_knowledge_graph_router
 from packages.discovery_core.routes_measurements import build_measurements_router
+from packages.discovery_core.routes_ops import build_ops_router
 from packages.discovery_core.routes_quality import build_quality_router
 from packages.discovery_core.routes_registries import build_registries_router
 from packages.discovery_core.routes_research_memory import build_research_memory_router
@@ -37,6 +38,14 @@ from packages.discovery_core.routes_sources import build_source_router
 from packages.discovery_core.routes_tenancy import build_tenancy_router
 from packages.discovery_core.routes_workspace import build_workspace_router
 from packages.discovery_core.schema_registry import SchemaRegistry
+from packages.discovery_core.security_ops import (
+    AuditLogStore,
+    BackupManager,
+    QuotaManager,
+    RateLimiter,
+    SecurityHeadersMiddleware,
+    TelemetryCollector,
+)
 from packages.discovery_core.sources import SourceRegistry
 from packages.discovery_core.workspace import WorkspaceService
 
@@ -201,6 +210,26 @@ def create_app(
     )
     service.state.workspace_service = workspace_svc
     service.include_router(build_workspace_router(workspace_svc), prefix=f"/api/{cfg.api_version}")
+
+    audit_store = AuditLogStore()
+    quota_manager = QuotaManager()
+    backup_manager = BackupManager()
+    telemetry_collector = TelemetryCollector()
+    rate_limiter = RateLimiter()
+    service.state.audit_store = audit_store
+    service.state.quota_manager = quota_manager
+    service.state.backup_manager = backup_manager
+    service.state.telemetry_collector = telemetry_collector
+    service.state.rate_limiter = rate_limiter
+    service.add_middleware(SecurityHeadersMiddleware)
+    service.include_router(
+        build_ops_router(
+            audit_store=audit_store,
+            quota_manager=quota_manager,
+            backup_manager=backup_manager,
+            telemetry=telemetry_collector,
+        )
+    )
 
     return service
 
