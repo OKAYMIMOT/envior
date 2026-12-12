@@ -319,6 +319,34 @@ def supersede_capability(
     return _serialize_cap(cap)
 
 
+@router.post("/{cap_id}/verify")
+def verify_capability(
+    cap_id: str,
+    db: DbSession,
+    _role: CreateRole,
+    maturity: str = Query(default="L3"),
+) -> dict[str, Any]:
+    """Promote a capability to verified maturity (L3-L5) with tests_passed=True for reuse_unchanged."""
+    if maturity not in {"L3", "L4", "L5"}:
+        raise HTTPException(status_code=422, detail="Verification maturity must be L3, L4, or L5.")
+    cap = db.get(CapabilityRecord, cap_id)
+    if cap is None:
+        raise HTTPException(status_code=404, detail="Capability not found.")
+    cap.maturity = maturity
+    cap.tests_passed = True
+    db.add(
+        AuditEvent(
+            actor="system",
+            action="capability.verified",
+            resource_type="capability",
+            resource_id=cap.id,
+        )
+    )
+    db.commit()
+    db.refresh(cap)
+    return _serialize_cap(cap)
+
+
 @router.post("/compatibility/evaluate")
 def evaluate_capability_compatibility(body: CompatibilityRequest) -> dict[str, Any]:
     """Evaluate compatibility between a target stack and a candidate capability."""

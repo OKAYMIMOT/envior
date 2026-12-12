@@ -10,9 +10,9 @@ from typing import Annotated, Any
 
 from app.auth import require_permission
 from app.capability_routes import CapabilityRecord
-from app.db import Base, get_db
+from app.db import Base, SessionLocal, get_db
 from app.models import AuditEvent
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import DateTime, ForeignKey, String, Text, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
@@ -251,4 +251,89 @@ def extract_repository_capabilities(
         "repository_id": repo_id,
         "extracted_count": len(created_ids),
         "capability_ids": created_ids,
+    }
+
+
+def _run_background_analysis(repo_id: str, auto_extract: bool = True) -> None:
+    """Execute repository clone, DNA analysis, and optional capability extraction in background."""
+    db = SessionLocal()
+    try:
+        repo = db.get(RepositoryRecord, repo_id)
+        if repo is None:
+            return
+        if repo.local_path:
+            dna = analyze_repository(
+                Path(repo.local_path),
+                name=repo.name,
+                source_url=repo.source_url,
+                commit_sha=repo.commit_sha,
+            )
+        else:
+            with staged_repo_clone(repo.source_url) as (cloned_dir, resolved_sha):
+                repo.commit_sha = resolved_sha
+                dna = analyze_repository(
+                    cloned_dir,
+                    name=repo.name,
+                    source_url=repo.source_url,
+                    commit_sha=resolved_sha,
+                )
+        repo.license = str(dna["identity"]["license"])
+        repo.status = "ANALYZED"
+        db.add(
+            SoftwareDnaRecord(
+                repository_id=repo.id,
+                commit_sha=repo.commit_sha,
+                analyzer_version=ANALYZER_VERSION,
+                dna_json=json.dumps(dna),
+            )
+        )
+        if auto_extract:
+            for item in extract_capabilities_from_dna(dna):
+                db.add(
+                    CapabilityRecord(
+                        name=item["name"],
+                        level=item["level"],
+                        summary=item["summary"],
+                        source_repo=item["source_repo"],
+                        source_commit=item["source_commit"],
+                        license=item["license"],
+                        maturity=item["maturity"],
+                        tests_passed=False,
+                        contract_json=json.dumps(
+                            {
+                                "evidence_refs": item["evidence_refs"],
+                                "supported_stacks": item["supported_stacks"],
+                            }
+                        ),
+                    )
+                )
+        db.commit()
+    except Exception:
+        repo = db.get(RepositoryRecord, repo_id)
+        if repo is not None:
+            repo.status = "FAILED"
+            db.commit()
+    finally:
+        db.close()
+
+
+@router.post("/repositories/{repo_id}/analyze-async", status_code=status.HTTP_202_ACCEPTED)
+def analyze_repository_async(
+    repo_id: str,
+    background_tasks: BackgroundTasks,
+    db: DbSession,
+    _role: CreateRole,
+    auto_extract: bool = Query(default=True),
+) -> dict[str, Any]:
+    """Queue repository analysis in the background so large repos never hit gateway timeouts."""
+    repo = db.get(RepositoryRecord, repo_id)
+    if repo is None:
+        raise HTTPException(status_code=404, detail="Repository not found.")
+    repo.status = "ANALYZING"
+    db.commit()
+    background_tasks.add_task(_run_background_analysis, repo_id, auto_extract)
+    return {
+        "repository_id": repo.id,
+        "status": "ANALYZING",
+        "auto_extract": auto_extract,
     }
