@@ -22,6 +22,7 @@ from packages.discovery_core.knowledge_graph import KnowledgeGraphStore
 from packages.discovery_core.measurements import MeasurementStore
 from packages.discovery_core.observability import configure_logging, tracing_middleware
 from packages.discovery_core.registries import ProblemQuestionHypothesisStore
+from packages.discovery_core.research_memory import ResearchMemoryStore
 from packages.discovery_core.routes_artifacts import build_artifact_router
 from packages.discovery_core.routes_documents import build_document_router
 from packages.discovery_core.routes_evidence import build_evidence_router
@@ -30,6 +31,7 @@ from packages.discovery_core.routes_knowledge_graph import build_knowledge_graph
 from packages.discovery_core.routes_measurements import build_measurements_router
 from packages.discovery_core.routes_quality import build_quality_router
 from packages.discovery_core.routes_registries import build_registries_router
+from packages.discovery_core.routes_research_memory import build_research_memory_router
 from packages.discovery_core.routes_schemas import build_schema_router
 from packages.discovery_core.routes_sources import build_source_router
 from packages.discovery_core.routes_tenancy import build_tenancy_router
@@ -77,6 +79,7 @@ def create_app(
     registries_store: ProblemQuestionHypothesisStore | None = None,
     experiment_store: ExperimentRegistryStore | None = None,
     measurement_store: MeasurementStore | None = None,
+    research_memory_store: ResearchMemoryStore | None = None,
 ) -> FastAPI:
     """Create and configure the Discovery Core FastAPI service."""
     cfg = settings or get_settings()
@@ -182,6 +185,10 @@ def create_app(
     meas_store = measurement_store or MeasurementStore()
     service.state.measurement_store = meas_store
     service.include_router(build_measurements_router(meas_store))
+
+    mem_store = research_memory_store or ResearchMemoryStore()
+    service.state.research_memory_store = mem_store
+    service.include_router(build_research_memory_router(mem_store))
 
     return service
 
