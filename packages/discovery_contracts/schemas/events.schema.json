@@ -1,0 +1,533 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DiscoveryNetworkEventAndIntegrationSchemas",
+  "version": "1.0.0",
+  "definitions": {
+    "APIError": {
+      "$defs": {
+        "APIErrorCode": {
+          "enum": [
+            "invalid_request",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "idempotency_mismatch",
+            "rate_limited",
+            "internal_error"
+          ],
+          "title": "APIErrorCode",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "code": {
+          "$ref": "#/$defs/APIErrorCode"
+        },
+        "message": {
+          "minLength": 3,
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "default": false,
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "trace_id": {
+          "title": "Trace Id",
+          "type": "string"
+        },
+        "details": {
+          "additionalProperties": true,
+          "title": "Details",
+          "type": "object"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "APIError",
+      "type": "object"
+    },
+    "RequestContext": {
+      "$defs": {
+        "AuthScope": {
+          "enum": [
+            "discovery:read",
+            "discovery:write",
+            "discovery:ingest",
+            "discovery:experiment:run",
+            "discovery:approve",
+            "discovery:admin"
+          ],
+          "title": "AuthScope",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "trace_id": {
+          "minLength": 8,
+          "title": "Trace Id",
+          "type": "string"
+        },
+        "idempotency_key": {
+          "maxLength": 128,
+          "minLength": 8,
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "actor_id": {
+          "minLength": 2,
+          "title": "Actor Id",
+          "type": "string"
+        },
+        "scopes": {
+          "items": {
+            "$ref": "#/$defs/AuthScope"
+          },
+          "minItems": 1,
+          "title": "Scopes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "actor_id",
+        "scopes"
+      ],
+      "title": "RequestContext",
+      "type": "object"
+    },
+    "AsyncJobRecord": {
+      "$defs": {
+        "APIError": {
+          "additionalProperties": false,
+          "properties": {
+            "schema_version": {
+              "default": "1.0.0",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "code": {
+              "$ref": "#/$defs/APIErrorCode"
+            },
+            "message": {
+              "minLength": 3,
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "trace_id": {
+              "title": "Trace Id",
+              "type": "string"
+            },
+            "details": {
+              "additionalProperties": true,
+              "title": "Details",
+              "type": "object"
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "title": "APIError",
+          "type": "object"
+        },
+        "APIErrorCode": {
+          "enum": [
+            "invalid_request",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "idempotency_mismatch",
+            "rate_limited",
+            "internal_error"
+          ],
+          "title": "APIErrorCode",
+          "type": "string"
+        },
+        "JobStatus": {
+          "enum": [
+            "queued",
+            "running",
+            "succeeded",
+            "failed",
+            "cancelled"
+          ],
+          "title": "JobStatus",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "job_type": {
+          "minLength": 3,
+          "title": "Job Type",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/JobStatus",
+          "default": "queued"
+        },
+        "idempotency_key": {
+          "maxLength": 128,
+          "minLength": 8,
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "updated_at": {
+          "format": "date-time",
+          "title": "Updated At",
+          "type": "string"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Result"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/APIError"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "job_type",
+        "idempotency_key"
+      ],
+      "title": "AsyncJobRecord",
+      "type": "object"
+    },
+    "EventEnvelope": {
+      "$defs": {
+        "DeliveryGuarantee": {
+          "enum": [
+            "at_least_once",
+            "at_most_once"
+          ],
+          "title": "DeliveryGuarantee",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "event_id": {
+          "title": "Event Id",
+          "type": "string"
+        },
+        "event_type": {
+          "minLength": 3,
+          "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)+$",
+          "title": "Event Type",
+          "type": "string"
+        },
+        "producer": {
+          "minLength": 2,
+          "title": "Producer",
+          "type": "string"
+        },
+        "occurred_at": {
+          "format": "date-time",
+          "title": "Occurred At",
+          "type": "string"
+        },
+        "correlation_id": {
+          "title": "Correlation Id",
+          "type": "string"
+        },
+        "idempotency_key": {
+          "maxLength": 128,
+          "minLength": 8,
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "delivery_guarantee": {
+          "$ref": "#/$defs/DeliveryGuarantee",
+          "default": "at_least_once"
+        },
+        "payload": {
+          "additionalProperties": true,
+          "title": "Payload",
+          "type": "object"
+        }
+      },
+      "required": [
+        "event_type",
+        "producer",
+        "idempotency_key"
+      ],
+      "title": "EventEnvelope",
+      "type": "object"
+    },
+    "EnviorRequest": {
+      "$defs": {
+        "AuthScope": {
+          "enum": [
+            "discovery:read",
+            "discovery:write",
+            "discovery:ingest",
+            "discovery:experiment:run",
+            "discovery:approve",
+            "discovery:admin"
+          ],
+          "title": "AuthScope",
+          "type": "string"
+        },
+        "EnviorTaskType": {
+          "enum": [
+            "capability_lookup",
+            "compose_blueprint",
+            "run_poc_lab",
+            "register_and_analyze"
+          ],
+          "title": "EnviorTaskType",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "request_id": {
+          "title": "Request Id",
+          "type": "string"
+        },
+        "idempotency_key": {
+          "maxLength": 128,
+          "minLength": 8,
+          "title": "Idempotency Key",
+          "type": "string"
+        },
+        "task_type": {
+          "$ref": "#/$defs/EnviorTaskType"
+        },
+        "requester_service": {
+          "minLength": 2,
+          "title": "Requester Service",
+          "type": "string"
+        },
+        "required_scopes": {
+          "items": {
+            "$ref": "#/$defs/AuthScope"
+          },
+          "minItems": 1,
+          "title": "Required Scopes",
+          "type": "array"
+        },
+        "parameters": {
+          "additionalProperties": true,
+          "title": "Parameters",
+          "type": "object"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "idempotency_key",
+        "task_type",
+        "requester_service",
+        "required_scopes"
+      ],
+      "title": "EnviorRequest",
+      "type": "object"
+    },
+    "EnviorResponse": {
+      "$defs": {
+        "APIError": {
+          "additionalProperties": false,
+          "properties": {
+            "schema_version": {
+              "default": "1.0.0",
+              "title": "Schema Version",
+              "type": "string"
+            },
+            "code": {
+              "$ref": "#/$defs/APIErrorCode"
+            },
+            "message": {
+              "minLength": 3,
+              "title": "Message",
+              "type": "string"
+            },
+            "retryable": {
+              "default": false,
+              "title": "Retryable",
+              "type": "boolean"
+            },
+            "trace_id": {
+              "title": "Trace Id",
+              "type": "string"
+            },
+            "details": {
+              "additionalProperties": true,
+              "title": "Details",
+              "type": "object"
+            }
+          },
+          "required": [
+            "code",
+            "message"
+          ],
+          "title": "APIError",
+          "type": "object"
+        },
+        "APIErrorCode": {
+          "enum": [
+            "invalid_request",
+            "unauthorized",
+            "forbidden",
+            "not_found",
+            "conflict",
+            "idempotency_mismatch",
+            "rate_limited",
+            "internal_error"
+          ],
+          "title": "APIErrorCode",
+          "type": "string"
+        },
+        "JobStatus": {
+          "enum": [
+            "queued",
+            "running",
+            "succeeded",
+            "failed",
+            "cancelled"
+          ],
+          "title": "JobStatus",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "default": "1.0.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "request_id": {
+          "minLength": 1,
+          "title": "Request Id",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/JobStatus"
+        },
+        "job_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Job Id"
+        },
+        "capability_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Capability Refs",
+          "type": "array"
+        },
+        "artifacts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Artifacts",
+          "type": "array"
+        },
+        "output": {
+          "additionalProperties": true,
+          "title": "Output",
+          "type": "object"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/APIError"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "completed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Completed At"
+        }
+      },
+      "required": [
+        "request_id",
+        "status"
+      ],
+      "title": "EnviorResponse",
+      "type": "object"
+    }
+  }
+}

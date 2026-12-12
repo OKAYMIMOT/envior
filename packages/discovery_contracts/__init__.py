@@ -1,5 +1,22 @@
 """Discovery Network canonical contracts package."""
 
+from packages.discovery_contracts.api_contracts import (
+    API_VERSION,
+    APIError,
+    APIErrorCode,
+    AsyncJobRecord,
+    AuthScope,
+    DeliveryGuarantee,
+    EnviorRequest,
+    EnviorResponse,
+    EnviorTaskType,
+    EventEnvelope,
+    JobStatus,
+    RequestContext,
+    generate_event_schemas,
+    generate_openapi_schema,
+    is_schema_compatible,
+)
 from packages.discovery_contracts.models import (
     SCHEMA_VERSION,
     Claim,
@@ -14,14 +31,29 @@ from packages.discovery_contracts.models import (
 )
 
 __all__ = [
+    "API_VERSION",
     "SCHEMA_VERSION",
+    "APIError",
+    "APIErrorCode",
+    "AsyncJobRecord",
+    "AuthScope",
     "Claim",
     "ClaimStatus",
+    "DeliveryGuarantee",
+    "EnviorRequest",
+    "EnviorResponse",
+    "EnviorTaskType",
+    "EventEnvelope",
     "EvidenceItem",
     "ExperimentProtocol",
     "Hypothesis",
     "HypothesisStatus",
+    "JobStatus",
     "ProblemCandidate",
     "ProblemStatus",
+    "RequestContext",
     "SourceRecord",
+    "generate_event_schemas",
+    "generate_openapi_schema",
+    "is_schema_compatible",
 ]
