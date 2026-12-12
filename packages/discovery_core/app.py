@@ -35,8 +35,10 @@ from packages.discovery_core.routes_research_memory import build_research_memory
 from packages.discovery_core.routes_schemas import build_schema_router
 from packages.discovery_core.routes_sources import build_source_router
 from packages.discovery_core.routes_tenancy import build_tenancy_router
+from packages.discovery_core.routes_workspace import build_workspace_router
 from packages.discovery_core.schema_registry import SchemaRegistry
 from packages.discovery_core.sources import SourceRegistry
+from packages.discovery_core.workspace import WorkspaceService
 
 ReadinessCheck = Callable[[], tuple[bool, str]]
 
@@ -189,6 +191,16 @@ def create_app(
     mem_store = research_memory_store or ResearchMemoryStore()
     service.state.research_memory_store = mem_store
     service.include_router(build_research_memory_router(mem_store))
+
+    ev_store = evidence_ledger_store or EvidenceLedgerStore()
+    workspace_svc = WorkspaceService(
+        source_registry=src_registry,
+        evidence_ledger_store=ev_store,
+        registries_store=reg_store,
+        experiment_store=exp_store,
+    )
+    service.state.workspace_service = workspace_svc
+    service.include_router(build_workspace_router(workspace_svc), prefix=f"/api/{cfg.api_version}")
 
     return service
 

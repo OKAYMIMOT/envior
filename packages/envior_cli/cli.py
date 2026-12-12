@@ -181,6 +181,10 @@ def build_parser() -> argparse.ArgumentParser:
     evo_p.add_argument("project_name")
     evo_p.add_argument("repo_path")
 
+    from packages.envior_cli.discovery_cli import add_discovery_subparser
+
+    add_discovery_subparser(sub)
+
     return parser
 
 
@@ -198,6 +202,13 @@ def main(argv: list[str] | None = None) -> int:
         from packages.envior_cli.tui import run_tui
 
         return run_tui(config=cfg)
+    if args.command == "discovery":
+        from packages.envior_cli.discovery_cli import handle_discovery_command
+
+        return handle_discovery_command(
+            args,
+            lambda method, path, body: api_request(method, path, body=body, config=cfg),
+        )
     if args.command == "health":
         res = api_request("GET", "/health", config=cfg)
     elif args.command == "projects":
