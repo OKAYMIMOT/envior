@@ -21,6 +21,12 @@ from packages.frontier.taxonomy import (
     ProblemClusteringResult,
     ProblemStatement,
 )
+from packages.frontier.assessment import (
+    DimensionInput,
+    ImpactOpportunityAssessor,
+    OpportunityAssessmentResult,
+    WeightProfile,
+)
 from packages.frontier.prior_art import (
     PriorArtInvestigationResult,
     PriorArtInvestigator,
@@ -52,6 +58,7 @@ class FrontierService:
         self._problem_clusterer = ProblemClusterer()
         self._validation_engine = ProblemValidationEngine()
         self._prior_art_investigator = PriorArtInvestigator()
+        self._impact_assessor = ImpactOpportunityAssessor()
 
     def get_contract(self) -> FrontierMethodologyContract:
         """Return the active FRONTIER methodology contract."""
@@ -117,6 +124,21 @@ class FrontierService:
             sources_searched=sources_searched,
             categories=categories,
             min_relevance=min_relevance,
+        )
+
+    def assess_opportunity(
+        self,
+        problem_id: str,
+        problem_title: str,
+        dimension_inputs: list[DimensionInput],
+        weight_profiles: list[WeightProfile] | None = None,
+    ) -> OpportunityAssessmentResult:
+        """Assess impact, feasibility, and opportunity across 6 separate dimensions (PR 2.7)."""
+        return self._impact_assessor.assess(
+            problem_id=problem_id,
+            problem_title=problem_title,
+            dimension_inputs=dimension_inputs,
+            weight_profiles=weight_profiles,
         )
 
     def run_on_fixture(

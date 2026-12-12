@@ -1,5 +1,14 @@
 """FRONTIER problem discovery service and methodology contract."""
 
+from packages.frontier.assessment import (
+    DimensionAssessment,
+    DimensionInput,
+    ImpactOpportunityAssessor,
+    OpportunityAssessmentResult,
+    UncertaintyLevel,
+    WeightProfile,
+    WeightSensitivityScenario,
+)
 from packages.frontier.contracts import (
     METHODOLOGY_VERSION,
     CandidateProblemCriteria,
@@ -63,7 +72,14 @@ __all__ = [
     "CandidateProblemCriteria",
     "ClarificationPrompt",
     "ClusteringBenchmarkResult",
+    "DimensionAssessment",
+    "DimensionInput",
     "DimensionScore",
+    "ImpactOpportunityAssessor",
+    "OpportunityAssessmentResult",
+    "UncertaintyLevel",
+    "WeightProfile",
+    "WeightSensitivityScenario",
     "DuplicatePair",
     "EffectivenessLevel",
     "FrontierInvestigationInput",
