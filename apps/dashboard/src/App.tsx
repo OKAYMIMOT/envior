@@ -42,11 +42,12 @@ import {
   type TestRun,
   type ValidationReport,
 } from "./api/client";
-import { Monitor, Rocket, Terminal } from "lucide-react";
+import { Inbox, Monitor, Rocket, Terminal } from "lucide-react";
 import { AgyTerminalView } from "./components/AgyTerminalView";
 import { AssistantDrawer } from "./components/AssistantDrawer";
 import { PreviewsView } from "./components/PreviewsView";
 import { ProductViewerView } from "./components/ProductViewerView";
+import { ProjectInboxView } from "./components/ProjectInboxView";
 import {
   ObservabilityView,
   ReportsView,
@@ -70,7 +71,8 @@ type Section =
   | "settings"
   | "previews"
   | "product-viewer"
-  | "agy-terminal";
+  | "agy-terminal"
+  | "project-inbox";
 
 const NEXT_STATE: Record<string, string> = {
   REQUESTED: "VALIDATING",
@@ -95,6 +97,7 @@ const NAV_ITEMS: { id: Section; num: string; label: string; icon: typeof LayoutD
   { id: "previews", num: "10", label: "Previews", icon: Rocket },
   { id: "product-viewer", num: "11", label: "Product Viewer", icon: Monitor },
   { id: "agy-terminal", num: "12", label: "AGY Terminal", icon: Terminal },
+  { id: "project-inbox", num: "13", label: "Project Inbox", icon: Inbox },
 ];
 
 function MiniSparkline({ color, points }: { color: string; points: string }) {
@@ -759,6 +762,7 @@ export function App() {
             />
           )}
           {section === "agy-terminal" && <AgyTerminalView />}
+          {section === "project-inbox" && <ProjectInboxView />}
         </main>
       </div>
 
