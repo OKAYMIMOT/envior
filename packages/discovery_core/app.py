@@ -19,11 +19,13 @@ from packages.discovery_core.errors import register_exception_handlers
 from packages.discovery_core.evidence_ledger import EvidenceLedgerStore
 from packages.discovery_core.knowledge_graph import KnowledgeGraphStore
 from packages.discovery_core.observability import configure_logging, tracing_middleware
+from packages.discovery_core.registries import ProblemQuestionHypothesisStore
 from packages.discovery_core.routes_artifacts import build_artifact_router
 from packages.discovery_core.routes_documents import build_document_router
 from packages.discovery_core.routes_evidence import build_evidence_router
 from packages.discovery_core.routes_knowledge_graph import build_knowledge_graph_router
 from packages.discovery_core.routes_quality import build_quality_router
+from packages.discovery_core.routes_registries import build_registries_router
 from packages.discovery_core.routes_schemas import build_schema_router
 from packages.discovery_core.routes_sources import build_source_router
 from packages.discovery_core.routes_tenancy import build_tenancy_router
@@ -68,6 +70,7 @@ def create_app(
     evidence_ledger_store: EvidenceLedgerStore | None = None,
     document_index_store: DocumentIndexStore | None = None,
     knowledge_graph_store: KnowledgeGraphStore | None = None,
+    registries_store: ProblemQuestionHypothesisStore | None = None,
 ) -> FastAPI:
     """Create and configure the Discovery Core FastAPI service."""
     cfg = settings or get_settings()
@@ -165,6 +168,8 @@ def create_app(
     service.include_router(build_evidence_router())
     service.include_router(build_document_router(doc_store))
     service.include_router(build_knowledge_graph_router(kg_store))
+    reg_store = registries_store or ProblemQuestionHypothesisStore()
+    service.include_router(build_registries_router(reg_store))
 
     return service
 
