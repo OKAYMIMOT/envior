@@ -10,6 +10,11 @@ from packages.discovery_contracts.models import (
     ProblemStatus,
 )
 from packages.frontier.intake import InvestigationIntakePlanner, InvestigationPlan
+from packages.frontier.signals import (
+    ApprovedSourceRecord,
+    ProblemSignalDiscoverer,
+    SignalDiscoveryResult,
+)
 from packages.frontier.contracts import (
     DimensionScore,
     FrontierInvestigationInput,
@@ -26,6 +31,7 @@ class FrontierService:
     def __init__(self, contract: FrontierMethodologyContract | None = None) -> None:
         self.contract = contract or FrontierMethodologyContract()
         self._intake_planner = InvestigationIntakePlanner()
+        self._signal_discoverer = ProblemSignalDiscoverer()
 
     def get_contract(self) -> FrontierMethodologyContract:
         """Return the active FRONTIER methodology contract."""
@@ -34,6 +40,10 @@ class FrontierService:
     def plan_investigation(self, investigation: FrontierInvestigationInput) -> InvestigationPlan:
         """Convert an investigation intake request into a bounded InvestigationPlan."""
         return self._intake_planner.plan(investigation)
+
+    def discover_signals(self, sources: list[ApprovedSourceRecord]) -> SignalDiscoveryResult:
+        """Detect and cluster problem signals from approved sources (PR 2.3)."""
+        return self._signal_discoverer.discover(sources)
 
     def run_on_fixture(
         self,

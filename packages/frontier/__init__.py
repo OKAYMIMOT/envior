@@ -21,9 +21,18 @@ from packages.frontier.intake import (
     SourceStrategy,
 )
 from packages.frontier.service import FrontierService
+from packages.frontier.signals import (
+    ApprovedSourceRecord,
+    ProblemSignal,
+    ProblemSignalDiscoverer,
+    SignalCategory,
+    SignalCluster,
+    SignalDiscoveryResult,
+)
 
 __all__ = [
     "METHODOLOGY_VERSION",
+    "ApprovedSourceRecord",
     "CandidateProblemCriteria",
     "ClarificationPrompt",
     "DimensionScore",
@@ -35,8 +44,13 @@ __all__ = [
     "InvestigationPlan",
     "InvestigationScope",
     "ProblemDossier",
+    "ProblemSignal",
+    "ProblemSignalDiscoverer",
     "RankingDimension",
     "ResearchStage",
+    "SignalCategory",
+    "SignalCluster",
+    "SignalDiscoveryResult",
     "SourceStrategy",
     "UncertaintyPolicy",
     "is_valid_candidate_problem",
