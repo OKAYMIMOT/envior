@@ -15,6 +15,7 @@ from packages.discovery_contracts.models import (
     ProblemCandidate,
     ProblemStatus,
 )
+from packages.frontier.prior_art import PriorArtInvestigationResult
 
 METHODOLOGY_VERSION = "1.0.0"
 
@@ -139,6 +140,7 @@ class ProblemDossier(BaseModel):
     evidence_items: list[EvidenceItem] = Field(min_length=1)
     gaps: list[str] = Field(default_factory=list)
     recommended_next_steps: list[str] = Field(default_factory=list)
+    prior_art: PriorArtInvestigationResult | None = None
     created_at: datetime = Field(default_factory=_utcnow)
 
 

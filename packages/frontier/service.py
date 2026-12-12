@@ -21,6 +21,12 @@ from packages.frontier.taxonomy import (
     ProblemClusteringResult,
     ProblemStatement,
 )
+from packages.frontier.prior_art import (
+    PriorArtInvestigationResult,
+    PriorArtInvestigator,
+    PriorArtRecord,
+    SolutionCategory,
+)
 from packages.frontier.validation import (
     ProblemValidationEngine,
     ProblemValidationInput,
@@ -45,6 +51,7 @@ class FrontierService:
         self._signal_discoverer = ProblemSignalDiscoverer()
         self._problem_clusterer = ProblemClusterer()
         self._validation_engine = ProblemValidationEngine()
+        self._prior_art_investigator = PriorArtInvestigator()
 
     def get_contract(self) -> FrontierMethodologyContract:
         """Return the active FRONTIER methodology contract."""
@@ -90,6 +97,27 @@ class FrontierService:
     ) -> list[ProblemValidationResult]:
         """Validate a batch of candidate problems (PR 2.5)."""
         return self._validation_engine.validate_batch(problems)
+
+    def investigate_prior_art(
+        self,
+        problem_id: str,
+        problem_title: str,
+        problem_description: str,
+        catalog: list[PriorArtRecord],
+        sources_searched: list[str] | None = None,
+        categories: list[SolutionCategory] | None = None,
+        min_relevance: float = 0.15,
+    ) -> PriorArtInvestigationResult:
+        """Investigate existing solutions and prior art for a problem (PR 2.6)."""
+        return self._prior_art_investigator.investigate(
+            problem_id=problem_id,
+            problem_title=problem_title,
+            problem_description=problem_description,
+            catalog=catalog,
+            sources_searched=sources_searched,
+            categories=categories,
+            min_relevance=min_relevance,
+        )
 
     def run_on_fixture(
         self,

@@ -20,6 +20,16 @@ from packages.frontier.intake import (
     InvestigationScope,
     SourceStrategy,
 )
+from packages.frontier.prior_art import (
+    EffectivenessLevel,
+    PriorArtInvestigationResult,
+    PriorArtInvestigator,
+    PriorArtMatch,
+    PriorArtRecord,
+    SearchCoverageStatement,
+    SearchCoverageStatus,
+    SolutionCategory,
+)
 from packages.frontier.service import FrontierService
 from packages.frontier.signals import (
     ApprovedSourceRecord,
@@ -55,6 +65,7 @@ __all__ = [
     "ClusteringBenchmarkResult",
     "DimensionScore",
     "DuplicatePair",
+    "EffectivenessLevel",
     "FrontierInvestigationInput",
     "FrontierMethodologyContract",
     "FrontierRole",
@@ -74,11 +85,18 @@ __all__ = [
     "ProblemValidationEngine",
     "ProblemValidationInput",
     "ProblemValidationResult",
+    "PriorArtInvestigationResult",
+    "PriorArtInvestigator",
+    "PriorArtMatch",
+    "PriorArtRecord",
     "RankingDimension",
     "ResearchStage",
+    "SearchCoverageStatement",
+    "SearchCoverageStatus",
     "SignalCategory",
     "SignalCluster",
     "SignalDiscoveryResult",
+    "SolutionCategory",
     "SourceStrategy",
     "UncertaintyPolicy",
     "ValidationDimensionAssessment",
