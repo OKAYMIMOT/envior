@@ -1,5 +1,16 @@
 """FRONTIER problem discovery service and methodology contract."""
 
+from packages.frontier.benchmark import (
+    BenchmarkCandidate,
+    BenchmarkMetrics,
+    BenchmarkReport,
+    BenchmarkSourceKind,
+    BenchmarkSystemOutput,
+    BenchmarkThresholds,
+    FrontierBenchmarkRunner,
+    build_default_benchmark_dataset,
+    evaluate_system_output,
+)
 from packages.frontier.assessment import (
     DimensionAssessment,
     DimensionInput,
@@ -151,4 +162,13 @@ __all__ = [
     "ResearchHypothesisGenerator",
     "ResearchQuestion",
     "is_valid_candidate_problem",
+    "BenchmarkCandidate",
+    "BenchmarkMetrics",
+    "BenchmarkReport",
+    "BenchmarkSourceKind",
+    "BenchmarkSystemOutput",
+    "BenchmarkThresholds",
+    "FrontierBenchmarkRunner",
+    "build_default_benchmark_dataset",
+    "evaluate_system_output",
 ]
