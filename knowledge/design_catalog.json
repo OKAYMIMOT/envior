@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "description": "Envior 20-Archetype UI/UX Design Catalog for matching project builds to functional, high-craft design systems.",
+  "designs": [
+    {"id": "shadcn-ui", "repo": "https://github.com/shadcn-ui/ui.git", "license": "MIT", "archetype": "Precision Minimalist SaaS", "best_fit": "AI tools, developer platforms, modern B2B SaaS"},
+    {"id": "tremor", "repo": "https://github.com/tremorlabs/tremor.git", "license": "Apache-2.0", "archetype": "Executive Analytics & Telemetry", "best_fit": "BI dashboards, financial trackers, KPI portals"},
+    {"id": "heroui", "repo": "https://github.com/heroui-inc/heroui.git", "license": "MIT", "archetype": "Sleek Consumer & Glassmorphic", "best_fit": "Consumer apps, social platforms, creator studios"},
+    {"id": "mantine", "repo": "https://github.com/mantinedev/mantine.git", "license": "MIT", "archetype": "Dense Enterprise Admin", "best_fit": "CRMs, internal ops consoles, multi-pane workspaces"},
+    {"id": "chakra-ui", "repo": "https://github.com/chakra-ui/chakra-ui.git", "license": "MIT", "archetype": "Accessible Form-First Startup", "best_fit": "Onboarding flows, fintech, healthcare portals"},
+    {"id": "daisyui", "repo": "https://github.com/saadeghi/daisyui.git", "license": "MIT", "archetype": "Multi-Theme Rapid Brandable", "best_fit": "White-label SaaS, multi-brand client apps"},
+    {"id": "radix-primitives", "repo": "https://github.com/radix-ui/primitives.git", "license": "MIT", "archetype": "High-Craft Interaction Primitives", "best_fit": "Custom design systems, keyboard-heavy tools"},
+    {"id": "headlessui", "repo": "https://github.com/tailwindlabs/headlessui.git", "license": "MIT", "archetype": "Clean Tailwind Functional Flows", "best_fit": "Lightweight web apps, fast MVPs"},
+    {"id": "vercel-commerce", "repo": "https://github.com/vercel/commerce.git", "license": "MIT", "archetype": "Modern Storefront & E-Commerce", "best_fit": "Online stores, digital marketplaces, booking apps"},
+    {"id": "taxonomy", "repo": "https://github.com/shadcn-ui/taxonomy.git", "license": "MIT", "archetype": "Editorial Docs & Content SaaS", "best_fit": "Knowledge bases, publishing platforms, SaaS blogs"},
+    {"id": "tabler", "repo": "https://github.com/tabler/tabler.git", "license": "MIT", "archetype": "Operational Monitoring Console", "best_fit": "Infrastructure monitors, IoT, logistics dashboards"},
+    {"id": "flowbite-react", "repo": "https://github.com/themesberg/flowbite-react.git", "license": "MIT", "archetype": "Marketing + App Hybrid Kit", "best_fit": "Landing pages paired with customer portals"},
+    {"id": "preline", "repo": "https://github.com/htmlstreamofficial/preline.git", "license": "MIT", "archetype": "Crisp B2B Portal & Navigation", "best_fit": "Enterprise portals, HR/finance suites"},
+    {"id": "skeleton", "repo": "https://github.com/skeletonlabs/skeleton.git", "license": "MIT", "archetype": "Adaptive App Shell & Themes", "best_fit": "Interactive media tools, creative dashboards"},
+    {"id": "primereact", "repo": "https://github.com/primefaces/primereact.git", "license": "MIT", "archetype": "Data-Table & ERP Workflow", "best_fit": "Inventory, ERP, accounting, heavy CRUD tables"},
+    {"id": "arco-design", "repo": "https://github.com/arco-design/arco-design.git", "license": "MIT", "archetype": "High-Density Cloud Console", "best_fit": "Cloud/DevOps control planes, data pipelines"},
+    {"id": "react-spectrum", "repo": "https://github.com/adobe/react-spectrum.git", "license": "Apache-2.0", "archetype": "Creative Pro-Tool Workspace", "best_fit": "Video/audio/design editors, media pipelines"},
+    {"id": "ariakit", "repo": "https://github.com/ariakit/ariakit.git", "license": "MIT", "archetype": "Keyboard-First Command Palette", "best_fit": "Power-user productivity & Linear-style apps"},
+    {"id": "magicui", "repo": "https://github.com/magicuidesign/magicui.git", "license": "MIT", "archetype": "High-Impact Animated Showcase", "best_fit": "Product launches, AI showcases, interactive hero UIs"},
+    {"id": "park-ui", "repo": "https://github.com/cschroeter/park-ui.git", "license": "MIT", "archetype": "Editorial Minimalist System", "best_fit": "Boutique SaaS, portfolios, calm workspaces"}
+  ]
+}
