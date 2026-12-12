@@ -21,6 +21,11 @@ from packages.frontier.taxonomy import (
     ProblemClusteringResult,
     ProblemStatement,
 )
+from packages.frontier.validation import (
+    ProblemValidationEngine,
+    ProblemValidationInput,
+    ProblemValidationResult,
+)
 from packages.frontier.contracts import (
     DimensionScore,
     FrontierInvestigationInput,
@@ -39,6 +44,7 @@ class FrontierService:
         self._intake_planner = InvestigationIntakePlanner()
         self._signal_discoverer = ProblemSignalDiscoverer()
         self._problem_clusterer = ProblemClusterer()
+        self._validation_engine = ProblemValidationEngine()
 
     def get_contract(self) -> FrontierMethodologyContract:
         """Return the active FRONTIER methodology contract."""
@@ -74,6 +80,16 @@ class FrontierService:
             expected_duplicates=expected_duplicates,
             duplicate_threshold=duplicate_threshold,
         )
+
+    def validate_problem(self, problem: ProblemValidationInput) -> ProblemValidationResult:
+        """Validate a candidate problem across all required dimensions (PR 2.5)."""
+        return self._validation_engine.validate(problem)
+
+    def validate_problems(
+        self, problems: list[ProblemValidationInput]
+    ) -> list[ProblemValidationResult]:
+        """Validate a batch of candidate problems (PR 2.5)."""
+        return self._validation_engine.validate_batch(problems)
 
     def run_on_fixture(
         self,

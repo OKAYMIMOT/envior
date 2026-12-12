@@ -39,6 +39,13 @@ from packages.frontier.taxonomy import (
     ProblemTaxonomy,
     ProblemTaxonomyNode,
 )
+from packages.frontier.validation import (
+    ProblemValidationEngine,
+    ProblemValidationInput,
+    ProblemValidationResult,
+    ValidationDimensionAssessment,
+    ValidationState,
+)
 
 __all__ = [
     "METHODOLOGY_VERSION",
@@ -64,6 +71,9 @@ __all__ = [
     "ProblemStatement",
     "ProblemTaxonomy",
     "ProblemTaxonomyNode",
+    "ProblemValidationEngine",
+    "ProblemValidationInput",
+    "ProblemValidationResult",
     "RankingDimension",
     "ResearchStage",
     "SignalCategory",
@@ -71,5 +81,7 @@ __all__ = [
     "SignalDiscoveryResult",
     "SourceStrategy",
     "UncertaintyPolicy",
+    "ValidationDimensionAssessment",
+    "ValidationState",
     "is_valid_candidate_problem",
 ]
