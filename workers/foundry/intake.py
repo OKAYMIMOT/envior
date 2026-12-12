@@ -13,6 +13,13 @@ _DOMAIN_ENTITIES = {
     "report": ("Report",),
     "notification": ("Notification",),
     "forecast": ("Forecast",),
+    "workspace": ("Workspace",),
+    "research": ("ResearchItem", "Brief"),
+    "agent": ("AgentRun",),
+    "billing": ("Subscription",),
+    "stripe": ("Subscription",),
+    "search": ("SearchQuery",),
+    "email": ("EmailAlert",),
 }
 
 
