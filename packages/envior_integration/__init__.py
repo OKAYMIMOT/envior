@@ -13,6 +13,15 @@ from packages.envior_integration.adapter import (
     RetryPolicy,
     ServiceIdentity,
 )
+from packages.envior_integration.architecture_plan import (
+    ArchitecturePlan,
+    ArchitecturePlanner,
+    CapabilityCatalog,
+    CapabilityRecord,
+    CompatibilityFinding,
+    ElementDisposition,
+    PlanElement,
+)
 from packages.envior_integration.request_contract import (
     ApprovalRequirement,
     BudgetLimit,
@@ -42,4 +51,11 @@ __all__ = [
     "EngineeringRequestValidator",
     "RequestStatus",
     "RequestValidationResult",
+    "ArchitecturePlan",
+    "ArchitecturePlanner",
+    "CapabilityCatalog",
+    "CapabilityRecord",
+    "CompatibilityFinding",
+    "ElementDisposition",
+    "PlanElement",
 ]
