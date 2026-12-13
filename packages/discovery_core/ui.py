@@ -310,10 +310,10 @@ def render_discovery_core_ui(cfg: DiscoveryCoreSettings) -> str:
           class="text-input"
           placeholder="Type a simple prompt, industry, or sub-industry (e.g., healthcare billing, cold-chain logistics, urban food recovery)..."
         />
-        <button class="btn btn-primary" onclick="runFullyAutonomous()">Run Fully Autonomous</button>
+        <button class="btn" onclick="runFullyAutonomous()">Run Fully Autonomous</button>
         <button class="btn" onclick="beginEcosystemResearch()">Preview Research</button>
         <button class="btn" onclick="copyChatGptPrompt()">Copy ChatGPT Prompt</button>
-        <a class="btn" href="https://chatgpt.com" target="_blank" rel="noreferrer">Open ChatGPT</a>
+        <button class="btn" onclick="openChatGptWithPrompt()">Open ChatGPT</button>
       </div>
 
       <div id="research-findings" style="display:none; margin-bottom: 12px;"></div>
@@ -542,6 +542,14 @@ def render_discovery_core_ui(cfg: DiscoveryCoreSettings) -> str:
       }} catch (err) {{
         statusEl.textContent = "Research failed: " + String(err);
       }}
+    }}
+
+    function openChatGptWithPrompt() {{
+      const text = document.getElementById("chatgpt-prompt-box").value.trim();
+      const url = text
+        ? "https://chatgpt.com/?q=" + encodeURIComponent(text)
+        : "https://chatgpt.com";
+      window.open(url, "_blank", "noopener,noreferrer");
     }}
 
     async function copyChatGptPrompt() {{
