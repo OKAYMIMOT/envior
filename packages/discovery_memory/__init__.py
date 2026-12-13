@@ -12,23 +12,57 @@ from packages.discovery_memory.engineering_learning import (
     EngineeringLessonRecord,
     TestEvidenceLink,
 )
+from packages.discovery_memory.learning_verification import (
+    EvidenceCheck,
+    LearningVerifier,
+    LessonVerificationStatus,
+    VerificationAction,
+    VerificationRecord,
+    VerifiedLesson,
+)
 from packages.discovery_memory.models import (
     MemoryEntry,
     MemoryEntryKind,
     MemoryProvenance,
     PromotionStatus,
 )
+from packages.discovery_memory.negative_knowledge import (
+    FailureScope,
+    NegativeKnowledgeEntry,
+    NegativeKnowledgeKind,
+    NegativeKnowledgeRegistry,
+    NegativeKnowledgeWarning,
+)
+from packages.discovery_memory.retrieval import (
+    MemoryRetriever,
+    RetrievalPhase,
+    RetrievedMemory,
+)
 from packages.discovery_memory.store import ResearchMemoryStore
 
 __all__ = [
     "CodeRevisionLink",
+    "EvidenceCheck",
     "EngineeringLearningExtractor",
+    "LearningVerifier",
+    "LessonVerificationStatus",
     "EngineeringLessonKind",
     "EngineeringLessonRecord",
+    "FailureScope",
     "MemoryEntry",
     "MemoryEntryKind",
     "MemoryProvenance",
+    "MemoryRetriever",
+    "NegativeKnowledgeEntry",
+    "NegativeKnowledgeKind",
+    "NegativeKnowledgeRegistry",
+    "NegativeKnowledgeWarning",
     "PromotionStatus",
     "ResearchMemoryStore",
+    "RetrievalPhase",
+    "RetrievedMemory",
     "TestEvidenceLink",
+    "VerificationAction",
+    "VerificationRecord",
+    "VerifiedLesson",
 ]
