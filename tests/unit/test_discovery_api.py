@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import pytest
 from app.discovery_routes import reset_discovery_store
-from app.main import app
 from fastapi.testclient import TestClient
+
+from app.main import app
 
 client = TestClient(app)
 ADMIN_HEADERS = {"x-user-role": "platform_admin"}
@@ -92,28 +93,42 @@ def test_discovery_end_to_end_domains() -> None:
         json={"title": "Paper", "uri": "https://arxiv.org/abs/0000.0000"},
         headers=ADMIN_HEADERS,
     ).json()
-    assert client.get(f"/api/v1/discovery/sources/{src['id']}", headers=ADMIN_HEADERS).status_code == 200
+    assert (
+        client.get(f"/api/v1/discovery/sources/{src['id']}", headers=ADMIN_HEADERS).status_code
+        == 200
+    )
 
     clm = client.post(
         "/api/v1/discovery/claims",
         json={"statement": "Model X improves recall", "source_id": src["id"], "confidence": 0.9},
         headers=ADMIN_HEADERS,
     ).json()
-    assert client.get(f"/api/v1/discovery/claims/{clm['id']}", headers=ADMIN_HEADERS).status_code == 200
+    assert (
+        client.get(f"/api/v1/discovery/claims/{clm['id']}", headers=ADMIN_HEADERS).status_code
+        == 200
+    )
 
     evd = client.post(
         "/api/v1/discovery/evidence",
         json={"claim_id": clm["id"], "source_id": src["id"], "excerpt": "Table 1 shows +12%"},
         headers=ADMIN_HEADERS,
     ).json()
-    assert client.get(f"/api/v1/discovery/evidence/{evd['id']}", headers=ADMIN_HEADERS).status_code == 200
+    assert (
+        client.get(f"/api/v1/discovery/evidence/{evd['id']}", headers=ADMIN_HEADERS).status_code
+        == 200
+    )
 
     inv = client.post(
         "/api/v1/discovery/investigations",
         json={"title": "Recall study", "hypothesis": "Model X generalizes"},
         headers=ADMIN_HEADERS,
     ).json()
-    assert client.get(f"/api/v1/discovery/investigations/{inv['id']}", headers=ADMIN_HEADERS).status_code == 200
+    assert (
+        client.get(
+            f"/api/v1/discovery/investigations/{inv['id']}", headers=ADMIN_HEADERS
+        ).status_code
+        == 200
+    )
 
     n1 = client.post(
         "/api/v1/discovery/graph/nodes",
@@ -131,7 +146,9 @@ def test_discovery_end_to_end_domains() -> None:
         headers=ADMIN_HEADERS,
     )
     assert edge_resp.status_code == 201
-    graph_q = client.get("/api/v1/discovery/graph/query?node_type=model", headers=ADMIN_HEADERS).json()
+    graph_q = client.get(
+        "/api/v1/discovery/graph/query?node_type=model", headers=ADMIN_HEADERS
+    ).json()
     assert graph_q["total"] == 1
 
     mem = client.post(
@@ -139,4 +156,7 @@ def test_discovery_end_to_end_domains() -> None:
         json={"key": "model-x-recall", "content": "+12% recall", "evidence_ids": [evd["id"]]},
         headers=ADMIN_HEADERS,
     ).json()
-    assert client.get(f"/api/v1/discovery/memory/{mem['id']}", headers=ADMIN_HEADERS).status_code == 200
+    assert (
+        client.get(f"/api/v1/discovery/memory/{mem['id']}", headers=ADMIN_HEADERS).status_code
+        == 200
+    )

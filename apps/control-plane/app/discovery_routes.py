@@ -1,4 +1,5 @@
-"""PR 1.8: Versioned Discovery API (/api/v1/discovery) for sources, claims, evidence, investigations, graph queries, and memory."""
+"""PR 1.8: Versioned Discovery API (/api/v1/discovery) for sources, claims,
+evidence, investigations, graph queries, and memory."""
 
 from __future__ import annotations
 
@@ -180,7 +181,9 @@ def list_sources(
 def get_source(source_id: str, _role: ReadRole) -> dict[str, Any]:
     record = _STORE["sources"].get(source_id)
     if record is None:
-        raise _api_error(status.HTTP_404_NOT_FOUND, APIErrorCode.NOT_FOUND, f"Source {source_id!r} not found.")
+        raise _api_error(
+            status.HTTP_404_NOT_FOUND, APIErrorCode.NOT_FOUND, f"Source {source_id!r} not found."
+        )
     return record
 
 
@@ -222,7 +225,9 @@ def list_claims(
 def get_claim(claim_id: str, _role: ReadRole) -> dict[str, Any]:
     record = _STORE["claims"].get(claim_id)
     if record is None:
-        raise _api_error(status.HTTP_404_NOT_FOUND, APIErrorCode.NOT_FOUND, f"Claim {claim_id!r} not found.")
+        raise _api_error(
+            status.HTTP_404_NOT_FOUND, APIErrorCode.NOT_FOUND, f"Claim {claim_id!r} not found."
+        )
     return record
 
 
@@ -274,7 +279,11 @@ def list_evidence(
 def get_evidence(evidence_id: str, _role: ReadRole) -> dict[str, Any]:
     record = _STORE["evidence"].get(evidence_id)
     if record is None:
-        raise _api_error(status.HTTP_404_NOT_FOUND, APIErrorCode.NOT_FOUND, f"Evidence {evidence_id!r} not found.")
+        raise _api_error(
+            status.HTTP_404_NOT_FOUND,
+            APIErrorCode.NOT_FOUND,
+            f"Evidence {evidence_id!r} not found.",
+        )
     return record
 
 
@@ -283,7 +292,9 @@ def get_evidence(evidence_id: str, _role: ReadRole) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-@router.post("/investigations", status_code=status.HTTP_201_CREATED, summary="Create an investigation")
+@router.post(
+    "/investigations", status_code=status.HTTP_201_CREATED, summary="Create an investigation"
+)
 def create_investigation(payload: InvestigationCreate, _role: WriteRole) -> dict[str, Any]:
     record = {
         "id": _new_id("inv"),
@@ -322,7 +333,9 @@ def get_investigation(investigation_id: str, _role: ReadRole) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-@router.post("/graph/nodes", status_code=status.HTTP_201_CREATED, summary="Create a knowledge graph node")
+@router.post(
+    "/graph/nodes", status_code=status.HTTP_201_CREATED, summary="Create a knowledge graph node"
+)
 def create_graph_node(payload: GraphNodeCreate, _role: WriteRole) -> dict[str, Any]:
     record = {
         "id": _new_id("nod"),
@@ -335,7 +348,9 @@ def create_graph_node(payload: GraphNodeCreate, _role: WriteRole) -> dict[str, A
     return record
 
 
-@router.post("/graph/edges", status_code=status.HTTP_201_CREATED, summary="Create a knowledge graph edge")
+@router.post(
+    "/graph/edges", status_code=status.HTTP_201_CREATED, summary="Create a knowledge graph edge"
+)
 def create_graph_edge(payload: GraphEdgeCreate, _role: WriteRole) -> dict[str, Any]:
     if payload.source_node_id not in _STORE["graph_nodes"]:
         raise _api_error(
@@ -379,7 +394,9 @@ def query_graph(
 # ---------------------------------------------------------------------------
 
 
-@router.post("/memory", status_code=status.HTTP_201_CREATED, summary="Store a discovery memory entry")
+@router.post(
+    "/memory", status_code=status.HTTP_201_CREATED, summary="Store a discovery memory entry"
+)
 def create_memory_entry(payload: MemoryEntryCreate, _role: WriteRole) -> dict[str, Any]:
     record = {
         "id": _new_id("mem"),
