@@ -7,10 +7,10 @@ can be split or corrected.
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
 import re
-from typing import Any
 import uuid
+from datetime import UTC, datetime
+from typing import Any
 
 from pydantic import BaseModel, Field
 
