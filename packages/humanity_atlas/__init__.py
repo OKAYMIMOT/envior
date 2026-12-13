@@ -33,6 +33,14 @@ from packages.humanity_atlas.governance import (
     SensitiveCategory,
 )
 
+from packages.humanity_atlas.matching import (
+    MatchingPolicyError,
+    MismatchType,
+    RedistributionOpportunity,
+    RegionSupplyDemandBalance,
+    SupplyDemandHypothesis,
+    SupplyDemandMatcher,
+)
 from packages.humanity_atlas.taxonomy import (
     DomainReviewRecord,
     DomainReviewStatus,
@@ -67,11 +75,15 @@ __all__ = [
     "GovernanceViolationError",
     "IncompatibleMeasureError",
     "IngestedResourceRecord",
+    "MatchingPolicyError",
     "MeasureUnit",
+    "MismatchType",
     "NeedCategory",
     "PrivacyThreatModel",
     "PublicResourceConnector",
     "PublicSourceDescriptor",
+    "RedistributionOpportunity",
+    "RegionSupplyDemandBalance",
     "ReidentificationControl",
     "ResourceType",
     "RetentionPolicy",
@@ -80,6 +92,8 @@ __all__ = [
     "ServiceCategory",
     "SourceFreshnessStatus",
     "SourceKind",
+    "SupplyDemandHypothesis",
+    "SupplyDemandMatcher",
     "TaxonomyEntry",
     "TaxonomyRegistry",
     "TaxonomyVersion",
