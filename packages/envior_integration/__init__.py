@@ -58,6 +58,15 @@ from packages.envior_integration.request_contract import (
     RequestStatus,
     RequestValidationResult,
 )
+from packages.envior_integration.repair_loop import (
+    ApprovalAction,
+    RepairApproval,
+    RepairError,
+    RepairIteration,
+    RepairLoopManager,
+    RepairSession,
+    RepairStatus,
+)
 
 __all__ = [
     "AuditEvent",
@@ -106,4 +115,11 @@ __all__ = [
     "ExperimentRun",
     "Measurement",
     "ResearchValidity",
+    "ApprovalAction",
+    "RepairApproval",
+    "RepairError",
+    "RepairIteration",
+    "RepairLoopManager",
+    "RepairSession",
+    "RepairStatus",
 ]
