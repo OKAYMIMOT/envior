@@ -381,6 +381,26 @@ def create_app(
         )
     )
 
+    @service.get(f"/api/{cfg.api_version}/discovery/loop/status")
+    def discovery_loop_status() -> dict[str, Any]:
+        """Return the latest status of the continuous discovery Q&A loop."""
+        status_path = Path("project-inbox") / "discovery_loop_status.json"
+        if status_path.exists():
+            try:
+                return json.loads(status_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                pass
+        return {
+            "running": False,
+            "started_at": None,
+            "last_run_at": None,
+            "iterations": 0,
+            "questions_found": 0,
+            "answers_verified": 0,
+            "prs_generated": 0,
+            "last_error": None,
+        }
+
     return service
 
 

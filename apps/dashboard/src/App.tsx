@@ -220,6 +220,7 @@ export function App() {
           running?: boolean;
           total_prs?: number;
           completed_prs?: string[];
+          preview_url?: string;
         };
         const total = data.total_prs ?? 0;
         const completed = Array.isArray(data.completed_prs) ? data.completed_prs : [];
@@ -243,6 +244,9 @@ export function App() {
             sawRunnerActiveRef.current = false;
             setSection("product-viewer");
             setPreviewReloadKey((k) => k + 1);
+            if (typeof data.preview_url === "string" && data.preview_url) {
+              window.open(data.preview_url, "_blank", "noopener,noreferrer");
+            }
             setNotice(`All ${total} PRs completed — loaded live UI in Product Viewer.`);
             window.setTimeout(() => setNotice(null), 6000);
           }
