@@ -1,142 +1,148 @@
-"""Unit tests for HUMANITY ATLAS ethical data model and governance (PR 7.1)."""
+"""Unit tests for PR 7.1: HUMANITY ATLAS ethical data model and governance."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
+
+import pytest
 
 from packages.humanity_atlas import (
-    AccessDecision,
-    AggregationRule,
+    AggregationPolicy,
     ConsentRecord,
     ConsentScope,
-    DataAccessRequest,
-    GeoResolution,
-    GovernanceEnforcer,
-    GovernancePolicy,
+    DataAccessAction,
+    EthicalDataRecord,
+    EthicalGovernanceEngine,
+    GeographicResolution,
+    GovernanceViolationError,
+    PrivacyThreatModel,
+    ReidentificationControl,
     RetentionPolicy,
-    SensitiveCategory,
 )
 
 
-def _public_consent() -> ConsentRecord:
-    return ConsentRecord(
-        subject_scope=ConsentScope.PUBLIC_AGGREGATE,
-        granted=True,
-        purpose="regional coverage mapping",
+def _now() -> datetime:
+    return datetime(2026, 12, 12, 12, 0, 0, tzinfo=timezone.utc)
+
+
+def _sample_record(**overrides) -> EthicalDataRecord:
+    base = {
+        "record_id": "rec-001",
+        "geography_id": "CA-06-075",
+        "resolution": GeographicResolution.COUNTY_DISTRICT,
+        "population_size": 12000,
+        "cell_count": 45,
+        "consent_scope": ConsentScope.PUBLIC_AGGREGATE,
+        "collected_at": _now() - timedelta(days=10),
+        "attributes": {"food_pantries": 12, "unmet_need_index": 0.34},
+    }
+    base.update(overrides)
+    return EthicalDataRecord(**base)
+
+
+def test_valid_public_aggregate_record_passes():
+    engine = EthicalGovernanceEngine()
+    rec = _sample_record()
+    result = engine.validate_record(rec, now=_now())
+    assert result.suppressed is False
+    assert result.attributes == {"food_pantries": 12, "unmet_need_index": 0.34}
+
+
+def test_prohibited_sensitive_field_rejected():
+    engine = EthicalGovernanceEngine()
+    rec = _sample_record(attributes={"email": "user@example.com", "count": 15})
+    with pytest.raises(GovernanceViolationError, match="Prohibited sensitive field"):
+        engine.validate_record(rec, now=_now())
+
+
+def test_geographic_resolution_limit_enforced():
+    model = PrivacyThreatModel(
+        reidentification=ReidentificationControl(
+            max_granularity=GeographicResolution.MUNICIPALITY
+        )
+    )
+    engine = EthicalGovernanceEngine(model)
+    rec = _sample_record(resolution=GeographicResolution.CENSUS_TRACT)
+    with pytest.raises(GovernanceViolationError, match="exceeds maximum allowed granularity"):
+        engine.validate_record(rec, now=_now())
+
+
+def test_retention_policy_enforced():
+    model = PrivacyThreatModel(retention=RetentionPolicy(max_retention_days=30))
+    engine = EthicalGovernanceEngine(model)
+    rec = _sample_record(collected_at=_now() - timedelta(days=45))
+    with pytest.raises(GovernanceViolationError, match="exceeds max retention"):
+        engine.validate_record(rec, now=_now())
+
+
+def test_small_cell_suppression_minimizes_attributes():
+    engine = EthicalGovernanceEngine()
+    rec = _sample_record(cell_count=4, population_size=1200)
+    result = engine.validate_record(rec, now=_now())
+    assert result.suppressed is True
+    assert result.attributes == {}
+
+
+def test_small_cell_raises_when_suppression_disabled():
+    model = PrivacyThreatModel(
+        aggregation=AggregationPolicy(min_cell_count=10, min_population_threshold=500),
+        reidentification=ReidentificationControl(suppress_below_min_cell=False),
+    )
+    engine = EthicalGovernanceEngine(model)
+    rec = _sample_record(cell_count=5, population_size=1000)
+    with pytest.raises(GovernanceViolationError, match="k-anonymity thresholds"):
+        engine.validate_record(rec, now=_now())
+
+
+def test_non_public_scope_requires_active_matching_consent():
+    engine = EthicalGovernanceEngine()
+    rec = _sample_record(consent_scope=ConsentScope.AUTHORIZED_RESEARCH)
+
+    with pytest.raises(GovernanceViolationError, match="Active consent required"):
+        engine.validate_record(rec, consent=None, now=_now())
+
+    expired_consent = ConsentRecord(
+        consent_id="c-1",
+        scope=ConsentScope.AUTHORIZED_RESEARCH,
+        granted_by="org-alpha",
+        granted_at=_now() - timedelta(days=60),
+        expires_at=_now() - timedelta(days=1),
+    )
+    with pytest.raises(GovernanceViolationError, match="Active consent required"):
+        engine.validate_record(rec, consent=expired_consent, now=_now())
+
+    valid_consent = ConsentRecord(
+        consent_id="c-2",
+        scope=ConsentScope.AUTHORIZED_RESEARCH,
+        granted_by="org-alpha",
+        granted_at=_now() - timedelta(days=5),
+        expires_at=_now() + timedelta(days=30),
+    )
+    result = engine.validate_record(rec, consent=valid_consent, now=_now())
+    assert result.suppressed is False
+
+
+def test_access_control_rules():
+    engine = EthicalGovernanceEngine()
+    assert engine.check_access(
+        DataAccessAction.READ_AGGREGATE, ConsentScope.PUBLIC_AGGREGATE, now=_now()
+    )
+    assert engine.check_access(
+        DataAccessAction.EXPORT_MAP, ConsentScope.PUBLIC_AGGREGATE, now=_now()
     )
 
+    with pytest.raises(GovernanceViolationError, match="requires active consent"):
+        engine.check_access(
+            DataAccessAction.INGEST_SOURCE, ConsentScope.PUBLIC_AGGREGATE, now=_now()
+        )
 
-def test_allow_valid_public_aggregate_request() -> None:
-    enforcer = GovernanceEnforcer()
-    req = DataAccessRequest(
-        dataset_id="public-clinics-2026",
-        requested_fields=["county", "clinic_count"],
-        geo_resolution=GeoResolution.COUNTY_DISTRICT,
-        cell_count=25,
-        consent=_public_consent(),
-        data_age_days=30,
+    consent = ConsentRecord(
+        consent_id="c-3",
+        scope=ConsentScope.COMMUNITY_REVIEW,
+        granted_by="community-board",
+        granted_at=_now() - timedelta(days=1),
     )
-    res = enforcer.evaluate_access(req)
-    assert res.decision == AccessDecision.ALLOW
-    assert res.re_identification_risk is False
-    assert res.requires_suppression is False
-
-
-def test_deny_prohibited_sensitive_category() -> None:
-    enforcer = GovernanceEnforcer()
-    req = DataAccessRequest(
-        dataset_id="patient-intake",
-        detected_sensitive_categories={SensitiveCategory.PII, SensitiveCategory.HEALTH_RECORD},
-        geo_resolution=GeoResolution.CENSUS_TRACT,
-        cell_count=50,
-        consent=_public_consent(),
+    assert engine.check_access(
+        DataAccessAction.SUBMIT_FEEDBACK,
+        ConsentScope.COMMUNITY_REVIEW,
+        consent=consent,
+        now=_now(),
     )
-    res = enforcer.evaluate_access(req)
-    assert res.decision == AccessDecision.DENY
-    assert any("Prohibited sensitive categories" in r for r in res.reasons)
-
-
-def test_deny_disallowed_geo_resolution() -> None:
-    policy = GovernancePolicy(
-        allowed_geo_resolutions={GeoResolution.COUNTRY, GeoResolution.STATE_PROVINCE}
-    )
-    enforcer = GovernanceEnforcer(default_policy=policy)
-    req = DataAccessRequest(
-        dataset_id="tract-level",
-        geo_resolution=GeoResolution.CENSUS_TRACT,
-        cell_count=40,
-        consent=_public_consent(),
-    )
-    res = enforcer.evaluate_access(req)
-    assert res.decision == AccessDecision.DENY
-    assert any("Geographic resolution" in r for r in res.reasons)
-
-
-def test_deny_missing_or_expired_consent() -> None:
-    enforcer = GovernanceEnforcer()
-    now = datetime(2026, 12, 12, tzinfo=UTC)
-    expired = ConsentRecord(
-        subject_scope=ConsentScope.AUTHORIZED_RESEARCH,
-        granted=True,
-        purpose="study",
-        expires_at=now - timedelta(days=1),
-    )
-    req = DataAccessRequest(
-        dataset_id="research-slice",
-        geo_resolution=GeoResolution.MUNICIPALITY,
-        cell_count=20,
-        consent=expired,
-    )
-    res = enforcer.evaluate_access(req, now=now)
-    assert res.decision == AccessDecision.DENY
-    assert any("Consent" in r for r in res.reasons)
-
-
-def test_deny_retention_exceeded() -> None:
-    policy = GovernancePolicy(retention=RetentionPolicy(max_retention_days=180))
-    enforcer = GovernanceEnforcer(default_policy=policy)
-    req = DataAccessRequest(
-        dataset_id="stale-data",
-        geo_resolution=GeoResolution.COUNTY_DISTRICT,
-        cell_count=30,
-        consent=_public_consent(),
-        data_age_days=200,
-    )
-    res = enforcer.evaluate_access(req)
-    assert res.decision == AccessDecision.DENY
-    assert any("exceeds max retention" in r for r in res.reasons)
-
-
-def test_redact_small_cell_with_suppression() -> None:
-    enforcer = GovernanceEnforcer()
-    req = DataAccessRequest(
-        dataset_id="sparse-tract",
-        geo_resolution=GeoResolution.CENSUS_TRACT,
-        cell_count=3,
-        consent=_public_consent(),
-    )
-    res = enforcer.evaluate_access(req)
-    assert res.decision == AccessDecision.REDACT
-    assert res.re_identification_risk is True
-    assert res.requires_suppression is True
-
-
-def test_deny_small_cell_without_suppression() -> None:
-    policy = GovernancePolicy(
-        aggregation=AggregationRule(min_cell_size=5, suppress_small_cells=False)
-    )
-    enforcer = GovernanceEnforcer(default_policy=policy)
-    req = DataAccessRequest(
-        dataset_id="sparse-tract",
-        geo_resolution=GeoResolution.CENSUS_TRACT,
-        cell_count=2,
-        consent=_public_consent(),
-    )
-    res = enforcer.evaluate_access(req)
-    assert res.decision == AccessDecision.DENY
-    assert res.re_identification_risk is True
-    assert res.requires_suppression is False
-
-
-def test_minimize_fields() -> None:
-    record = {"county": "King", "clinic_count": 12, "contact_email": "a@b.org"}
-    minimized = GovernanceEnforcer.minimize_fields(record, {"county", "clinic_count"})
-    assert minimized == {"county": "King", "clinic_count": 12}
