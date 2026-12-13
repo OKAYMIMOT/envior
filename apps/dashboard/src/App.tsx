@@ -120,7 +120,7 @@ function MiniSparkline({ color, points }: { color: string; points: string }) {
 
 export function App() {
   const [section, setSection] = useState<Section>("overview");
-  const [theme, setTheme] = useState<"dark" | "light">("light");
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [assistantOpen, setAssistantOpen] = useState(false);
 
   const [projects, setProjects] = useState<Project[]>([]);
