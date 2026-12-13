@@ -1,5 +1,13 @@
 """GHOST: Workflow Archaeology — event model and process reconstruction."""
 
+from packages.ghost.analysis import (
+    BottleneckReworkReport,
+    HandoffBottleneck,
+    InstanceReworkSummary,
+    ReworkLoop,
+    StageBottleneck,
+    analyze_bottlenecks_and_rework,
+)
 from packages.ghost.connectors import (
     AuthorizationError,
     AuthorizedDataConnector,
@@ -28,11 +36,14 @@ from packages.ghost.reconstruction import (
 __all__ = [
     "AuthorizationError",
     "AuthorizedDataConnector",
+    "BottleneckReworkReport",
     "ConnectorAuthorization",
     "ConnectorIngestionResult",
     "ConnectorRegistry",
     "ConnectorSourceType",
     "Handoff",
+    "HandoffBottleneck",
+    "InstanceReworkSummary",
     "ProcessInstance",
     "ProcessPathEdge",
     "ProcessVariant",
@@ -40,8 +51,11 @@ __all__ = [
     "ReconstructedProcess",
     "ReconstructedStep",
     "RecordOrigin",
+    "ReworkLoop",
+    "StageBottleneck",
     "StepOrigin",
     "WorkflowEvent",
     "WorkflowEventLog",
+    "analyze_bottlenecks_and_rework",
     "reconstruct_process",
 ]
