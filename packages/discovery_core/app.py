@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 import urllib.request
 from collections.abc import Callable
@@ -272,31 +273,34 @@ def create_app(
         prs_md = str(research["draft_prs_md"])
         brainstorm_source = "discovery-core-planner"
 
-        # Try local Ollama (qwen2.5-coder:7b) for $0 autonomous brainstorming of roadmap + PRs
-        try:
-            ollama_req = urllib.request.Request(
-                "http://127.0.0.1:11434/api/generate",
-                data=json.dumps({
-                    "model": "qwen2.5-coder:7b",
-                    "prompt": (
-                        f"{research['chatgpt_prompt']}\n\n"
-                        "Return ONLY valid JSON with keys 'roadmap_md' and 'prs_md'."
-                    ),
-                    "stream": False,
-                    "format": "json",
-                }).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
-                method="POST",
-            )
-            with urllib.request.urlopen(ollama_req, timeout=45) as resp:
-                raw = json.loads(resp.read().decode("utf-8")).get("response", "")
-                parsed = json.loads(raw) if raw.strip().startswith("{") else {}
-                if parsed.get("roadmap_md") and parsed.get("prs_md") and "### PR " in str(parsed.get("prs_md")):
-                    roadmap_md = str(parsed["roadmap_md"])
-                    prs_md = str(parsed["prs_md"])
-                    brainstorm_source = "ollama:qwen2.5-coder:7b"
-        except Exception:
-            pass
+        # Use local Ollama Orchestrator (qwen2.5:14b, fallback to qwen2.5-coder:7b) for $0 autonomous brainstorming
+        orchestrator_model = os.environ.get("ENVIOR_ORCHESTRATOR_MODEL", "qwen2.5:14b")
+        for candidate_model in (orchestrator_model, "qwen2.5-coder:7b"):
+            try:
+                ollama_req = urllib.request.Request(
+                    "http://127.0.0.1:11434/api/generate",
+                    data=json.dumps({
+                        "model": candidate_model,
+                        "prompt": (
+                            f"{research['chatgpt_prompt']}\n\n"
+                            "Return ONLY valid JSON with keys 'roadmap_md' and 'prs_md'."
+                        ),
+                        "stream": False,
+                        "format": "json",
+                    }).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(ollama_req, timeout=120) as resp:
+                    raw = json.loads(resp.read().decode("utf-8")).get("response", "")
+                    parsed = json.loads(raw) if raw.strip().startswith("{") else {}
+                    if parsed.get("roadmap_md") and parsed.get("prs_md") and "### PR " in str(parsed.get("prs_md")):
+                        roadmap_md = str(parsed["roadmap_md"])
+                        prs_md = str(parsed["prs_md"])
+                        brainstorm_source = f"ollama:{candidate_model}"
+                        break
+            except Exception:
+                continue
 
         launch = factory_launch_envior(
             FactoryLaunchRequest(
