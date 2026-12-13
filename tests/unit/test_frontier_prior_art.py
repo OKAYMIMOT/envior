@@ -108,7 +108,48 @@ def test_prior_art_not_found_never_equates_to_does_not_exist() -> None:
     assert result.matches == []
     assert result.coverage_statement.matches_found == 0
     assert result.coverage_statement.total_records_inspected == 4
+    assert result.claims_novelty is False
+    assert result.unresolved_questions
     assert "not found does not mean does not exist" in result.coverage_statement.epistemic_note.lower()
+
+
+def test_prior_art_distinguishes_known_partial_gaps_and_unresolved_questions() -> None:
+    service = FrontierService()
+    catalog = [
+        PriorArtRecord(
+            solution_id="sol-known",
+            title="Municipal Food Policy Mandate",
+            category=SolutionCategory.POLICY,
+            summary="City-wide food surplus donation policy.",
+            effectiveness=EffectivenessLevel.HIGH,
+            effectiveness_evidence=["Reduced commercial food waste by 40%"],
+            tags=["food", "surplus"],
+        ),
+        PriorArtRecord(
+            solution_id="sol-partial",
+            title="Volunteer Cooling Workaround",
+            category=SolutionCategory.WORKAROUND,
+            summary="Ad-hoc insulated coolers for food surplus.",
+            effectiveness=EffectivenessLevel.UNKNOWN,
+            limitations=["Limited to small batches"],
+            tags=["food", "surplus"],
+        ),
+    ]
+    result = service.investigate_prior_art(
+        problem_id="prob-25",
+        problem_title="Food surplus spoilage",
+        problem_description="Reducing food surplus spoilage in transit.",
+        catalog=catalog,
+        sources_searched=["policy_db"],
+    )
+
+    assert len(result.known_solutions) == 1
+    assert result.known_solutions[0].record.solution_id == "sol-known"
+    assert len(result.partial_solutions) == 1
+    assert result.partial_solutions[0].record.solution_id == "sol-partial"
+    assert any("Limited to small batches" in g for g in result.key_gaps_and_barriers)
+    assert any("unverified" in q.lower() for q in result.unresolved_questions)
+    assert result.claims_novelty is False
 
 
 def test_problem_dossier_accepts_prior_art_section() -> None:

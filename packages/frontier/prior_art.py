@@ -40,7 +40,10 @@ class SolutionCategory(str, Enum):
     INTERVENTION = "intervention"
     PROGRAM = "program"
     PRODUCT = "product"
+    SERVICE = "service"
+    POLICY = "policy"
     RESEARCH = "research"
+    WORKAROUND = "workaround"
 
 
 class EffectivenessLevel(str, Enum):
@@ -106,9 +109,13 @@ class PriorArtInvestigationResult(BaseModel):
     problem_id: str = Field(min_length=1)
     problem_title: str = Field(min_length=1)
     matches: list[PriorArtMatch] = Field(default_factory=list)
+    known_solutions: list[PriorArtMatch] = Field(default_factory=list)
+    partial_solutions: list[PriorArtMatch] = Field(default_factory=list)
     coverage_statement: SearchCoverageStatement
     effectiveness_comparison: list[str] = Field(default_factory=list)
     key_gaps_and_barriers: list[str] = Field(default_factory=list)
+    unresolved_questions: list[str] = Field(default_factory=list)
+    claims_novelty: bool = False
 
 
 def _tokenize(text: str) -> list[str]:
@@ -191,11 +198,30 @@ class PriorArtInvestigator:
         ]
 
         key_gaps_and_barriers: list[str] = []
+        known_solutions: list[PriorArtMatch] = []
+        partial_solutions: list[PriorArtMatch] = []
+        unresolved_questions: list[str] = []
         for m in matches:
             for lim in m.record.limitations:
                 key_gaps_and_barriers.append(f"[{m.record.title}] Limitation: {lim}")
             for barrier in m.record.access_barriers:
                 key_gaps_and_barriers.append(f"[{m.record.title}] Access barrier: {barrier}")
+            is_known = (
+                m.record.effectiveness == EffectivenessLevel.HIGH
+                and not m.record.limitations
+                and not m.record.access_barriers
+            )
+            if is_known:
+                known_solutions.append(m)
+            else:
+                partial_solutions.append(m)
+            if (
+                m.record.effectiveness == EffectivenessLevel.UNKNOWN
+                or not m.record.effectiveness_evidence
+            ):
+                unresolved_questions.append(
+                    f"[{m.record.title}] Effectiveness and real-world impact remain unverified."
+                )
 
         searched_sources = sources_searched or []
         if not inspected or not searched_sources:
@@ -212,6 +238,14 @@ class PriorArtInvestigator:
         ]
         if not searched_sources:
             unsearched.append("no_external_sources_specified")
+        if not matches:
+            unresolved_questions.append(
+                "No prior art matched the inspected corpus; external sources may still contain existing solutions."
+            )
+        elif unsearched:
+            unresolved_questions.append(
+                f"Unsearched areas remain: {', '.join(unsearched)}."
+            )
 
         coverage_statement = SearchCoverageStatement(
             queries_executed=[" ".join(query_terms)] if query_terms else [],
@@ -228,7 +262,11 @@ class PriorArtInvestigator:
             problem_id=problem_id,
             problem_title=problem_title,
             matches=matches,
+            known_solutions=known_solutions,
+            partial_solutions=partial_solutions,
             coverage_statement=coverage_statement,
             effectiveness_comparison=effectiveness_comparison,
             key_gaps_and_barriers=key_gaps_and_barriers,
+            unresolved_questions=unresolved_questions,
+            claims_novelty=False,
         )
