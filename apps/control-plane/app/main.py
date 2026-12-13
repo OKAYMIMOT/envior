@@ -472,6 +472,33 @@ def get_project(project_id: str, db: DbSession) -> Project:
     return project
 
 
+@app.patch("/api/v1/projects/{project_id}", response_model=ProjectRead)
+def update_project(
+    project_id: str,
+    payload: dict[str, str | None],
+    db: DbSession,
+    _role: ProjectCreateRole,
+) -> Project:
+    """Update a project's name, slug, owner_team, or description."""
+    project = db.get(Project, project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+    for field in ("name", "slug", "owner_team", "description"):
+        if field in payload and payload[field] is not None:
+            setattr(project, field, payload[field])
+    db.add(
+        AuditEvent(
+            actor="system",
+            action="project.updated",
+            resource_type="project",
+            resource_id=project.id,
+        )
+    )
+    db.commit()
+    db.refresh(project)
+    return project
+
+
 @app.post(
     "/api/v1/environments",
     response_model=EnvironmentRead,

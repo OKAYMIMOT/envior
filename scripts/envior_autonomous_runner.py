@@ -64,7 +64,7 @@ def _plan_pr_reuse(pr_title: str) -> list[str]:
         )
         l3_caps = [c for c in caps if c.get("maturity") in {"L3", "L4", "L5"}]
         body = json.dumps({
-            "project_name": "discovery-core",
+            "project_name": "dscvrysrch",
             "requirements": pr_title,
             "target_stack": {"backend": "python", "frontend": "typescript"},
             "candidates": l3_caps,
@@ -92,7 +92,7 @@ def _check_envior_catalog() -> tuple[int, int]:
     return len(caps), verified
 
 
-def run_poc_lab_pipeline(project_slug: str = "discovery-core") -> dict[str, object]:
+def run_poc_lab_pipeline(project_slug: str = "dscvrysrch") -> dict[str, object]:
     """Automatically run the full ENVIOR POC Lab pipeline for a built project.
 
     Steps:
@@ -141,11 +141,11 @@ def run_poc_lab_pipeline(project_slug: str = "discovery-core") -> dict[str, obje
     ).stdout.strip() or "HEAD"
 
     test_suites = [
-        ("unit", "discovery-core-unit-suite"),
-        ("integration", "discovery-core-integration-suite"),
-        ("e2e", "discovery-core-ui-e2e-suite"),
-        ("security", "discovery-core-security-hardening"),
-        ("performance", "discovery-core-load-burst-suite"),
+        ("unit", "dscvrysrch-unit-suite"),
+        ("integration", "dscvrysrch-integration-suite"),
+        ("e2e", "dscvrysrch-ui-e2e-suite"),
+        ("security", "dscvrysrch-security-hardening"),
+        ("performance", "dscvrysrch-load-burst-suite"),
     ]
     test_runs = []
     for category, suite in test_suites:
@@ -480,7 +480,7 @@ def main() -> None:
     state["logs"].append("[POC LAB] Running automated sandbox provisioning, tests, simulations, security scan & report...")  # type: ignore[attr-defined]
     _write_status(state)
     try:
-        poc_summary = run_poc_lab_pipeline("discovery-core")
+        poc_summary = run_poc_lab_pipeline("dscvrysrch")
         state["poc_lab"] = poc_summary
         vr = poc_summary["validation_report"]
         state["logs"].append(

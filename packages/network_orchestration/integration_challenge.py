@@ -126,7 +126,7 @@ class PilotStageName(StrEnum):
     AFTERMATH = "aftermath"
     FAILURE_LAB = "failure_lab"
     ENVIOR = "envior"
-    DISCOVERY_CORE = "discovery_core"
+    DSCVRYSRCH = "dscvrysrch"
     HUMAN_REVIEW = "human_review"
 
 
@@ -365,7 +365,7 @@ class NetworkIntegrationChallenge:
             ("aftermath", "scenario_simulation", "1.0.0"),
             ("failure_lab", "adversarial_review", "1.0.0"),
             ("envior", "prototype_engineering", "1.0.0"),
-            ("discovery_core", "reproducibility_archive", "1.0.0"),
+            ("dscvrysrch", "reproducibility_archive", "1.0.0"),
         ]
         existing = {s.system_id for s in self.registry.list_systems()}
         for sys_id, cap_name, version in system_specs:
@@ -514,8 +514,8 @@ class NetworkIntegrationChallenge:
                 240.0,
             ),
             (
-                PilotStageName.DISCOVERY_CORE,
-                "discovery_core",
+                PilotStageName.DSCVRYSRCH,
+                "dscvrysrch",
                 "Recorded findings, artifacts, and limitations",
                 600,
                 75.0,
@@ -574,7 +574,7 @@ class NetworkIntegrationChallenge:
             artifact_checksum=proto_checksum,
         )
 
-        # Stage 9 finding: Discovery Core
+        # Stage 9 finding: DscvrySrch
         self.workspace.add_finding(
             inv.investigation_id,
             summary=(
@@ -646,7 +646,7 @@ class NetworkIntegrationChallenge:
             category=ActionCategory.CONSEQUENTIAL_ACTION,
             action_name="publish_pilot_reproducibility_package",
             action_payload={"pilot_id": config.pilot_id, "domain": config.domain},
-            requester_id="discovery_core",
+            requester_id="dscvrysrch",
             requester_type=ActorType.SYSTEM,
             justification="Human domain review required before publishing pilot package.",
         )

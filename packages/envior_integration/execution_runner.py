@@ -77,7 +77,7 @@ class RunProvenance:
 
 @dataclass(frozen=True)
 class RunEvidence:
-    """Verifiable run evidence and artifact references delivered to Discovery Core."""
+    """Verifiable run evidence and artifact references delivered to DscvrySrch."""
 
     job_id: str
     workspace_id: str
@@ -229,7 +229,7 @@ class ExecutionJobManager:
         return jobs
 
     def get_run_evidence(self, job_id: str) -> RunEvidence:
-        """Build verifiable run evidence for Discovery Core from a finished job."""
+        """Build verifiable run evidence for DscvrySrch from a finished job."""
         job = self.get_job(job_id)
         if job.status not in TERMINAL_STATUSES:
             raise ExecutionError(

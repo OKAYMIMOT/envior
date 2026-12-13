@@ -16,8 +16,8 @@ from enum import StrEnum
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
-from packages.discovery_core.observability import get_trace_id
-from packages.discovery_core.security_ops import TelemetryCollector
+from packages.dscvrysrch.observability import get_trace_id
+from packages.dscvrysrch.security_ops import TelemetryCollector
 
 
 class StopReason(StrEnum):
@@ -348,7 +348,7 @@ class NetworkObservabilityService:
         self._usage_events[investigation_id].append(event)
         self._statuses.setdefault(investigation_id, GovernanceStatus.ACTIVE)
 
-        # Mirror into shared Discovery Core TelemetryCollector for unified ops metrics.
+        # Mirror into shared DscvrySrch TelemetryCollector for unified ops metrics.
         self._telemetry.record_request(
             tenant_id=investigation_id,
             endpoint=f"system:{system_id}/model:{model_name}",

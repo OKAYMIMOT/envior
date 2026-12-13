@@ -44,7 +44,7 @@ def test_generate_hypotheses_has_predictions_assumptions_and_disconfirmation() -
         assert hyp.status == HypothesisStatus.DRAFT
 
 
-def test_hypotheses_register_as_discovery_core_contracts() -> None:
+def test_hypotheses_register_as_dscvrysrch_contracts() -> None:
     service = FrontierService()
     result = service.generate_hypotheses(
         HypothesisGenerationInput(

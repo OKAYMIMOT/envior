@@ -52,7 +52,7 @@ class FrontierHypothesis(BaseModel):
     status: HypothesisStatus = HypothesisStatus.DRAFT
 
     def to_discovery_hypothesis(self) -> Hypothesis:
-        """Convert to a Discovery Core Hypothesis contract for registration."""
+        """Convert to a DscvrySrch Hypothesis contract for registration."""
         return Hypothesis(
             id=self.id,
             problem_id=self.problem_id,
@@ -78,7 +78,7 @@ class HypothesisGenerationInput(BaseModel):
 
 
 class HypothesisGenerationResult(BaseModel):
-    """Generated research questions, hypotheses, and Discovery Core registrations."""
+    """Generated research questions, hypotheses, and DscvrySrch registrations."""
 
     problem_id: str
     questions: list[ResearchQuestion] = Field(default_factory=list)
@@ -90,7 +90,7 @@ class ResearchHypothesisGenerator:
     """Deterministic generator for falsifiable questions, competing explanations, and hypotheses."""
 
     def generate(self, item: HypothesisGenerationInput) -> HypothesisGenerationResult:
-        """Generate falsifiable questions, competing explanations, and Discovery Core hypotheses."""
+        """Generate falsifiable questions, competing explanations, and DscvrySrch hypotheses."""
         mechanisms = item.candidate_mechanisms or [
             f"primary {item.domain} bottleneck",
             f"confounding {item.domain} environmental factor",

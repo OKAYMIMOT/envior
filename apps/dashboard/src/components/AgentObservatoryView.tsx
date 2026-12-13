@@ -140,7 +140,7 @@ export function AgentObservatoryView() {
             Agent Observatory — Live Engineering Operation
           </div>
           <h2 style={{ margin: "4px 0 4px 0", fontSize: 20 }}>
-            Mission: {totalCount > 0 ? `Discovery Network (${doneCount}/${totalCount} PRs)` : "No Active Mission"}
+            Mission: {totalCount > 0 ? `DscvrySrch (${doneCount}/${totalCount} PRs)` : "No Active Mission"}
           </h2>
           <div style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
             Status:{" "}

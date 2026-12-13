@@ -21,7 +21,7 @@ def _make_valid_request(**overrides) -> EngineeringRequest:
         "allowed_tools": ["pytest", "ruff"],
         "budget": BudgetLimit(max_cost_usd=5.0, max_duration_seconds=300, max_tokens=50000),
         "approval": ApprovalRequirement(required=False),
-        "requester_id": "discovery-core",
+        "requester_id": "dscvrysrch",
     }
     defaults.update(overrides)
     return EngineeringRequest(**defaults)

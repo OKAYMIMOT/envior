@@ -75,7 +75,7 @@ class SystemBenchmarkSpec(BaseModel):
 
 
 class EndToEndPilotBenchmark(BaseModel):
-    """End-to-end pilot benchmark spanning Discovery Core, specialized systems, and ENVIOR."""
+    """End-to-end pilot benchmark spanning DscvrySrch, specialized systems, and ENVIOR."""
 
     schema_version: str = BENCHMARK_SCHEMA_VERSION
     pilot_id: str = Field(min_length=3)

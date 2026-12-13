@@ -156,7 +156,7 @@ export function BentoOverview({ projects, environments, onNavigate }: BentoOverv
             <ArrowUpRight size={16} color="#d97706" />
           </div>
           <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 4 }}>
-            <b style={{ color: "var(--text-primary)" }}>{pct}%</b> of Discovery Network completed ({donePrs}/{totalPrs} PRs)
+            <b style={{ color: "var(--text-primary)" }}>{pct}%</b> of DscvrySrch completed ({donePrs}/{totalPrs} PRs)
           </div>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "12px 0" }}>
             <div style={{ fontSize: 12, display: "flex", flexDirection: "column", gap: 6, color: "var(--text-secondary)", fontFamily: "Consolas, monospace" }}>
@@ -221,7 +221,7 @@ export function BentoOverview({ projects, environments, onNavigate }: BentoOverv
             { label: "IP Lockdown & Token Auth", done: true },
             { label: "46-Repo Software DNA Catalog", done: true },
             { label: "20-Archetype UI/UX Catalog", done: true },
-            { label: "Autonomous Discovery Network", done: pct === 100 },
+            { label: "Autonomous DscvrySrch", done: pct === 100 },
           ].map((m) => (
             <div key={m.label} style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 13, marginBottom: 9, color: m.done ? "var(--text-primary)" : "var(--text-secondary)" }}>
               <span
@@ -282,7 +282,7 @@ export function BentoOverview({ projects, environments, onNavigate }: BentoOverv
           Active Foundry Projects
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14 }}>
-          {(projects.length ? projects.slice(0, 4) : [{ id: "1", slug: "discovery-core", name: "Discovery Core", owner_team: "platform", description: "Autonomous Build", created_at: "" }]).map((p, idx) => (
+          {(projects.length ? projects.slice(0, 4) : [{ id: "1", slug: "dscvrysrch", name: "DscvrySrch", owner_team: "platform", description: "Autonomous Build", created_at: "" }]).map((p, idx) => (
             <div
               key={p.id}
               onClick={() => onNavigate("product-viewer")}
@@ -309,7 +309,7 @@ export function BentoOverview({ projects, environments, onNavigate }: BentoOverv
                   width: 44,
                   height: 44,
                   borderRadius: "50%",
-                  border: `2px solid ${p.slug === "discovery-core" ? "#06b6d4" : "#10b981"}`,
+                  border: `2px solid ${p.slug === "dscvrysrch" ? "#06b6d4" : "#10b981"}`,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -318,7 +318,7 @@ export function BentoOverview({ projects, environments, onNavigate }: BentoOverv
                   fontFamily: "Consolas, monospace",
                 }}
               >
-                {p.slug === "discovery-core" ? `${pct}%` : "100%"}
+                {p.slug === "dscvrysrch" ? `${pct}%` : "100%"}
               </div>
             </div>
           ))}

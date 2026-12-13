@@ -36,9 +36,9 @@
 | Discovery Network Layer / Component | Status in ENVIOR | Evidence Path | Action for Discovery Network |
 |---|---|---|---|
 | **ENVIOR Software Foundry & POC Lab** | **Proven (Live)** | `apps/control-plane`, `workers/foundry`, `docs/benchmarks/vaultflow-run-02.md` | **Reuse as-is** via narrow versioned adapter (do NOT rebuild) |
-| **RBAC & Token/JWT Auth** | **Proven (Live)** | `apps/control-plane/app/auth.py`, `packages/common_models/rbac.py` | Reuse pattern; extend for Discovery Core project tenancy & approval gates |
+| **RBAC & Token/JWT Auth** | **Proven (Live)** | `apps/control-plane/app/auth.py`, `packages/common_models/rbac.py` | Reuse pattern; extend for DscvrySrch project tenancy & approval gates |
 | **Software DNA & Capability Catalog** | **Proven (Live)** | `workers/intelligence/*` (46 repos, 48 capabilities live) | Keep owned by ENVIOR; expose via adapter |
-| **Discovery Core (Schemas, Evidence Ledger, Knowledge Graph, Registries, Event Bus)** | **Must Be Built** | — | Build in **Project 1 (PR 1.1–PR 1.16)** as independent `services/discovery-core` |
+| **DscvrySrch (Schemas, Evidence Ledger, Knowledge Graph, Registries, Event Bus)** | **Must Be Built** | — | Build in **Project 1 (PR 1.1–PR 1.16)** as independent `services/dscvrysrch` |
 | **Specialized Systems (FRONTIER, EVIDENCE, FAILURE LAB, PATTERN, AFTERMATH, HUMANITY ATLAS, GHOST)** | **Must Be Built** | — | Build sequentially after Project 0 & Project 1 exit gates |
 
 ---

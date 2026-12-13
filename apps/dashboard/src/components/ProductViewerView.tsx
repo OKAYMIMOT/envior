@@ -3,7 +3,7 @@ import { ExternalLink, Play, RefreshCw } from "lucide-react";
 import type { Project } from "../api/client";
 
 const DEFAULT_PROJECT_URLS: Record<string, string> = {
-  "discovery-core": "http://localhost:8088",
+  "dscvrysrch": "http://localhost:8088",
   vaultflow: "http://localhost:8089",
   pulsedesk: "http://localhost:8090",
   envior: "https://enviorlab.app",
@@ -42,7 +42,7 @@ export function ProductViewerView({ activeProject, projects = [], autoReloadKey 
     return savedUrls[key] || DEFAULT_PROJECT_URLS[key] || "http://localhost:8088";
   };
 
-  const initialSlug = activeProject?.slug || sortedProjects[0]?.slug || "discovery-core";
+  const initialSlug = activeProject?.slug || sortedProjects[0]?.slug || "dscvrysrch";
   const [selectedSlug, setSelectedSlug] = useState<string>(initialSlug);
   const [baseUrl, setBaseUrl] = useState<string>(() => getUrlForSlug(initialSlug));
   const [iframeSrc, setIframeSrc] = useState<string>("");

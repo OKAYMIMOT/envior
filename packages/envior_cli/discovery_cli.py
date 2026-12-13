@@ -1,4 +1,4 @@
-"""Thin CLI subcommands for Discovery Core operations (PR 1.15)."""
+"""Thin CLI subcommands for DscvrySrch operations (PR 1.15)."""
 
 from __future__ import annotations
 
@@ -6,13 +6,13 @@ import argparse
 import json
 from typing import Any, Callable
 
-from packages.discovery_core.workspace import WorkspaceService
+from packages.dscvrysrch.workspace import WorkspaceService
 
 
 def add_discovery_subparser(subparsers: Any) -> None:
     """Register `envior discovery ...` subcommands on the root CLI parser."""
-    disc_p = subparsers.add_parser("discovery", help="Discovery Core operations")
-    disc_p.add_argument("--local", action="store_true", help="Use in-process Discovery Core services")
+    disc_p = subparsers.add_parser("discovery", help="DscvrySrch operations")
+    disc_p.add_argument("--local", action="store_true", help="Use in-process DscvrySrch services")
     disc_sub = disc_p.add_subparsers(dest="discovery_resource", required=True)
 
     for resource in ("source", "evidence", "problem", "hypothesis", "experiment"):
@@ -40,7 +40,7 @@ def execute_discovery_command(
 
     if workspace_service is not None or getattr(args, "local", False):
         if workspace_service is None:
-            from packages.discovery_core.app import app
+            from packages.dscvrysrch.app import app
 
             workspace_service = app.state.workspace_service
 

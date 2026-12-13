@@ -7,11 +7,11 @@
 ---
 
 ## 1. Ecosystem Identity & Independent Deployability
-Discovery Network is an ecosystem of **distinct, independently testable and deployable intelligence systems** sharing a common infrastructure core (`Discovery Core`), rather than one monolithic prompt-switched agent:
+Discovery Network is an ecosystem of **distinct, independently testable and deployable intelligence systems** sharing a common infrastructure core (`DscvrySrch`), rather than one monolithic prompt-switched agent:
 
 | Component | Role / Domain Ownership | Deployability |
 |---|---|---|
-| **Discovery Core** | Identity/RBAC, Source Registry, Immutable Evidence Ledger, Knowledge Graph, Problem/Hypothesis/Experiment Registries, Event Bus, Audit & Cost Controls | Independent service (`services/discovery-core`) |
+| **DscvrySrch** | Identity/RBAC, Source Registry, Immutable Evidence Ledger, Knowledge Graph, Problem/Hypothesis/Experiment Registries, Event Bus, Audit & Cost Controls | Independent service (`services/dscvrysrch`) |
 | **FRONTIER** | Problem & opportunity discovery (`ProblemCandidate`, `ProblemDossier`) | Independent service/module |
 | **EVIDENCE** | Scientific, documentary & empirical research (`ResearchQuestion`, reviews) | Independent service/module |
 | **FAILURE LAB** | Independent adversarial verification & falsification (never shares prompt/memory bias with generator) | Independent service/module |

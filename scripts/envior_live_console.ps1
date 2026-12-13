@@ -19,11 +19,19 @@ while ($true) {
             $doneCount = if ($s.completed_prs) { $s.completed_prs.Count } else { 0 }
             $total = if ($s.total_prs) { $s.total_prs } else { 0 }
 
+            $curPr = if ($s.current_pr) { $s.current_pr } else { "None" }
+            $modelName = if ($s.local_ollama_model) { $s.local_ollama_model } else { "agy" }
+            $l3Count = if ($s.catalog_verified_l3) { $s.catalog_verified_l3 } else { 0 }
+            $durSec = if ($s.total_duration_seconds) { $s.total_duration_seconds } else { 0 }
+            $inTok = if ($s.total_input_tokens) { $s.total_input_tokens } else { 0 }
+            $outTok = if ($s.total_output_tokens) { $s.total_output_tokens } else { 0 }
+            $costUsd = if ($s.total_cost_usd) { $s.total_cost_usd } else { 0 }
+
             Write-Host ("  Status   : " + $stateText) -ForegroundColor $stateColor
             Write-Host ("  Progress : $doneCount / $total PRs") -ForegroundColor Cyan
-            Write-Host ("  Current  : " + ($s.current_pr ?? "None")) -ForegroundColor White
-            Write-Host ("  Model    : " + ($s.local_ollama_model ?? "agy") + " | L3 Reuse Caps: " + ($s.catalog_verified_l3 ?? 0)) -ForegroundColor Magenta
-            Write-Host ("  Time     : " + ($s.total_duration_seconds ?? 0) + "s | Tokens: " + ($s.total_input_tokens ?? 0) + "+" + ($s.total_output_tokens ?? 0) + " | Cost: $" + ($s.total_cost_usd ?? 0)) -ForegroundColor Gray
+            Write-Host ("  Current  : " + $curPr) -ForegroundColor White
+            Write-Host ("  Model    : " + $modelName + " | L3 Reuse Caps: " + $l3Count) -ForegroundColor Magenta
+            Write-Host ("  Time     : " + $durSec + "s | Tokens: " + $inTok + "+" + $outTok + " | Cost: $" + $costUsd) -ForegroundColor Gray
             Write-Host "------------------------------------------------------------------" -ForegroundColor DarkGray
             Write-Host "  LIVE FEED:" -ForegroundColor Yellow
             if ($s.logs) {

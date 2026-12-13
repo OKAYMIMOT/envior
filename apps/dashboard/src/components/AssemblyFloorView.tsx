@@ -30,7 +30,7 @@ const PALETTE: { group: string; items: { title: string; category: ArchNode["cate
   {
     group: "SERVICES & AI",
     items: [
-      { title: "Discovery Core", category: "service", subtitle: "FASTAPI · 18 CAPS", accent: "#38bdf8" },
+      { title: "DscvrySrch", category: "service", subtitle: "FASTAPI · 18 CAPS", accent: "#38bdf8" },
       { title: "AI Agent Swarm", category: "ai", subtitle: "OLLAMA · INSTRUCTOR", accent: "#22c55e" },
       { title: "ENVIOR Foundry", category: "service", subtitle: "REUSE-FIRST PLANNER", accent: "#06b6d4" },
     ],
@@ -47,7 +47,7 @@ const PALETTE: { group: string; items: { title: string; category: ArchNode["cate
 
 const INITIAL_NODES: ArchNode[] = [
   { id: "n-alb", title: "AWS ALB / WAF", category: "edge", subtitle: "HTTPS · 47.149.177.84/32", x: 40, y: 60, accent: "#a855f7" },
-  { id: "n-core", title: "Discovery Core", category: "service", subtitle: "FASTAPI · 91 PRS MERGED", x: 320, y: 50, accent: "#38bdf8" },
+  { id: "n-core", title: "DscvrySrch", category: "service", subtitle: "FASTAPI · 91 PRS MERGED", x: 320, y: 50, accent: "#38bdf8" },
   { id: "n-ai", title: "AI Agent Swarm", category: "ai", subtitle: "QWEN2.5-CODER · $0.00", x: 610, y: 40, accent: "#22c55e" },
   { id: "n-db", title: "Evidence Ledger DB", category: "data", subtitle: "POSTGRES · IMMUTABLE", x: 320, y: 245, accent: "#f59e0b" },
   { id: "n-cache", title: "Redis / Arq Queue", category: "data", subtitle: "ASYNC JOBS · PUBSUB", x: 610, y: 235, accent: "#ec4899" },
