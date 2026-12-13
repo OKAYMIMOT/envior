@@ -19,7 +19,7 @@ def _make_run(run_id: str, scores: list[tuple[str, float, bool]]) -> BenchmarkRu
         run_id=run_id,
         suite_id="pilot-suite",
         suite_name="pilot-suite",
-        case_results=[
+        results=[
             BenchmarkCaseResult(fixture_id=fid, passed=passed, score=score)
             for fid, score, passed in scores
         ],

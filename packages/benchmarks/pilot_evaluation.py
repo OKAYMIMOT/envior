@@ -58,9 +58,9 @@ class PilotEvaluationResult(BaseModel):
 
 
 def _mean_score(run: BenchmarkRun) -> float:
-    if not run.case_results:
+    if not run.results:
         return 0.0
-    return sum(c.score for c in run.case_results) / len(run.case_results)
+    return sum(c.score for c in run.results) / len(run.results)
 
 
 class ControlledPilotEvaluator:
@@ -97,7 +97,7 @@ class ControlledPilotEvaluator:
 
         failed_cases = [
             c.fixture_id
-            for c in pilot_run.case_results
+            for c in pilot_run.results
             if not c.passed or c.error is not None
         ]
 
@@ -118,8 +118,8 @@ class ControlledPilotEvaluator:
             )
 
         if (
-            len(pilot_run.case_results) < min_sample_size
-            or len(baseline_run.case_results) < min_sample_size
+            len(pilot_run.results) < min_sample_size
+            or len(baseline_run.results) < min_sample_size
         ):
             return PilotEvaluationResult(
                 pilot_id=pilot_id,
