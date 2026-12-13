@@ -12,6 +12,13 @@ from packages.discovery_memory.engineering_learning import (
     EngineeringLessonRecord,
     TestEvidenceLink,
 )
+from packages.discovery_memory.improvement_evaluation import (
+    BenchmarkEvidence,
+    BenchmarkMetric,
+    ContinuousImprovementEvaluator,
+    EvaluationVerdict,
+    ImprovementClaim,
+)
 from packages.discovery_memory.learning_verification import (
     EvidenceCheck,
     LearningVerifier,
@@ -41,9 +48,14 @@ from packages.discovery_memory.retrieval import (
 from packages.discovery_memory.store import ResearchMemoryStore
 
 __all__ = [
+    "BenchmarkEvidence",
+    "BenchmarkMetric",
     "CodeRevisionLink",
+    "ContinuousImprovementEvaluator",
     "EvidenceCheck",
+    "EvaluationVerdict",
     "EngineeringLearningExtractor",
+    "ImprovementClaim",
     "LearningVerifier",
     "LessonVerificationStatus",
     "EngineeringLessonKind",
