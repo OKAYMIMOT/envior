@@ -7,6 +7,18 @@ from packages.network_orchestration.capability_registry import (
     SystemNotRegisteredError,
     SystemRegistration,
 )
+from packages.network_orchestration.conflict_resolution import (
+    CompetingFinding,
+    ConflictNotFoundError,
+    ConflictRecord,
+    ConflictResolver,
+    EvidenceItem,
+    FollowUpRequest,
+    MajorityVoteForbiddenError,
+    ResolutionMethod,
+    ResolutionStatus,
+    ReviewRequestType,
+)
 from packages.network_orchestration.task_router import (
     CrossSystemTask,
     TaskNotFoundError,
@@ -32,8 +44,18 @@ from packages.network_orchestration.workflow_engine import (
 __all__ = [
     "CapabilityContract",
     "CapabilityRegistry",
+    "CompetingFinding",
+    "ConflictNotFoundError",
+    "ConflictRecord",
+    "ConflictResolver",
     "ContractMismatchError",
     "CrossSystemTask",
+    "EvidenceItem",
+    "FollowUpRequest",
+    "MajorityVoteForbiddenError",
+    "ResolutionMethod",
+    "ResolutionStatus",
+    "ReviewRequestType",
     "StepStatus",
     "SystemDescriptor",
     "SystemNotRegisteredError",
