@@ -1,5 +1,22 @@
 """Aftermath package for intervention modeling, causal registries, and scenario analysis."""
 
+from packages.aftermath.baseline import (
+    BaselineSystemModel,
+    BoundaryCondition,
+    FeedbackLoop,
+    HistoricalSummary,
+    SystemConstraint,
+    SystemEntity,
+    SystemFlow,
+    SystemVariable,
+    VariableProvenance,
+)
+from packages.aftermath.benchmark import (
+    AftermathBenchmarkRunner,
+    BenchmarkPublication,
+    FailureDomain,
+    SimpleBaselineType,
+)
 from packages.aftermath.calibration import (
     CalibrationBlockedError,
     CalibrationValidationReport,
@@ -20,6 +37,12 @@ from packages.aftermath.intervention import (
     InterventionModel,
     RiskItem,
 )
+from packages.aftermath.registry import (
+    ProblemStructure,
+    SimulationModelEntry,
+    SimulationModelRegistry,
+    SimulationModelType,
+)
 from packages.aftermath.sensitivity import (
     AlternativeModelComparison,
     AlternativeModelSpec,
@@ -33,9 +56,13 @@ from packages.aftermath.sensitivity import (
 )
 
 __all__ = [
+    "AftermathBenchmarkRunner",
     "AlternativeModelComparison",
     "AlternativeModelSpec",
     "Assumption",
+    "BaselineSystemModel",
+    "BenchmarkPublication",
+    "BoundaryCondition",
     "CalibrationBlockedError",
     "CalibrationValidationReport",
     "CalibrationValidator",
@@ -45,17 +72,30 @@ __all__ = [
     "EpistemicStatus",
     "EvidenceRef",
     "ExpectedOutcome",
+    "FailureDomain",
+    "FeedbackLoop",
     "FitMetrics",
+    "HistoricalSummary",
     "InterventionModel",
     "ObservationRecord",
     "ParameterEstimate",
     "ParameterSensitivity",
     "ParameterUncertaintySpec",
+    "ProblemStructure",
     "RiskItem",
     "SensitivityAnalysisReport",
     "SensitivityAnalyzer",
+    "SimpleBaselineType",
+    "SimulationModelEntry",
+    "SimulationModelRegistry",
+    "SimulationModelType",
     "StructuralAssumptionSpec",
     "StructuralSensitivity",
+    "SystemConstraint",
+    "SystemEntity",
+    "SystemFlow",
+    "SystemVariable",
     "UncertaintyRange",
     "ValidationStatus",
+    "VariableProvenance",
 ]
