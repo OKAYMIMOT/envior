@@ -283,10 +283,12 @@ def create_app(
                         "model": candidate_model,
                         "prompt": (
                             f"{research['chatgpt_prompt']}\n\n"
-                            "Return ONLY valid JSON with keys 'roadmap_md' and 'prs_md'."
+                            "Return ONLY valid JSON with keys 'roadmap_md' and 'prs_md'. "
+                            "Make both documents maximally detailed, exhaustive, and implementation-ready with zero placeholders."
                         ),
                         "stream": False,
                         "format": "json",
+                        "options": {"num_predict": 8192, "temperature": 0.25},
                     }).encode("utf-8"),
                     headers={"Content-Type": "application/json"},
                     method="POST",
