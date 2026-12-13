@@ -13,6 +13,15 @@ from packages.envior_integration.adapter import (
     RetryPolicy,
     ServiceIdentity,
 )
+from packages.envior_integration.request_contract import (
+    ApprovalRequirement,
+    BudgetLimit,
+    DataClassification,
+    EngineeringRequest,
+    EngineeringRequestValidator,
+    RequestStatus,
+    RequestValidationResult,
+)
 
 __all__ = [
     "AuditEvent",
@@ -26,4 +35,11 @@ __all__ = [
     "PermissionScope",
     "RetryPolicy",
     "ServiceIdentity",
+    "ApprovalRequirement",
+    "BudgetLimit",
+    "DataClassification",
+    "EngineeringRequest",
+    "EngineeringRequestValidator",
+    "RequestStatus",
+    "RequestValidationResult",
 ]
