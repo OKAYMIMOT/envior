@@ -1,5 +1,14 @@
 """FAILURE LAB: Independent review & adversarial verification package."""
 
+from packages.failure_lab.adversarial_benchmark import (
+    DEFAULT_KNOWN_LIMITATIONS,
+    AdversarialBenchmarkRunner,
+    BenchmarkCase,
+    BenchmarkCaseResult,
+    BenchmarkReport,
+    ErrorCategory,
+    default_adversarial_dataset,
+)
 from packages.failure_lab.citation_audit import (
     Citation,
     CitationAuditResult,
@@ -51,7 +60,11 @@ from packages.failure_lab.sensitivity_analysis import (
 )
 
 __all__ = [
+    "AdversarialBenchmarkRunner",
     "AlternativeExplanation",
+    "BenchmarkCase",
+    "BenchmarkCaseResult",
+    "BenchmarkReport",
     "CalculationSpec",
     "Citation",
     "CitationAuditResult",
@@ -60,7 +73,9 @@ __all__ = [
     "Claim",
     "CounterexampleSearchReport",
     "CounterexampleSearcher",
+    "DEFAULT_KNOWN_LIMITATIONS",
     "EnvironmentSpec",
+    "ErrorCategory",
     "EscalationReason",
     "EvaluationInstructions",
     "EvidenceDirection",
@@ -88,4 +103,5 @@ __all__ = [
     "SourceDocument",
     "VerdictDecision",
     "VerdictEvidence",
+    "default_adversarial_dataset",
 ]
