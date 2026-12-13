@@ -252,11 +252,12 @@ def overview_dashboard_ui() -> HTMLResponse:
           ["Active Runs", ov.active_agent_runs, "Agent / Foundry jobs"],
           ["Auth Mode", t.sections.settings.auth_mode || "dev", "Sandbox container=" + t.sections.settings.sandbox_require_container],
         ];
+        const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
         document.getElementById("kpi-grid").innerHTML = kpis.map(([k,v,m]) =>
-          `<div class="card"><h3>${k}</h3><div class="metric">${v}</div><div class="meta">${m}</div></div>`
+          `<div class="card"><h3>${esc(k)}</h3><div class="metric">${esc(v)}</div><div class="meta">${esc(m)}</div></div>`
         ).join("");
         document.getElementById("section-grid").innerHTML = Object.entries(t.sections).map(([name, val]) =>
-          `<div class="card"><h3>${name.replace("_"," ")}</h3><pre>${JSON.stringify(val, null, 2)}</pre></div>`
+          `<div class="card"><h3>${esc(name.replace("_"," "))}</h3><pre>${esc(JSON.stringify(val, null, 2))}</pre></div>`
         ).join("");
       } catch (e) {
         pill.textContent = "Offline";

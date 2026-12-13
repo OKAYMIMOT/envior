@@ -37,8 +37,8 @@ variable "acm_certificate_arn" {
 
 variable "allowed_ingress_cidrs" {
   type        = list(string)
-  default     = ["47.149.177.84/32"]
-  description = "CIDR blocks allowed to reach the ENVIOR ALB (ports 80/443). Restrict to your IP(s) to block public access while keeping ECS outbound access open."
+  default     = []
+  description = "CIDR blocks allowed to reach the ENVIOR ALB (ports 80/443). Pass your IP(s) via a gitignored terraform.tfvars file."
 }
 
 locals {

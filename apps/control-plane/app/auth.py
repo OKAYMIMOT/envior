@@ -54,6 +54,12 @@ def require_permission(
         authorization: str | None = Header(default=None),
     ) -> Role:
         auth_mode = os.getenv("ENVIOR_AUTH_MODE", "dev")
+        env_name = os.getenv("ENVIOR_ENV", os.getenv("APP_ENV", "development")).lower()
+        if auth_mode == "dev" and env_name in {"production", "prod", "staging"}:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="ENVIOR_AUTH_MODE='dev' is not permitted outside local development.",
+            )
         if require_auth and auth_mode == "dev" and not authorization and not x_user_role:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
