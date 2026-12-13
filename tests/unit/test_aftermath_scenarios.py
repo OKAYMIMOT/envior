@@ -1,8 +1,9 @@
 """Unit tests for AFTERMATH intervention and scenario engine (PR 6.4)."""
 
-from packages.aftermath import (
+from packages.aftermath.scenarios import (
     CounterfactualAssumption,
     Intervention,
+    ParameterBound,
     ScenarioEngine,
     ScenarioSpec,
 )
@@ -125,3 +126,43 @@ def test_compare_scenarios_returns_deltas_and_assumptions() -> None:
     assert deltas_by_metric["recovered_units"].absolute_delta == 100.0
     assert deltas_by_metric["recovered_units"].relative_delta == 0.5
     assert deltas_by_metric["landfill_units"].absolute_delta == -100.0
+
+
+def test_outputs_are_labelled_scenarios_unless_forecast_validated() -> None:
+    import pytest
+
+    engine = ScenarioEngine()
+    unvalidated_spec = ScenarioSpec(
+        scenario_id="scn-unvalidated",
+        name="Unvalidated What-If",
+        model_id="goods-recovery-v1",
+        model_version="1.0.0",
+        model_type="system_dynamics",
+        baseline_inputs={"supply_rate": 100.0, "recovery_rate": 0.3},
+        parameter_bounds={"recovery_rate": ParameterBound(min_value=0.0, max_value=1.0)},
+        horizon_steps=5,
+        validated_forecasting_criteria_met=False,
+    )
+    res_unvalidated = engine.run_scenario(unvalidated_spec, _linear_flow_simulator)
+    assert res_unvalidated.output_label == "scenario"
+    assert res_unvalidated.is_forecast is False
+    assert res_unvalidated.model_type == "system_dynamics"
+
+    validated_spec = unvalidated_spec.model_copy(
+        update={"scenario_id": "scn-validated", "validated_forecasting_criteria_met": True}
+    )
+    res_validated = engine.run_scenario(validated_spec, _linear_flow_simulator)
+    assert res_validated.output_label == "forecast"
+    assert res_validated.is_forecast is True
+
+    out_of_bounds_spec = unvalidated_spec.model_copy(
+        update={"baseline_inputs": {"supply_rate": 100.0, "recovery_rate": 1.5}}
+    )
+    with pytest.raises(ValueError, match="exceeds max_value"):
+        engine.run_scenario(out_of_bounds_spec, _linear_flow_simulator)
+
+    over_horizon_spec = unvalidated_spec.model_copy(
+        update={"horizon_steps": 400, "max_horizon_steps": 365}
+    )
+    with pytest.raises(ValueError, match="exceeds max_horizon_steps"):
+        engine.run_scenario(over_horizon_spec, _linear_flow_simulator)

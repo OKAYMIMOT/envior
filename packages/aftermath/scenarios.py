@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
@@ -30,6 +31,13 @@ class Intervention(BaseModel):
     counterfactual_assumptions: list[CounterfactualAssumption] = Field(default_factory=list)
 
 
+class ParameterBound(BaseModel):
+    """Inclusive numeric bounds for a scenario parameter."""
+
+    min_value: float | None = None
+    max_value: float | None = None
+
+
 class ScenarioSpec(BaseModel):
     """Pinned scenario specification for reproducible execution."""
 
@@ -37,10 +45,14 @@ class ScenarioSpec(BaseModel):
     name: str
     model_id: str
     model_version: str
+    model_type: str = "what_if"
     baseline_inputs: dict[str, float] = Field(default_factory=dict)
     interventions: list[Intervention] = Field(default_factory=list)
+    parameter_bounds: dict[str, ParameterBound] = Field(default_factory=dict)
     seed: int = 0
     horizon_steps: int = Field(default=1, ge=1)
+    max_horizon_steps: int = Field(default=365, ge=1)
+    validated_forecasting_criteria_met: bool = False
 
 
 class ScenarioResult(BaseModel):
@@ -49,6 +61,9 @@ class ScenarioResult(BaseModel):
     scenario_id: str
     model_id: str
     model_version: str
+    model_type: str = "what_if"
+    output_label: Literal["scenario", "forecast"] = "scenario"
+    is_forecast: bool = False
     input_digest: str
     effective_parameters: dict[str, float]
     outputs: dict[str, float]
@@ -88,6 +103,12 @@ class ScenarioEngine:
 
     def run_scenario(self, spec: ScenarioSpec, simulator: SimulatorFn) -> ScenarioResult:
         """Run a scenario from pinned inputs, interventions, and model version."""
+        if spec.horizon_steps > spec.max_horizon_steps:
+            raise ValueError(
+                f"horizon_steps ({spec.horizon_steps}) exceeds "
+                f"max_horizon_steps ({spec.max_horizon_steps})"
+            )
+
         effective_parameters = dict(spec.baseline_inputs)
         assumptions_applied: list[CounterfactualAssumption] = []
 
@@ -98,11 +119,30 @@ class ScenarioEngine:
             for param, value in intervention.parameter_overrides.items():
                 effective_parameters[param] = value
 
+        for param, bound in spec.parameter_bounds.items():
+            if param not in effective_parameters:
+                continue
+            val = effective_parameters[param]
+            if bound.min_value is not None and val < bound.min_value:
+                raise ValueError(
+                    f"Parameter '{param}' ({val}) is below min_value ({bound.min_value})"
+                )
+            if bound.max_value is not None and val > bound.max_value:
+                raise ValueError(
+                    f"Parameter '{param}' ({val}) exceeds max_value ({bound.max_value})"
+                )
+
         outputs = simulator(dict(effective_parameters), spec.horizon_steps, spec.seed)
+        output_label: Literal["scenario", "forecast"] = (
+            "forecast" if spec.validated_forecasting_criteria_met else "scenario"
+        )
         return ScenarioResult(
             scenario_id=spec.scenario_id,
             model_id=spec.model_id,
             model_version=spec.model_version,
+            model_type=spec.model_type,
+            output_label=output_label,
+            is_forecast=spec.validated_forecasting_criteria_met,
             input_digest=_compute_input_digest(spec),
             effective_parameters=effective_parameters,
             outputs=outputs,
