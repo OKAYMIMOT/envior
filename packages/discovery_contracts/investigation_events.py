@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
@@ -16,7 +16,7 @@ from .api_contracts import EventEnvelope
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _new_idempotency_key() -> str:
@@ -98,7 +98,9 @@ class InvestigationEventStore:
                     continue
                 event = InvestigationEvent.model_validate_json(raw)
                 self._events_by_investigation.setdefault(event.investigation_id, []).append(event)
-                self._idempotency_index[(event.investigation_id, event.envelope.idempotency_key)] = event
+                self._idempotency_index[
+                    (event.investigation_id, event.envelope.idempotency_key)
+                ] = event
 
     def _append_to_disk(self, event: InvestigationEvent) -> None:
         if self._storage_path is None:
