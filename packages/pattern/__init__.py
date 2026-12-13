@@ -24,6 +24,14 @@ from packages.pattern.retriever import (
     MatchingReason,
     RetrievalMatch,
 )
+from packages.pattern.simulation import (
+    BoundaryCheckResult,
+    ConditionCheckResult,
+    DeterministicTransferSimulator,
+    PrototypeTestOutcome,
+    TransferClassification,
+    TransferSimulationResult,
+)
 from packages.pattern.transfer import (
     BoundaryCondition,
     DisconfirmingTest,
@@ -35,10 +43,13 @@ from packages.pattern.transfer import (
 )
 
 __all__ = [
+    "BoundaryCheckResult",
     "BoundaryCondition",
+    "ConditionCheckResult",
     "Constraint",
     "ConstraintType",
     "CrossDomainRetriever",
+    "DeterministicTransferSimulator",
     "DisconfirmingTest",
     "EvidenceRecord",
     "ExtractedMechanism",
@@ -53,11 +64,14 @@ __all__ = [
     "MechanismRepresentation",
     "ObservedMechanism",
     "ProcessStep",
+    "PrototypeTestOutcome",
     "RequiredAdaptation",
     "ResourceFlow",
     "RetrievalMatch",
     "SystemDynamic",
+    "TransferClassification",
     "TransferCondition",
     "TransferHypothesis",
     "TransferHypothesisGenerator",
+    "TransferSimulationResult",
 ]
