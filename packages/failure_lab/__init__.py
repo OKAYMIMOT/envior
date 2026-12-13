@@ -43,6 +43,13 @@ from packages.failure_lab.reproduction_check import (
     ReproductionRecord,
     ReproductionStatus,
 )
+from packages.failure_lab.research_review import (
+    ClaimReevaluation,
+    IndependenceLimitation,
+    IndependentResearchReviewer,
+    ResearchReviewReport,
+    ReviewPathStep,
+)
 from packages.failure_lab.review_service import (
     EvaluationInstructions,
     EvidenceStore,
@@ -82,6 +89,7 @@ __all__ = [
     "CitationAuditStatus",
     "CitationAuditor",
     "Claim",
+    "ClaimReevaluation",
     "CounterexampleCase",
     "CounterexampleCaseReport",
     "CounterexampleSearchReport",
@@ -100,6 +108,8 @@ __all__ = [
     "HypothesisChallenger",
     "HypothesisInput",
     "IdentifiedAssumption",
+    "IndependenceLimitation",
+    "IndependentResearchReviewer",
     "IndependentReviewError",
     "IndependentReviewService",
     "OriginalEvidence",
@@ -108,7 +118,9 @@ __all__ = [
     "ReproductionChecker",
     "ReproductionRecord",
     "ReproductionStatus",
+    "ResearchReviewReport",
     "ReviewLifecycleState",
+    "ReviewPathStep",
     "ReviewRecord",
     "ReviewVerdict",
     "ReviewVerdictEngine",
