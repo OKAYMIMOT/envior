@@ -1,5 +1,15 @@
 """ENVIOR Foundry UI backend models and overview services."""
 
+from packages.foundry_ui.assembly_floor import (
+    AssemblyComposition,
+    AssemblyFloorService,
+    AssemblySlot,
+    CapabilityMaturity,
+    CapabilitySpec,
+    CompatibilityIssue,
+    CompatibilityStatus,
+    MissingPiece,
+)
 from packages.foundry_ui.foundry_home import (
     BlockerItem,
     BlockerSeverity,
@@ -23,10 +33,17 @@ from packages.foundry_ui.software_galaxy import (
 )
 
 __all__ = [
+    "AssemblyComposition",
+    "AssemblyFloorService",
+    "AssemblySlot",
     "BlockerItem",
     "BlockerSeverity",
     "BuildStatus",
     "BuildSummary",
+    "CapabilityMaturity",
+    "CapabilitySpec",
+    "CompatibilityIssue",
+    "CompatibilityStatus",
     "EdgeKind",
     "FoundryHomeService",
     "FoundryHomeSnapshot",
@@ -35,6 +52,7 @@ __all__ = [
     "GalaxyNode",
     "JobStatus",
     "JobSummary",
+    "MissingPiece",
     "NodeKind",
     "ProjectStatus",
     "ProjectSummary",
