@@ -14,6 +14,7 @@ from app.builder_routes import router as builder_router
 from app.capability_routes import router as capability_router
 from app.catalog_routes import router as catalog_router
 from app.db import Base, engine, get_db
+from app.discovery_routes import router as discovery_router
 from app.fde_routes import router as fde_router
 from app.foundry_routes import router as foundry_router
 from app.intelligence_routes import router as intelligence_router
@@ -330,6 +331,7 @@ app.include_router(foundry_router)
 app.include_router(intelligence_router)
 app.include_router(jobs_router)
 app.include_router(memory_router)
+app.include_router(discovery_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(
