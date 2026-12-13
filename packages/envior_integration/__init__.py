@@ -32,6 +32,14 @@ from packages.envior_integration.execution_runner import (
     RunEvidence,
     RunProvenance,
 )
+from packages.envior_integration.experiment_ingestion import (
+    EngineeringStatus,
+    ExperimentIngestionError,
+    ExperimentResultIngestor,
+    ExperimentRun,
+    Measurement,
+    ResearchValidity,
+)
 from packages.envior_integration.prototype_workspace import (
     ExecutionQuota,
     NetworkPolicy,
@@ -92,4 +100,10 @@ __all__ = [
     "JobType",
     "RunEvidence",
     "RunProvenance",
+    "EngineeringStatus",
+    "ExperimentIngestionError",
+    "ExperimentResultIngestor",
+    "ExperimentRun",
+    "Measurement",
+    "ResearchValidity",
 ]
