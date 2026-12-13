@@ -20,6 +20,8 @@ class FailureCategory(str, Enum):
     MISSED_CONTRADICTION = "missed_contradiction"
     FALSE_CONTRADICTION = "false_contradiction"
     LOW_SYNTHESIS_QUALITY = "low_synthesis_quality"
+    MISSED_CLAIM = "missed_claim"
+    UNREJECTED_UNSUPPORTED_CLAIM = "unrejected_unsupported_claim"
 
 
 @dataclass(frozen=True)
@@ -32,6 +34,8 @@ class BenchmarkCase:
     expected_citations: tuple[str, ...] = ()
     expected_contradictions: tuple[str, ...] = ()
     expected_synthesis_terms: tuple[str, ...] = ()
+    expected_claims: tuple[str, ...] = ()
+    expected_unsupported_claims: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -46,6 +50,8 @@ class BenchmarkPrediction:
     detected_contradictions: tuple[str, ...] = ()
     synthesis_text: str = ""
     synthesis_quality_override: float | None = None
+    extracted_claims: tuple[str, ...] = ()
+    rejected_unsupported_claims: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -68,6 +74,8 @@ class CaseEvaluation:
     contradiction_f1: float
     synthesis_quality: float
     failures: tuple[FailureAnalysisEntry, ...] = ()
+    claim_extraction_f1: float = 1.0
+    unsupported_claim_rejection_rate: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -204,6 +212,36 @@ def evaluate_case(case: BenchmarkCase, prediction: BenchmarkPrediction) -> CaseE
             )
         )
 
+    expected_claims = set(case.expected_claims)
+    extracted_claims = set(prediction.extracted_claims)
+    claim_extraction_f1 = _compute_f1(expected_claims, extracted_claims)
+    missed_claims = sorted(expected_claims - extracted_claims)
+    if missed_claims:
+        failures.append(
+            FailureAnalysisEntry(
+                case_id=case.case_id,
+                category=FailureCategory.MISSED_CLAIM,
+                detail=f"Missed expected claims: {', '.join(missed_claims)}",
+            )
+        )
+
+    expected_unsupported = set(case.expected_unsupported_claims)
+    rejected_unsupported = set(prediction.rejected_unsupported_claims)
+    unsupported_claim_rejection_rate = _safe_div(
+        len(expected_unsupported & rejected_unsupported),
+        len(expected_unsupported),
+        default=1.0,
+    )
+    unrejected_claims = sorted(expected_unsupported - rejected_unsupported)
+    if unrejected_claims:
+        failures.append(
+            FailureAnalysisEntry(
+                case_id=case.case_id,
+                category=FailureCategory.UNREJECTED_UNSUPPORTED_CLAIM,
+                detail=f"Unrejected unsupported claims: {', '.join(unrejected_claims)}",
+            )
+        )
+
     return CaseEvaluation(
         case_id=case.case_id,
         source_recall=round(source_recall, 4),
@@ -212,6 +250,8 @@ def evaluate_case(case: BenchmarkCase, prediction: BenchmarkPrediction) -> CaseE
         contradiction_f1=round(contradiction_f1, 4),
         synthesis_quality=round(synthesis_quality, 4),
         failures=tuple(failures),
+        claim_extraction_f1=round(claim_extraction_f1, 4),
+        unsupported_claim_rejection_rate=round(unsupported_claim_rejection_rate, 4),
     )
 
 
@@ -317,3 +357,39 @@ def publish_benchmark_report(comparison: BaselineComparison) -> str:
         for category, count in sorted(c.failure_counts.items()):
             lines.append(f"- **{category}**: {count}")
     return "\n".join(lines)
+
+
+def build_default_evidence_benchmark_cases() -> tuple[BenchmarkCase, ...]:
+    """Return canonical PR 22.3 Evidence benchmark cases.
+
+    Covers claim extraction, citations, contradiction handling,
+    and unsupported-claim rejection.
+    """
+    return (
+        BenchmarkCase(
+            case_id="ev-claim-extraction-01",
+            topic="Claim extraction and citation precision",
+            expected_source_ids=("src-1", "src-2"),
+            expected_citations=("src-1#p1", "src-2#p3"),
+            expected_claims=("claim-latency-improved", "claim-cost-reduced"),
+            expected_synthesis_terms=("latency", "cost"),
+        ),
+        BenchmarkCase(
+            case_id="ev-contradiction-02",
+            topic="Contradiction handling across conflicting sources",
+            expected_source_ids=("src-3", "src-4"),
+            expected_citations=("src-3#p2", "src-4#p5"),
+            expected_contradictions=("contradiction-throughput-vs-memory",),
+            expected_claims=("claim-throughput-up", "claim-memory-up"),
+            expected_synthesis_terms=("throughput", "memory"),
+        ),
+        BenchmarkCase(
+            case_id="ev-unsupported-rejection-03",
+            topic="Unsupported-claim rejection",
+            expected_source_ids=("src-5",),
+            expected_citations=("src-5#p1",),
+            expected_claims=("claim-grounded-metric",),
+            expected_unsupported_claims=("claim-hallucinated-benchmark",),
+            expected_synthesis_terms=("grounded",),
+        ),
+    )
