@@ -1,5 +1,18 @@
 """EVIDENCE: Research Intelligence package (Project 3)."""
 
+from packages.evidence.benchmark import (
+    BaselineComparison,
+    BenchmarkCase,
+    BenchmarkPrediction,
+    BenchmarkSummary,
+    CaseEvaluation,
+    FailureAnalysisEntry,
+    FailureCategory,
+    compare_against_baseline,
+    evaluate_case,
+    publish_benchmark_report,
+    run_benchmark,
+)
 from packages.evidence.claims import (
     CitationSpan,
     ClaimExtractionResult,
@@ -152,6 +165,17 @@ __all__ = [
     "localize_citation",
     "recommend_experiment",
     "render_report_markdown",
+    "run_benchmark",
     "synthesize_evidence",
     "verify_report_reproducibility",
+    "BaselineComparison",
+    "BenchmarkCase",
+    "BenchmarkPrediction",
+    "BenchmarkSummary",
+    "CaseEvaluation",
+    "FailureAnalysisEntry",
+    "FailureCategory",
+    "compare_against_baseline",
+    "evaluate_case",
+    "publish_benchmark_report",
 ]
