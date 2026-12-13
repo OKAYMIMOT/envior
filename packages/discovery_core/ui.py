@@ -310,8 +310,9 @@ def render_discovery_core_ui(cfg: DiscoveryCoreSettings) -> str:
           class="text-input"
           placeholder="Type a simple prompt, industry, or sub-industry (e.g., healthcare billing, cold-chain logistics, urban food recovery)..."
         />
-        <button class="btn btn-primary" onclick="beginEcosystemResearch()">Start Discovery</button>
-        <button class="btn" onclick="copyChatGptPrompt()">Copy Brainstorm Prompt</button>
+        <button class="btn btn-primary" onclick="runFullyAutonomous()">Run Fully Autonomous</button>
+        <button class="btn" onclick="beginEcosystemResearch()">Preview Research</button>
+        <button class="btn" onclick="copyChatGptPrompt()">Copy ChatGPT Prompt</button>
         <a class="btn" href="https://chatgpt.com" target="_blank" rel="noreferrer">Open ChatGPT</a>
       </div>
 
@@ -467,6 +468,45 @@ def render_discovery_core_ui(cfg: DiscoveryCoreSettings) -> str:
         document.getElementById("status-dot").style.background = "var(--red)";
       }}
       loadEndpoint("/api/v1/workspace/investigations");
+    }}
+
+    async function runFullyAutonomous() {{
+      const focus = document.getElementById("research-focus").value.trim();
+      const statusEl = document.getElementById("factory-status");
+      statusEl.style.display = "block";
+      statusEl.textContent = "Running full autonomous factory: Discovering problems & discrepancies -> Brainstorming iterations -> Generating roadmap.md & prs.md -> Launching ENVIOR...";
+      try {{
+        const res = await fetch("/api/v1/factory/autonomous", {{
+          method: "POST",
+          headers: {{ "Content-Type": "application/json" }},
+          body: JSON.stringify({{ focus_area: focus }})
+        }});
+        const data = await res.json();
+        document.getElementById("chatgpt-prompt-box").value = data.chatgpt_prompt || "";
+        document.getElementById("roadmap-md-box").value = data.draft_roadmap_md || "";
+        document.getElementById("prs-md-box").value = data.draft_prs_md || "";
+        document.getElementById("project-slug-input").value = data.suggested_slug || "discovered-solution";
+
+        const findingsEl = document.getElementById("research-findings");
+        findingsEl.style.display = "block";
+        const oppHtml = data.target_opportunity
+          ? `<div style="margin-bottom:8px;padding:10px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--accent);font-size:12.5px;"><strong>Target Opportunity:</strong> ${{data.target_opportunity}}</div>`
+          : "";
+        const dHtml = (data.discovered_problems || []).map(p =>
+          `<div style="margin-bottom:6px;font-size:12.5px;"><span class="finding-pill">${{p.id}} &middot; ${{p.system || p.category}}</span>${{p.title}}</div>`
+        ).join("");
+        const qHtml = (data.unsolved_questions || []).map(q =>
+          `<div style="margin-bottom:4px;font-size:12px;color:var(--muted);">&bull; <em>Unsolved Question:</em> ${{q}}</div>`
+        ).join("");
+        findingsEl.innerHTML = oppHtml + dHtml + qHtml;
+
+        const triggered = data.launch && data.launch.runner && data.launch.runner.triggered;
+        statusEl.textContent = triggered
+          ? `AUTONOMOUS FACTORY LAUNCHED (${{data.brainstorm_source}})! Saved roadmap.md + prs.md into ENVIOR & started qwen2.5-coder:7b multi-subagent build + POC Lab.`
+          : `Autonomous plan generated (${{data.brainstorm_source}}) & saved to ENVIOR inbox (${{data.launch?.roadmap_file}}).`;
+      }} catch (err) {{
+        statusEl.textContent = "Autonomous launch failed: " + String(err);
+      }}
     }}
 
     async function beginEcosystemResearch() {{

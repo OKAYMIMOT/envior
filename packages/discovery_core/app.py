@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import time
 import urllib.request
 from collections.abc import Callable
@@ -331,6 +332,56 @@ def create_app(
             "roadmap_file": str(roadmap_path),
             "prs_file": str(prs_path),
             "runner": runner_response,
+        }
+
+    @router.post("/factory/autonomous")
+    def factory_autonomous(payload: FactoryResearchRequest) -> dict[str, Any]:
+        """End-to-end autonomous pipeline: Discover -> Brainstorm 3 iterations -> Draft roadmap.md & prs.md -> Launch ENVIOR."""
+        research = factory_research(payload)
+        roadmap_md = str(research["draft_roadmap_md"])
+        prs_md = str(research["draft_prs_md"])
+        brainstorm_source = "discovery-core-planner"
+
+        # Try local Ollama (qwen2.5-coder:7b) for $0 autonomous brainstorming of roadmap + PRs
+        try:
+            ollama_req = urllib.request.Request(
+                "http://127.0.0.1:11434/api/generate",
+                data=json.dumps({
+                    "model": "qwen2.5-coder:7b",
+                    "prompt": (
+                        f"{research['chatgpt_prompt']}\n\n"
+                        "Return ONLY valid JSON with keys 'roadmap_md' and 'prs_md'."
+                    ),
+                    "stream": False,
+                    "format": "json",
+                }).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(ollama_req, timeout=45) as resp:
+                raw = json.loads(resp.read().decode("utf-8")).get("response", "")
+                parsed = json.loads(raw) if raw.strip().startswith("{") else {}
+                if parsed.get("roadmap_md") and parsed.get("prs_md") and "### PR " in str(parsed.get("prs_md")):
+                    roadmap_md = str(parsed["roadmap_md"])
+                    prs_md = str(parsed["prs_md"])
+                    brainstorm_source = "ollama:qwen2.5-coder:7b"
+        except Exception:
+            pass
+
+        launch = factory_launch_envior(
+            FactoryLaunchRequest(
+                project_slug=str(research["suggested_slug"]),
+                roadmap_md=roadmap_md,
+                prs_md=prs_md,
+                auto_start=True,
+            )
+        )
+        return {
+            **research,
+            "brainstorm_source": brainstorm_source,
+            "draft_roadmap_md": roadmap_md,
+            "draft_prs_md": prs_md,
+            "launch": launch,
         }
 
     service.include_router(router)
