@@ -35,6 +35,12 @@ class SourceRecord(BaseModel):
     connector_type: str = Field(min_length=1)
     uri: str = Field(min_length=1)
     provenance: ProvenanceMetadata
+    publisher: str | None = None
+    published_at: datetime | None = None
+    content_hash: str | None = None
+    access_conditions: str | None = None
+    freshness_status: str = "fresh"
+    reliability_notes: str | None = None
     content_type: str = "application/octet-stream"
     size_bytes: int = 0
     metadata: dict[str, Any] = Field(default_factory=dict)
@@ -228,11 +234,24 @@ class SourceRegistry:
         connector_type: str,
         uri: str,
         provenance: ProvenanceMetadata,
+        publisher: str | None = None,
+        published_at: datetime | None = None,
+        content_hash: str | None = None,
+        access_conditions: str | None = None,
+        freshness_status: str = "fresh",
+        reliability_notes: str | None = None,
         content_type: str = "application/octet-stream",
         size_bytes: int = 0,
         metadata: dict[str, Any] | None = None,
         source_id: str | None = None,
+        deduplicate: bool = False,
     ) -> SourceRecord:
+        effective_hash = content_hash or provenance.checksum_sha256
+        if deduplicate:
+            existing = self.find_duplicate(uri=uri, content_hash=effective_hash)
+            if existing is not None:
+                return existing
+
         sid = source_id or f"src_{uuid.uuid4().hex[:12]}"
         record = SourceRecord(
             source_id=sid,
@@ -240,12 +259,46 @@ class SourceRegistry:
             connector_type=connector_type,
             uri=uri,
             provenance=provenance,
+            publisher=publisher,
+            published_at=published_at,
+            content_hash=effective_hash,
+            access_conditions=access_conditions,
+            freshness_status=freshness_status,
+            reliability_notes=reliability_notes,
             content_type=content_type,
             size_bytes=size_bytes,
             metadata=metadata or {},
         )
         self._sources[sid] = record
         return record
+
+    def find_duplicate(
+        self,
+        *,
+        uri: str | None = None,
+        content_hash: str | None = None,
+    ) -> SourceRecord | None:
+        """Identify an existing source matching the same locator (URI) or content hash."""
+        for record in self._sources.values():
+            if uri is not None and record.uri == uri:
+                return record
+            record_hash = record.content_hash or record.provenance.checksum_sha256
+            if content_hash is not None and record_hash is not None and record_hash == content_hash:
+                return record
+        return None
+
+    def export_sources(self) -> list[dict[str, Any]]:
+        """Export all registered sources with full metadata for serialization."""
+        return [record.model_dump(mode="json") for record in self._sources.values()]
+
+    def import_sources(self, records: list[dict[str, Any]]) -> list[SourceRecord]:
+        """Import exported source records, preserving all metadata."""
+        imported: list[SourceRecord] = []
+        for item in records:
+            record = SourceRecord.model_validate(item)
+            self._sources[record.source_id] = record
+            imported.append(record)
+        return imported
 
     def ingest_from_connector(
         self,
