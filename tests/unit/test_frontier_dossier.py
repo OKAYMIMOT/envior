@@ -106,3 +106,92 @@ def test_submit_review_rejects_mismatched_dossier_id() -> None:
 
     with pytest.raises(ValueError, match="does not match"):
         service.submit_dossier_review(dossier, bad_review)
+
+
+def test_problem_dossier_generator_is_reproducible() -> None:
+    from packages.frontier.dossier import (
+        DossierClaim,
+        DossierContradiction,
+        DossierGeneratorInput,
+        ProblemDossierGenerator,
+        ValidationStatus,
+    )
+
+    payload = DossierGeneratorInput(
+        problem_id="prob-206",
+        title="Grid interconnection queue delays",
+        problem_definition="Utility-scale solar and storage projects face multi-year interconnection delays.",
+        claims=[
+            DossierClaim(
+                claim_id="clm-1",
+                statement="Median interconnection wait time exceeded 4 years in 2024.",
+                evidence_refs=["src-lbnl"],
+            )
+        ],
+        citations=[
+            DossierCitation(
+                source_id="src-lbnl",
+                title="Queued Up 2024",
+                locator="p. 12",
+                claim_supported="Median wait time exceeded 4 years.",
+            )
+        ],
+        contradictions=[
+            DossierContradiction(
+                contradiction_id="con-1",
+                description="Regional ISO estimates differ on active vs withdrawn capacity.",
+                conflicting_source_ids=["src-lbnl", "src-iso"],
+            )
+        ],
+        scope="US FERC-jurisdictional transmission queues",
+        affected_groups=["renewable developers", "load-serving entities"],
+        existing_responses=["FERC Order 2023 cluster study reform"],
+        uncertainty=["Impact of Order 2023 compliance filings remains unmeasured."],
+        validation_status=ValidationStatus.VALIDATED,
+    )
+
+    generator = ProblemDossierGenerator()
+    first = generator.generate(payload)
+    second = generator.generate(payload)
+
+    assert first == second
+    assert first.dossier_id == second.dossier_id
+    assert first.content_hash == second.content_hash
+    assert first.validation_status == ValidationStatus.VALIDATED
+    assert len(first.claims) == 1
+    assert first.claims[0].evidence_refs == ["src-lbnl"]
+
+
+def test_problem_dossier_generator_requires_evidence_provenance() -> None:
+    from packages.frontier.dossier import (
+        DossierClaim,
+        DossierGeneratorInput,
+        ProblemDossierGenerator,
+    )
+
+    payload = DossierGeneratorInput(
+        problem_id="prob-207",
+        title="Missing provenance test",
+        problem_definition="Every factual claim must reference a known citation.",
+        claims=[
+            DossierClaim(
+                claim_id="clm-missing",
+                statement="Unsupported claim without matching citation.",
+                evidence_refs=["src-unknown"],
+            )
+        ],
+        citations=[
+            DossierCitation(
+                source_id="src-known",
+                title="Known Source",
+                locator="sec 1",
+                claim_supported="Known claim.",
+            )
+        ],
+        scope="Unit test scope",
+        affected_groups=["testers"],
+    )
+
+    generator = ProblemDossierGenerator()
+    with pytest.raises(ValueError, match="unknown evidence sources"):
+        generator.generate(payload)
