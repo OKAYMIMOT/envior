@@ -57,7 +57,7 @@ def poll_once(
     *,
     handler: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Poll SQS once, execute each message, and delete processed messages."""
+    """Poll SQS once, execute each message, and delete non-retryable processed messages."""
     fn = handler or execute_job_message
     resp = sqs_client.receive_message(QueueUrl=queue_url, MaxNumberOfMessages=5, WaitTimeSeconds=1)
     outcomes: list[dict[str, Any]] = []
@@ -65,7 +65,8 @@ def poll_once(
         body = json.loads(msg["Body"])
         out = fn(body)
         outcomes.append(out)
-        sqs_client.delete_message(QueueUrl=queue_url, ReceiptHandle=msg["ReceiptHandle"])
+        if out.get("status") != "QUEUED":
+            sqs_client.delete_message(QueueUrl=queue_url, ReceiptHandle=msg["ReceiptHandle"])
     return outcomes
 
 
@@ -144,7 +145,7 @@ def process_durable_job(
             eng.dispose()
             return {"status": "FAILED", "job_id": job_id, "error": "Job not found"}
 
-        if row["status"] in {"SUCCEEDED", "CANCELLED"}:
+        if row["status"] in {"SUCCEEDED", "CANCELLED", "FAILED"}:
             eng.dispose()
             return {
                 "status": row["status"],
@@ -153,17 +154,43 @@ def process_durable_job(
                 "reason": f"Already in terminal state {row['status']}",
             }
 
+        if row["status"] == "RUNNING":
+            eng.dispose()
+            return {
+                "status": "RUNNING",
+                "job_id": job_id,
+                "skipped": True,
+                "reason": "Job already in-flight (duplicate delivery skipped)",
+            }
+
         attempt = int(row["attempt_count"]) + 1
         max_attempts = int(row["max_attempts"])
+        if int(row["attempt_count"]) >= max_attempts:
+            eng.dispose()
+            return {
+                "status": "FAILED",
+                "job_id": job_id,
+                "skipped": True,
+                "reason": "Job has exhausted max_attempts",
+            }
+
         checkpoint = json.loads(row["checkpoint_json"] or "{}")
 
-        conn.execute(
+        claim = conn.execute(
             text(
                 "UPDATE jobs SET status = 'RUNNING', attempt_count = :attempt, "
-                "updated_at = :now WHERE id = :job_id"
+                "updated_at = :now WHERE id = :job_id AND status = 'QUEUED'"
             ),
             {"attempt": attempt, "now": now, "job_id": job_id},
         )
+        if claim.rowcount != 1:
+            eng.dispose()
+            return {
+                "status": "RUNNING",
+                "job_id": job_id,
+                "skipped": True,
+                "reason": "Job claimed concurrently by another worker",
+            }
 
     enriched_msg = {**message, "checkpoint": checkpoint, "attempt": attempt}
     try:
@@ -187,10 +214,11 @@ def process_durable_job(
         final_status = "FAILED"
 
     with eng.begin() as conn:
-        conn.execute(
+        updated = conn.execute(
             text(
                 "UPDATE jobs SET status = :status, checkpoint_json = :checkpoint, "
-                "last_error = :last_error, updated_at = :now WHERE id = :job_id"
+                "last_error = :last_error, updated_at = :now "
+                "WHERE id = :job_id AND status = 'RUNNING'"
             ),
             {
                 "status": final_status,
@@ -200,6 +228,13 @@ def process_durable_job(
                 "job_id": job_id,
             },
         )
+        if updated.rowcount == 0:
+            current = conn.execute(
+                text("SELECT status FROM jobs WHERE id = :job_id"),
+                {"job_id": job_id},
+            ).scalar()
+            if current:
+                final_status = str(current)
     eng.dispose()
     return {**outcome, "status": final_status, "attempt": attempt, "job_id": job_id}
 
@@ -255,12 +290,19 @@ def run_worker_daemon() -> None:
     sqs = boto3.client("sqs", region_name=region)
     s3 = boto3.client("s3", region_name=region) if bucket else None
 
+    if db_url:
+        recover_interrupted_jobs(db_url)
+
+    durable_handler = (
+        (lambda msg: process_durable_job(db_url, msg)) if db_url else execute_job_message
+    )
+
     while True:
-        outcomes = poll_once(sqs, queue_url)
+        outcomes = poll_once(sqs, queue_url, handler=durable_handler)
         for idx, out in enumerate(outcomes):
             job_id = str(out.get("job_id") or f"{int(time.time())}-{idx}")
             art_key = archive_job_result(s3, bucket, job_id, out) if (s3 and bucket) else None
-            if db_url and out.get("job_id"):
+            if db_url and out.get("job_id") and art_key:
                 update_job_record(
                     db_url,
                     str(out["job_id"]),

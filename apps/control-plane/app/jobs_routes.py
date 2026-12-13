@@ -40,7 +40,9 @@ class JobRecord(Base):
     image_digest: Mapped[str] = mapped_column(String(128), nullable=False, default="")
     logs: Mapped[str] = mapped_column(Text, nullable=False, default="")
     artifact_refs_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
-    idempotency_key: Mapped[str | None] = mapped_column(String(128), nullable=True, unique=True, index=True)
+    idempotency_key: Mapped[str | None] = mapped_column(
+        String(128), nullable=True, unique=True, index=True
+    )
     attempt_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     max_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
     checkpoint_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
@@ -104,7 +106,9 @@ def _dispatch_to_sqs(job: JobRecord) -> str | None:
 def create_job(payload: JobCreate, db: DbSession, _role: DeployRole) -> dict[str, Any]:
     """Create and persist a new async job, dispatching to SQS when configured."""
     if payload.idempotency_key:
-        existing = db.scalar(select(JobRecord).where(JobRecord.idempotency_key == payload.idempotency_key))
+        existing = db.scalar(
+            select(JobRecord).where(JobRecord.idempotency_key == payload.idempotency_key)
+        )
         if existing is not None:
             return _serialize_job(existing)
 
@@ -127,35 +131,6 @@ def create_job(payload: JobCreate, db: DbSession, _role: DeployRole) -> dict[str
         AuditEvent(
             actor="system",
             action=f"job.created.{payload.job_type}",
-            resource_type="job",
-            resource_id=job.id,
-        )
-    )
-    db.commit()
-    db.refresh(job)
-    return _serialize_job(job)
-
-
-@router.post("/{job_id}/resume")
-def resume_job(job_id: str, db: DbSession, _role: DeployRole) -> dict[str, Any]:
-    """Resume an interrupted or failed job if attempts remain."""
-    job = db.get(JobRecord, job_id)
-    if job is None:
-        raise HTTPException(status_code=404, detail="Job not found.")
-    if job.status in {"SUCCEEDED", "CANCELLED"}:
-        raise HTTPException(status_code=409, detail=f"Cannot resume job in state {job.status}.")
-    if job.attempt_count >= job.max_attempts:
-        raise HTTPException(status_code=409, detail="Job has exhausted max_attempts.")
-    job.status = "QUEUED"
-    job.updated_at = _utcnow()
-    job.logs += f"[{job.updated_at.isoformat()}] Job resumed.\n"
-    msg_id = _dispatch_to_sqs(job)
-    if msg_id:
-        job.logs += f"[{_utcnow().isoformat()}] Re-dispatched to SQS message_id={msg_id}\n"
-    db.add(
-        AuditEvent(
-            actor="system",
-            action="job.resumed",
             resource_type="job",
             resource_id=job.id,
         )
