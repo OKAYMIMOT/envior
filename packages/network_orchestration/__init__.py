@@ -1,5 +1,18 @@
 """Network orchestration package for Project 10 (PR 10.1+)."""
 
+from packages.network_orchestration.approval_queue import (
+    ActionCategory,
+    ActorType,
+    ApprovalAuditEntry,
+    ApprovalBypassError,
+    ApprovalNotFoundError,
+    ApprovalPolicyError,
+    ApprovalQueue,
+    ApprovalRequest,
+    ApprovalStatus,
+    ApprovalToken,
+    compute_action_digest,
+)
 from packages.network_orchestration.capability_registry import (
     CapabilityContract,
     CapabilityRegistry,
@@ -42,6 +55,16 @@ from packages.network_orchestration.workflow_engine import (
 )
 
 __all__ = [
+    "ActionCategory",
+    "ActorType",
+    "ApprovalAuditEntry",
+    "ApprovalBypassError",
+    "ApprovalNotFoundError",
+    "ApprovalPolicyError",
+    "ApprovalQueue",
+    "ApprovalRequest",
+    "ApprovalStatus",
+    "ApprovalToken",
     "CapabilityContract",
     "CapabilityRegistry",
     "CompetingFinding",
@@ -73,5 +96,6 @@ __all__ = [
     "WorkflowStatus",
     "WorkflowStep",
     "WorkflowStore",
+    "compute_action_digest",
     "select_systems",
 ]
