@@ -195,7 +195,12 @@ export function App() {
         setError(null);
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : "Control plane unreachable");
+        const msg = err instanceof Error ? err.message : "Control plane unreachable";
+        // Suppress transient 502/503/504 rolling-deploy gateway HTML during background polling
+        if (/^(502|503|504)\b/.test(msg) || msg.includes("Bad Gateway")) {
+          return;
+        }
+        setError(msg);
       });
   };
 
