@@ -31,6 +31,15 @@ from packages.ghost.event_model import (
     WorkflowEvent,
     WorkflowEventLog,
 )
+from packages.ghost.experiments import (
+    BaselineMetric,
+    ExperimentDesign,
+    ImprovementHypothesis,
+    ImprovementPlanReport,
+    MetricDirection,
+    PreRegisteredMetric,
+    generate_improvement_hypotheses,
+)
 from packages.ghost.reconstruction import (
     Handoff,
     ProcessPathEdge,
@@ -45,18 +54,24 @@ from packages.ghost.reconstruction import (
 __all__ = [
     "AuthorizationError",
     "AuthorizedDataConnector",
+    "BaselineMetric",
     "BottleneckReworkReport",
     "ConnectorAuthorization",
     "ConnectorIngestionResult",
     "ConnectorRegistry",
     "ConnectorSourceType",
     "DeviationType",
+    "ExperimentDesign",
     "Handoff",
     "HandoffBottleneck",
+    "ImprovementHypothesis",
+    "ImprovementPlanReport",
     "InstanceComparison",
     "InstanceReworkSummary",
     "IntendedWorkflow",
     "IntendedWorkflowStep",
+    "MetricDirection",
+    "PreRegisteredMetric",
     "ProcessInstance",
     "ProcessPathEdge",
     "ProcessVariant",
@@ -73,5 +88,6 @@ __all__ = [
     "WorkflowEventLog",
     "analyze_bottlenecks_and_rework",
     "compare_intended_vs_observed",
+    "generate_improvement_hypotheses",
     "reconstruct_process",
 ]
