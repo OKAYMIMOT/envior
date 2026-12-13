@@ -19,10 +19,16 @@ from packages.pattern.mechanism import (
     ResourceFlow,
     SystemDynamic,
 )
+from packages.pattern.retriever import (
+    CrossDomainRetriever,
+    MatchingReason,
+    RetrievalMatch,
+)
 
 __all__ = [
     "Constraint",
     "ConstraintType",
+    "CrossDomainRetriever",
     "EvidenceRecord",
     "ExtractedMechanism",
     "FeedbackLoop",
@@ -30,10 +36,12 @@ __all__ = [
     "Incentive",
     "IncentiveType",
     "InferredAbstraction",
+    "MatchingReason",
     "MechanismExtractor",
     "MechanismRepresentation",
     "ObservedMechanism",
     "ProcessStep",
     "ResourceFlow",
+    "RetrievalMatch",
     "SystemDynamic",
 ]
