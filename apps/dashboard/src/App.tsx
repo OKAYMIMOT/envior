@@ -42,12 +42,16 @@ import {
   type TestRun,
   type ValidationReport,
 } from "./api/client";
-import { Inbox, Monitor, Rocket } from "lucide-react";
+import { Cpu, GitCommit, Globe, Inbox, Library, Monitor, Rocket } from "lucide-react";
+import { AssemblyFloorView } from "./components/AssemblyFloorView";
 import { AssistantDrawer } from "./components/AssistantDrawer";
 import { BentoOverview } from "./components/BentoOverview";
+import { EvolutionTimelineView } from "./components/EvolutionTimelineView";
+import { IntelligenceLibraryView } from "./components/IntelligenceLibraryView";
 import { PreviewsView } from "./components/PreviewsView";
 import { ProductViewerView } from "./components/ProductViewerView";
 import { ProjectInboxView } from "./components/ProjectInboxView";
+import { SoftwareGalaxyView } from "./components/SoftwareGalaxyView";
 import {
   ObservabilityView,
   ReportsView,
@@ -71,7 +75,11 @@ type Section =
   | "settings"
   | "previews"
   | "product-viewer"
-  | "project-inbox";
+  | "project-inbox"
+  | "software-galaxy"
+  | "intelligence-library"
+  | "assembly-floor"
+  | "evolution-timeline";
 
 const NEXT_STATE: Record<string, string> = {
   REQUESTED: "VALIDATING",
@@ -96,6 +104,10 @@ const NAV_ITEMS: { id: Section; num: string; label: string; icon: typeof LayoutD
   { id: "previews", num: "10", label: "Previews", icon: Rocket },
   { id: "product-viewer", num: "11", label: "Product Viewer", icon: Monitor },
   { id: "project-inbox", num: "12", label: "Project Inbox", icon: Inbox },
+  { id: "software-galaxy", num: "13", label: "Software Galaxy", icon: Globe },
+  { id: "intelligence-library", num: "14", label: "Intelligence Library", icon: Library },
+  { id: "assembly-floor", num: "15", label: "Assembly Floor", icon: Cpu },
+  { id: "evolution-timeline", num: "16", label: "Evolution Timeline", icon: GitCommit },
 ];
 
 function MiniSparkline({ color, points }: { color: string; points: string }) {
@@ -767,6 +779,10 @@ export function App() {
             />
           )}
           {section === "project-inbox" && <ProjectInboxView />}
+          {section === "software-galaxy" && <SoftwareGalaxyView />}
+          {section === "intelligence-library" && <IntelligenceLibraryView />}
+          {section === "assembly-floor" && <AssemblyFloorView />}
+          {section === "evolution-timeline" && <EvolutionTimelineView events={auditEvents} />}
         </main>
       </div>
 
