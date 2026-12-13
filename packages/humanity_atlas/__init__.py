@@ -1,5 +1,14 @@
 """Project 7: HUMANITY ATLAS — Needs and Resource Intelligence."""
 
+from packages.humanity_atlas.connectors import (
+    GeographicCoverage,
+    IngestedResourceRecord,
+    PublicResourceConnector,
+    PublicSourceDescriptor,
+    SourceFreshnessStatus,
+    SourceKind,
+    UpdateFrequency,
+)
 from packages.humanity_atlas.governance import (
     AggregationPolicy,
     ConsentRecord,
@@ -22,10 +31,17 @@ __all__ = [
     "DataAccessAction",
     "EthicalDataRecord",
     "EthicalGovernanceEngine",
+    "GeographicCoverage",
     "GeographicResolution",
     "GovernanceViolationError",
+    "IngestedResourceRecord",
     "PrivacyThreatModel",
+    "PublicResourceConnector",
+    "PublicSourceDescriptor",
     "ReidentificationControl",
     "RetentionPolicy",
     "SensitiveCategory",
+    "SourceFreshnessStatus",
+    "SourceKind",
+    "UpdateFrequency",
 ]
