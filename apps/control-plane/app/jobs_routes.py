@@ -13,7 +13,7 @@ from app.db import Base, get_db
 from app.models import AuditEvent
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
-from sqlalchemy import DateTime, String, Text, select
+from sqlalchemy import DateTime, Integer, String, Text, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from packages.common_models.rbac import Permission, Role
@@ -40,6 +40,11 @@ class JobRecord(Base):
     image_digest: Mapped[str] = mapped_column(String(128), nullable=False, default="")
     logs: Mapped[str] = mapped_column(Text, nullable=False, default="")
     artifact_refs_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    idempotency_key: Mapped[str | None] = mapped_column(String(128), nullable=True, unique=True, index=True)
+    attempt_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    max_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=3)
+    checkpoint_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
+    last_error: Mapped[str] = mapped_column(Text, nullable=False, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow)
 
@@ -49,6 +54,8 @@ class JobCreate(BaseModel):
     target: str = Field(default="", max_length=255)
     commit_sha: str = Field(default="", max_length=64)
     image_digest: str = Field(default="", max_length=128)
+    idempotency_key: str | None = Field(default=None, max_length=128)
+    max_attempts: int = Field(default=3, ge=1, le=20)
 
 
 def _serialize_job(job: JobRecord) -> dict[str, Any]:
@@ -61,6 +68,11 @@ def _serialize_job(job: JobRecord) -> dict[str, Any]:
         "image_digest": job.image_digest,
         "logs": job.logs,
         "artifact_refs": json.loads(job.artifact_refs_json or "[]"),
+        "idempotency_key": job.idempotency_key,
+        "attempt_count": job.attempt_count,
+        "max_attempts": job.max_attempts,
+        "checkpoint": json.loads(job.checkpoint_json or "{}"),
+        "last_error": job.last_error,
         "created_at": job.created_at.isoformat() if job.created_at else None,
         "updated_at": job.updated_at.isoformat() if job.updated_at else None,
     }
@@ -91,12 +103,19 @@ def _dispatch_to_sqs(job: JobRecord) -> str | None:
 @router.post("", status_code=status.HTTP_201_CREATED)
 def create_job(payload: JobCreate, db: DbSession, _role: DeployRole) -> dict[str, Any]:
     """Create and persist a new async job, dispatching to SQS when configured."""
+    if payload.idempotency_key:
+        existing = db.scalar(select(JobRecord).where(JobRecord.idempotency_key == payload.idempotency_key))
+        if existing is not None:
+            return _serialize_job(existing)
+
     job = JobRecord(
         job_type=payload.job_type,
         target=payload.target,
         status="QUEUED",
         commit_sha=payload.commit_sha,
         image_digest=payload.image_digest,
+        idempotency_key=payload.idempotency_key,
+        max_attempts=payload.max_attempts,
         logs=f"[{_utcnow().isoformat()}] Job queued: {payload.job_type} ({payload.target})\n",
     )
     db.add(job)
@@ -108,6 +127,35 @@ def create_job(payload: JobCreate, db: DbSession, _role: DeployRole) -> dict[str
         AuditEvent(
             actor="system",
             action=f"job.created.{payload.job_type}",
+            resource_type="job",
+            resource_id=job.id,
+        )
+    )
+    db.commit()
+    db.refresh(job)
+    return _serialize_job(job)
+
+
+@router.post("/{job_id}/resume")
+def resume_job(job_id: str, db: DbSession, _role: DeployRole) -> dict[str, Any]:
+    """Resume an interrupted or failed job if attempts remain."""
+    job = db.get(JobRecord, job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="Job not found.")
+    if job.status in {"SUCCEEDED", "CANCELLED"}:
+        raise HTTPException(status_code=409, detail=f"Cannot resume job in state {job.status}.")
+    if job.attempt_count >= job.max_attempts:
+        raise HTTPException(status_code=409, detail="Job has exhausted max_attempts.")
+    job.status = "QUEUED"
+    job.updated_at = _utcnow()
+    job.logs += f"[{job.updated_at.isoformat()}] Job resumed.\n"
+    msg_id = _dispatch_to_sqs(job)
+    if msg_id:
+        job.logs += f"[{_utcnow().isoformat()}] Re-dispatched to SQS message_id={msg_id}\n"
+    db.add(
+        AuditEvent(
+            actor="system",
+            action="job.resumed",
             resource_type="job",
             resource_id=job.id,
         )
@@ -158,6 +206,35 @@ def cancel_job(job_id: str, db: DbSession, _role: DeployRole) -> dict[str, Any]:
         AuditEvent(
             actor="system",
             action="job.cancelled",
+            resource_type="job",
+            resource_id=job.id,
+        )
+    )
+    db.commit()
+    db.refresh(job)
+    return _serialize_job(job)
+
+
+@router.post("/{job_id}/resume")
+def resume_job(job_id: str, db: DbSession, _role: DeployRole) -> dict[str, Any]:
+    """Resume an interrupted or failed job if attempts remain."""
+    job = db.get(JobRecord, job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail="Job not found.")
+    if job.status in {"SUCCEEDED", "CANCELLED"}:
+        raise HTTPException(status_code=409, detail=f"Cannot resume job in state {job.status}.")
+    if job.attempt_count >= job.max_attempts:
+        raise HTTPException(status_code=409, detail="Job has exhausted max_attempts.")
+    job.status = "QUEUED"
+    job.updated_at = _utcnow()
+    job.logs += f"[{job.updated_at.isoformat()}] Job resumed.\n"
+    msg_id = _dispatch_to_sqs(job)
+    if msg_id:
+        job.logs += f"[{_utcnow().isoformat()}] Re-dispatched to SQS message_id={msg_id}\n"
+    db.add(
+        AuditEvent(
+            actor="system",
+            action="job.resumed",
             resource_type="job",
             resource_id=job.id,
         )

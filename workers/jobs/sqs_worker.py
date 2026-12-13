@@ -112,6 +112,135 @@ def update_job_record(
     eng.dispose()
 
 
+def process_durable_job(
+    database_url: str,
+    message: dict[str, Any],
+    *,
+    handler: Callable[[dict[str, Any]], dict[str, Any]] | None = None,
+    quota: ExecutionQuota | None = None,
+) -> dict[str, Any]:
+    """Execute a job durably with idempotency, cancellation, retry, and checkpoint support."""
+    from datetime import UTC, datetime
+
+    from sqlalchemy import create_engine, text
+
+    job_id = str(message.get("job_id", ""))
+    if not job_id:
+        return {"status": "FAILED", "error": "Missing job_id"}
+
+    eng = create_engine(database_url)
+    now = datetime.now(UTC).isoformat()
+
+    with eng.begin() as conn:
+        row = conn.execute(
+            text(
+                "SELECT status, attempt_count, max_attempts, checkpoint_json "
+                "FROM jobs WHERE id = :job_id"
+            ),
+            {"job_id": job_id},
+        ).mappings().first()
+
+        if row is None:
+            eng.dispose()
+            return {"status": "FAILED", "job_id": job_id, "error": "Job not found"}
+
+        if row["status"] in {"SUCCEEDED", "CANCELLED"}:
+            eng.dispose()
+            return {
+                "status": row["status"],
+                "job_id": job_id,
+                "skipped": True,
+                "reason": f"Already in terminal state {row['status']}",
+            }
+
+        attempt = int(row["attempt_count"]) + 1
+        max_attempts = int(row["max_attempts"])
+        checkpoint = json.loads(row["checkpoint_json"] or "{}")
+
+        conn.execute(
+            text(
+                "UPDATE jobs SET status = 'RUNNING', attempt_count = :attempt, "
+                "updated_at = :now WHERE id = :job_id"
+            ),
+            {"attempt": attempt, "now": now, "job_id": job_id},
+        )
+
+    enriched_msg = {**message, "checkpoint": checkpoint, "attempt": attempt}
+    try:
+        if handler is not None:
+            outcome = handler(enriched_msg)
+        else:
+            outcome = execute_job_message(enriched_msg, quota=quota)
+    except Exception as exc:
+        outcome = {"status": "FAILED", "error": str(exc)}
+
+    new_checkpoint = outcome.get("checkpoint", checkpoint)
+    outcome_status = str(outcome.get("status", "FAILED"))
+    error_msg = str(outcome.get("error", ""))
+    finished_at = datetime.now(UTC).isoformat()
+
+    if outcome_status == "SUCCEEDED":
+        final_status = "SUCCEEDED"
+    elif attempt < max_attempts:
+        final_status = "QUEUED"
+    else:
+        final_status = "FAILED"
+
+    with eng.begin() as conn:
+        conn.execute(
+            text(
+                "UPDATE jobs SET status = :status, checkpoint_json = :checkpoint, "
+                "last_error = :last_error, updated_at = :now WHERE id = :job_id"
+            ),
+            {
+                "status": final_status,
+                "checkpoint": json.dumps(new_checkpoint),
+                "last_error": error_msg,
+                "now": finished_at,
+                "job_id": job_id,
+            },
+        )
+    eng.dispose()
+    return {**outcome, "status": final_status, "attempt": attempt, "job_id": job_id}
+
+
+def recover_interrupted_jobs(database_url: str) -> list[str]:
+    """Re-queue RUNNING jobs interrupted by a process restart (or fail if exhausted)."""
+    from datetime import UTC, datetime
+
+    from sqlalchemy import create_engine, text
+
+    eng = create_engine(database_url)
+    now = datetime.now(UTC).isoformat()
+    recovered: list[str] = []
+
+    with eng.begin() as conn:
+        rows = conn.execute(
+            text("SELECT id, attempt_count, max_attempts FROM jobs WHERE status = 'RUNNING'")
+        ).mappings().all()
+
+        for row in rows:
+            next_status = (
+                "QUEUED" if int(row["attempt_count"]) < int(row["max_attempts"]) else "FAILED"
+            )
+            conn.execute(
+                text(
+                    "UPDATE jobs SET status = :status, last_error = :err, "
+                    "updated_at = :now WHERE id = :job_id"
+                ),
+                {
+                    "status": next_status,
+                    "err": "Recovered after worker interruption",
+                    "now": now,
+                    "job_id": row["id"],
+                },
+            )
+            recovered.append(str(row["id"]))
+
+    eng.dispose()
+    return recovered
+
+
 def run_worker_daemon() -> None:
     """Long-running SQS worker entrypoint (`python -m workers.jobs.sqs_worker`)."""
     import os
