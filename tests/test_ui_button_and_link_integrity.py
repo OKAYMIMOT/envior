@@ -76,12 +76,12 @@ def audit_html_buttons_and_links(client: TestClient, page_path: str = "/") -> di
                 broken_links.append(f"link#{idx} href='{href}' returned HTTP {check.status_code}")
 
     # Verify all static internal fetch("/api/...") targets are registered on the FastAPI app
-    registered_paths = {getattr(r, "path", "") for r in client.app.routes}
+    registered_paths = set(client.app.openapi().get("paths", {}).keys())
     fetch_paths = sorted(set(re.findall(r'fetch\(\s*["\'](/api/[^"\']+)["\']', full_js)))
     broken_endpoints: list[str] = []
     for path in fetch_paths:
         if path not in registered_paths:
-            broken_endpoints.append(f"fetch('{path}') is not registered in app.routes")
+            broken_endpoints.append(f"fetch('{path}') is not registered in OpenAPI paths")
 
     return {
         "page": page_path,
