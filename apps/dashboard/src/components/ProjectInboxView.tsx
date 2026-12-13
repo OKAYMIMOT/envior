@@ -203,15 +203,61 @@ export function ProjectInboxView() {
         </div>
         {statusMsg && <div style={{ marginTop: 10, fontSize: 12.5, fontWeight: 600, color: "#6b4c35" }}>{statusMsg}</div>}
         {runner && (runner.total_prs > 0 || runner.logs.length > 0) && (
-          <div style={{ marginTop: 14, padding: 12, borderRadius: 8, background: "#161412", color: "#f7f5f2", fontSize: 12 }}>
-            <div style={{ display: "flex", gap: 16, flexWrap: "wrap", marginBottom: 8, color: "#c6956e", fontWeight: 600 }}>
-              <span>Status: {runner.running ? "RUNNING" : "IDLE"}</span>
-              <span>Progress: {runner.completed_prs.length} / {runner.total_prs} PRs</span>
-              {runner.current_pr && <span>Current: {runner.current_pr}</span>}
+          <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+            {/* Visual Pipeline Stepper */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
+              {[
+                { label: "1. Inbox Spec", done: true },
+                { label: "2. ENVIOR L3 Reuse", done: (runner.catalog_verified_l3 ?? 0) > 0 },
+                { label: "3. Autonomous Build", active: runner.running, done: !runner.running && runner.completed_prs.length === runner.total_prs && runner.total_prs > 0 },
+                { label: "4. Pytest & Security", active: runner.running, done: runner.completed_prs.length > 0 },
+                { label: "5. Git Push to Main", done: runner.completed_prs.length > 0 },
+              ].map((step) => (
+                <div
+                  key={step.label}
+                  style={{
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    border: `1px solid ${step.active ? "#b07d56" : step.done ? "#2f855a" : "var(--border)"}`,
+                    background: step.active ? "rgba(176,125,86,0.12)" : step.done ? "rgba(47,133,90,0.08)" : "transparent",
+                    fontSize: 12,
+                    fontWeight: 600,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                  }}
+                >
+                  <span>{step.label}</span>
+                  <span>{step.active ? "●" : step.done ? "✓" : "○"}</span>
+                </div>
+              ))}
             </div>
-            <pre style={{ margin: 0, maxHeight: 160, overflowY: "auto", whiteSpace: "pre-wrap" }}>
-              {runner.logs.slice(-12).join("\n")}
-            </pre>
+
+            {/* Progress Bar + Live Metrics */}
+            <div style={{ padding: 14, borderRadius: 10, background: "#161412", color: "#f7f5f2", fontSize: 12.5 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 8 }}>
+                <span style={{ color: runner.running ? "#4ade80" : "#f87171", fontWeight: 700 }}>
+                  ● {runner.running ? "RUNNING" : "IDLE"}
+                </span>
+                <span style={{ color: "#c6956e", fontWeight: 700 }}>
+                  {runner.completed_prs.length} / {runner.total_prs} PRs ({runner.total_prs ? Math.round((runner.completed_prs.length / runner.total_prs) * 100) : 0}%)
+                </span>
+                <span>Current: <b>{runner.current_pr || "None"}</b></span>
+              </div>
+              <div style={{ height: 8, borderRadius: 999, background: "#2e2925", overflow: "hidden", marginBottom: 10 }}>
+                <div
+                  style={{
+                    height: "100%",
+                    width: `${runner.total_prs ? Math.round((runner.completed_prs.length / runner.total_prs) * 100) : 0}%`,
+                    background: "linear-gradient(90deg, #b07d56, #4ade80)",
+                    transition: "width 0.4s ease",
+                  }}
+                />
+              </div>
+              <pre style={{ margin: 0, maxHeight: 170, overflowY: "auto", whiteSpace: "pre-wrap", fontSize: 12 }}>
+                {runner.logs.slice(-14).join("\n")}
+              </pre>
+            </div>
           </div>
         )}
       </div>

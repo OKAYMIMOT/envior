@@ -93,6 +93,17 @@ def start_autonomous_build() -> dict[str, object]:
         stderr=subprocess.DEVNULL,
         text=True,
     )
+    subprocess.Popen(
+        [
+            "powershell",
+            "-NoExit",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-File",
+            r"C:\Users\miles\ENVIOR\scripts\envior_live_console.ps1",
+        ],
+        creationflags=subprocess.CREATE_NEW_CONSOLE,
+    )
     return {"status": "started", "pid": _RUNNER_PROC.pid}
 
 
@@ -102,8 +113,13 @@ def stop_autonomous_build() -> dict[str, str]:
     if _RUNNER_PROC is not None and _RUNNER_PROC.poll() is None:
         _RUNNER_PROC.terminate()
         _RUNNER_PROC = None
-        return {"status": "stopped"}
-    return {"status": "idle"}
+    if _RUNNER_STATUS.exists():
+        import json
+
+        data = json.loads(_RUNNER_STATUS.read_text(encoding="utf-8"))
+        data["running"] = False
+        _RUNNER_STATUS.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    return {"status": "stopped"}
 
 
 @app.get("/inbox/status")
