@@ -34,6 +34,13 @@ from packages.failure_lab.review_service import (
     ReviewRecord,
     ReviewerIdentity,
 )
+from packages.failure_lab.review_verdict import (
+    EscalationReason,
+    ReviewVerdict,
+    ReviewVerdictEngine,
+    VerdictDecision,
+    VerdictEvidence,
+)
 from packages.failure_lab.sensitivity_analysis import (
     FindingGrade,
     SensitivityAnalysisReport,
@@ -54,6 +61,7 @@ __all__ = [
     "CounterexampleSearchReport",
     "CounterexampleSearcher",
     "EnvironmentSpec",
+    "EscalationReason",
     "EvaluationInstructions",
     "EvidenceDirection",
     "EvidenceItem",
@@ -69,6 +77,8 @@ __all__ = [
     "ReproductionStatus",
     "ReviewLifecycleState",
     "ReviewRecord",
+    "ReviewVerdict",
+    "ReviewVerdictEngine",
     "ReviewerIdentity",
     "SensitivityAnalysisReport",
     "SensitivityAnalyzer",
@@ -76,4 +86,6 @@ __all__ = [
     "SensitivityCheckResult",
     "SensitivityDimension",
     "SourceDocument",
+    "VerdictDecision",
+    "VerdictEvidence",
 ]
