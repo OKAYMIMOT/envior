@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Iterable
 from enum import Enum
-from typing import Iterable
 
 from pydantic import BaseModel, Field
 
 from packages.evidence.synthesis import (
     ContradictionRecord,
     CorroborationStatus,
-    EvidenceStance,
     SourceEvidenceRecord,
     synthesize_evidence,
 )

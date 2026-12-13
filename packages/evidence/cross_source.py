@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
 import hashlib
-from typing import Any, Callable, Sequence
+from collections.abc import Callable, Sequence
+from datetime import UTC, datetime
+from enum import Enum
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -34,7 +35,7 @@ class ResearchTask(BaseModel):
     max_results: int = Field(default=5, ge=1, le=50)
     status: ResearchTaskStatus = ResearchTaskStatus.PLANNED
     created_at: str = Field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+        default_factory=lambda: datetime.now(UTC).isoformat()
     )
 
 
@@ -42,7 +43,7 @@ class ResearchLogEntry(BaseModel):
     """Structured audit log entry for cross-source research execution."""
 
     timestamp: str = Field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+        default_factory=lambda: datetime.now(UTC).isoformat()
     )
     task_id: str
     event: str

@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import hashlib
 import re
-from datetime import datetime, timezone
+from collections.abc import Iterable
+from datetime import UTC, datetime
 from enum import Enum
-from typing import Iterable
 
 from pydantic import BaseModel, Field
 
@@ -53,7 +53,7 @@ class ExtractionProvenance(BaseModel):
     method: str = "rule_based"
     source_url: str | None = None
     extracted_at: str = Field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+        default_factory=lambda: datetime.now(UTC).isoformat()
     )
 
 
@@ -313,7 +313,7 @@ def _extract_qualifiers(sentence: str) -> list[str]:
 
 
 def _make_claim_id(source_id: str, index: int, text: str) -> str:
-    digest = hashlib.sha256(f"{source_id}:{index}:{text}".encode("utf-8")).hexdigest()[:12]
+    digest = hashlib.sha256(f"{source_id}:{index}:{text}".encode()).hexdigest()[:12]
     return f"claim-{digest}"
 
 

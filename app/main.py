@@ -1,7 +1,7 @@
 """FastAPI Control Plane: Health, Discrepancy CRUD, and Evidence ingestion."""
 
-from contextlib import asynccontextmanager
 import os
+from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, status
 from fastapi.exceptions import RequestValidationError
