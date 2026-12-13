@@ -106,3 +106,14 @@ def test_dscvrysrch_ui_every_button_and_link_is_live() -> None:
         assert not report["dead_buttons"], f"Dead buttons found on {page}: {report['dead_buttons']}"
         assert not report["broken_links"], f"Broken links found on {page}: {report['broken_links']}"
         assert not report["broken_endpoints"], f"Broken API endpoints on {page}: {report['broken_endpoints']}"
+
+
+def test_all_ui_buttons_links_and_api_fetches_are_live() -> None:
+    """PR 4.2 Gate: every button, link, and fetch('/api/...') on GET / must be live."""
+    from app.main import app as control_plane_app
+
+    for target_app in (control_plane_app, create_app()):
+        client = TestClient(target_app)
+        report = audit_html_buttons_and_links(client, "/")
+        assert report["passed"], f"UI integrity gate failed: {report}"
+
