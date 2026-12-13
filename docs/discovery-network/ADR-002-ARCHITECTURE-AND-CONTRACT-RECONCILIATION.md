@@ -22,8 +22,11 @@ This ADR reconciles the **actual implemented codebase** with the roadmap target,
 | Canonical Schemas & Contracts | `packages/discovery_contracts/` (`models.py`, `api_contracts.py`, `governance.py`, `benchmarks.py`, `schemas/`) | **Implemented.** Single source of truth for cross-system schemas and API/event contracts. |
 | ENVIOR Narrow Adapter | `packages/envior_integration/` | **Implemented.** Bridges Discovery Network to ENVIOR Control Plane (`/api/v1/*`) without absorbing ENVIOR. |
 | Specialized Systems (`FRONTIER`, `EVIDENCE`, `FAILURE LAB`, `PATTERN`, `AFTERMATH`, `HUMANITY ATLAS`, `GHOST`) | `packages/frontier/`, `packages/evidence/`, `packages/failure_lab/`, `packages/pattern/`, `packages/aftermath/`, `packages/humanity_atlas/`, `packages/ghost/` | **Implemented as independent packages.** Each has its own domain modules and benchmark/validation suites. |
-| Network Orchestration | `packages/network_orchestration/` (`workflow_engine.py`, `task_router.py`, `approval_queue.py`, `capability_registry.py`, `evaluation_harness.py`) | **Implemented.** Coordinates multi-system workflows and human approval gates. |
-| ENVIOR Foundry & POC Lab | `apps/control-plane/`, `apps/dashboard/`, `workers/foundry/`, `workers/intelligence/`, `workers/provisioning/` | **Preserved independent product.** |
+| Network Orchestration & Agent Coordination | `packages/network_orchestration/` (`workflow_engine.py`, `task_router.py`, `approval_queue.py`, `capability_registry.py`, `evaluation_harness.py`), `packages/agent_orchestration/` (`task_assignment.py`) | **Implemented.** Coordinates multi-system workflows, agent task assignment, and human approval gates. |
+| Discovery Memory & Learning | `packages/discovery_memory/` (`store.py`, `retrieval.py`, `engineering_learning.py`, `negative_knowledge.py`, `learning_verification.py`, `improvement_evaluation.py`) | **Implemented.** Persists verified findings, negative knowledge, and engineering learning records. |
+| Discovery & Foundry UI Surfaces | `packages/discovery_ui/` (`discovery_home.py`), `packages/foundry_ui/` (`foundry_home.py`, `assembly_floor.py`, `launch_deck.py`, `software_galaxy.py`, etc.) | **Implemented.** Thin UI view-model/rendering packages backed by canonical contracts. |
+| Evaluation & Benchmarks | `packages/benchmarks/` (`harness.py`, `engineering.py`, `autonomous_challenge.py`, `cross_domain_repeatability.py`, `pilot_evaluation.py`, `specialist_collaboration.py`) | **Implemented.** Reproducible benchmark suites for integration, engineering, and pilot evaluation. |
+| ENVIOR Foundry & POC Lab | `apps/control-plane/`, `apps/dashboard/`, `workers/foundry/`, `workers/intelligence/`, `workers/provisioning/`, `workers/deployment/`, `workers/jobs/`, `workers/reporting/`, `workers/security/`, `workers/simulation/`, `workers/testing/` | **Preserved independent product.** |
 
 ---
 
@@ -36,7 +39,10 @@ This ADR reconciles the **actual implemented codebase** with the roadmap target,
 | `packages/dscvrysrch` | **Discovery Core** | `packages/discovery_contracts`, `packages/common_models` | Expose ASGI app (`packages.dscvrysrch.app`) for independent ECS/container deployment when needed; no `services/dscvrysrch` duplication. |
 | `packages/envior_integration` | **ENVIOR / Discovery Bridge** | `packages/discovery_contracts` | Maintain narrow versioned HTTP/adapter contract to ENVIOR `/api/v1/*`. |
 | Specialized Systems (`frontier`, `evidence`, `failure_lab`, `pattern`, `aftermath`, `humanity_atlas`, `ghost`) | **Respective System Owners** | `packages/discovery_contracts`, `packages/dscvrysrch` | Keep systems decoupled from each other; communicate via `packages/discovery_contracts` and `packages/network_orchestration`. |
-| `packages/network_orchestration` | **Network Orchestration** | `packages/discovery_contracts`, `packages/dscvrysrch`, specialized system interfaces | Enforce human approval gates (`approval_queue.py`) and task routing (`task_router.py`) without duplicating domain logic. |
+| `packages/network_orchestration`, `packages/agent_orchestration` | **Network Orchestration** | `packages/discovery_contracts`, `packages/dscvrysrch`, specialized system interfaces | Enforce human approval gates (`approval_queue.py`), task routing (`task_router.py`), and task assignment without duplicating domain logic. |
+| `packages/discovery_memory` | **Discovery Core** | `packages/discovery_contracts` | Keep memory storage and retrieval versioned; never silently promote unverified claims to facts. |
+| `packages/discovery_ui`, `packages/foundry_ui` | **Experience / UI** | `packages/discovery_contracts`, `packages/common_models` | Thin UI layer only; all mutations and business rules must remain in backend/API services. |
+| `packages/benchmarks` | **Evaluation & Quality** | `packages/discovery_contracts`, `packages/network_orchestration`, `packages/envior_integration` | Maintain deterministic, reproducible benchmark harnesses without introducing production runtime coupling. |
 
 ---
 
