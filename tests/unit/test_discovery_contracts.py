@@ -9,11 +9,22 @@ from packages.discovery_contracts import (
     SCHEMA_VERSION,
     Claim,
     ClaimStatus,
+    EngineeringRequest,
     EvidenceItem,
     ExperimentProtocol,
     Hypothesis,
+    Investigation,
+    LearningRecord,
+    Opportunity,
+    Outcome,
+    Pattern,
     ProblemCandidate,
+    Scenario,
     SourceRecord,
+    UnknownSchemaVersionError,
+    Workflow,
+    is_supported_schema_version,
+    migrate_research_record,
 )
 
 
@@ -78,3 +89,81 @@ def test_claim_requires_evidence_and_bounded_confidence() -> None:
             confidence=1.5,
             uncertainty_note="Invalid bound",
         )
+
+
+def test_extended_research_models_and_serialization() -> None:
+    inv = Investigation(title="Cold-Chain Investigation", problem_id="prob-1")
+    wf = Workflow(name="Surplus Triage Workflow", steps=["ingest", "verify", "route"])
+    pat = Pattern(
+        name="Peak Spoilage Window",
+        description="Spoilage spikes 48h after harvest without pre-cooling.",
+        evidence_ids=["ev-1"],
+        confidence=0.81,
+    )
+    scen = Scenario(
+        title="High Summer Demand",
+        description="30% higher ambient temperature across county A.",
+        assumptions=["Grid power remains stable"],
+        parameters={"temp_c": 36.0},
+    )
+    opp = Opportunity(
+        title="Mobile Pre-Cooling Units",
+        problem_id="prob-1",
+        description="Deploy shared mobile pre-cooling trailers at farm cooperatives.",
+        expected_impact="Reduce post-harvest loss by 25%",
+        confidence=0.75,
+    )
+    req = EngineeringRequest(
+        opportunity_id=opp.id,
+        title="Build Route Optimizer",
+        specification="API service that schedules mobile pre-cooling pickups.",
+        acceptance_criteria=["p95 latency < 200ms", "100% deterministic schedule"],
+    )
+    out = Outcome(
+        subject_id=req.id,
+        subject_type="engineering_request",
+        summary="Pilot reduced spoilage by 22% over 4 weeks.",
+        metrics={"spoilage_reduction_pct": 22.0},
+    )
+    lr = LearningRecord(
+        outcome_id=out.id,
+        lesson="Driver handoff delays account for 40% of remaining loss.",
+        actionable_recommendation="Add 15-minute buffer windows to pickup slots.",
+        tags=["logistics", "cold-chain"],
+    )
+
+    for obj in (inv, wf, pat, scen, opp, req, out, lr):
+        dumped = obj.model_dump()
+        restored = type(obj).model_validate(dumped)
+        assert restored == obj
+        assert restored.schema_version == SCHEMA_VERSION
+
+
+def test_unknown_schema_version_fails_safely_and_migration() -> None:
+    assert is_supported_schema_version(SCHEMA_VERSION) is True
+    assert is_supported_schema_version("99.0.0") is False
+
+    with pytest.raises(ValidationError, match="Unsupported schema_version"):
+        SourceRecord(
+            schema_version="99.0.0",
+            source_uri="https://example.org/data.csv",
+            source_type="csv",
+            content_hash="sha256:12345678",
+        )
+
+    valid_payload = SourceRecord(
+        source_uri="https://example.org/data.csv",
+        source_type="csv",
+        content_hash="sha256:12345678",
+    ).model_dump()
+
+    migrated = migrate_research_record(valid_payload, SourceRecord)
+    assert migrated.schema_version == SCHEMA_VERSION
+
+    bad_payload = dict(valid_payload)
+    bad_payload["schema_version"] = "2.5.0"
+    with pytest.raises(UnknownSchemaVersionError):
+        migrate_research_record(bad_payload, SourceRecord)
+
+    with pytest.raises(UnknownSchemaVersionError):
+        migrate_research_record(valid_payload, SourceRecord, target_version="2.5.0")
