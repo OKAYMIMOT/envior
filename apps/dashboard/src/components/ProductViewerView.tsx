@@ -1,33 +1,92 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Play, RefreshCw } from "lucide-react";
 import type { Project } from "../api/client";
 
-const PROJECT_URLS: Record<string, string> = {
-  "discovery-core": "http://127.0.0.1:8088",
-  pulsedesk: "http://127.0.0.1:8088",
-  vaultflow: "http://127.0.0.1:8089",
+const DEFAULT_PROJECT_URLS: Record<string, string> = {
+  "discovery-core": "http://localhost:8088",
+  vaultflow: "http://localhost:8089",
+  pulsedesk: "http://localhost:8090",
   envior: "https://enviorlab.app",
 };
+
+const STORAGE_KEY = "envior_product_viewer_urls";
+
+function loadSavedUrls(): Record<string, string> {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
 
 interface ProductViewerProps {
   activeProject?: Project | null;
   projects?: Project[];
+  autoReloadKey?: number;
 }
 
-export function ProductViewerView({ activeProject, projects = [] }: ProductViewerProps) {
-  const resolveUrl = (slug?: string) => PROJECT_URLS[(slug || "").toLowerCase()] || "http://127.0.0.1:8088";
-  const [baseUrl, setBaseUrl] = useState(() => resolveUrl(activeProject?.slug));
-  const [iframeSrc, setIframeSrc] = useState(() => `${resolveUrl(activeProject?.slug)}/`);
+export function ProductViewerView({ activeProject, projects = [], autoReloadKey = 0 }: ProductViewerProps) {
+  const sortedProjects = useMemo(
+    () =>
+      [...projects].sort(
+        (a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+      ),
+    [projects]
+  );
+
+  const [savedUrls, setSavedUrls] = useState<Record<string, string>>(() => loadSavedUrls());
+
+  const getUrlForSlug = (slug?: string) => {
+    const key = (slug || "").toLowerCase();
+    return savedUrls[key] || DEFAULT_PROJECT_URLS[key] || "http://localhost:8088";
+  };
+
+  const initialSlug = activeProject?.slug || sortedProjects[0]?.slug || "discovery-core";
+  const [selectedSlug, setSelectedSlug] = useState<string>(initialSlug);
+  const [baseUrl, setBaseUrl] = useState<string>(() => getUrlForSlug(initialSlug));
+  const [iframeSrc, setIframeSrc] = useState<string>(() => `${getUrlForSlug(initialSlug)}/?t=${Date.now()}`);
   const [probeResult, setProbeResult] = useState<string>("");
   const [probing, setProbing] = useState(false);
 
+  // Sync when top-bar activeProject changes or when projects finish loading (default to most recent)
   useEffect(() => {
-    if (!activeProject?.slug) return;
-    const next = resolveUrl(activeProject.slug);
+    const targetSlug = activeProject?.slug || sortedProjects[0]?.slug;
+    if (!targetSlug) return;
+    setSelectedSlug(targetSlug);
+    const next = getUrlForSlug(targetSlug);
     setBaseUrl(next);
-    setIframeSrc(`${next}/?t=${Date.now()}`);
+    setIframeSrc(`${next.replace(/\/$/, "")}/?t=${Date.now()}`);
     setProbeResult("");
-  }, [activeProject?.id, activeProject?.slug]);
+  }, [activeProject?.id, activeProject?.slug, sortedProjects.length]);
+
+  useEffect(() => {
+    if (!autoReloadKey) return;
+    const clean = baseUrl.replace(/\/$/, "");
+    setIframeSrc(`${clean}/?t=${Date.now()}`);
+    setProbeResult("");
+  }, [autoReloadKey]);
+
+  function selectProjectTab(project: Project) {
+    setSelectedSlug(project.slug);
+    const next = getUrlForSlug(project.slug);
+    setBaseUrl(next);
+    setIframeSrc(`${next.replace(/\/$/, "")}/?t=${Date.now()}`);
+    setProbeResult("");
+  }
+
+  function handleUrlChange(nextUrl: string) {
+    setBaseUrl(nextUrl);
+    const key = (selectedSlug || "").toLowerCase();
+    if (!key) return;
+    const updated = { ...savedUrls, [key]: nextUrl };
+    setSavedUrls(updated);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // ignore storage quota errors
+    }
+  }
 
   async function probe(path: string) {
     setProbing(true);
@@ -44,7 +103,7 @@ export function ProductViewerView({ activeProject, projects = [] }: ProductViewe
     }
   }
 
-  function loadPreview(path = "/docs") {
+  function loadPreview(path = "/") {
     const clean = baseUrl.replace(/\/$/, "");
     setIframeSrc(`${clean}${path}?t=${Date.now()}`);
   }
@@ -57,38 +116,53 @@ export function ProductViewerView({ activeProject, projects = [] }: ProductViewe
           Inspect, test, and interact with any product assembled by Envior Software Foundry.
         </p>
 
+        {sortedProjects.length > 0 && (
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
+            {sortedProjects.map((proj) => {
+              const isSelected = proj.slug.toLowerCase() === selectedSlug.toLowerCase();
+              const projUrl = getUrlForSlug(proj.slug);
+              return (
+                <button
+                  key={proj.id}
+                  type="button"
+                  className={isSelected ? "btn btn-primary" : "btn"}
+                  onClick={() => selectProjectTab(proj)}
+                  title={`Load ${proj.name} (${projUrl})`}
+                >
+                  <span>{proj.name}</span>
+                  <span style={{ opacity: 0.75, fontSize: 11, fontFamily: "monospace" }}>
+                    {projUrl.replace(/^https?:\/\//, "")}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <input
             value={baseUrl}
-            onChange={(e) => setBaseUrl(e.target.value)}
-            placeholder="http://127.0.0.1:8088"
+            onChange={(e) => handleUrlChange(e.target.value)}
+            placeholder="http://localhost:8088"
             style={{ flex: 1, minWidth: 240, padding: "8px 12px", borderRadius: 8, border: "1px solid var(--border)" }}
           />
-          <button className="btn-primary" onClick={() => loadPreview("/")}>
-            <RefreshCw size={14} style={{ marginRight: 6 }} /> Load App UI
+          <button className="btn" onClick={() => loadPreview("/")}>
+            <RefreshCw size={14} /> Load App UI
           </button>
-          <button className="btn-secondary" onClick={() => loadPreview("/docs")}>
+          <button className="btn" onClick={() => loadPreview("/docs")}>
             API Docs
           </button>
-          <button className="btn-secondary" onClick={() => probe("/health")} disabled={probing}>
-            <Play size={14} style={{ marginRight: 6 }} /> Test /health
+          <button className="btn" onClick={() => probe("/health")} disabled={probing}>
+            <Play size={14} /> Test /health
           </button>
-          <button className="btn-secondary" onClick={() => probe("/api/v1/capabilities/wired")} disabled={probing}>
-            <Play size={14} style={{ marginRight: 6 }} /> Wired Capabilities
+          <button className="btn" onClick={() => probe("/api/v1/capabilities/wired")} disabled={probing}>
+            <Play size={14} /> Wired Capabilities
           </button>
           <a
             href={`${baseUrl.replace(/\/$/, "")}/`}
             target="_blank"
             rel="noreferrer"
-            className="btn-primary"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              textDecoration: "none",
-              color: "#ffffff",
-              fontWeight: 600,
-            }}
+            className="btn"
           >
             <ExternalLink size={14} /> Open Window
           </a>

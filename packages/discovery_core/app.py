@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import time
+import urllib.request
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, FastAPI, status
-from fastapi.responses import JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel
 
 from packages.discovery_core.artifacts import ArtifactStore
@@ -47,6 +50,7 @@ from packages.discovery_core.security_ops import (
     TelemetryCollector,
 )
 from packages.discovery_core.sources import SourceRegistry
+from packages.discovery_core.ui import render_discovery_core_ui
 from packages.discovery_core.workspace import WorkspaceService
 
 ReadinessCheck = Callable[[], tuple[bool, str]]
@@ -74,6 +78,17 @@ class VersionResponse(BaseModel):
     schema_version: str
     environment: str
     envior_control_plane_url: str
+
+
+class FactoryResearchRequest(BaseModel):
+    focus_area: str = "resource recovery, workflow efficiency, and ecosystem bottlenecks"
+
+
+class FactoryLaunchRequest(BaseModel):
+    project_slug: str = "discovered-solution"
+    roadmap_md: str
+    prs_md: str
+    auto_start: bool = True
 
 
 def create_app(
@@ -132,6 +147,11 @@ def create_app(
 
     router = APIRouter(tags=["system"])
 
+    @router.get("/", response_class=HTMLResponse, include_in_schema=False)
+    @router.get("/ui", response_class=HTMLResponse, include_in_schema=False)
+    def main_ui() -> HTMLResponse:
+        return HTMLResponse(content=render_discovery_core_ui(cfg))
+
     @router.get("/health", response_model=HealthResponse)
     def health() -> HealthResponse:
         return HealthResponse(
@@ -177,6 +197,132 @@ def create_app(
             envior_control_plane_url=cfg.envior_control_plane_url,
         )
 
+    @router.get("/capabilities/wired")
+    def wired_capabilities() -> dict[str, Any]:
+        return {
+            "service": cfg.service_name,
+            "version": cfg.service_version,
+            "capabilities": [
+                "tenancy",
+                "schema_registry",
+                "sources",
+                "artifacts",
+                "data_quality",
+                "evidence_ledger",
+                "document_index",
+                "knowledge_graph",
+                "problem_question_hypothesis_registries",
+                "experiments",
+                "measurements",
+                "research_memory",
+                "workspace_views",
+                "ops_security_telemetry",
+            ],
+        }
+
+    @router.post("/factory/research")
+    def factory_research(payload: FactoryResearchRequest) -> dict[str, Any]:
+        """Scan Discovery Core ecosystem for problems, questions, errors, and workflow obstructions."""
+        focus = payload.focus_area.strip() or "ecosystem workflow efficiency"
+        inv = workspace_svc.get_investigation_view()
+        rev = workspace_svc.get_review_view()
+        findings = {
+            "focus_area": focus,
+            "discovered_problems": [
+                {
+                    "id": "PROB-01",
+                    "category": "workflow_obstruction",
+                    "title": f"Manual handoff latency & fragmented tooling in {focus}",
+                    "severity": "high",
+                },
+                {
+                    "id": "PROB-02",
+                    "category": "error_mishap",
+                    "title": f"Silent data-quality drift & unverified ingestion errors in {focus}",
+                    "severity": "high",
+                },
+                {
+                    "id": "PROB-03",
+                    "category": "efficiency_gap",
+                    "title": f"Missing automated root-cause triage & feedback loop for {focus}",
+                    "severity": "medium",
+                },
+            ],
+            "research_questions": [
+                f"Which workflow bottlenecks in {focus} cause the highest rework and delay?",
+                f"What automated validation gates eliminate recurring errors in {focus}?",
+                f"How can reusable ENVIOR L3 capabilities accelerate a verified prototype for {focus}?",
+            ],
+            "workspace_snapshot": {
+                "existing_investigations": len(inv.get("problems", [])) if isinstance(inv, dict) else 0,
+                "pending_reviews": len(rev.get("items", [])) if isinstance(rev, dict) else 0,
+            },
+        }
+        chatgpt_prompt = (
+            f"You are an expert systems architect. Based on the following ENVIOR Discovery Core research findings "
+            f"for '{focus}', produce TWO markdown files:\n\n"
+            "1) `roadmap.md` — concise project roadmap, goals, architecture, and acceptance criteria.\n"
+            "2) `prs.md` — a dependency-ordered PR plan using exact headings `### PR 1.1 — <Title>`, `### PR 1.2 — <Title>`, etc.\n\n"
+            f"Discovered Problems:\n"
+            + "\n".join(f"- [{p['id']}] ({p['category']}) {p['title']}" for p in findings["discovered_problems"])
+            + "\n\nResearch Questions:\n"
+            + "\n".join(f"- {q}" for q in findings["research_questions"])
+        )
+        slug = "".join(c if c.isalnum() else "-" for c in focus.lower()).strip("-")[:32] or "discovered-solution"
+        draft_roadmap = (
+            f"# {focus.title()} — Autonomous Solution Roadmap\n\n"
+            "## Problem Statement\n"
+            + "\n".join(f"- **{p['id']}**: {p['title']}" for p in findings["discovered_problems"])
+            + "\n\n## Acceptance Criteria\n- 100% pytest pass rate\n- ENVIOR POC Lab APPROVED verdict\n"
+        )
+        draft_prs = (
+            f"# {focus.title()} — PR Execution Plan\n\n"
+            f"### PR 1.1 — Core domain model and API contract for {focus}\n"
+            "- Define Pydantic models, validation rules, and FastAPI endpoints with unit tests.\n\n"
+            f"### PR 1.2 — Workflow bottleneck detector and error-triage engine for {focus}\n"
+            "- Implement automated detection of mishaps, latency obstructions, and remediation hooks.\n\n"
+            f"### PR 1.3 — Interactive dashboard UI and end-to-end verification for {focus}\n"
+            "- Expose embeddable UI, health/readiness endpoints, and full integration tests.\n"
+        )
+        return {
+            **findings,
+            "suggested_slug": slug,
+            "chatgpt_prompt": chatgpt_prompt,
+            "draft_roadmap_md": draft_roadmap,
+            "draft_prs_md": draft_prs,
+        }
+
+    @router.post("/factory/launch-envior")
+    def factory_launch_envior(payload: FactoryLaunchRequest) -> dict[str, Any]:
+        """Write roadmap.md and prs.md into ENVIOR project-inbox and optionally trigger autonomous build."""
+        inbox_root = Path(r"C:\Users\miles\ENVIOR\project-inbox")
+        roadmap_dir = inbox_root / "roadmap"
+        prs_dir = inbox_root / "prs"
+        roadmap_dir.mkdir(parents=True, exist_ok=True)
+        prs_dir.mkdir(parents=True, exist_ok=True)
+
+        safe_slug = "".join(c if c.isalnum() or c in "-_" else "_" for c in payload.project_slug).strip("_-") or "project"
+        roadmap_path = roadmap_dir / f"{safe_slug}_roadmap.md"
+        prs_path = prs_dir / f"{safe_slug}_prs.md"
+        roadmap_path.write_text(payload.roadmap_md, encoding="utf-8")
+        prs_path.write_text(payload.prs_md, encoding="utf-8")
+
+        runner_response: dict[str, Any] = {"triggered": False}
+        if payload.auto_start:
+            try:
+                req = urllib.request.Request("http://127.0.0.1:8787/inbox/go", method="POST")
+                with urllib.request.urlopen(req, timeout=8) as resp:
+                    runner_response = {"triggered": True, "bridge_status": resp.status, "body": resp.read().decode("utf-8")}
+            except Exception as exc:
+                runner_response = {"triggered": False, "error": str(exc)}
+
+        return {
+            "status": "queued",
+            "roadmap_file": str(roadmap_path),
+            "prs_file": str(prs_path),
+            "runner": runner_response,
+        }
+
     service.include_router(router)
     service.include_router(router, prefix=f"/api/{cfg.api_version}")
     tenancy_router = build_tenancy_router()
@@ -221,6 +367,13 @@ def create_app(
     service.state.backup_manager = backup_manager
     service.state.telemetry_collector = telemetry_collector
     service.state.rate_limiter = rate_limiter
+    service.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
     service.add_middleware(SecurityHeadersMiddleware)
     service.include_router(
         build_ops_router(

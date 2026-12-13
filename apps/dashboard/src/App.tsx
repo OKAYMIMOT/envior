@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Activity,
   Bot,
@@ -152,6 +152,9 @@ export function App() {
   const [envName, setEnvName] = useState("");
   const [envTemplate, setEnvTemplate] = useState("web-application");
   const [envType, setEnvType] = useState("sandbox");
+  const [previewReloadKey, setPreviewReloadKey] = useState(0);
+  const lastCompletedPrRunRef = useRef<string | null>(null);
+  const sawRunnerActiveRef = useRef(false);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -200,6 +203,56 @@ export function App() {
     loadAll();
     const timer = window.setInterval(loadAll, 5000);
     return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function pollPrCompletion() {
+      try {
+        const res = await fetch("http://localhost:8787/inbox/status");
+        if (!res.ok || cancelled) return;
+        const data = (await res.json()) as {
+          running?: boolean;
+          total_prs?: number;
+          completed_prs?: string[];
+        };
+        const total = data.total_prs ?? 0;
+        const completed = Array.isArray(data.completed_prs) ? data.completed_prs : [];
+        const isRunning = Boolean(data.running);
+        const allDone = total > 0 && completed.length >= total && !isRunning;
+        const runKey = `${total}:${completed.join(",")}`;
+
+        if (isRunning || (total > 0 && completed.length < total)) {
+          sawRunnerActiveRef.current = true;
+          return;
+        }
+
+        if (allDone) {
+          if (lastCompletedPrRunRef.current === null && !sawRunnerActiveRef.current) {
+            // Baseline already-completed state on initial page load
+            lastCompletedPrRunRef.current = runKey;
+            return;
+          }
+          if (lastCompletedPrRunRef.current !== runKey) {
+            lastCompletedPrRunRef.current = runKey;
+            sawRunnerActiveRef.current = false;
+            setSection("product-viewer");
+            setPreviewReloadKey((k) => k + 1);
+            setNotice(`All ${total} PRs completed — loaded live UI in Product Viewer.`);
+            window.setTimeout(() => setNotice(null), 6000);
+          }
+        }
+      } catch {
+        // Local bridge offline; ignore
+      }
+    }
+
+    void pollPrCompletion();
+    const id = window.setInterval(() => void pollPrCompletion(), 4000);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+    };
   }, []);
 
   const scopedProjects = activeProjectId
@@ -779,6 +832,7 @@ export function App() {
             <ProductViewerView
               activeProject={projects.find((p) => p.id === activeProjectId) ?? null}
               projects={projects}
+              autoReloadKey={previewReloadKey}
             />
           )}
           {section === "project-inbox" && <ProjectInboxView />}

@@ -16,7 +16,7 @@ from fastapi import Request, Response
 from starlette.middleware.base import BaseHTTPMiddleware
 
 _SECRET_PATTERN = re.compile(
-    r"(?i)(api[_-]?key|token|secret|password|authorization)\s*[:=]\s*['\"]?([A-Za-z0-9._\-]{6,})['\"]?"
+    r"(?i)(api[_-]?key|token|secret|password|authorization)\s*[:=]\s*(?:Bearer\s+)?['\"]?([A-Za-z0-9._\-]{6,})['\"]?"
 )
 
 
@@ -34,13 +34,23 @@ def validate_safe_path(path: str) -> bool:
     return ".." not in parts
 
 
+_EMBEDDABLE_PATHS = {"/", "/ui", "/docs", "/redoc"}
+
+
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     """Attach standard security headers to every HTTP response."""
 
     async def dispatch(self, request: Request, call_next: Any) -> Response:
         response = await call_next(request)
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
-        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Access-Control-Allow-Private-Network", "true")
+        if request.url.path in _EMBEDDABLE_PATHS:
+            response.headers.setdefault(
+                "Content-Security-Policy",
+                "frame-ancestors 'self' https://enviorlab.app http://localhost:* http://127.0.0.1:*",
+            )
+        else:
+            response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Cache-Control", "no-store")
         response.headers.setdefault("X-XSS-Protection", "1; mode=block")
         return response
