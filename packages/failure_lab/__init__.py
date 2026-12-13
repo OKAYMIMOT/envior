@@ -10,8 +10,8 @@ from packages.failure_lab.adversarial_benchmark import (
     default_adversarial_dataset,
 )
 from packages.failure_lab.architecture_challenge import (
-    ArchitectureChallengeReport,
     ArchitectureChallenger,
+    ArchitectureChallengeReport,
     BuildArtifact,
     ChallengeDimension,
     ChallengeFinding,
@@ -21,9 +21,9 @@ from packages.failure_lab.architecture_challenge import (
 )
 from packages.failure_lab.citation_audit import (
     Citation,
+    CitationAuditor,
     CitationAuditResult,
     CitationAuditStatus,
-    CitationAuditor,
     Claim,
     SourceDocument,
 )
@@ -31,8 +31,8 @@ from packages.failure_lab.counterexample_search import (
     AlternativeExplanation,
     CounterexampleCase,
     CounterexampleCaseReport,
-    CounterexampleSearchReport,
     CounterexampleSearcher,
+    CounterexampleSearchReport,
     EvidenceDirection,
     EvidenceItem,
     SourceProvenance,
@@ -40,10 +40,22 @@ from packages.failure_lab.counterexample_search import (
 )
 from packages.failure_lab.hypothesis_challenge import (
     DisconfirmingTest,
-    HypothesisChallengeReport,
     HypothesisChallenger,
+    HypothesisChallengeReport,
     HypothesisInput,
     IdentifiedAssumption,
+)
+from packages.failure_lab.rejection_escalation import (
+    CheckResult,
+    RejectionEscalationWorkflow,
+    WorkflowDecision,
+    WorkflowOutcome,
+)
+from packages.failure_lab.reproducibility_harness import (
+    DifferenceExplanation,
+    EvaluationSnapshot,
+    HarnessReport,
+    ReproducibilityHarness,
 )
 from packages.failure_lab.reproduction_check import (
     CalculationSpec,
@@ -67,9 +79,9 @@ from packages.failure_lab.review_service import (
     IndependentReviewService,
     OriginalEvidence,
     RawArtifact,
+    ReviewerIdentity,
     ReviewLifecycleState,
     ReviewRecord,
-    ReviewerIdentity,
 )
 from packages.failure_lab.review_verdict import (
     EscalationReason,
@@ -99,6 +111,7 @@ __all__ = [
     "CalculationSpec",
     "ChallengeDimension",
     "ChallengeFinding",
+    "CheckResult",
     "Citation",
     "CitationAuditResult",
     "CitationAuditStatus",
@@ -110,17 +123,20 @@ __all__ = [
     "CounterexampleSearchReport",
     "CounterexampleSearcher",
     "DEFAULT_KNOWN_LIMITATIONS",
+    "DifferenceExplanation",
     "EngineeringSpec",
     "EnvironmentSpec",
     "ErrorCategory",
     "EscalationReason",
     "EvaluationInstructions",
+    "EvaluationSnapshot",
     "EvidenceDirection",
     "EvidenceItem",
     "EvidenceStore",
     "DisconfirmingTest",
     "FindingGrade",
     "FindingSeverity",
+    "HarnessReport",
     "HypothesisChallengeReport",
     "HypothesisChallenger",
     "HypothesisInput",
@@ -132,6 +148,8 @@ __all__ = [
     "OriginalEvidence",
     "OutputDiff",
     "RawArtifact",
+    "RejectionEscalationWorkflow",
+    "ReproducibilityHarness",
     "ReproductionChecker",
     "ReproductionRecord",
     "ReproductionStatus",
@@ -149,7 +167,11 @@ __all__ = [
     "SensitivityCheckResult",
     "SensitivityDimension",
     "SourceDocument",
+    "SourceProvenance",
+    "TargetType",
     "VerdictDecision",
     "VerdictEvidence",
+    "WorkflowDecision",
+    "WorkflowOutcome",
     "default_adversarial_dataset",
 ]
