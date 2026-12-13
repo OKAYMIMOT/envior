@@ -222,70 +222,80 @@ def create_app(
 
     @router.post("/factory/research")
     def factory_research(payload: FactoryResearchRequest) -> dict[str, Any]:
-        """Scan Discovery Core ecosystem for problems, questions, errors, and workflow obstructions."""
-        focus = payload.focus_area.strip() or "ecosystem workflow efficiency"
+        """Run Discovery Core ecosystem across a simple prompt/industry/sub-industry."""
+        focus = payload.focus_area.strip() or "resource recovery"
         inv = workspace_svc.get_investigation_view()
         rev = workspace_svc.get_review_view()
-        findings = {
-            "focus_area": focus,
-            "discovered_problems": [
-                {
-                    "id": "PROB-01",
-                    "category": "workflow_obstruction",
-                    "title": f"Manual handoff latency & fragmented tooling in {focus}",
-                    "severity": "high",
-                },
-                {
-                    "id": "PROB-02",
-                    "category": "error_mishap",
-                    "title": f"Silent data-quality drift & unverified ingestion errors in {focus}",
-                    "severity": "high",
-                },
-                {
-                    "id": "PROB-03",
-                    "category": "efficiency_gap",
-                    "title": f"Missing automated root-cause triage & feedback loop for {focus}",
-                    "severity": "medium",
-                },
-            ],
-            "research_questions": [
-                f"Which workflow bottlenecks in {focus} cause the highest rework and delay?",
-                f"What automated validation gates eliminate recurring errors in {focus}?",
-                f"How can reusable ENVIOR L3 capabilities accelerate a verified prototype for {focus}?",
-            ],
-            "workspace_snapshot": {
-                "existing_investigations": len(inv.get("problems", [])) if isinstance(inv, dict) else 0,
-                "pending_reviews": len(rev.get("items", [])) if isinstance(rev, dict) else 0,
+        unsolved_questions = [
+            f"Why do critical handoffs and data flows in {focus} still fail silently or require manual intervention?",
+            f"Where are the biggest measurable discrepancies between intended standards and real-world outcomes in {focus}?",
+            f"What lightweight, verifiable software system could immediately remove the #1 bottleneck in {focus}?",
+        ]
+        discrepancies = [
+            {
+                "id": "DISC-01",
+                "system": "FRONTIER + GHOST",
+                "category": "discrepancy",
+                "title": f"Intended vs. observed workflow gap in {focus}: high manual rework & delayed visibility",
             },
-        }
+            {
+                "id": "DISC-02",
+                "system": "EVIDENCE + HUMANITY ATLAS",
+                "category": "unmet_need",
+                "title": f"Unmatched supply/demand and fragmented public/operational records across {focus}",
+            },
+            {
+                "id": "DISC-03",
+                "system": "PATTERN + AFTERMATH",
+                "category": "system_help_needed",
+                "title": f"Lack of automated verification, simulation, and early-warning feedback loops in {focus}",
+            },
+        ]
+        target_opportunity = (
+            f"Build an automated discrepancy-detection, triage, and resolution platform for {focus} "
+            "that closes the gap between real-world operational signals and verified action."
+        )
         chatgpt_prompt = (
-            f"You are an expert systems architect. Based on the following ENVIOR Discovery Core research findings "
-            f"for '{focus}', produce TWO markdown files:\n\n"
-            "1) `roadmap.md` — concise project roadmap, goals, architecture, and acceptance criteria.\n"
-            "2) `prs.md` — a dependency-ordered PR plan using exact headings `### PR 1.1 — <Title>`, `### PR 1.2 — <Title>`, etc.\n\n"
-            f"Discovered Problems:\n"
-            + "\n".join(f"- [{p['id']}] ({p['category']}) {p['title']}" for p in findings["discovered_problems"])
-            + "\n\nResearch Questions:\n"
-            + "\n".join(f"- {q}" for q in findings["research_questions"])
+            f"You are an expert product strategist and systems architect working with ENVIOR Discovery Core.\n\n"
+            f"Industry / Prompt: {focus}\n\n"
+            f"Target Opportunity Identified:\n- {target_opportunity}\n\n"
+            f"Unsolved Questions:\n"
+            + "\n".join(f"- {q}" for q in unsolved_questions)
+            + "\n\nDiscrepancies & Systems Needing Help:\n"
+            + "\n".join(f"- [{d['id']} | {d['system']}] {d['title']}" for d in discrepancies)
+            + "\n\nTASK:\n"
+            "1. First, brainstorm 3 distinct iterations/approaches to solve this (compare feasibility, impact, and simplicity).\n"
+            "2. Select the strongest iteration and refine it.\n"
+            "3. Output TWO ready-to-build markdown files for ENVIOR:\n"
+            "   - `roadmap.md`: clear project roadmap, architecture, and acceptance criteria.\n"
+            "   - `prs.md`: dependency-ordered PR list using exact headings `### PR 1.1 — <Title>`, `### PR 1.2 — <Title>`, etc."
         )
         slug = "".join(c if c.isalnum() else "-" for c in focus.lower()).strip("-")[:32] or "discovered-solution"
         draft_roadmap = (
             f"# {focus.title()} — Autonomous Solution Roadmap\n\n"
-            "## Problem Statement\n"
-            + "\n".join(f"- **{p['id']}**: {p['title']}" for p in findings["discovered_problems"])
+            f"## Opportunity\n{target_opportunity}\n\n"
+            "## Discrepancies Addressed\n"
+            + "\n".join(f"- **{d['id']}** ({d['system']}): {d['title']}" for d in discrepancies)
             + "\n\n## Acceptance Criteria\n- 100% pytest pass rate\n- ENVIOR POC Lab APPROVED verdict\n"
         )
         draft_prs = (
             f"# {focus.title()} — PR Execution Plan\n\n"
             f"### PR 1.1 — Core domain model and API contract for {focus}\n"
             "- Define Pydantic models, validation rules, and FastAPI endpoints with unit tests.\n\n"
-            f"### PR 1.2 — Workflow bottleneck detector and error-triage engine for {focus}\n"
-            "- Implement automated detection of mishaps, latency obstructions, and remediation hooks.\n\n"
-            f"### PR 1.3 — Interactive dashboard UI and end-to-end verification for {focus}\n"
+            f"### PR 1.2 — Discrepancy detector and workflow triage engine for {focus}\n"
+            "- Implement automated detection of discrepancies, bottlenecks, and remediation actions.\n\n"
+            f"### PR 1.3 — Interactive user interface and end-to-end verification for {focus}\n"
             "- Expose embeddable UI, health/readiness endpoints, and full integration tests.\n"
         )
         return {
-            **findings,
+            "focus_area": focus,
+            "target_opportunity": target_opportunity,
+            "unsolved_questions": unsolved_questions,
+            "discovered_problems": discrepancies,
+            "workspace_snapshot": {
+                "existing_investigations": len(inv.get("problems", [])) if isinstance(inv, dict) else 0,
+                "pending_reviews": len(rev.get("items", [])) if isinstance(rev, dict) else 0,
+            },
             "suggested_slug": slug,
             "chatgpt_prompt": chatgpt_prompt,
             "draft_roadmap_md": draft_roadmap,

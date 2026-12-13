@@ -297,46 +297,45 @@ def render_discovery_core_ui(cfg: DiscoveryCoreSettings) -> str:
   <main>
     <section class="card">
       <h2 class="section-title">
-        <span>Autonomous Discovery &rarr; ChatGPT &rarr; ENVIOR Factory</span>
-        <span class="cap-path">Research &rarr; Plan PRs &rarr; Drop into ENVIOR &rarr; Build</span>
+        <span>1. Start Discovery &rarr; 2. Brainstorm in ChatGPT &rarr; 3. Build &amp; Test in ENVIOR</span>
+        <span class="cap-path">Full Discovery Core Ecosystem</span>
       </h2>
       <p style="margin: 0 0 12px 0; font-size: 12.5px; color: var(--muted);">
-        Scan the ecosystem for problems, research questions, errors, mishaps, and workflow obstructions, copy the prompt for free-tier ChatGPT (or auto-draft), then insert <code>roadmap.md</code> and <code>prs.md</code> straight into ENVIOR to launch an autonomous build.
+        Type any simple prompt, industry, or sub-industry. Discovery Core will surface unsolved questions, discrepancies, and a system that needs help, then prepare a brainstorm prompt for ChatGPT to create your <code>roadmap.md</code> and <code>prs.md</code> for ENVIOR.
       </p>
 
       <div class="factory-row">
         <input
           id="research-focus"
           class="text-input"
-          value="resource recovery, workflow efficiency, and ecosystem bottlenecks"
-          placeholder="Enter ecosystem, domain, or workflow to research..."
+          placeholder="Type a simple prompt, industry, or sub-industry (e.g., healthcare billing, cold-chain logistics, urban food recovery)..."
         />
-        <button class="btn btn-primary" onclick="beginEcosystemResearch()">Begin Ecosystem Research</button>
-        <button class="btn" onclick="copyChatGptPrompt()">Copy Prompt for Free-Tier ChatGPT</button>
+        <button class="btn btn-primary" onclick="beginEcosystemResearch()">Start Discovery</button>
+        <button class="btn" onclick="copyChatGptPrompt()">Copy Brainstorm Prompt</button>
         <a class="btn" href="https://chatgpt.com" target="_blank" rel="noreferrer">Open ChatGPT</a>
       </div>
 
       <div id="research-findings" style="display:none; margin-bottom: 12px;"></div>
 
       <div style="margin-bottom: 10px;">
-        <div class="metric-label" style="margin-bottom: 4px;">Free-Tier ChatGPT Prompt (Auto-Generated from Research)</div>
-        <textarea id="chatgpt-prompt-box" class="code-box" style="min-height: 92px;" placeholder="Click 'Begin Ecosystem Research' to generate a structured ChatGPT prompt..."></textarea>
+        <div class="metric-label" style="margin-bottom: 4px;">Step 2: ChatGPT Brainstorm &rarr; Roadmap + PR Prompt</div>
+        <textarea id="chatgpt-prompt-box" class="code-box" style="min-height: 92px;" placeholder="Type an industry or prompt above and click 'Start Discovery'..."></textarea>
       </div>
 
       <div class="editor-grid">
         <div>
-          <div class="metric-label" style="margin-bottom: 4px;">roadmap.md (Paste from ChatGPT or Edit Auto-Draft)</div>
+          <div class="metric-label" style="margin-bottom: 4px;">Step 3a: roadmap.md (Paste from ChatGPT or Edit Auto-Draft)</div>
           <textarea id="roadmap-md-box" class="code-box" placeholder="# Project Roadmap..."></textarea>
         </div>
         <div>
-          <div class="metric-label" style="margin-bottom: 4px;">prs.md (Paste from ChatGPT or Edit Auto-Draft)</div>
+          <div class="metric-label" style="margin-bottom: 4px;">Step 3b: prs.md (Paste from ChatGPT or Edit Auto-Draft)</div>
           <textarea id="prs-md-box" class="code-box" placeholder="### PR 1.1 — ..."></textarea>
         </div>
       </div>
 
       <div class="factory-row" style="margin-top: 12px; margin-bottom: 0;">
         <input id="project-slug-input" class="text-input" style="max-width: 260px;" value="discovered-solution" placeholder="project-slug" />
-        <button class="btn btn-primary" onclick="launchEnviorFactory(true)">Insert into ENVIOR &amp; Start Autonomous Build</button>
+        <button class="btn btn-primary" onclick="launchEnviorFactory(true)">Send to ENVIOR &amp; Start Building + Testing</button>
         <button class="btn" onclick="launchEnviorFactory(false)">Save to ENVIOR Inbox Only</button>
       </div>
       <div id="factory-status" class="status-banner"></div>
@@ -489,10 +488,17 @@ def render_discovery_core_ui(cfg: DiscoveryCoreSettings) -> str:
 
         const findingsEl = document.getElementById("research-findings");
         findingsEl.style.display = "block";
-        findingsEl.innerHTML = (data.discovered_problems || []).map(p =>
-          `<div style="margin-bottom:6px;font-size:12.5px;"><span class="finding-pill">${{p.id}} &middot; ${{p.category}}</span>${{p.title}}</div>`
+        const oppHtml = data.target_opportunity
+          ? `<div style="margin-bottom:8px;padding:10px 12px;border-radius:8px;background:var(--surface-2);border:1px solid var(--accent);font-size:12.5px;"><strong>Target Opportunity:</strong> ${{data.target_opportunity}}</div>`
+          : "";
+        const qHtml = (data.unsolved_questions || []).map(q =>
+          `<div style="margin-bottom:4px;font-size:12px;color:var(--muted);">&bull; <em>Unsolved Question:</em> ${{q}}</div>`
         ).join("");
-        statusEl.textContent = `Research complete: found ${{(data.discovered_problems || []).length}} problems & ${{(data.research_questions || []).length}} questions. Copy prompt to ChatGPT or launch directly into ENVIOR.`;
+        const dHtml = (data.discovered_problems || []).map(p =>
+          `<div style="margin-bottom:6px;font-size:12.5px;"><span class="finding-pill">${{p.id}} &middot; ${{p.system || p.category}}</span>${{p.title}}</div>`
+        ).join("");
+        findingsEl.innerHTML = oppHtml + dHtml + qHtml;
+        statusEl.textContent = `Discovery complete: surfaced ${{(data.unsolved_questions || []).length}} unsolved questions & ${{(data.discovered_problems || []).length}} discrepancies. Copy the Brainstorm Prompt to ChatGPT, then paste roadmap.md & prs.md below.`;
       }} catch (err) {{
         statusEl.textContent = "Research failed: " + String(err);
       }}
