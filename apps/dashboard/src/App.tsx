@@ -43,6 +43,7 @@ import {
   type ValidationReport,
 } from "./api/client";
 import { Cpu, GitCommit, Globe, Inbox, Library, Monitor, Rocket } from "lucide-react";
+import { AgentObservatoryView } from "./components/AgentObservatoryView";
 import { AssemblyFloorView } from "./components/AssemblyFloorView";
 import { AssistantDrawer } from "./components/AssistantDrawer";
 import { BentoOverview } from "./components/BentoOverview";
@@ -79,7 +80,8 @@ type Section =
   | "software-galaxy"
   | "intelligence-library"
   | "assembly-floor"
-  | "evolution-timeline";
+  | "evolution-timeline"
+  | "agent-observatory";
 
 const NEXT_STATE: Record<string, string> = {
   REQUESTED: "VALIDATING",
@@ -108,6 +110,7 @@ const NAV_ITEMS: { id: Section; num: string; label: string; icon: typeof LayoutD
   { id: "intelligence-library", num: "14", label: "Intelligence Library", icon: Library },
   { id: "assembly-floor", num: "15", label: "Assembly Floor", icon: Cpu },
   { id: "evolution-timeline", num: "16", label: "Evolution Timeline", icon: GitCommit },
+  { id: "agent-observatory", num: "17", label: "Agent Observatory", icon: Bot },
 ];
 
 function MiniSparkline({ color, points }: { color: string; points: string }) {
@@ -783,6 +786,7 @@ export function App() {
           {section === "intelligence-library" && <IntelligenceLibraryView />}
           {section === "assembly-floor" && <AssemblyFloorView />}
           {section === "evolution-timeline" && <EvolutionTimelineView events={auditEvents} />}
+          {section === "agent-observatory" && <AgentObservatoryView />}
         </main>
       </div>
 
