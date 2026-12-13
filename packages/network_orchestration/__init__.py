@@ -7,6 +7,15 @@ from packages.network_orchestration.capability_registry import (
     SystemNotRegisteredError,
     SystemRegistration,
 )
+from packages.network_orchestration.task_router import (
+    CrossSystemTask,
+    TaskNotFoundError,
+    TaskProvenance,
+    TaskResult,
+    TaskRouter,
+    TaskStatus,
+    TaskType,
+)
 from packages.network_orchestration.workflow_engine import (
     StepStatus,
     SystemDescriptor,
@@ -24,10 +33,17 @@ __all__ = [
     "CapabilityContract",
     "CapabilityRegistry",
     "ContractMismatchError",
+    "CrossSystemTask",
     "StepStatus",
     "SystemDescriptor",
     "SystemNotRegisteredError",
     "SystemRegistration",
+    "TaskNotFoundError",
+    "TaskProvenance",
+    "TaskResult",
+    "TaskRouter",
+    "TaskStatus",
+    "TaskType",
     "WorkflowCycleError",
     "WorkflowEngine",
     "WorkflowNotFoundError",
