@@ -2,7 +2,7 @@
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Header, HTTPException, Query, Request, status
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
@@ -14,6 +14,8 @@ from app.models import (
     EvidenceItem,
     SeverityLevel,
 )
+from app.search import SemanticSearchService
+from app.security import rate_limiter, require_role
 
 
 class DiscrepancyCreate(BaseModel):
@@ -80,6 +82,28 @@ async def validation_exception_handler(
     )
 
 
+@app.middleware("http")
+async def rate_limit_middleware(request: Request, call_next):
+    """Enforce sliding-window rate limiting on all /api/v1/* routes."""
+    if request.url.path.startswith("/api/v1/"):
+        key = request.headers.get("X-Tenant-ID") or (
+            request.client.host if request.client else "anonymous"
+        )
+        allowed, retry_after = rate_limiter.allow(key)
+        if not allowed:
+            err = APIError(
+                detail="Rate limit exceeded",
+                code="rate_limit_exceeded",
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            )
+            return JSONResponse(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                content=err.model_dump(),
+                headers={"Retry-After": str(retry_after)},
+            )
+    return await call_next(request)
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     """Liveness check endpoint."""
@@ -90,6 +114,7 @@ def health() -> dict[str, str]:
     "/api/v1/discrepancies",
     response_model=DiscrepancyRecord,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role("operator"))],
 )
 def create_discrepancy(payload: DiscrepancyCreate) -> DiscrepancyRecord:
     """Create a new tenant-scoped discrepancy record."""
@@ -221,3 +246,32 @@ def create_evidence(payload: EvidenceCreate) -> EvidenceItem:
             ),
         )
     return item
+
+
+class SemanticSearchRequest(BaseModel):
+    """Input payload for semantic search."""
+
+    query: str = Field(..., min_length=1)
+    limit: int = Field(default=10, ge=1, le=100)
+    tenant_id: str | None = None
+
+    @field_validator("query")
+    @classmethod
+    def _query_not_blank(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("query must not be empty or whitespace")
+        return v.strip()
+
+
+search_service = SemanticSearchService()
+
+
+@app.post("/api/v1/search/semantic")
+def semantic_search(
+    payload: SemanticSearchRequest,
+    tenant_id: str | None = Query(default=None),
+    x_tenant_id: str | None = Header(default=None),
+) -> dict:
+    """Search discrepancies semantically with Qdrant and SQLite LIKE fallback."""
+    tenant = _resolve_tenant_id(payload.tenant_id or tenant_id, x_tenant_id)
+    return search_service.query(tenant_id=tenant, q=payload.query, limit=payload.limit)
