@@ -45,9 +45,52 @@ export function ProductViewerView({ activeProject, projects = [], autoReloadKey 
   const initialSlug = activeProject?.slug || sortedProjects[0]?.slug || "discovery-core";
   const [selectedSlug, setSelectedSlug] = useState<string>(initialSlug);
   const [baseUrl, setBaseUrl] = useState<string>(() => getUrlForSlug(initialSlug));
-  const [iframeSrc, setIframeSrc] = useState<string>(() => `${getUrlForSlug(initialSlug)}/?t=${Date.now()}`);
+  const [iframeSrc, setIframeSrc] = useState<string>("");
+  const [iframeSrcDoc, setIframeSrcDoc] = useState<string | null>(null);
+  const [previewError, setPreviewError] = useState<string>("");
+  const [loadingPreview, setLoadingPreview] = useState<boolean>(false);
   const [probeResult, setProbeResult] = useState<string>("");
   const [probing, setProbing] = useState(false);
+
+  async function renderIntoIframe(targetBase: string, path = "/") {
+    const clean = targetBase.replace(/\/$/, "");
+    const fullUrl = `${clean}${path}`;
+    const isHttpsHost = typeof window !== "undefined" && window.location.protocol === "https:";
+    const isHttpTarget = /^http:\/\//i.test(clean);
+
+    // Chrome/Edge block http:// iframes inside https:// pages (mixed content).
+    // Fetch the HTML over CORS and render via srcDoc with a relative-URL fetch shim.
+    if (isHttpsHost && isHttpTarget) {
+      setLoadingPreview(true);
+      setPreviewError("");
+      try {
+        const res = await fetch(`${fullUrl}?t=${Date.now()}`);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} from ${fullUrl}`);
+        }
+        const html = await res.text();
+        const shim = `<base href="${clean}/"><script>(function(){var o=window.fetch;window.fetch=function(u,opts){if(typeof u==="string"&&u.startsWith("/"))u="${clean}"+u;return o.call(this,u,opts);};})();</script>`;
+        const patched = html.includes("<head>")
+          ? html.replace("<head>", `<head>${shim}`)
+          : `${shim}${html}`;
+        setIframeSrc("");
+        setIframeSrcDoc(patched);
+      } catch (err) {
+        setIframeSrcDoc(null);
+        setIframeSrc("");
+        setPreviewError(
+          `Could not load ${fullUrl}: ${err instanceof Error ? err.message : String(err)}. Make sure the local service is running.`
+        );
+      } finally {
+        setLoadingPreview(false);
+      }
+      return;
+    }
+
+    setPreviewError("");
+    setIframeSrcDoc(null);
+    setIframeSrc(`${fullUrl}?t=${Date.now()}`);
+  }
 
   // Sync when top-bar activeProject changes or when projects finish loading (default to most recent)
   useEffect(() => {
@@ -56,23 +99,22 @@ export function ProductViewerView({ activeProject, projects = [], autoReloadKey 
     setSelectedSlug(targetSlug);
     const next = getUrlForSlug(targetSlug);
     setBaseUrl(next);
-    setIframeSrc(`${next.replace(/\/$/, "")}/?t=${Date.now()}`);
     setProbeResult("");
+    void renderIntoIframe(next, "/");
   }, [activeProject?.id, activeProject?.slug, sortedProjects.length]);
 
   useEffect(() => {
     if (!autoReloadKey) return;
-    const clean = baseUrl.replace(/\/$/, "");
-    setIframeSrc(`${clean}/?t=${Date.now()}`);
     setProbeResult("");
+    void renderIntoIframe(baseUrl, "/");
   }, [autoReloadKey]);
 
   function selectProjectTab(project: Project) {
     setSelectedSlug(project.slug);
     const next = getUrlForSlug(project.slug);
     setBaseUrl(next);
-    setIframeSrc(`${next.replace(/\/$/, "")}/?t=${Date.now()}`);
     setProbeResult("");
+    void renderIntoIframe(next, "/");
   }
 
   function handleUrlChange(nextUrl: string) {
@@ -104,8 +146,7 @@ export function ProductViewerView({ activeProject, projects = [], autoReloadKey 
   }
 
   function loadPreview(path = "/") {
-    const clean = baseUrl.replace(/\/$/, "");
-    setIframeSrc(`${clean}${path}?t=${Date.now()}`);
+    void renderIntoIframe(baseUrl, path);
   }
 
   return (
@@ -186,12 +227,21 @@ export function ProductViewerView({ activeProject, projects = [], autoReloadKey 
         )}
       </div>
 
-      <div className="card" style={{ padding: 0, overflow: "hidden", height: "68vh" }}>
-        <iframe
-          title="Built Product Preview"
-          src={iframeSrc}
-          style={{ width: "100%", height: "100%", border: "none", background: "#ffffff" }}
-        />
+      <div className="card" style={{ padding: 0, overflow: "hidden", height: "68vh", position: "relative" }}>
+        {loadingPreview && (
+          <div style={{ padding: 24, fontSize: 13, opacity: 0.8 }}>Loading live UI from {baseUrl}...</div>
+        )}
+        {previewError && (
+          <div style={{ padding: 24, fontSize: 13, color: "#f87171" }}>{previewError}</div>
+        )}
+        {!loadingPreview && !previewError && (
+          <iframe
+            title="Built Product Preview"
+            src={iframeSrcDoc ? undefined : iframeSrc}
+            srcDoc={iframeSrcDoc ?? undefined}
+            style={{ width: "100%", height: "100%", border: "none", background: "#0b0d12" }}
+          />
+        )}
       </div>
     </div>
   );
