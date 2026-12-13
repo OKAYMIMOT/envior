@@ -94,3 +94,31 @@ def test_claim_extractor_batch_and_determinism() -> None:
     assert len(r1) == 2
     assert r1[0].claims[0].claim_id == r2[0].claims[0].claim_id
     assert r1[1].claims[0].claim_id == r2[1].claims[0].claim_id
+
+
+def test_claim_extraction_retains_scope_dates_geography_qualifiers_and_provenance() -> None:
+    doc = SourceDocument(
+        source_id="src-pr31",
+        title="Regional Energy Report",
+        url="https://example.org/report-2024",
+        text=(
+            "In January 2024, solar adoption in California increased by approximately 18% "
+            "and may reduce peak grid load in some cases."
+        ),
+    )
+
+    result = extract_claims(doc)
+    assert len(result.claims) == 1
+    claim = result.claims[0]
+
+    assert claim.citation is not None
+    assert claim.citation.source_id == "src-pr31"
+    assert "January 2024" in claim.dates
+    assert "California" in claim.geography
+    assert "approximately" in claim.qualifiers
+    assert "may" in claim.qualifiers
+    assert "in some cases" in claim.qualifiers
+    assert claim.extraction_provenance is not None
+    assert claim.extraction_provenance.source_url == "https://example.org/report-2024"
+    assert claim.extraction_provenance.extractor == "envior.evidence.claims.ClaimExtractor"
+    assert claim.extraction_provenance.extracted_at

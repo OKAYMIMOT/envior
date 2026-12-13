@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Iterable
 
@@ -44,6 +45,18 @@ class CitationSpan(BaseModel):
     confidence: float = Field(default=1.0, ge=0.0, le=1.0)
 
 
+class ExtractionProvenance(BaseModel):
+    """Provenance metadata recording how and when a claim was extracted."""
+
+    extractor: str = "envior.evidence.claims.ClaimExtractor"
+    extractor_version: str = "1.0.0"
+    method: str = "rule_based"
+    source_url: str | None = None
+    extracted_at: str = Field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
+
+
 class ExtractedClaim(BaseModel):
     """A structured claim extracted from a source document with citation provenance."""
 
@@ -54,6 +67,10 @@ class ExtractedClaim(BaseModel):
     citation: CitationSpan | None = None
     confidence: float = Field(ge=0.0, le=1.0)
     entities_or_metrics: list[str] = Field(default_factory=list)
+    dates: list[str] = Field(default_factory=list)
+    geography: list[str] = Field(default_factory=list)
+    qualifiers: list[str] = Field(default_factory=list)
+    extraction_provenance: ExtractionProvenance | None = None
 
 
 class ClaimExtractionResult(BaseModel):
@@ -235,6 +252,66 @@ def _classify_claim(sentence: str) -> tuple[ClaimType, float, list[str]]:
     return ClaimType.GENERAL, 0.15, metrics
 
 
+_DATE_PATTERN = re.compile(
+    r"\b(?:\d{4}-\d{2}-\d{2}|Q[1-4]\s+\d{4}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(?:\d{1,2},?\s+)?\d{4}|(?:19|20)\d{2})\b",
+    re.IGNORECASE,
+)
+
+_GEOGRAPHY_PATTERN = re.compile(
+    r"\b(?:United States|U\.S\.A?\.|US|United Kingdom|UK|European Union|EU|North America|South America|Europe|Asia|Africa|Australia|China|India|Japan|Germany|France|Canada|Brazil|California|New York|Texas|London|Beijing|Tokyo|global|globally|worldwide)\b"
+)
+
+_QUALIFIER_CUES = (
+    "in some cases",
+    "under certain conditions",
+    "at least",
+    "up to",
+    "more than",
+    "less than",
+    "approximately",
+    "around",
+    "typically",
+    "generally",
+    "usually",
+    "often",
+    "rarely",
+    "partially",
+    "mainly",
+    "primarily",
+    "may",
+    "might",
+    "could",
+)
+
+
+def _dedupe_preserve_order(items: Iterable[str]) -> list[str]:
+    seen: set[str] = set()
+    result: list[str] = []
+    for item in items:
+        key = item.strip()
+        if key and key not in seen:
+            seen.add(key)
+            result.append(key)
+    return result
+
+
+def _extract_dates(sentence: str) -> list[str]:
+    return _dedupe_preserve_order(_DATE_PATTERN.findall(sentence))
+
+
+def _extract_geography(sentence: str) -> list[str]:
+    return _dedupe_preserve_order(_GEOGRAPHY_PATTERN.findall(sentence))
+
+
+def _extract_qualifiers(sentence: str) -> list[str]:
+    lowered = sentence.lower()
+    found: list[str] = []
+    for cue in _QUALIFIER_CUES:
+        if re.search(rf"\b{re.escape(cue)}\b", lowered):
+            found.append(cue)
+    return found
+
+
 def _make_claim_id(source_id: str, index: int, text: str) -> str:
     digest = hashlib.sha256(f"{source_id}:{index}:{text}".encode("utf-8")).hexdigest()[:12]
     return f"claim-{digest}"
@@ -275,6 +352,12 @@ class ClaimExtractor:
                     citation=citation,
                     confidence=confidence,
                     entities_or_metrics=metrics,
+                    dates=_extract_dates(sentence),
+                    geography=_extract_geography(sentence),
+                    qualifiers=_extract_qualifiers(sentence),
+                    extraction_provenance=ExtractionProvenance(
+                        source_url=document.url,
+                    ),
                 )
             )
 
