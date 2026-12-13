@@ -22,6 +22,12 @@ from packages.envior_integration.architecture_plan import (
     ElementDisposition,
     PlanElement,
 )
+from packages.envior_integration.e2e_workflow import (
+    EnviorIntegrationWorkflow,
+    IndependentReview,
+    IntegrationWorkflowResult,
+    ProblemDossier,
+)
 from packages.envior_integration.execution_runner import (
     ArtifactReference,
     ExecutionError,
@@ -49,15 +55,6 @@ from packages.envior_integration.prototype_workspace import (
     WorkspaceError,
     WorkspaceInput,
 )
-from packages.envior_integration.request_contract import (
-    ApprovalRequirement,
-    BudgetLimit,
-    DataClassification,
-    EngineeringRequest,
-    EngineeringRequestValidator,
-    RequestStatus,
-    RequestValidationResult,
-)
 from packages.envior_integration.repair_loop import (
     ApprovalAction,
     RepairApproval,
@@ -66,6 +63,15 @@ from packages.envior_integration.repair_loop import (
     RepairLoopManager,
     RepairSession,
     RepairStatus,
+)
+from packages.envior_integration.request_contract import (
+    ApprovalRequirement,
+    BudgetLimit,
+    DataClassification,
+    EngineeringRequest,
+    EngineeringRequestValidator,
+    RequestStatus,
+    RequestValidationResult,
 )
 
 __all__ = [
@@ -122,4 +128,8 @@ __all__ = [
     "RepairLoopManager",
     "RepairSession",
     "RepairStatus",
+    "EnviorIntegrationWorkflow",
+    "IndependentReview",
+    "IntegrationWorkflowResult",
+    "ProblemDossier",
 ]
