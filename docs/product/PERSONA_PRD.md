@@ -46,3 +46,4 @@
 - **Self-Healing POC Lab & Isolation:** Every autonomous build gets an isolated workspace (`workspaces/<slug>`), auto-allocated port (`8091+`), auto-registration on `https://enviorlab.app`, and a 3-iteration self-healing POC Lab loop (`APPROVED`, Readiness >= 90, `0` Critical/High findings).
 - **Compounding Catalog Memory:** Verified modules are automatically indexed back into ENVIOR's L3 Catalog (`catalog_memory.json` + `/api/v1/catalog/scan`).
 - **Transparent Benchmark Telemetry:** Overview dashboard tracks **ENVIOR vs. Single Agent & Subagents** (`4.8×` PR velocity at `$0.00` spend vs `~$68–$142` cloud token burn).
+- **Mandatory UI Button & Link Integrity Gate (Rule 001):** Every ENVIOR project must pass automated UI button, link, and `fetch()` endpoint integrity verification inside the POC Lab before approval—eliminating the recurring "dead button / unwired link" failure mode across all Antigravity-built products.
