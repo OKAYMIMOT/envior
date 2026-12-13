@@ -9,6 +9,15 @@ from packages.humanity_atlas.connectors import (
     SourceKind,
     UpdateFrequency,
 )
+from packages.humanity_atlas.coverage import (
+    AccessConstraint,
+    AccessConstraintType,
+    CoverageGapClaim,
+    DataCompleteness,
+    GeographicCoverageAnalyzer,
+    ServiceAvailabilityPoint,
+    UncertaintyLevel,
+)
 from packages.humanity_atlas.governance import (
     AggregationPolicy,
     ConsentRecord,
@@ -39,16 +48,21 @@ from packages.humanity_atlas.taxonomy import (
 )
 
 __all__ = [
+    "AccessConstraint",
+    "AccessConstraintType",
     "AggregationPolicy",
     "ConsentRecord",
     "ConsentScope",
+    "CoverageGapClaim",
     "DataAccessAction",
+    "DataCompleteness",
     "DomainReviewRecord",
     "DomainReviewStatus",
     "EligibilityType",
     "EthicalDataRecord",
     "EthicalGovernanceEngine",
     "GeographicCoverage",
+    "GeographicCoverageAnalyzer",
     "GeographicResolution",
     "GovernanceViolationError",
     "IncompatibleMeasureError",
@@ -62,11 +76,13 @@ __all__ = [
     "ResourceType",
     "RetentionPolicy",
     "SensitiveCategory",
+    "ServiceAvailabilityPoint",
     "ServiceCategory",
     "SourceFreshnessStatus",
     "SourceKind",
     "TaxonomyEntry",
     "TaxonomyRegistry",
     "TaxonomyVersion",
+    "UncertaintyLevel",
     "UpdateFrequency",
 ]
