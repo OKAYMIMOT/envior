@@ -41,7 +41,7 @@ export function BentoOverview({ projects, environments, onNavigate }: BentoOverv
     };
   }, []);
 
-  const donePrs = runner?.completed_prs?.length ?? 88;
+  const donePrs = runner?.completed_prs?.length ?? 91;
   const totalPrs = runner?.total_prs || 91;
   const pct = totalPrs ? Math.round((donePrs / totalPrs) * 100) : 0;
   const caps = runner?.catalog_capabilities ?? 48;
