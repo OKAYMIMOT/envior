@@ -8,6 +8,15 @@ from packages.ghost.analysis import (
     StageBottleneck,
     analyze_bottlenecks_and_rework,
 )
+from packages.ghost.comparison import (
+    DeviationType,
+    InstanceComparison,
+    IntendedWorkflow,
+    IntendedWorkflowStep,
+    WorkflowComparisonReport,
+    WorkflowDeviation,
+    compare_intended_vs_observed,
+)
 from packages.ghost.connectors import (
     AuthorizationError,
     AuthorizedDataConnector,
@@ -41,9 +50,13 @@ __all__ = [
     "ConnectorIngestionResult",
     "ConnectorRegistry",
     "ConnectorSourceType",
+    "DeviationType",
     "Handoff",
     "HandoffBottleneck",
+    "InstanceComparison",
     "InstanceReworkSummary",
+    "IntendedWorkflow",
+    "IntendedWorkflowStep",
     "ProcessInstance",
     "ProcessPathEdge",
     "ProcessVariant",
@@ -54,8 +67,11 @@ __all__ = [
     "ReworkLoop",
     "StageBottleneck",
     "StepOrigin",
+    "WorkflowComparisonReport",
+    "WorkflowDeviation",
     "WorkflowEvent",
     "WorkflowEventLog",
     "analyze_bottlenecks_and_rework",
+    "compare_intended_vs_observed",
     "reconstruct_process",
 ]
