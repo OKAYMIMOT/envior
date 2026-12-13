@@ -649,15 +649,32 @@ def main() -> None:
             )  # type: ignore[attr-defined]
             _write_status(state)
 
-            if verdict == "APPROVED" and readiness >= 90 and crit_high == 0:
+            # Mandatory POC Lab Gate: UI Button & Link Integrity Verification
+            btn_check = subprocess.run(
+                [str(ROOT / ".venv" / "Scripts" / "pytest.exe"), "tests/test_ui_button_and_link_integrity.py", "-q"],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            btn_ok = btn_check.returncode == 0
+            state["ui_button_integrity_passed"] = btn_ok
+            state["logs"].append(
+                f"[POC LAB BUTTON/LINK GATE] {'PASSED (all buttons, links & fetch endpoints live)' if btn_ok else 'FAILED — dead button or broken link detected!'}"
+            )  # type: ignore[attr-defined]
+            _write_status(state)
+
+            if verdict == "APPROVED" and readiness >= 90 and crit_high == 0 and btn_ok:
                 poc_approved = True
                 break
 
             if attempt < MAX_REPAIR_ITERATIONS:
                 repair_prompt = (
                     f"POC Lab validation attempt {attempt} for '{project_slug}' did not meet exit gates "
-                    f"(verdict={verdict}, readiness={readiness}, critical_high_findings={crit_high}). "
-                    f"Diagnose failing tests/security findings in {workspace_path}, fix them, run pytest until 100% green, "
+                    f"(verdict={verdict}, readiness={readiness}, critical_high_findings={crit_high}, "
+                    f"ui_button_integrity_passed={btn_ok}). "
+                    f"Diagnose failing tests, dead buttons/broken links, or security findings in {workspace_path}, "
+                    f"fix every dead button/link so it performs its intended action, run pytest until 100% green, "
                     f"and commit the repair."
                 )
                 state["logs"].append(

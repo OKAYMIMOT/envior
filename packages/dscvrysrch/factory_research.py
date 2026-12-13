@@ -220,7 +220,7 @@ def run_deep_factory_research(
         f"3. **Canonical Data Models & Storage Schema:** Every entity, field name, type, validation constraint, index, SHA-256 provenance hash, and tenant-isolation key.\n"
         f"4. **Complete API Contract Surface:** Every endpoint (`METHOD /path`), request JSON schema, response JSON schema, HTTP status codes, and structured error payloads.\n"
         f"5. **Security, Privacy, RBAC & Compliance Gates:** Auth/RBAC matrix, sliding-window rate limits, Bearer-token secret redaction, path-traversal guards, CORS + `frame-ancestors` CSP for ENVIOR Product Viewer embedding.\n"
-        f"6. **Observability, Chaos/Load Benchmarks & POC Lab Exit Criteria:** Exact SLOs (p95 latency, concurrency burst >= 40 reqs, backup/restore failover, Readiness Score >= 90, 0 Critical/High security findings).\n\n"
+        f"6. **Observability, Chaos/Load Benchmarks & POC Lab Exit Criteria:** Exact SLOs (p95 latency, concurrency burst >= 40 reqs, backup/restore failover, Readiness Score >= 90, 0 Critical/High security findings, and **100% UI Button & Link Integrity Gate** verifying every `<button>`, `<a href>`, and `fetch()` endpoint is live and performs its intended action).\n\n"
         f"#### File 2: `prs.md` (Dependency-ordered, execution-ready PR plan across 4 Phases)\n"
         f"Use EXACT headings: `### PR 1.1 — <Title>`, `### PR 1.2 — <Title>`, ..., `### PR 4.2 — <Title>`.\n"
         f"For **EVERY SINGLE PR**, provide ALL 5 subsections with concrete implementation detail:\n"
