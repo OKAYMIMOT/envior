@@ -170,7 +170,7 @@ def test_full_lab_operations_and_lifecycle() -> None:
     # 4. Dark-themed Swagger UI docs
     docs = client.get("/docs")
     assert docs.status_code == 200
-    assert "POC LAB" in docs.text
+    assert "Envior — Control Plane API" in docs.text
 
 
 def test_ensure_columns_upgrades_old_table() -> None:
