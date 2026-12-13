@@ -39,3 +39,16 @@ In the old workflow, he would open a blank repo, burn hours prompting an LLM to 
 - [x] Copyleft boundaries (`AGPL-3.0`) are enforced automatically with clear explanations.
 - [x] All untrusted execution runs in an isolated sandbox with fail-closed security gates.
 - [x] Verified lessons persist across restarts and advise future runs.
+
+---
+
+## 3. Persona Life Update (2026-12-12 — A Day in the Autonomous `DscvrySrch` → `ENVIOR` Factory)
+
+### The New Daily Rhythm
+Miles opens **`https://enviorlab.app`** and clicks **Product Viewer → `DscvrySrch`** (`http://localhost:8088`). Instead of spending days researching a market, drafting PRDs, and wiring boilerplate by hand:
+
+1. **One Prompt, Live Signal Discovery:** Miles types a single industry or problem (e.g., `cold-chain logistics` or `healthcare billing`) and clicks **`Run Fully Autonomous`**. `DscvrySrch` immediately queries GitHub, arXiv, Hacker News, and ENVIOR's L3 Capability Catalog in parallel to surface real discrepancies and reusable `$0` modules.
+2. **Deep Architecture Brainstorm (`$0` Local or ChatGPT):** Local **`qwen2.5:14b`** (or ChatGPT via the prefilled exhaustive prompt) evaluates 3 architecture iterations, selects the winner, and outputs an implementation-ready `roadmap.md` and dependency-ordered `prs.md`.
+3. **Hands-Off Swarm Execution:** ENVIOR creates an isolated workspace (`workspaces/<slug>`), assigns a free port (`8091+`), registers the project on `https://enviorlab.app`, and dispatches **3 parallel `qwen2.5-coder:7b` subagents** + Bug-Fixer + Phase Stitcher to build and test every PR.
+4. **3× Self-Healing POC Lab Gate:** ENVIOR provisions a sandbox, runs all test suites, chaos/load simulations, and security scans. If Readiness < 90 or any Critical/High finding appears, the Bug-Fixer subagent automatically repairs the code and re-validates (up to 3 loops).
+5. **Instant Live Preview & Compounding Memory:** As soon as the batch finishes, ENVIOR auto-switches to **Product Viewer**, loads the newly built app's UI live, and indexes its verified modules back into the **L3 Catalog**—making Miles's next project even faster, smarter, and `$0.00` to run (tracked live on the **ENVIOR vs. Agents** dashboard graph).

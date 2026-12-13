@@ -31,3 +31,18 @@
 - Zero unauthenticated/unauthorized execution or host-escape paths.
 - Zero fabricated telemetry, zero unexecuted-scanner "clean" claims.
 - Strict model routing: deterministic/indexed first, local Ollama for light tasks, `gemini-neon-low` for planning, `gemini-hydrogen-low` for task execution.
+
+---
+
+## 2. Persona PRD Update (2026-12-12 — `DscvrySrch` & `$0` Autonomous Factory Era)
+
+### Expanded Portfolio & Role
+- **Active Products:** `Envior`, `DscvrySrch` (formerly Discovery Core), `Harborlight`, `MovingOn`, `Filmbrain`.
+- **New Operating Mode:** Miles no longer just submits pre-formed product specs—he operates an **autonomous problem-discovery-to-production factory** where `DscvrySrch` continuously mines real-world signals (GitHub, arXiv, Hacker News) alongside ENVIOR's L3 Capability Catalog to identify unsolved discrepancies and launch end-to-end builds with a single click.
+
+### Updated Core Capabilities & Model Routing
+- **Local `$0` Orchestrator:** `qwen2.5:14b` (Ollama) generates exhaustive, implementation-ready `roadmap.md` and `prs.md` specifications (with optional ChatGPT deep-brainstorm handoff).
+- **Parallel Local Subagent Swarm:** 3 concurrent `qwen2.5-coder:7b` PR Builders + on-demand Bug-Fixer + Phase Stitcher.
+- **Self-Healing POC Lab & Isolation:** Every autonomous build gets an isolated workspace (`workspaces/<slug>`), auto-allocated port (`8091+`), auto-registration on `https://enviorlab.app`, and a 3-iteration self-healing POC Lab loop (`APPROVED`, Readiness >= 90, `0` Critical/High findings).
+- **Compounding Catalog Memory:** Verified modules are automatically indexed back into ENVIOR's L3 Catalog (`catalog_memory.json` + `/api/v1/catalog/scan`).
+- **Transparent Benchmark Telemetry:** Overview dashboard tracks **ENVIOR vs. Single Agent & Subagents** (`4.8×` PR velocity at `$0.00` spend vs `~$68–$142` cloud token burn).
