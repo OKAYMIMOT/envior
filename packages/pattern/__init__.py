@@ -1,5 +1,11 @@
 """PATTERN: Cross-Domain Mechanism & Transfer Intelligence."""
 
+from packages.pattern.benchmark import (
+    BaselineRetrievalResult,
+    BenchmarkCase,
+    PatternBenchmarkReport,
+    PatternBenchmarkRunner,
+)
 from packages.pattern.extractor import (
     EvidenceRecord,
     ExtractedMechanism,
@@ -43,6 +49,8 @@ from packages.pattern.transfer import (
 )
 
 __all__ = [
+    "BaselineRetrievalResult",
+    "BenchmarkCase",
     "BoundaryCheckResult",
     "BoundaryCondition",
     "ConditionCheckResult",
@@ -63,6 +71,8 @@ __all__ = [
     "MechanismExtractor",
     "MechanismRepresentation",
     "ObservedMechanism",
+    "PatternBenchmarkReport",
+    "PatternBenchmarkRunner",
     "ProcessStep",
     "PrototypeTestOutcome",
     "RequiredAdaptation",
