@@ -64,6 +64,19 @@ class FitMetrics(BaseModel):
     within_tolerance: bool
 
 
+class DomainLimit(BaseModel):
+    """Documented domain validity boundary for a model input or output."""
+
+    variable: str
+    min_value: float | None = None
+    max_value: float | None = None
+    description: str = ""
+
+
+class CalibrationBlockedError(ValueError):
+    """Raised when poor or missing calibration blocks predictive claims."""
+
+
 class CalibrationValidationReport(BaseModel):
     """Calibration and held-out validation report for a model."""
 
@@ -74,7 +87,19 @@ class CalibrationValidationReport(BaseModel):
     calibration_fit: FitMetrics | None = None
     validation_fit: FitMetrics | None = None
     tolerance: float = Field(gt=0.0)
+    domain_limits: list[DomainLimit] = Field(default_factory=list)
+    is_calibrated: bool = False
+    predictive_claims_allowed: bool = False
+    calibration_badge: str = "UNCALIBRATED"
     notes: list[str] = Field(default_factory=list)
+
+    def require_predictive_claims_allowed(self) -> None:
+        """Raise CalibrationBlockedError if predictive claims are blocked."""
+        if not self.predictive_claims_allowed:
+            raise CalibrationBlockedError(
+                f"Predictive claims blocked for {self.model_id}@{self.model_version}: "
+                f"status={self.status.value}, badge={self.calibration_badge}."
+            )
 
 
 class CalibrationValidator:
@@ -172,6 +197,7 @@ class CalibrationValidator:
         predictions: dict[str, dict[str, float]],
         parameters: list[ParameterEstimate],
         tolerance: float,
+        domain_limits: list[DomainLimit] | None = None,
     ) -> CalibrationValidationReport:
         """Evaluate calibration and held-out validation fit.
 
@@ -195,23 +221,41 @@ class CalibrationValidator:
         )
 
         notes: list[str] = []
+        is_calibrated = calibration_fit is not None and len(parameters) > 0
+        predictive_claims_allowed = False
+        calibration_badge = "UNCALIBRATED"
+
+        if not is_calibrated:
+            notes.append("UNCALIBRATED: Model has not been calibrated against observed data.")
+
         if validation_fit is None:
             if calibration_fit is not None:
                 status = ValidationStatus.CALIBRATED_ONLY
+                calibration_badge = "CALIBRATED_ONLY" if is_calibrated else "UNCALIBRATED"
                 notes.append(
                     "Model cannot be labelled validated on its calibration set alone; "
                     "held-out validation data is required."
                 )
             else:
                 status = ValidationStatus.UNVALIDATED
+                calibration_badge = "UNCALIBRATED"
                 notes.append("No calibration or validation data provided.")
-        elif validation_fit.within_tolerance:
+        elif validation_fit.within_tolerance and (
+            calibration_fit is None or calibration_fit.within_tolerance
+        ):
             status = ValidationStatus.VALIDATED
+            if is_calibrated:
+                predictive_claims_allowed = True
+                calibration_badge = "VALIDATED"
+            else:
+                calibration_badge = "UNCALIBRATED"
+                notes.append("Predictive claims blocked: model is uncalibrated.")
         else:
             status = ValidationStatus.FAILED_VALIDATION
+            calibration_badge = "POOR_CALIBRATION_BLOCKED"
             notes.append(
                 f"Held-out validation max_abs_error ({validation_fit.max_abs_error:.4f}) "
-                f"exceeded tolerance ({tolerance:.4f})."
+                f"exceeded tolerance ({tolerance:.4f}); predictive claims blocked."
             )
 
         return CalibrationValidationReport(
@@ -222,5 +266,9 @@ class CalibrationValidator:
             calibration_fit=calibration_fit,
             validation_fit=validation_fit,
             tolerance=tolerance,
+            domain_limits=domain_limits or [],
+            is_calibrated=is_calibrated,
+            predictive_claims_allowed=predictive_claims_allowed,
+            calibration_badge=calibration_badge,
             notes=notes,
         )

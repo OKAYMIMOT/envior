@@ -5,8 +5,10 @@ from __future__ import annotations
 import pytest
 
 from packages.aftermath import (
+    CalibrationBlockedError,
     CalibrationValidator,
     DatasetSplit,
+    DomainLimit,
     ObservationRecord,
     ParameterEstimate,
     ValidationStatus,
@@ -166,3 +168,68 @@ def test_parameter_estimate_rejects_out_of_bounds_point() -> None:
             lower_bound=0.1,
             upper_bound=0.3,
         )
+
+
+def test_uncalibrated_model_is_visibly_marked_and_blocks_claims() -> None:
+    validator = CalibrationValidator()
+    report = validator.evaluate(
+        model_id="m-uncal",
+        model_version="0.1.0",
+        records=[],
+        predictions={},
+        parameters=[],
+        tolerance=5.0,
+    )
+
+    assert report.is_calibrated is False
+    assert report.calibration_badge == "UNCALIBRATED"
+    assert report.predictive_claims_allowed is False
+    assert any("UNCALIBRATED" in note for note in report.notes)
+    with pytest.raises(CalibrationBlockedError, match="Predictive claims blocked"):
+        report.require_predictive_claims_allowed()
+
+
+def test_poor_calibration_blocks_predictive_claims_and_records_domain_limits() -> None:
+    validator = CalibrationValidator()
+    records = [
+        ObservationRecord(
+            record_id="cal-1",
+            split=DatasetSplit.CALIBRATION,
+            observed_outputs={"throughput": 100.0},
+        ),
+        ObservationRecord(
+            record_id="val-1",
+            split=DatasetSplit.VALIDATION,
+            observed_outputs={"throughput": 100.0},
+        ),
+    ]
+    predictions = {
+        "cal-1": {"throughput": 101.0},
+        "val-1": {"throughput": 125.0},
+    }
+    limits = [
+        DomainLimit(
+            variable="concurrency",
+            min_value=1.0,
+            max_value=64.0,
+            description="Tested only up to 64 concurrent workers",
+        )
+    ]
+
+    report = validator.evaluate(
+        model_id="m-poor",
+        model_version="1.0.0",
+        records=records,
+        predictions=predictions,
+        parameters=_sample_parameters(),
+        tolerance=5.0,
+        domain_limits=limits,
+    )
+
+    assert report.status == ValidationStatus.FAILED_VALIDATION
+    assert report.calibration_badge == "POOR_CALIBRATION_BLOCKED"
+    assert report.predictive_claims_allowed is False
+    assert len(report.domain_limits) == 1
+    assert report.domain_limits[0].variable == "concurrency"
+    with pytest.raises(CalibrationBlockedError, match="POOR_CALIBRATION_BLOCKED"):
+        report.require_predictive_claims_allowed()
