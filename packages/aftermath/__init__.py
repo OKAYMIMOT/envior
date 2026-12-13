@@ -12,6 +12,15 @@ from packages.aftermath.baseline import (
     ToleranceCheckResult,
     VariableProvenance,
 )
+from packages.aftermath.calibration import (
+    CalibrationValidationReport,
+    CalibrationValidator,
+    DatasetSplit,
+    FitMetrics,
+    ObservationRecord,
+    ParameterEstimate,
+    ValidationStatus,
+)
 from packages.aftermath.registry import (
     ModelSelectionResult,
     ProblemStructure,
@@ -23,9 +32,15 @@ from packages.aftermath.registry import (
 __all__ = [
     "BaselineSystemModel",
     "BoundaryCondition",
+    "CalibrationValidationReport",
+    "CalibrationValidator",
+    "DatasetSplit",
     "FeedbackLoop",
+    "FitMetrics",
     "HistoricalSummary",
     "ModelSelectionResult",
+    "ObservationRecord",
+    "ParameterEstimate",
     "ProblemStructure",
     "SimulationModelEntry",
     "SimulationModelRegistry",
@@ -35,5 +50,6 @@ __all__ = [
     "SystemFlow",
     "SystemVariable",
     "ToleranceCheckResult",
+    "ValidationStatus",
     "VariableProvenance",
 ]
