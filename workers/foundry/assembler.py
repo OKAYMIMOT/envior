@@ -199,6 +199,53 @@ def _render_web_ui_html(
     has_search = "qdrant" in cap_joined
     has_flags = "unleash" in cap_joined
     has_billing = "stripe" in cap_joined
+    agents_nav = (
+        '<button class="nav-btn" onclick="scrollToEl(\'sec-agents\')">AI Agents</button>'
+        if has_agents
+        else ""
+    )
+    search_nav = (
+        '<button class="nav-btn" onclick="scrollToEl(\'sec-search\')">Semantic Search</button>'
+        if has_search
+        else ""
+    )
+    ops_nav = (
+        '<button class="nav-btn" onclick="scrollToEl(\'sec-ops\')">Flags &amp; Billing</button>'
+        if (has_flags or has_billing)
+        else ""
+    )
+    agents_section = (
+        """<section class="card" id="sec-agents">
+        <h3>AI Agent Orchestrator</h3>
+        <input id="agent-task" placeholder="Run an automated analysis or approval task..." />
+        <button class="primary" onclick="runAgent()">Execute Agent</button>
+        <pre id="agent-out">Ready.</pre>
+      </section>"""
+        if has_agents
+        else ""
+    )
+    search_section = (
+        """<section class="card" id="sec-search">
+        <h3>Semantic Search</h3>
+        <input id="search-q" placeholder="Query across saved records..." />
+        <button class="primary" onclick="runSearch()">Search</button>
+        <pre id="search-out">Enter a query.</pre>
+      </section>"""
+        if has_search
+        else ""
+    )
+    ops_section = (
+        """<section class="card" id="sec-ops">
+        <h3>Feature Flags &amp; Billing</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="sec" onclick="toggleFlag()">Toggle Deep Research Flag</button>
+          <button class="primary" onclick="runCheckout()">Upgrade to Pro (Stripe)</button>
+        </div>
+        <pre id="ops-out">Loading...</pre>
+      </section>"""
+        if (has_flags or has_billing)
+        else ""
+    )
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -239,9 +286,9 @@ def _render_web_ui_html(
   <aside>
     <div class="brand"><span class="badge">{title[:1].upper()}</span><span>{title}</span></div>
     <button class="nav-btn active" onclick="scrollToEl('sec-records')">Records &amp; Data</button>
-    {"" if not has_agents else '<button class="nav-btn" onclick="scrollToEl(\'sec-agents\')">AI Agents</button>'}
-    {"" if not has_search else '<button class="nav-btn" onclick="scrollToEl(\'sec-search\')">Semantic Search</button>'}
-    {"" if not (has_flags or has_billing) else '<button class="nav-btn" onclick="scrollToEl(\'sec-ops\')">Flags &amp; Billing</button>'}
+    {agents_nav}
+    {search_nav}
+    {ops_nav}
     <div style="margin-top:auto;font-size:11px;opacity:.65;">Design: {archetype} ({design_id})</div>
   </aside>
   <div class="shell">
@@ -267,26 +314,9 @@ def _render_web_ui_html(
         <button class="primary" onclick="createItem()">+ Create {primary[:-1].title()}</button>
         <table><thead><tr><th>ID</th><th>Title</th><th>Details</th></tr></thead><tbody id="items-body"></tbody></table>
       </section>
-      {"" if not has_agents else '''<section class="card" id="sec-agents">
-        <h3>AI Agent Orchestrator</h3>
-        <input id="agent-task" placeholder="Run an automated analysis or approval task..." />
-        <button class="primary" onclick="runAgent()">Execute Agent</button>
-        <pre id="agent-out">Ready.</pre>
-      </section>'''}
-      {"" if not has_search else '''<section class="card" id="sec-search">
-        <h3>Semantic Search</h3>
-        <input id="search-q" placeholder="Query across saved records..." />
-        <button class="primary" onclick="runSearch()">Search</button>
-        <pre id="search-out">Enter a query.</pre>
-      </section>'''}
-      {"" if not (has_flags or has_billing) else '''<section class="card" id="sec-ops">
-        <h3>Feature Flags &amp; Billing</h3>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="sec" onclick="toggleFlag()">Toggle Deep Research Flag</button>
-          <button class="primary" onclick="runCheckout()">Upgrade to Pro (Stripe)</button>
-        </div>
-        <pre id="ops-out">Loading...</pre>
-      </section>'''}
+      {agents_section}
+      {search_section}
+      {ops_section}
     </main>
   </div>
   <script>

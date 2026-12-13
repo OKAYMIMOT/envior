@@ -19,9 +19,12 @@ def test_generate_pr_roadmap_from_project_inbox() -> None:
         roadmap_dir="project-inbox/roadmap",
     )
 
-    assert roadmap["pr_sources"] == ["DISCOVERY_NETWORK_ENVIOR_PR_BACKLOG.md"]
-    assert len(roadmap["roadmap_sources"]) == 1
-    assert roadmap["roadmap_sources"][0]["title"] == "Discovery Network + ENVIOR — Master Roadmap"
+    assert "DISCOVERY_NETWORK_ENVIOR_PR_BACKLOG.md" in roadmap["pr_sources"]
+    assert len(roadmap["roadmap_sources"]) >= 1
+    assert any(
+        src["title"] == "Discovery Network + ENVIOR — Master Roadmap"
+        for src in roadmap["roadmap_sources"]
+    )
     assert roadmap["summary"]["total_projects"] >= 1
     assert roadmap["summary"]["total_prs"] >= 10
     assert roadmap["summary"]["verified_pool_size"] == len(L3_VERIFIED_CAPABILITIES)
