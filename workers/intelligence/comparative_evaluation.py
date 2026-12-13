@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Any, Callable, Mapping, Sequence
+from datetime import UTC, datetime
+from typing import Any
 
 from workers.intelligence.model_evaluation import HeldOutTask, TaskBenchmarkResult
 
@@ -65,7 +66,7 @@ class ComparativeEvaluationReport:
     ranking_policy: str
     summaries: tuple[ComparativeCandidateSummary, ...]
     deltas: tuple[ComparativeDelta, ...]
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -107,9 +108,19 @@ def summarize_candidate(
 
 def _rank_key(summary: ComparativeCandidateSummary, policy: str) -> tuple[float, ...]:
     if policy == "accuracy_first":
-        return (summary.pass_rate, summary.avg_score, -summary.total_cost_usd, -summary.avg_latency_ms)
+        return (
+            summary.pass_rate,
+            summary.avg_score,
+            -summary.total_cost_usd,
+            -summary.avg_latency_ms,
+        )
     if policy == "cost_efficient":
-        return (-summary.total_cost_usd, summary.pass_rate, summary.avg_score, -summary.avg_latency_ms)
+        return (
+            -summary.total_cost_usd,
+            summary.pass_rate,
+            summary.avg_score,
+            -summary.avg_latency_ms,
+        )
     raise ValueError(f"Unsupported ranking_policy: {policy!r}")
 
 
