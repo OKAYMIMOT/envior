@@ -14,6 +14,8 @@ from packages.pattern import (
     ProcessStep,
     TransferHypothesis,
     TransferHypothesisGenerator,
+    TransferabilityEvaluation,
+    TransferabilityEvaluator,
 )
 
 
@@ -155,3 +157,38 @@ def test_generate_minimal_mechanisms_still_produces_explicit_fields() -> None:
     assert len(hyp.boundary_conditions) == 1
     assert len(hyp.disconfirming_tests) == 1
     assert len(hyp.failure_modes) == 1
+
+
+def test_transferability_evaluator_outputs_assumptions_disanalogies_risks_uncertainty() -> None:
+    source = _make_source_mechanism()
+    target = _make_target_mechanism()
+    evaluator = TransferabilityEvaluator()
+
+    evaluation = evaluator.evaluate(source, target, structural_score=0.65)
+
+    assert isinstance(evaluation, TransferabilityEvaluation)
+    assert evaluation.automatic_transfer_claimed is False
+    assert evaluation.requires_empirical_validation is True
+    assert len(evaluation.enabling_conditions) >= 1
+    assert any(ec.present_in_target for ec in evaluation.enabling_conditions)
+    assert len(evaluation.assumptions) >= 1
+    assert len(evaluation.disanalogies) >= 1
+    assert len(evaluation.risks) >= 1
+    assert evaluation.uncertainty_level == "high"
+    assert evaluation.uncertainty_rationale
+
+
+def test_transferability_evaluator_from_match() -> None:
+    source = _make_source_mechanism()
+    target = _make_target_mechanism()
+    retriever = CrossDomainRetriever([source])
+    matches = retriever.retrieve(target, min_score=0.1)
+    assert matches
+
+    evaluator = TransferabilityEvaluator()
+    evaluation = evaluator.evaluate_from_match(target, matches[0])
+
+    assert evaluation.source_mechanism_id == source.mechanism_id
+    assert evaluation.target_mechanism_id == target.mechanism_id
+    assert evaluation.automatic_transfer_claimed is False
+

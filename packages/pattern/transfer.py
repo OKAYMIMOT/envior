@@ -347,3 +347,158 @@ class TransferHypothesisGenerator:
                 )
             )
         return failures
+
+
+class EnablingConditionAssessment(BaseModel):
+    """Assessment of whether a source enabling condition exists in the target domain."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    condition_id: str = Field(..., min_length=1)
+    description: str = Field(..., min_length=1)
+    present_in_target: bool
+    evidence: str = Field(..., min_length=1)
+
+
+class TransferabilityEvaluation(BaseModel):
+    """Structured transferability evaluation with assumptions, disanalogies, risks, and uncertainty."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    evaluation_id: str = Field(..., min_length=1)
+    source_mechanism_id: str = Field(..., min_length=1)
+    target_mechanism_id: str = Field(..., min_length=1)
+    source_domain: str = Field(..., min_length=1)
+    target_domain: str = Field(..., min_length=1)
+    enabling_conditions: list[EnablingConditionAssessment] = Field(..., min_length=1)
+    assumptions: list[str] = Field(..., min_length=1)
+    disanalogies: list[str] = Field(..., min_length=1)
+    risks: list[str] = Field(..., min_length=1)
+    uncertainty_level: str = Field(..., min_length=1)
+    uncertainty_rationale: str = Field(..., min_length=1)
+    automatic_transfer_claimed: bool = False
+    requires_empirical_validation: bool = True
+    hypothesis: TransferHypothesis
+
+
+class TransferabilityEvaluator:
+    """Evaluates whether a mechanism's enabling conditions exist in the target domain."""
+
+    def __init__(self, generator: TransferHypothesisGenerator | None = None) -> None:
+        self._generator = generator or TransferHypothesisGenerator()
+
+    def evaluate(
+        self,
+        source: MechanismRepresentation,
+        target: MechanismRepresentation,
+        *,
+        structural_score: float = 0.0,
+        matching_reasons: Sequence[MatchingReason] | None = None,
+    ) -> TransferabilityEvaluation:
+        """Evaluate transferability without making an automatic transfer claim."""
+        hypothesis = self._generator.generate(
+            source=source,
+            target=target,
+            structural_score=structural_score,
+            matching_reasons=matching_reasons,
+        )
+
+        target_constraint_types = {c.constraint_type for c in target.constraints}
+        target_polarities = {f.polarity for f in target.feedback_loops}
+        target_incentive_types = {i.incentive_type for i in target.incentives}
+
+        enabling_conditions: list[EnablingConditionAssessment] = []
+        for cond in hypothesis.transfer_conditions:
+            present = False
+            evidence = f"No direct {cond.category} counterpart observed in {target.domain}."
+            if cond.category == "constraint":
+                present = any(
+                    c.constraint_type in target_constraint_types for c in source.constraints
+                )
+                if present:
+                    evidence = f"Target domain {target.domain} has matching constraint type."
+            elif cond.category == "feedback_loop":
+                present = any(f.polarity in target_polarities for f in source.feedback_loops)
+                if present:
+                    evidence = f"Target domain {target.domain} exhibits matching feedback polarity."
+            elif cond.category == "incentive":
+                present = any(i.incentive_type in target_incentive_types for i in source.incentives)
+                if present:
+                    evidence = f"Target domain {target.domain} has matching incentive structure."
+            elif cond.category == "structural_alignment":
+                present = structural_score >= 0.5
+                evidence = (
+                    f"Structural score {structural_score:.2f} "
+                    f"{'meets' if present else 'is below'} 0.50 alignment threshold."
+                )
+
+            enabling_conditions.append(
+                EnablingConditionAssessment(
+                    condition_id=cond.condition_id,
+                    description=cond.description,
+                    present_in_target=present,
+                    evidence=evidence,
+                )
+            )
+
+        assumptions = [
+            f"Enabling condition holds: {cond.description}"
+            for cond in hypothesis.transfer_conditions
+        ]
+        disanalogies = [
+            f"{adapt.aspect}: source has '{adapt.source_element}', target gap is '{adapt.target_gap}'"
+            for adapt in hypothesis.required_adaptations
+        ]
+        if not disanalogies:
+            disanalogies = [
+                f"Domain context differs between {source.domain} and {target.domain} even where structure aligns."
+            ]
+
+        risks = [
+            f"{fm.trigger} -> {fm.consequence} (mitigation: {fm.mitigation})"
+            for fm in hypothesis.failure_modes
+        ]
+
+        missing_count = sum(1 for ec in enabling_conditions if not ec.present_in_target)
+        if missing_count == 0 and structural_score >= 0.7:
+            uncertainty_level = "moderate"
+            uncertainty_rationale = (
+                "Enabling conditions appear present, but cross-domain transfer still requires empirical validation."
+            )
+        else:
+            uncertainty_level = "high"
+            uncertainty_rationale = (
+                f"{missing_count} enabling condition(s) unverified or missing in {target.domain}; "
+                f"structural_score={structural_score:.2f}."
+            )
+
+        return TransferabilityEvaluation(
+            evaluation_id=f"eval:{source.mechanism_id}->{target.mechanism_id}",
+            source_mechanism_id=source.mechanism_id,
+            target_mechanism_id=target.mechanism_id,
+            source_domain=source.domain,
+            target_domain=target.domain,
+            enabling_conditions=enabling_conditions,
+            assumptions=assumptions,
+            disanalogies=disanalogies,
+            risks=risks,
+            uncertainty_level=uncertainty_level,
+            uncertainty_rationale=uncertainty_rationale,
+            automatic_transfer_claimed=False,
+            requires_empirical_validation=True,
+            hypothesis=hypothesis,
+        )
+
+    def evaluate_from_match(
+        self,
+        target_query: MechanismRepresentation,
+        match: RetrievalMatch,
+    ) -> TransferabilityEvaluation:
+        """Evaluate transferability from a CrossDomainRetriever RetrievalMatch."""
+        return self.evaluate(
+            source=match.mechanism,
+            target=target_query,
+            structural_score=match.structural_score,
+            matching_reasons=match.reasons,
+        )
+

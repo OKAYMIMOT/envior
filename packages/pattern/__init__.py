@@ -48,8 +48,11 @@ from packages.pattern.simulation import (
 from packages.pattern.transfer import (
     BoundaryCondition,
     DisconfirmingTest,
+    EnablingConditionAssessment,
     FailureMode,
     RequiredAdaptation,
+    TransferabilityEvaluation,
+    TransferabilityEvaluator,
     TransferCondition,
     TransferHypothesis,
     TransferHypothesisGenerator,
@@ -66,6 +69,7 @@ __all__ = [
     "CrossDomainRetriever",
     "DeterministicTransferSimulator",
     "DisconfirmingTest",
+    "EnablingConditionAssessment",
     "EvidenceRecord",
     "ExtractedMechanism",
     "FailureMode",
@@ -96,4 +100,6 @@ __all__ = [
     "TransferHypothesis",
     "TransferHypothesisGenerator",
     "TransferSimulationResult",
+    "TransferabilityEvaluation",
+    "TransferabilityEvaluator",
 ]
