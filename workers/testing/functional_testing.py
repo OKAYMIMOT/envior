@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
-from typing import Any, Callable
+from datetime import UTC, datetime
+from typing import Any
 
 
 @dataclass
@@ -116,7 +117,7 @@ class FunctionalTestRunner:
             failed_steps=failed_count,
             duration_ms=round(total_duration, 3),
             step_results=step_results,
-            executed_at=datetime.now(timezone.utc).isoformat(),
+            executed_at=datetime.now(UTC).isoformat(),
         )
 
     def run_suite(

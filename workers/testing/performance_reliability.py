@@ -8,10 +8,11 @@ import platform
 import socket
 import time
 import tracemalloc
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
-from typing import Any, Callable
+from datetime import UTC, datetime
+from typing import Any
 
 
 @dataclass
@@ -33,7 +34,7 @@ class EnvironmentInfo:
             python_version=platform.python_version(),
             cpu_count=os.cpu_count() or 1,
             hostname=socket.gethostname(),
-            recorded_at=datetime.now(timezone.utc).isoformat(),
+            recorded_at=datetime.now(UTC).isoformat(),
             metadata=dict(metadata or {}),
         )
 
@@ -230,5 +231,5 @@ class PerformanceReliabilityRunner:
             targets=targets,
             comparisons=comparisons,
             environment=environment,
-            executed_at=datetime.now(timezone.utc).isoformat(),
+            executed_at=datetime.now(UTC).isoformat(),
         )

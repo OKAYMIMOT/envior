@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -143,5 +143,5 @@ class SecurityTestRunner:
             scanner_status=dict(gate_result.scanner_status),
             missing_mandatory_scanners=list(gate_result.missing_mandatory_scanners),
             failed_scanners=list(gate_result.failed_scanners),
-            executed_at=datetime.now(timezone.utc).isoformat(),
+            executed_at=datetime.now(UTC).isoformat(),
         )

@@ -10,7 +10,6 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Optional
 
 
 class FailureCategory(str, Enum):
@@ -30,8 +29,8 @@ class CodeLocation:
     """A source code location linked to a failure."""
 
     file_path: str
-    line_number: Optional[int] = None
-    symbol: Optional[str] = None
+    line_number: int | None = None
+    symbol: str | None = None
 
 
 @dataclass(frozen=True)
@@ -55,8 +54,8 @@ class DiagnosisReport:
     traces: list[str] = field(default_factory=list)
     code_locations: list[CodeLocation] = field(default_factory=list)
     requirement_ids: list[str] = field(default_factory=list)
-    build_revision: Optional[str] = None
-    confirmed_cause: Optional[CauseHypothesis] = None
+    build_revision: str | None = None
+    confirmed_cause: CauseHypothesis | None = None
     candidate_explanations: list[CauseHypothesis] = field(default_factory=list)
 
     @property
@@ -115,7 +114,7 @@ _CATEGORY_RULES: list[tuple[FailureCategory, tuple[str, ...]]] = [
 def classify_failure(
     error_message: str,
     stack_trace: str = "",
-    logs: Optional[list[str]] = None,
+    logs: list[str] | None = None,
 ) -> FailureCategory:
     """Classify a failure into a FailureCategory from error text, trace, and logs."""
     combined = "\n".join([error_message, stack_trace, *(logs or [])]).lower()
@@ -148,10 +147,10 @@ class FailureDiagnoser:
         error_message: str,
         *,
         stack_trace: str = "",
-        logs: Optional[list[str]] = None,
-        traces: Optional[list[str]] = None,
-        requirement_ids: Optional[list[str]] = None,
-        build_revision: Optional[str] = None,
+        logs: list[str] | None = None,
+        traces: list[str] | None = None,
+        requirement_ids: list[str] | None = None,
+        build_revision: str | None = None,
     ) -> DiagnosisReport:
         """Produce a DiagnosisReport distinguishing confirmed cause from candidates."""
         log_list = list(logs or [])
@@ -163,7 +162,7 @@ class FailureDiagnoser:
         code_locations = extract_code_locations(stack_trace)
         req_ids = list(requirement_ids or [])
 
-        confirmed_cause: Optional[CauseHypothesis] = None
+        confirmed_cause: CauseHypothesis | None = None
         candidates: list[CauseHypothesis] = []
 
         # A cause is confirmed only when we have direct, unambiguous evidence:

@@ -7,10 +7,10 @@ requirements.
 
 from __future__ import annotations
 
-from enum import Enum
 import re
-from pydantic import BaseModel, Field
+from enum import Enum
 
+from pydantic import BaseModel, Field
 
 L3_VERIFIED_CAPABILITIES: tuple[str, ...] = (
     "instructor-container-blueprint",

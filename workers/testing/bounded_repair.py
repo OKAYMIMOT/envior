@@ -8,9 +8,9 @@ rejection, or repeated identical failures.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Callable, Optional
 
 from workers.testing.failure_diagnosis import DiagnosisReport
 
@@ -58,9 +58,9 @@ class CheckRunResult:
 
     passed: bool
     scope: str  # "affected" or "full"
-    failure_signature: Optional[str] = None
+    failure_signature: str | None = None
     output: str = ""
-    diagnosis: Optional[DiagnosisReport] = None
+    diagnosis: DiagnosisReport | None = None
 
 
 @dataclass
@@ -70,8 +70,8 @@ class RepairAttempt:
     attempt_number: int
     diff_text: str
     diff_review: DiffReviewResult
-    affected_check: Optional[CheckRunResult] = None
-    full_check: Optional[CheckRunResult] = None
+    affected_check: CheckRunResult | None = None
+    full_check: CheckRunResult | None = None
     resolved: bool = False
 
 
@@ -83,7 +83,7 @@ class RepairLoopResult:
     resolved: bool
     budget: RepairBudget
     attempts: list[RepairAttempt] = field(default_factory=list)
-    final_failure_signature: Optional[str] = None
+    final_failure_signature: str | None = None
 
     @property
     def attempts_used(self) -> int:
@@ -151,11 +151,11 @@ def review_diff(
 
 def run_bounded_repair_loop(
     initial_failure: CheckRunResult,
-    propose_patch: Callable[[int, Optional[str], Optional[DiagnosisReport]], Optional[str]],
+    propose_patch: Callable[[int, str | None, DiagnosisReport | None], str | None],
     run_affected_checks: Callable[[str], CheckRunResult],
-    run_full_checks: Optional[Callable[[str], CheckRunResult]] = None,
-    budget: Optional[RepairBudget] = None,
-    diff_reviewer: Optional[Callable[[str], DiffReviewResult]] = None,
+    run_full_checks: Callable[[str], CheckRunResult] | None = None,
+    budget: RepairBudget | None = None,
+    diff_reviewer: Callable[[str], DiffReviewResult] | None = None,
 ) -> RepairLoopResult:
     """Execute a bounded repair loop with diff review and check re-runs."""
     active_budget = budget or RepairBudget()
@@ -202,7 +202,7 @@ def run_bounded_repair_loop(
             )
 
         affected_result = run_affected_checks(diff_text)
-        full_result: Optional[CheckRunResult] = None
+        full_result: CheckRunResult | None = None
 
         if affected_result.passed:
             if run_full_checks is not None:
