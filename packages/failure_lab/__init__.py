@@ -34,6 +34,14 @@ from packages.failure_lab.review_service import (
     ReviewRecord,
     ReviewerIdentity,
 )
+from packages.failure_lab.sensitivity_analysis import (
+    FindingGrade,
+    SensitivityAnalysisReport,
+    SensitivityAnalyzer,
+    SensitivityCheckInput,
+    SensitivityCheckResult,
+    SensitivityDimension,
+)
 
 __all__ = [
     "AlternativeExplanation",
@@ -50,6 +58,7 @@ __all__ = [
     "EvidenceDirection",
     "EvidenceItem",
     "EvidenceStore",
+    "FindingGrade",
     "IndependentReviewError",
     "IndependentReviewService",
     "OriginalEvidence",
@@ -61,5 +70,10 @@ __all__ = [
     "ReviewLifecycleState",
     "ReviewRecord",
     "ReviewerIdentity",
+    "SensitivityAnalysisReport",
+    "SensitivityAnalyzer",
+    "SensitivityCheckInput",
+    "SensitivityCheckResult",
+    "SensitivityDimension",
     "SourceDocument",
 ]
