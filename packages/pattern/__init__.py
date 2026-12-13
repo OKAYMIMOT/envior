@@ -24,13 +24,25 @@ from packages.pattern.retriever import (
     MatchingReason,
     RetrievalMatch,
 )
+from packages.pattern.transfer import (
+    BoundaryCondition,
+    DisconfirmingTest,
+    FailureMode,
+    RequiredAdaptation,
+    TransferCondition,
+    TransferHypothesis,
+    TransferHypothesisGenerator,
+)
 
 __all__ = [
+    "BoundaryCondition",
     "Constraint",
     "ConstraintType",
     "CrossDomainRetriever",
+    "DisconfirmingTest",
     "EvidenceRecord",
     "ExtractedMechanism",
+    "FailureMode",
     "FeedbackLoop",
     "FeedbackPolarity",
     "Incentive",
@@ -41,7 +53,11 @@ __all__ = [
     "MechanismRepresentation",
     "ObservedMechanism",
     "ProcessStep",
+    "RequiredAdaptation",
     "ResourceFlow",
     "RetrievalMatch",
     "SystemDynamic",
+    "TransferCondition",
+    "TransferHypothesis",
+    "TransferHypothesisGenerator",
 ]
