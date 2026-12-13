@@ -15,6 +15,14 @@ from packages.failure_lab.counterexample_search import (
     EvidenceDirection,
     EvidenceItem,
 )
+from packages.failure_lab.reproduction_check import (
+    CalculationSpec,
+    EnvironmentSpec,
+    OutputDiff,
+    ReproductionChecker,
+    ReproductionRecord,
+    ReproductionStatus,
+)
 from packages.failure_lab.review_service import (
     EvaluationInstructions,
     EvidenceStore,
@@ -29,6 +37,7 @@ from packages.failure_lab.review_service import (
 
 __all__ = [
     "AlternativeExplanation",
+    "CalculationSpec",
     "Citation",
     "CitationAuditResult",
     "CitationAuditStatus",
@@ -36,6 +45,7 @@ __all__ = [
     "Claim",
     "CounterexampleSearchReport",
     "CounterexampleSearcher",
+    "EnvironmentSpec",
     "EvaluationInstructions",
     "EvidenceDirection",
     "EvidenceItem",
@@ -43,7 +53,11 @@ __all__ = [
     "IndependentReviewError",
     "IndependentReviewService",
     "OriginalEvidence",
+    "OutputDiff",
     "RawArtifact",
+    "ReproductionChecker",
+    "ReproductionRecord",
+    "ReproductionStatus",
     "ReviewLifecycleState",
     "ReviewRecord",
     "ReviewerIdentity",
