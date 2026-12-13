@@ -10,9 +10,9 @@
   --text-primary: #0d0d0d;
   --text-secondary: #52525b;
   --text-muted: #71717a;
-  --accent: #0d0d0d;
-  --accent-hover: #27272a;
-  --accent-soft: rgba(13, 13, 13, 0.08);
+  --accent: #315c4b;
+  --accent-hover: #3d725d;
+  --accent-soft: rgba(49, 92, 75, 0.14);
   --emerald: #4e2f1a;
   --emerald-soft: rgba(78, 47, 26, 0.1);
   --amber: #8b5a2b;
@@ -35,9 +35,9 @@
   --text-primary: #f1f3f5;
   --text-secondary: #a1a8b3;
   --text-muted: #6b7280;
-  --accent: #d97706;
-  --accent-hover: #f59e0b;
-  --accent-soft: rgba(217, 119, 6, 0.14);
+  --accent: #315c4b;
+  --accent-hover: #3d725d;
+  --accent-soft: rgba(49, 92, 75, 0.22);
   --intel-cyan: #06b6d4;
   --verified-emerald: #10b981;
   --blocked-rose: #f43f5e;
@@ -109,14 +109,13 @@ code, pre {
 .brand-logo {
   width: 28px;
   height: 28px;
-  border-radius: 7px;
-  background: #111111;
-  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: #315c4b;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #f7f5f2;
-  font-weight: 800;
+  color: #f7f5f0;
+  font-weight: 700;
   font-size: 13px;
 }
 

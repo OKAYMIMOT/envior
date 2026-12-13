@@ -372,9 +372,13 @@ export function App() {
       <aside className="sidebar">
         <div className="brand-box">
           <div className="brand-title">
-            <div className="brand-logo">E</div>
+            <div className="brand-logo" aria-label="Envior">
+              <svg width="16" height="16" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M8 6h16v4.5H13.5v4h9.5v4.5h-9.5v4.5H24V28H8V6z" fill="#f7f5f0" />
+              </svg>
+            </div>
             <div>
-              <div>POC LAB</div>
+              <div>Envior</div>
               <div style={{ fontSize: 11, fontWeight: 500, color: "var(--text-muted)", display: "flex", alignItems: "center", gap: 5 }}>
                 <span className={`status-dot ${error ? "offline" : "online"}`} />
                 {error ? "Disconnected" : "Platform online"}

@@ -2,16 +2,16 @@ import type { Project } from "../api/client";
 
 function buildProjectSvg(_slug: string, name: string): string {
   if (name) {
-    const letter = name.trim().charAt(0).toUpperCase() || "P";
+    const letter = name.trim().charAt(0).toUpperCase() || "E";
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-      <rect width="32" height="32" rx="8" fill="#6b4226"/>
-      <text x="16" y="22" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="18" fill="#ffffff">${letter}</text>
+      <rect width="32" height="32" rx="8" fill="#315c4b"/>
+      <text x="16" y="22" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-weight="700" font-size="18" fill="#f7f5f0">${letter}</text>
     </svg>`;
   }
-  // Default ENVIOR emblem (obsidian black & warm brown border)
+  // Default Envior emblem (Movingon / Harborlight sage green & warm cream)
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-    <rect width="32" height="32" rx="8" fill="#111111" stroke="#6b4226" stroke-width="2"/>
-    <text x="16" y="22" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="18" fill="#f7f5f2">E</text>
+    <rect width="32" height="32" rx="8" fill="#315c4b"/>
+    <path d="M10.5 9.5h11v3h-7.75v2.75h6.5V18h-6.5v2.75H21.5v3h-11v-14.25z" fill="#f7f5f0"/>
   </svg>`;
 }
 
@@ -21,7 +21,7 @@ export function getProjectIconDataUrl(project: Project | null): string {
 }
 
 export function updateBrowserTabIdentity(project: Project | null, sectionLabel: string): void {
-  document.title = project ? `${project.name} · ${sectionLabel} — POC Lab` : `${sectionLabel} — Universal POC Lab`;
+  document.title = project ? `${project.name} · ${sectionLabel} — Envior` : `${sectionLabel} — Envior`;
   let link = document.querySelector<HTMLLinkElement>("link[rel='icon']");
   if (!link) {
     link = document.createElement("link");
