@@ -19,10 +19,21 @@ from packages.failure_lab.citation_audit import (
 )
 from packages.failure_lab.counterexample_search import (
     AlternativeExplanation,
+    CounterexampleCase,
+    CounterexampleCaseReport,
     CounterexampleSearchReport,
     CounterexampleSearcher,
     EvidenceDirection,
     EvidenceItem,
+    SourceProvenance,
+    TargetType,
+)
+from packages.failure_lab.hypothesis_challenge import (
+    DisconfirmingTest,
+    HypothesisChallengeReport,
+    HypothesisChallenger,
+    HypothesisInput,
+    IdentifiedAssumption,
 )
 from packages.failure_lab.reproduction_check import (
     CalculationSpec,
@@ -71,6 +82,8 @@ __all__ = [
     "CitationAuditStatus",
     "CitationAuditor",
     "Claim",
+    "CounterexampleCase",
+    "CounterexampleCaseReport",
     "CounterexampleSearchReport",
     "CounterexampleSearcher",
     "DEFAULT_KNOWN_LIMITATIONS",
@@ -81,7 +94,12 @@ __all__ = [
     "EvidenceDirection",
     "EvidenceItem",
     "EvidenceStore",
+    "DisconfirmingTest",
     "FindingGrade",
+    "HypothesisChallengeReport",
+    "HypothesisChallenger",
+    "HypothesisInput",
+    "IdentifiedAssumption",
     "IndependentReviewError",
     "IndependentReviewService",
     "OriginalEvidence",

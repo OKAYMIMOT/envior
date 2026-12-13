@@ -116,3 +116,82 @@ def test_search_sorts_alternatives_by_plausibility_descending() -> None:
         "alt-high",
         "alt-low",
     ]
+
+
+def test_search_cases_retains_context_and_provenance() -> None:
+    from packages.failure_lab.counterexample_search import (
+        CounterexampleCase,
+        SourceProvenance,
+        TargetType,
+    )
+
+    searcher = CounterexampleSearcher()
+    prov = SourceProvenance(
+        source_id="src-paper-42",
+        source_uri="https://example.org/paper/42",
+        source_title="Replication Study 2026",
+        excerpt="Effect disappeared under high-load conditions.",
+        commit_or_version="v1.2.0",
+    )
+    case_pool = [
+        CounterexampleCase(
+            case_id="ce-1",
+            target_type=TargetType.MECHANISM,
+            target_id="mech-1",
+            summary="Caching fails to reduce latency when cache invalidation spikes.",
+            context="Observed in production cluster with >10k writes/sec.",
+            provenance=prov,
+            contradiction_strength=0.9,
+            tags=("latency", "caching"),
+            conditions=("write_rate > 10000/s",),
+        ),
+        CounterexampleCase(
+            case_id="ce-2",
+            target_type=TargetType.CLAIM,
+            target_id="claim-9",
+            summary="Unrelated claim counterexample.",
+            context="Different subsystem.",
+            provenance=SourceProvenance(source_id="src-other"),
+            contradiction_strength=0.5,
+        ),
+    ]
+
+    report = searcher.search_cases(
+        target_id="mech-1",
+        target_type=TargetType.MECHANISM,
+        target_statement="Write-through caching always reduces p99 latency.",
+        case_pool=case_pool,
+        tags=("caching",),
+        min_strength=0.5,
+    )
+
+    assert report.has_counterexamples is True
+    assert len(report.counterexamples) == 1
+    ce = report.counterexamples[0]
+    assert ce.case_id == "ce-1"
+    assert ce.context == "Observed in production cluster with >10k writes/sec."
+    assert ce.provenance.source_id == "src-paper-42"
+    assert ce.provenance.source_uri == "https://example.org/paper/42"
+    assert ce.conditions == ("write_rate > 10000/s",)
+
+
+def test_counterexample_case_requires_context_and_source_id() -> None:
+    import pytest
+    from packages.failure_lab.counterexample_search import (
+        CounterexampleCase,
+        SourceProvenance,
+        TargetType,
+    )
+
+    with pytest.raises(ValueError, match="source_id"):
+        SourceProvenance(source_id="   ")
+
+    with pytest.raises(ValueError, match="context"):
+        CounterexampleCase(
+            case_id="ce-bad",
+            target_type=TargetType.INTERVENTION_ASSUMPTION,
+            target_id="int-1",
+            summary="Missing context",
+            context="  ",
+            provenance=SourceProvenance(source_id="src-1"),
+        )
