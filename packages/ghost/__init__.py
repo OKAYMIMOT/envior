@@ -8,6 +8,15 @@ from packages.ghost.analysis import (
     StageBottleneck,
     analyze_bottlenecks_and_rework,
 )
+from packages.ghost.benchmark import (
+    BenchmarkCase,
+    BenchmarkCaseResult,
+    BenchmarkCheckResult,
+    BenchmarkExpectation,
+    GhostBenchmarkReport,
+    build_default_ghost_benchmark_cases,
+    run_ghost_benchmark,
+)
 from packages.ghost.comparison import (
     DeviationType,
     InstanceComparison,
@@ -55,6 +64,10 @@ __all__ = [
     "AuthorizationError",
     "AuthorizedDataConnector",
     "BaselineMetric",
+    "BenchmarkCase",
+    "BenchmarkCaseResult",
+    "BenchmarkCheckResult",
+    "BenchmarkExpectation",
     "BottleneckReworkReport",
     "ConnectorAuthorization",
     "ConnectorIngestionResult",
@@ -62,6 +75,7 @@ __all__ = [
     "ConnectorSourceType",
     "DeviationType",
     "ExperimentDesign",
+    "GhostBenchmarkReport",
     "Handoff",
     "HandoffBottleneck",
     "ImprovementHypothesis",
@@ -87,7 +101,9 @@ __all__ = [
     "WorkflowEvent",
     "WorkflowEventLog",
     "analyze_bottlenecks_and_rework",
+    "build_default_ghost_benchmark_cases",
     "compare_intended_vs_observed",
     "generate_improvement_hypotheses",
     "reconstruct_process",
+    "run_ghost_benchmark",
 ]
