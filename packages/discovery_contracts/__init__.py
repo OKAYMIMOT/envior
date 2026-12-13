@@ -49,6 +49,11 @@ from packages.discovery_contracts.governance import (
     validate_sandbox_spec,
     validate_social_research_request,
 )
+from .investigation_events import (
+    InvestigationEvent,
+    InvestigationEventStore,
+    InvestigationEventType,
+)
 from packages.discovery_contracts.models import (
     SCHEMA_VERSION,
     SUPPORTED_SCHEMA_VERSIONS,
@@ -120,6 +125,9 @@ __all__ = [
     "Hypothesis",
     "HypothesisStatus",
     "Investigation",
+    "InvestigationEvent",
+    "InvestigationEventStore",
+    "InvestigationEventType",
     "InvestigationStatus",
     "JobStatus",
     "LearningRecord",
