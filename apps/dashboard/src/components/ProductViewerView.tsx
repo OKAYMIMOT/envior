@@ -3,6 +3,7 @@ import { ExternalLink, Play, RefreshCw } from "lucide-react";
 import type { Project } from "../api/client";
 
 const PROJECT_URLS: Record<string, string> = {
+  "discovery-core": "http://127.0.0.1:8088",
   pulsedesk: "http://127.0.0.1:8088",
   vaultflow: "http://127.0.0.1:8089",
   envior: "https://enviorlab.app",
@@ -16,7 +17,7 @@ interface ProductViewerProps {
 export function ProductViewerView({ activeProject, projects = [] }: ProductViewerProps) {
   const resolveUrl = (slug?: string) => PROJECT_URLS[(slug || "").toLowerCase()] || "http://127.0.0.1:8088";
   const [baseUrl, setBaseUrl] = useState(() => resolveUrl(activeProject?.slug));
-  const [iframeSrc, setIframeSrc] = useState(() => `${resolveUrl(activeProject?.slug)}/`);
+  const [iframeSrc, setIframeSrc] = useState(() => `${resolveUrl(activeProject?.slug)}/docs`);
   const [probeResult, setProbeResult] = useState<string>("");
   const [probing, setProbing] = useState(false);
 
@@ -76,7 +77,7 @@ export function ProductViewerView({ activeProject, projects = [] }: ProductViewe
             <Play size={14} style={{ marginRight: 6 }} /> Wired Capabilities
           </button>
           <a
-            href={`${baseUrl.replace(/\/$/, "")}/`}
+            href={`${baseUrl.replace(/\/$/, "")}/docs`}
             target="_blank"
             rel="noreferrer"
             className="btn-secondary"
