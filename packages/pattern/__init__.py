@@ -13,6 +13,13 @@ from packages.pattern.extractor import (
     MechanismExtractor,
     ObservedMechanism,
 )
+from packages.pattern.library import (
+    PatternCondition,
+    PatternExample,
+    PatternLibrary,
+    PatternLibraryEntry,
+    ProvenanceLink,
+)
 from packages.pattern.mechanism import (
     Constraint,
     ConstraintType,
@@ -73,8 +80,13 @@ __all__ = [
     "ObservedMechanism",
     "PatternBenchmarkReport",
     "PatternBenchmarkRunner",
+    "PatternCondition",
+    "PatternExample",
+    "PatternLibrary",
+    "PatternLibraryEntry",
     "ProcessStep",
     "PrototypeTestOutcome",
+    "ProvenanceLink",
     "RequiredAdaptation",
     "ResourceFlow",
     "RetrievalMatch",
