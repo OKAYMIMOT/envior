@@ -45,6 +45,8 @@ class ProblemValidationInput(BaseModel):
     timeframe: str | None = None
     frequency_claim: str | None = None
     severity_claim: str | None = None
+    scale: str | None = None
+    known_limitations: list[str] = Field(default_factory=list)
     expected_source_count: int = Field(default=2, ge=1)
 
 
@@ -57,6 +59,8 @@ class ProblemValidationResult(BaseModel):
     scoped_notes: list[str] = Field(default_factory=list)
     assessments: dict[str, ValidationDimensionAssessment] = Field(default_factory=dict)
     cannot_be_established: list[str] = Field(default_factory=list)
+    known_limitations: list[str] = Field(default_factory=list)
+    rejected: bool = False
     evidence_count: int = 0
     distinct_source_count: int = 0
 
@@ -232,6 +236,8 @@ class ProblemValidationEngine:
             scoped_notes=scoped_notes,
             assessments=assessments,
             cannot_be_established=cannot_be_established,
+            known_limitations=list(problem.known_limitations),
+            rejected=state in (ValidationState.INSUFFICIENT_EVIDENCE, ValidationState.UNSUPPORTED),
             evidence_count=len(evidence),
             distinct_source_count=distinct_source_count,
         )

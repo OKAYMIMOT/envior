@@ -107,5 +107,24 @@ def test_fully_supported_problem_is_validated() -> None:
     assert len(results) == 1
     res = results[0]
     assert res.validation_state == ValidationState.VALIDATED
+    assert res.rejected is False
     assert res.cannot_be_established == []
     assert all(a.established for a in res.assessments.values())
+
+
+def test_rejected_weak_candidate_explains_missing_evidence_and_limitations() -> None:
+    service = FrontierService()
+    problem = ProblemValidationInput(
+        problem_id="p-weak",
+        title="Unverified clinic wait time spike",
+        description="Single anecdotal report without corroboration.",
+        evidence=[],
+        scale="local",
+        known_limitations=["No baseline wait-time dataset available"],
+    )
+
+    res = service.validate_problems([problem])[0]
+    assert res.validation_state == ValidationState.INSUFFICIENT_EVIDENCE
+    assert res.rejected is True
+    assert len(res.cannot_be_established) >= 1
+    assert res.known_limitations == ["No baseline wait-time dataset available"]
