@@ -197,3 +197,36 @@ def test_benchmark_precision_on_labelled_cross_domain_pairs() -> None:
     retriever = CrossDomainRetriever([m1, m2, noise])
     precision = retriever.evaluate_precision([(q1, {"m1"}), (q2, {"m2"})], top_k=1)
     assert precision == 1.0
+
+
+def test_cross_domain_retrieval_explains_contextual_differences() -> None:
+    query = _make_mechanism(
+        "m-bio",
+        "biology",
+        "Homeostatic Thermoregulation",
+        constraint_types=[ConstraintType.PHYSICAL, ConstraintType.RESOURCE],
+        polarities=[FeedbackPolarity.BALANCING],
+        incentive_types=[IncentiveType.INTRINSIC],
+    )
+    econ_match = _make_mechanism(
+        "m-econ",
+        "economics",
+        "Central Bank Rate Stabilization",
+        constraint_types=[ConstraintType.REGULATORY, ConstraintType.RESOURCE],
+        polarities=[FeedbackPolarity.BALANCING],
+        incentive_types=[IncentiveType.MONETARY],
+    )
+
+    retriever = CrossDomainRetriever([econ_match])
+    results = retriever.retrieve(query, top_k=1)
+    assert len(results) == 1
+    match = results[0]
+    assert match.reasons
+    dims = {d.dimension: d for d in match.contextual_differences}
+    assert "domain" in dims
+    assert dims["domain"].query_only == ["biology"]
+    assert dims["domain"].candidate_only == ["economics"]
+    assert "constraint_types" in dims
+    assert dims["constraint_types"].query_only == ["physical"]
+    assert dims["constraint_types"].candidate_only == ["regulatory"]
+    assert "incentive_types" in dims

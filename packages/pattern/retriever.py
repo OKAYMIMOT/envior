@@ -20,6 +20,17 @@ class MatchingReason(BaseModel):
     explanation: str = Field(..., min_length=1)
 
 
+class ContextualDifference(BaseModel):
+    """Interpretable explanation of contextual differences between two mechanisms."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    dimension: str = Field(..., min_length=1)
+    query_only: list[str] = Field(default_factory=list)
+    candidate_only: list[str] = Field(default_factory=list)
+    explanation: str = Field(..., min_length=1)
+
+
 class RetrievalMatch(BaseModel):
     """A retrieved cross-domain mechanism with structural score and reasons."""
 
@@ -30,6 +41,7 @@ class RetrievalMatch(BaseModel):
     name: str = Field(..., min_length=1)
     structural_score: float = Field(..., ge=0.0, le=1.0)
     reasons: list[MatchingReason] = Field(default_factory=list)
+    contextual_differences: list[ContextualDifference] = Field(default_factory=list)
     mechanism: MechanismRepresentation
 
 
@@ -91,6 +103,7 @@ class CrossDomainRetriever:
 
             score, reasons = self._score_pair(query, candidate)
             if score >= min_score and reasons:
+                differences = self._extract_contextual_differences(query, candidate)
                 matches.append(
                     RetrievalMatch(
                         mechanism_id=candidate.mechanism_id,
@@ -98,6 +111,7 @@ class CrossDomainRetriever:
                         name=candidate.name,
                         structural_score=round(score, 4),
                         reasons=reasons,
+                        contextual_differences=differences,
                         mechanism=candidate,
                     )
                 )
@@ -177,3 +191,42 @@ class CrossDomainRetriever:
                 )
 
         return min(total_score, 1.0), reasons
+
+    def _extract_contextual_differences(
+        self,
+        query: MechanismRepresentation,
+        candidate: MechanismRepresentation,
+    ) -> list[ContextualDifference]:
+        differences: list[ContextualDifference] = []
+        if query.domain != candidate.domain:
+            differences.append(
+                ContextualDifference(
+                    dimension="domain",
+                    query_only=[query.domain],
+                    candidate_only=[candidate.domain],
+                    explanation=f"Domain shift from '{query.domain}' to '{candidate.domain}'",
+                )
+            )
+
+        q_sig = query.structural_signature()
+        c_sig = candidate.structural_signature()
+        for dim, key, label in (
+            ("constraint_types", "constraint_types", "constraint types"),
+            ("feedback_polarities", "feedback_polarities", "feedback polarities"),
+            ("incentive_types", "incentive_types", "incentive types"),
+        ):
+            q_set = set(q_sig[key])
+            c_set = set(c_sig[key])
+            q_only = sorted(q_set - c_set)
+            c_only = sorted(c_set - q_set)
+            if q_only or c_only:
+                differences.append(
+                    ContextualDifference(
+                        dimension=dim,
+                        query_only=q_only,
+                        candidate_only=c_only,
+                        explanation=f"Differing {label}: query-only={q_only}, candidate-only={c_only}",
+                    )
+                )
+
+        return differences
