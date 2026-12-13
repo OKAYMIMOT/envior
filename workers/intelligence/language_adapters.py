@@ -220,29 +220,212 @@ class SqlAdapter(LanguageAdapter):
         )
 
 
+class GoAdapter(LanguageAdapter):
+    """Go structural analyzer extracting imports, structs/interfaces, functions, and routes."""
+
+    language = "Go"
+    extensions = frozenset({".go"})
+    parser_version = "go-regex-1.0"
+
+    _SINGLE_IMPORT_RE = re.compile(r"""^\s*import\s+"([^"]+)"\s*$""", re.MULTILINE)
+    _BLOCK_IMPORT_RE = re.compile(r"""import\s*\((.*?)\)""", re.DOTALL)
+    _QUOTED_RE = re.compile(r'"([^"]+)"')
+    _FUNC_RE = re.compile(r"""^\s*func\s+(?:\([^)]+\)\s*)?([A-Za-z_][A-Za-z0-9_]*)\s*\(""", re.MULTILINE)
+    _TYPE_RE = re.compile(r"""^\s*type\s+([A-Z][A-Za-z0-9_]*)\s+(struct|interface)\b""", re.MULTILINE)
+    _ROUTE_RE = re.compile(
+        r"""\.(GET|POST|PUT|PATCH|DELETE)\s*\(\s*"([^"]+)"\s*,""",
+        re.IGNORECASE,
+    )
+
+    def parse_file(self, path: Path, rel_path: str) -> FileAnalysisResult:
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        imports: set[str] = set(self._SINGLE_IMPORT_RE.findall(text))
+        for block in self._BLOCK_IMPORT_RE.findall(text):
+            imports.update(self._QUOTED_RE.findall(block))
+
+        symbols = [
+            {
+                "kind": "function",
+                "name": m.group(1),
+                "evidence": f"{rel_path}:{text.count(chr(10), 0, m.start()) + 1}",
+            }
+            for m in self._FUNC_RE.finditer(text)
+        ]
+        models = [
+            {
+                "name": m.group(1),
+                "bases": [f"go-{m.group(2)}"],
+                "evidence": f"{rel_path}:{text.count(chr(10), 0, m.start()) + 1}",
+            }
+            for m in self._TYPE_RE.finditer(text)
+        ]
+        routes = [
+            {
+                "method": m.group(1).upper(),
+                "path": m.group(2),
+                "handler": "go-route",
+                "evidence": f"{rel_path}:{text.count(chr(10), 0, m.start()) + 1}",
+            }
+            for m in self._ROUTE_RE.finditer(text)
+        ]
+        return FileAnalysisResult(
+            path=rel_path,
+            language=self.language,
+            parser_version=self.parser_version,
+            coverage_status="partial",
+            imports=tuple(sorted(imports)),
+            symbols=tuple(symbols),
+            routes=tuple(routes),
+            models=tuple(models),
+        )
+
+
+class RustAdapter(LanguageAdapter):
+    """Rust structural analyzer extracting use-imports, structs/enums/traits, and functions."""
+
+    language = "Rust"
+    extensions = frozenset({".rs"})
+    parser_version = "rust-regex-1.0"
+
+    _USE_RE = re.compile(r"""^\s*(?:pub\s+)?use\s+([^;]+);""", re.MULTILINE)
+    _FUNC_RE = re.compile(
+        r"""^\s*(?:pub\s+)?(?:async\s+)?fn\s+([A-Za-z_][A-Za-z0-9_]*)\s*[<(]""",
+        re.MULTILINE,
+    )
+    _TYPE_RE = re.compile(
+        r"""^\s*(?:pub\s+)?(struct|enum|trait)\s+([A-Z][A-Za-z0-9_]*)\b""",
+        re.MULTILINE,
+    )
+
+    def parse_file(self, path: Path, rel_path: str) -> FileAnalysisResult:
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        imports = sorted({m.group(1).strip() for m in self._USE_RE.finditer(text)})
+        symbols = [
+            {
+                "kind": "function",
+                "name": m.group(1),
+                "evidence": f"{rel_path}:{text.count(chr(10), 0, m.start()) + 1}",
+            }
+            for m in self._FUNC_RE.finditer(text)
+        ]
+        models = [
+            {
+                "name": m.group(2),
+                "bases": [f"rust-{m.group(1)}"],
+                "evidence": f"{rel_path}:{text.count(chr(10), 0, m.start()) + 1}",
+            }
+            for m in self._TYPE_RE.finditer(text)
+        ]
+        return FileAnalysisResult(
+            path=rel_path,
+            language=self.language,
+            parser_version=self.parser_version,
+            coverage_status="partial",
+            imports=tuple(imports),
+            symbols=tuple(symbols),
+            models=tuple(models),
+        )
+
+
+class YamlConfigAdapter(LanguageAdapter):
+    """YAML configuration detector for Compose, Kubernetes, CI, and OpenAPI manifests."""
+
+    language = "YAML"
+    extensions = frozenset({".yml", ".yaml"})
+    parser_version = "yaml-detector-1.0"
+
+    _TOP_KEY_RE = re.compile(r"""^([A-Za-z_][A-Za-z0-9_-]*):""", re.MULTILINE)
+
+    def parse_file(self, path: Path, rel_path: str) -> FileAnalysisResult:
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        symbols = [
+            {
+                "kind": "yaml_key",
+                "name": m.group(1),
+                "evidence": f"{rel_path}:{text.count(chr(10), 0, m.start()) + 1}",
+            }
+            for m in self._TOP_KEY_RE.finditer(text)
+        ]
+        return FileAnalysisResult(
+            path=rel_path,
+            language=self.language,
+            parser_version=self.parser_version,
+            coverage_status="partial",
+            symbols=tuple(symbols),
+        )
+
+
+class DockerfileAdapter(LanguageAdapter):
+    """Dockerfile analyzer extracting base images and exposed ports/commands."""
+
+    language = "Dockerfile"
+    extensions = frozenset({".dockerfile"})
+    filenames = frozenset({"dockerfile"})
+    parser_version = "dockerfile-1.0"
+
+    _FROM_RE = re.compile(r"""^\s*FROM\s+([^\s]+)""", re.IGNORECASE | re.MULTILINE)
+    _EXPOSE_RE = re.compile(r"""^\s*EXPOSE\s+([0-9/a-zA-Z\s]+)""", re.IGNORECASE | re.MULTILINE)
+
+    def parse_file(self, path: Path, rel_path: str) -> FileAnalysisResult:
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        imports = sorted({m.group(1) for m in self._FROM_RE.finditer(text)})
+        symbols = [
+            {
+                "kind": "expose_port",
+                "name": m.group(1).strip(),
+                "evidence": f"{rel_path}:{text.count(chr(10), 0, m.start()) + 1}",
+            }
+            for m in self._EXPOSE_RE.finditer(text)
+        ]
+        return FileAnalysisResult(
+            path=rel_path,
+            language=self.language,
+            parser_version=self.parser_version,
+            coverage_status="partial",
+            imports=tuple(imports),
+            symbols=tuple(symbols),
+        )
+
+
 class LanguageAdapterRegistry:
     """Registry of language adapters with coverage and parser-version tracking."""
 
     def __init__(self, adapters: list[LanguageAdapter] | None = None) -> None:
         self._by_ext: dict[str, LanguageAdapter] = {}
-        for adapter in adapters or [PythonAstAdapter(), JsTsAdapter(), SqlAdapter()]:
+        self._by_name: dict[str, LanguageAdapter] = {}
+        default_adapters = [
+            PythonAstAdapter(),
+            JsTsAdapter(),
+            SqlAdapter(),
+            GoAdapter(),
+            RustAdapter(),
+            YamlConfigAdapter(),
+            DockerfileAdapter(),
+        ]
+        for adapter in adapters or default_adapters:
             self.register(adapter)
 
     def register(self, adapter: LanguageAdapter) -> None:
         for ext in adapter.extensions:
             self._by_ext[ext.lower()] = adapter
+        for name in getattr(adapter, "filenames", ()):
+            self._by_name[name.lower()] = adapter
 
     def get_adapter(self, path: Path) -> LanguageAdapter | None:
+        by_name = self._by_name.get(path.name.lower())
+        if by_name is not None:
+            return by_name
         return self._by_ext.get(path.suffix.lower())
 
     def analyze_file(self, path: Path, rel_path: str) -> FileAnalysisResult:
         adapter = self.get_adapter(path)
         if adapter is None:
+            label = path.suffix or path.name
             return FileAnalysisResult(
                 path=rel_path,
                 language="Unknown",
                 parser_version="none",
                 coverage_status="unsupported",
-                unsupported_syntax=(f"No language adapter registered for '{path.suffix}'",),
+                unsupported_syntax=(f"No language adapter registered for '{label}'",),
             )
         return adapter.parse_file(path, rel_path)
