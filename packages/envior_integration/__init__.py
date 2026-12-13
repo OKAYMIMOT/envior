@@ -22,6 +22,16 @@ from packages.envior_integration.architecture_plan import (
     ElementDisposition,
     PlanElement,
 )
+from packages.envior_integration.execution_runner import (
+    ArtifactReference,
+    ExecutionError,
+    ExecutionJob,
+    ExecutionJobManager,
+    JobStatus,
+    JobType,
+    RunEvidence,
+    RunProvenance,
+)
 from packages.envior_integration.prototype_workspace import (
     ExecutionQuota,
     NetworkPolicy,
@@ -74,4 +84,12 @@ __all__ = [
     "SecretStripper",
     "WorkspaceError",
     "WorkspaceInput",
+    "ArtifactReference",
+    "ExecutionError",
+    "ExecutionJob",
+    "ExecutionJobManager",
+    "JobStatus",
+    "JobType",
+    "RunEvidence",
+    "RunProvenance",
 ]
