@@ -54,6 +54,12 @@ from packages.ghost.experiments import (
     PreRegisteredMetric,
     generate_improvement_hypotheses,
 )
+from packages.ghost.opportunities import (
+    MeasurableOutcome,
+    WorkflowOpportunity,
+    WorkflowOpportunityReport,
+    generate_workflow_opportunities,
+)
 from packages.ghost.reconstruction import (
     Handoff,
     ProcessPathEdge,
@@ -89,6 +95,7 @@ __all__ = [
     "InstanceReworkSummary",
     "IntendedWorkflow",
     "IntendedWorkflowStep",
+    "MeasurableOutcome",
     "MetricDirection",
     "PreRegisteredMetric",
     "ProcessInstance",
@@ -105,6 +112,8 @@ __all__ = [
     "WorkflowDeviation",
     "WorkflowEvent",
     "WorkflowEventLog",
+    "WorkflowOpportunity",
+    "WorkflowOpportunityReport",
     "FindingEpistemicStatus",
     "OverheadAnalysisReport",
     "OverheadCategory",
@@ -114,6 +123,7 @@ __all__ = [
     "build_default_ghost_benchmark_cases",
     "compare_intended_vs_observed",
     "generate_improvement_hypotheses",
+    "generate_workflow_opportunities",
     "reconstruct_process",
     "run_ghost_benchmark",
 ]
