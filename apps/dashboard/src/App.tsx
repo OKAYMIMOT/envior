@@ -45,6 +45,7 @@ import {
 import { Inbox, Monitor, Rocket, Terminal } from "lucide-react";
 import { AgyTerminalView } from "./components/AgyTerminalView";
 import { AssistantDrawer } from "./components/AssistantDrawer";
+import { BentoOverview } from "./components/BentoOverview";
 import { PreviewsView } from "./components/PreviewsView";
 import { ProductViewerView } from "./components/ProductViewerView";
 import { ProjectInboxView } from "./components/ProjectInboxView";
@@ -388,6 +389,13 @@ export function App() {
           )}
 
           {section === "overview" && (
+            <BentoOverview
+              projects={projects}
+              environments={environments}
+              onNavigate={(target) => setSection(target)}
+            />
+          )}
+          {false && section === "overview" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
                 <div>
