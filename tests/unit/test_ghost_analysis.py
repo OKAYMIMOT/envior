@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 from packages.ghost import (
+    FindingEpistemicStatus,
     Handoff,
+    OverheadCategory,
     ReconstructedInstance,
     ReconstructedProcess,
     ReconstructedStep,
     StepOrigin,
     analyze_bottlenecks_and_rework,
+    analyze_overhead_and_bottlenecks,
 )
 
 
@@ -172,3 +175,92 @@ def test_empty_reconstructed_process() -> None:
     assert report.handoff_bottlenecks == []
     assert report.rework_loops == []
     assert report.instance_rework == []
+
+
+def test_overhead_analysis_distinguishes_observed_facts_from_inferred_friction() -> None:
+    inst = ReconstructedInstance(
+        instance_id="inst-overhead",
+        workflow_name="invoice_approval",
+        steps=[
+            ReconstructedStep(
+                step_index=0,
+                event_id="ev-0",
+                event_type="transition",
+                state_from=None,
+                state_to="submitted",
+                actor_role="requester",
+                origin=StepOrigin.OBSERVED,
+                waiting_seconds=0.0,
+            ),
+            ReconstructedStep(
+                step_index=1,
+                event_id="ev-1",
+                event_type="transition",
+                state_from="submitted",
+                state_to="review_queue",
+                actor_role="reviewer",
+                origin=StepOrigin.OBSERVED,
+                waiting_seconds=120.0,
+            ),
+            ReconstructedStep(
+                step_index=2,
+                event_id="ev-2",
+                event_type="manual_reconciliation",
+                state_from="review_queue",
+                state_to="spreadsheet_check",
+                actor_role="ops",
+                origin=StepOrigin.OBSERVED,
+                waiting_seconds=15.0,
+            ),
+            ReconstructedStep(
+                step_index=3,
+                event_id="ev-3",
+                event_type="transition",
+                state_from="spreadsheet_check",
+                state_to="review_queue",
+                actor_role="reviewer",
+                origin=StepOrigin.OBSERVED,
+                waiting_seconds=75.0,
+            ),
+            ReconstructedStep(
+                step_index=4,
+                event_id="ev-4",
+                event_type="error_timeout",
+                state_from="review_queue",
+                state_to="failed_validation",
+                actor_role="system",
+                origin=StepOrigin.INFERRED,
+                waiting_seconds=10.0,
+            ),
+        ],
+    )
+    reconstructed = ReconstructedProcess(log_id="log-overhead", instances=[inst])
+    report = analyze_overhead_and_bottlenecks(reconstructed, wait_threshold_seconds=60.0)
+
+    assert report.log_id == "log-overhead"
+    assert report.total_instances == 1
+
+    observed_categories = {f.category for f in report.observed_facts}
+    inferred_categories = {f.category for f in report.inferred_friction}
+
+    assert OverheadCategory.WAIT_STATE in observed_categories
+    assert OverheadCategory.RE_ENTRY in observed_categories
+    assert OverheadCategory.MANUAL_RECONCILIATION in observed_categories
+
+    assert OverheadCategory.DUPLICATE_WORK in inferred_categories
+    assert OverheadCategory.REWORK in inferred_categories
+    assert OverheadCategory.FAILURE_POINT in inferred_categories
+
+    assert all(
+        f.epistemic_status == FindingEpistemicStatus.OBSERVED_FACT for f in report.observed_facts
+    )
+    assert all(
+        f.epistemic_status == FindingEpistemicStatus.INFERRED_FRICTION
+        for f in report.inferred_friction
+    )
+    assert report.counts_by_category[OverheadCategory.WAIT_STATE.value] == 2
+    assert report.counts_by_category[OverheadCategory.RE_ENTRY.value] == 1
+    assert report.counts_by_category[OverheadCategory.DUPLICATE_WORK.value] == 1
+    assert report.counts_by_category[OverheadCategory.REWORK.value] == 1
+    assert report.counts_by_category[OverheadCategory.MANUAL_RECONCILIATION.value] == 1
+    assert report.counts_by_category[OverheadCategory.FAILURE_POINT.value] == 1

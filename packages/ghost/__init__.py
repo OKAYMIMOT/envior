@@ -2,11 +2,16 @@
 
 from packages.ghost.analysis import (
     BottleneckReworkReport,
+    FindingEpistemicStatus,
     HandoffBottleneck,
     InstanceReworkSummary,
+    OverheadAnalysisReport,
+    OverheadCategory,
+    OverheadFinding,
     ReworkLoop,
     StageBottleneck,
     analyze_bottlenecks_and_rework,
+    analyze_overhead_and_bottlenecks,
 )
 from packages.ghost.benchmark import (
     BenchmarkCase,
@@ -100,7 +105,12 @@ __all__ = [
     "WorkflowDeviation",
     "WorkflowEvent",
     "WorkflowEventLog",
+    "FindingEpistemicStatus",
+    "OverheadAnalysisReport",
+    "OverheadCategory",
+    "OverheadFinding",
     "analyze_bottlenecks_and_rework",
+    "analyze_overhead_and_bottlenecks",
     "build_default_ghost_benchmark_cases",
     "compare_intended_vs_observed",
     "generate_improvement_hypotheses",

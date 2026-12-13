@@ -8,10 +8,15 @@ Analyzes a ``ReconstructedProcess`` to identify waiting-time bottlenecks
 from __future__ import annotations
 
 from collections import defaultdict
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
-from packages.ghost.reconstruction import ReconstructedInstance, ReconstructedProcess
+from packages.ghost.reconstruction import (
+    ReconstructedInstance,
+    ReconstructedProcess,
+    StepOrigin,
+)
 
 
 class StageBottleneck(BaseModel):
@@ -190,4 +195,222 @@ def analyze_bottlenecks_and_rework(
         handoff_bottlenecks=handoff_bottlenecks,
         rework_loops=rework_loops,
         instance_rework=instance_rework,
+    )
+
+
+class OverheadCategory(StrEnum):
+    """Overhead and bottleneck categories for PR 4.3."""
+
+    WAIT_STATE = "wait_state"
+    DUPLICATE_WORK = "duplicate_work"
+    RE_ENTRY = "re_entry"
+    MANUAL_RECONCILIATION = "manual_reconciliation"
+    REWORK = "rework"
+    FAILURE_POINT = "failure_point"
+
+
+class FindingEpistemicStatus(StrEnum):
+    """Distinguishes directly observed facts from inferred friction."""
+
+    OBSERVED_FACT = "observed_fact"
+    INFERRED_FRICTION = "inferred_friction"
+
+
+class OverheadFinding(BaseModel):
+    """A single bottleneck or overhead finding with epistemic provenance."""
+
+    category: OverheadCategory
+    epistemic_status: FindingEpistemicStatus
+    state: str = Field(..., min_length=1)
+    instance_ids: list[str] = Field(default_factory=list)
+    event_ids: list[str] = Field(default_factory=list)
+    occurrence_count: int = Field(default=1, ge=1)
+    total_waiting_seconds: float = Field(default=0.0, ge=0.0)
+    evidence: str = Field(..., min_length=1)
+
+
+class OverheadAnalysisReport(BaseModel):
+    """PR 4.3 bottleneck and overhead report separating observed facts from inferred friction."""
+
+    log_id: str = Field(..., min_length=1)
+    total_instances: int = Field(default=0, ge=0)
+    observed_facts: list[OverheadFinding] = Field(default_factory=list)
+    inferred_friction: list[OverheadFinding] = Field(default_factory=list)
+    counts_by_category: dict[str, int] = Field(default_factory=dict)
+
+
+_FAILURE_KEYWORDS = ("fail", "error", "reject", "abort", "timeout", "exception")
+_MANUAL_KEYWORDS = ("manual", "reconcil", "override", "spreadsheet", "workaround")
+
+
+def _record_finding(
+    buckets: dict[tuple[OverheadCategory, FindingEpistemicStatus, str], dict[str, object]],
+    *,
+    category: OverheadCategory,
+    status: FindingEpistemicStatus,
+    state: str,
+    instance_id: str,
+    event_id: str,
+    waiting_seconds: float,
+    evidence: str,
+) -> None:
+    key = (category, status, state)
+    entry = buckets.get(key)
+    if entry is None:
+        buckets[key] = {
+            "instance_ids": [instance_id],
+            "event_ids": [event_id],
+            "occurrence_count": 1,
+            "total_waiting_seconds": waiting_seconds,
+            "evidence": evidence,
+        }
+        return
+    inst_ids: list[str] = entry["instance_ids"]  # type: ignore[assignment]
+    if instance_id not in inst_ids:
+        inst_ids.append(instance_id)
+    ev_ids: list[str] = entry["event_ids"]  # type: ignore[assignment]
+    if event_id not in ev_ids:
+        ev_ids.append(event_id)
+    entry["occurrence_count"] = int(entry["occurrence_count"]) + 1  # type: ignore[arg-type]
+    entry["total_waiting_seconds"] = float(entry["total_waiting_seconds"]) + waiting_seconds  # type: ignore[arg-type]
+
+
+def analyze_overhead_and_bottlenecks(
+    reconstructed: ReconstructedProcess,
+    *,
+    wait_threshold_seconds: float = 60.0,
+) -> OverheadAnalysisReport:
+    """Identify wait states, duplicate work, re-entry, manual reconciliation, rework, and failures.
+
+    Explicitly separates directly observed facts from inferred friction.
+    """
+    buckets: dict[tuple[OverheadCategory, FindingEpistemicStatus, str], dict[str, object]] = {}
+
+    for instance in reconstructed.instances:
+        seen_states: set[str] = set()
+        seen_work: set[tuple[str, str, str]] = set()
+
+        for step in instance.steps:
+            is_observed = step.origin == StepOrigin.OBSERVED
+            epistemic = (
+                FindingEpistemicStatus.OBSERVED_FACT
+                if is_observed
+                else FindingEpistemicStatus.INFERRED_FRICTION
+            )
+            state_lower = step.state_to.lower()
+            event_lower = step.event_type.lower()
+
+            if step.waiting_seconds >= wait_threshold_seconds:
+                _record_finding(
+                    buckets,
+                    category=OverheadCategory.WAIT_STATE,
+                    status=epistemic,
+                    state=step.state_to,
+                    instance_id=instance.instance_id,
+                    event_id=step.event_id,
+                    waiting_seconds=step.waiting_seconds,
+                    evidence=(
+                        f"wait_seconds={step.waiting_seconds:.1f} >= {wait_threshold_seconds:.1f}"
+                    ),
+                )
+
+            work_key = (step.state_to, step.event_type, step.actor_role)
+            if work_key in seen_work:
+                _record_finding(
+                    buckets,
+                    category=OverheadCategory.DUPLICATE_WORK,
+                    status=FindingEpistemicStatus.INFERRED_FRICTION,
+                    state=step.state_to,
+                    instance_id=instance.instance_id,
+                    event_id=step.event_id,
+                    waiting_seconds=step.waiting_seconds,
+                    evidence=f"repeated ({step.state_to}, {step.event_type}, {step.actor_role})",
+                )
+            else:
+                seen_work.add(work_key)
+
+            if step.state_to in seen_states:
+                _record_finding(
+                    buckets,
+                    category=OverheadCategory.RE_ENTRY,
+                    status=epistemic,
+                    state=step.state_to,
+                    instance_id=instance.instance_id,
+                    event_id=step.event_id,
+                    waiting_seconds=step.waiting_seconds,
+                    evidence=f"re-entered state '{step.state_to}'",
+                )
+                _record_finding(
+                    buckets,
+                    category=OverheadCategory.REWORK,
+                    status=FindingEpistemicStatus.INFERRED_FRICTION,
+                    state=step.state_to,
+                    instance_id=instance.instance_id,
+                    event_id=step.event_id,
+                    waiting_seconds=step.waiting_seconds,
+                    evidence=f"inferred rework loop at '{step.state_to}'",
+                )
+            else:
+                seen_states.add(step.state_to)
+
+            if any(kw in state_lower or kw in event_lower for kw in _MANUAL_KEYWORDS):
+                manual_status = (
+                    FindingEpistemicStatus.OBSERVED_FACT
+                    if is_observed and event_lower == "manual_reconciliation"
+                    else FindingEpistemicStatus.INFERRED_FRICTION
+                )
+                _record_finding(
+                    buckets,
+                    category=OverheadCategory.MANUAL_RECONCILIATION,
+                    status=manual_status,
+                    state=step.state_to,
+                    instance_id=instance.instance_id,
+                    event_id=step.event_id,
+                    waiting_seconds=step.waiting_seconds,
+                    evidence=(
+                        f"manual reconciliation signal in ({step.event_type}, {step.state_to})"
+                    ),
+                )
+
+            if any(kw in state_lower or kw in event_lower for kw in _FAILURE_KEYWORDS):
+                _record_finding(
+                    buckets,
+                    category=OverheadCategory.FAILURE_POINT,
+                    status=epistemic,
+                    state=step.state_to,
+                    instance_id=instance.instance_id,
+                    event_id=step.event_id,
+                    waiting_seconds=step.waiting_seconds,
+                    evidence=f"failure signal in ({step.event_type}, {step.state_to})",
+                )
+
+    observed_facts: list[OverheadFinding] = []
+    inferred_friction: list[OverheadFinding] = []
+    counts_by_category: dict[str, int] = defaultdict(int)
+
+    for (category, status, state), data in sorted(
+        buckets.items(), key=lambda item: (item[0][0].value, item[0][2])
+    ):
+        finding = OverheadFinding(
+            category=category,
+            epistemic_status=status,
+            state=state,
+            instance_ids=data["instance_ids"],  # type: ignore[arg-type]
+            event_ids=data["event_ids"],  # type: ignore[arg-type]
+            occurrence_count=data["occurrence_count"],  # type: ignore[arg-type]
+            total_waiting_seconds=data["total_waiting_seconds"],  # type: ignore[arg-type]
+            evidence=data["evidence"],  # type: ignore[arg-type]
+        )
+        counts_by_category[category.value] += finding.occurrence_count
+        if status == FindingEpistemicStatus.OBSERVED_FACT:
+            observed_facts.append(finding)
+        else:
+            inferred_friction.append(finding)
+
+    return OverheadAnalysisReport(
+        log_id=reconstructed.log_id,
+        total_instances=len(reconstructed.instances),
+        observed_facts=observed_facts,
+        inferred_friction=inferred_friction,
+        counts_by_category=dict(counts_by_category),
     )
