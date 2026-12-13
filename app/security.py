@@ -1,12 +1,12 @@
-"""Security utilities: RBAC, sliding-window rate limiter, secret redaction, and safe path resolution."""
+"""Security utilities: RBAC, sliding-window rate limiter, secret redaction, and safe paths."""
 
 from __future__ import annotations
 
 import re
 import time
 from collections import defaultdict, deque
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 
 from fastapi import Header, HTTPException, status
 

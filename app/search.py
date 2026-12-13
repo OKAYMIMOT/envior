@@ -92,7 +92,8 @@ class SemanticSearchService:
         with self._get_conn() as conn:
             rows = conn.execute(
                 """
-                SELECT id, tenant_id, title, description, severity, status, provenance_hash, created_at
+                SELECT id, tenant_id, title, description, severity,
+                       status, provenance_hash, created_at
                 FROM discrepancies
                 WHERE tenant_id = ? AND (title LIKE ? OR description LIKE ?)
                 ORDER BY created_at DESC
