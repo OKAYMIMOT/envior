@@ -53,6 +53,8 @@ class AuditLedgerEntry(BaseModel):
     entity_id: str = Field(..., min_length=1)
     action: str = Field(..., min_length=1)
     provenance_hash: str = Field(..., min_length=1)
+    prev_hash: str = ""
+    entry_hash: str = ""
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 

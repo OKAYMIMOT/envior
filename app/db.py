@@ -90,10 +90,19 @@ def init_db(db_path: str | Path = DEFAULT_DB_PATH) -> None:
                     entity_id TEXT NOT NULL,
                     action TEXT NOT NULL,
                     provenance_hash TEXT NOT NULL,
+                    prev_hash TEXT NOT NULL DEFAULT '',
+                    entry_hash TEXT NOT NULL DEFAULT '',
                     created_at TEXT NOT NULL
                 );
                 """
             )
+            for col in ("prev_hash", "entry_hash"):
+                try:
+                    conn.execute(
+                        f"ALTER TABLE audit_ledger ADD COLUMN {col} TEXT NOT NULL DEFAULT '';"
+                    )
+                except sqlite3.OperationalError:
+                    pass
             conn.commit()
         finally:
             conn.close()
