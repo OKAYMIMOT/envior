@@ -1,12 +1,10 @@
 """FastAPI Control Plane: Health, Discrepancy CRUD, and Evidence ingestion."""
 
 from contextlib import asynccontextmanager
-from typing import Optional
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-
 from pydantic import BaseModel, Field, field_validator
 
 from app.db import compute_sha256, get_conn, init_db
@@ -125,7 +123,7 @@ def create_discrepancy(payload: DiscrepancyCreate) -> DiscrepancyRecord:
 
 
 def _resolve_tenant_id(
-    tenant_id_query: Optional[str], tenant_id_header: Optional[str]
+    tenant_id_query: str | None, tenant_id_header: str | None
 ) -> str:
     tenant = (tenant_id_query or tenant_id_header or "").strip()
     if not tenant:
@@ -138,8 +136,8 @@ def _resolve_tenant_id(
 
 @app.get("/api/v1/discrepancies", response_model=list[DiscrepancyRecord])
 def list_discrepancies(
-    tenant_id: Optional[str] = Query(default=None),
-    x_tenant_id: Optional[str] = Header(default=None),
+    tenant_id: str | None = Query(default=None),
+    x_tenant_id: str | None = Header(default=None),
 ) -> list[DiscrepancyRecord]:
     """List discrepancies scoped to the requesting tenant."""
     tenant = _resolve_tenant_id(tenant_id, x_tenant_id)
@@ -159,8 +157,8 @@ def list_discrepancies(
 @app.get("/api/v1/discrepancies/{discrepancy_id}", response_model=DiscrepancyRecord)
 def get_discrepancy(
     discrepancy_id: str,
-    tenant_id: Optional[str] = Query(default=None),
-    x_tenant_id: Optional[str] = Header(default=None),
+    tenant_id: str | None = Query(default=None),
+    x_tenant_id: str | None = Header(default=None),
 ) -> DiscrepancyRecord:
     """Fetch a single discrepancy by ID, enforcing tenant isolation (404 on mismatch)."""
     tenant = _resolve_tenant_id(tenant_id, x_tenant_id)

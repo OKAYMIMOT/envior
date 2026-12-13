@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Literal
 from uuid import uuid4
 
@@ -21,7 +21,7 @@ class DiscrepancyRecord(BaseModel):
     severity: SeverityLevel
     status: str = "open"
     provenance_hash: str = ""
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     @field_validator("title", "tenant_id")
     @classmethod
@@ -41,7 +41,7 @@ class EvidenceItem(BaseModel):
     source: str = Field(..., min_length=1)
     content: str = Field(..., min_length=1)
     provenance_hash: str = ""
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class AuditLedgerEntry(BaseModel):
@@ -53,7 +53,7 @@ class AuditLedgerEntry(BaseModel):
     entity_id: str = Field(..., min_length=1)
     action: str = Field(..., min_length=1)
     provenance_hash: str = Field(..., min_length=1)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class APIError(BaseModel):
