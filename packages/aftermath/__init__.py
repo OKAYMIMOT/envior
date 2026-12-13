@@ -12,6 +12,13 @@ from packages.aftermath.baseline import (
     ToleranceCheckResult,
     VariableProvenance,
 )
+from packages.aftermath.benchmark import (
+    AftermathBenchmarkRunner,
+    BaselineBenchmarkResult,
+    BenchmarkPublication,
+    FailureDomain,
+    SimpleBaselineType,
+)
 from packages.aftermath.calibration import (
     CalibrationValidationReport,
     CalibrationValidator,
@@ -60,9 +67,12 @@ from packages.aftermath.sensitivity import (
 )
 
 __all__ = [
+    "AftermathBenchmarkRunner",
     "AlternativeModelComparison",
     "AlternativeModelSpec",
+    "BaselineBenchmarkResult",
     "BaselineSystemModel",
+    "BenchmarkPublication",
     "BoundaryCondition",
     "CalibrationValidationReport",
     "CalibrationValidator",
@@ -73,6 +83,7 @@ __all__ = [
     "ExternalTestEvidence",
     "ExternalTestRequiredError",
     "ExternalTestType",
+    "FailureDomain",
     "FeedbackLoop",
     "FindingStatus",
     "FitMetrics",
@@ -96,6 +107,7 @@ __all__ = [
     "SimulationModelEntry",
     "SimulationModelRegistry",
     "SimulationModelType",
+    "SimpleBaselineType",
     "StructuralAssumptionSpec",
     "StructuralSensitivity",
     "SystemConstraint",
