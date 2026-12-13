@@ -17,7 +17,7 @@ interface ProductViewerProps {
 export function ProductViewerView({ activeProject, projects = [] }: ProductViewerProps) {
   const resolveUrl = (slug?: string) => PROJECT_URLS[(slug || "").toLowerCase()] || "http://127.0.0.1:8088";
   const [baseUrl, setBaseUrl] = useState(() => resolveUrl(activeProject?.slug));
-  const [iframeSrc, setIframeSrc] = useState(() => `${resolveUrl(activeProject?.slug)}/docs`);
+  const [iframeSrc, setIframeSrc] = useState(() => `${resolveUrl(activeProject?.slug)}/`);
   const [probeResult, setProbeResult] = useState<string>("");
   const [probing, setProbing] = useState(false);
 
@@ -77,11 +77,18 @@ export function ProductViewerView({ activeProject, projects = [] }: ProductViewe
             <Play size={14} style={{ marginRight: 6 }} /> Wired Capabilities
           </button>
           <a
-            href={`${baseUrl.replace(/\/$/, "")}/docs`}
+            href={`${baseUrl.replace(/\/$/, "")}/`}
             target="_blank"
             rel="noreferrer"
-            className="btn-secondary"
-            style={{ display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none" }}
+            className="btn-primary"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              textDecoration: "none",
+              color: "#ffffff",
+              fontWeight: 600,
+            }}
           >
             <ExternalLink size={14} /> Open Window
           </a>
