@@ -46,6 +46,14 @@ from packages.evidence.gaps import (
     identify_research_gap,
     recommend_experiment,
 )
+from packages.evidence.ledger import (
+    ClaimTrace,
+    ClaimTraceRecord,
+    EvidenceLedger,
+    EvidenceLedgerEntry,
+    MissingProvenanceError,
+    ReviewStatus,
+)
 from packages.evidence.methodology import (
     DEFAULT_DOMAIN_GRADING_RULES,
     CandidateSource,
@@ -178,4 +186,10 @@ __all__ = [
     "compare_against_baseline",
     "evaluate_case",
     "publish_benchmark_report",
+    "ClaimTrace",
+    "ClaimTraceRecord",
+    "EvidenceLedger",
+    "EvidenceLedgerEntry",
+    "MissingProvenanceError",
+    "ReviewStatus",
 ]
