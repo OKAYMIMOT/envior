@@ -22,6 +22,15 @@ from packages.envior_integration.architecture_plan import (
     ElementDisposition,
     PlanElement,
 )
+from packages.envior_integration.prototype_workspace import (
+    ExecutionQuota,
+    NetworkPolicy,
+    PrototypeWorkspace,
+    PrototypeWorkspaceManager,
+    SecretStripper,
+    WorkspaceError,
+    WorkspaceInput,
+)
 from packages.envior_integration.request_contract import (
     ApprovalRequirement,
     BudgetLimit,
@@ -58,4 +67,11 @@ __all__ = [
     "CompatibilityFinding",
     "ElementDisposition",
     "PlanElement",
+    "ExecutionQuota",
+    "NetworkPolicy",
+    "PrototypeWorkspace",
+    "PrototypeWorkspaceManager",
+    "SecretStripper",
+    "WorkspaceError",
+    "WorkspaceInput",
 ]
