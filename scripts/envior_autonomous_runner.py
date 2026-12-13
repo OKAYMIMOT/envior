@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import socket
 import subprocess
 import sys
 import threading
@@ -23,10 +24,12 @@ from pathlib import Path
 
 ROOT = Path(r"C:\Users\miles\ENVIOR")
 INBOX = ROOT / "project-inbox"
+WORKSPACES_DIR = ROOT / "workspaces"
 STATUS_FILE = INBOX / "runner_status.json"
 AGY_EXE = r"C:\Users\miles\AppData\Local\agy\bin\agy.exe"
 SUBAGENT_MODEL = os.environ.get("ENVIOR_SUBAGENT_MODEL", "qwen2.5-coder:7b")
 MAX_WORKERS = int(os.environ.get("ENVIOR_MAX_WORKERS", "3"))
+MAX_REPAIR_ITERATIONS = int(os.environ.get("ENVIOR_MAX_REPAIR_ITERATIONS", "3"))
 _STATUS_LOCK = threading.Lock()
 _GIT_LOCK = threading.Lock()
 
@@ -383,11 +386,142 @@ def _run_phase_stitcher(phase: str, state: dict[str, object]) -> None:
     _write_status(state)
 
 
+def _detect_project_slug(roadmap_files: list[Path], pr_files: list[Path]) -> str:
+    """Infer active project slug from newest inbox *_roadmap.md or *_prs.md file."""
+    candidates = sorted(roadmap_files + pr_files, key=lambda p: p.stat().st_mtime, reverse=True)
+    for p in candidates:
+        stem = p.stem
+        for suffix in ("_roadmap", "_prs", "-roadmap", "-prs"):
+            if stem.endswith(suffix):
+                slug = re.sub(r"[^a-z0-9-]+", "-", stem[: -len(suffix)].lower()).strip("-")
+                if slug:
+                    return slug
+    return "dscvrysrch"
+
+
+def _allocate_free_port(start_port: int = 8091, end_port: int = 8199) -> int:
+    """Find the next available local TCP port for an isolated workspace app."""
+    for port in range(start_port, end_port + 1):
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            try:
+                s.bind(("127.0.0.1", port))
+                return port
+            except OSError:
+                continue
+    return start_port
+
+
+def _prepare_workspace_and_port(project_slug: str) -> tuple[Path, int, str]:
+    """Create isolated workspace directory and assign a free port (8091+)."""
+    if project_slug == "dscvrysrch":
+        return ROOT, 8088, "http://localhost:8088"
+    ws_path = WORKSPACES_DIR / project_slug
+    ws_path.mkdir(parents=True, exist_ok=True)
+    port = _allocate_free_port(8091)
+    return ws_path, port, f"http://localhost:{port}"
+
+
+def _ensure_envior_project_registered(project_slug: str, preview_url: str) -> dict[str, object]:
+    """Ensure the project exists on ENVIOR control plane so Product Viewer & POC Lab can track it."""
+    cfg = json.loads(Path(r"C:\Users\miles\.envior\config.json").read_text(encoding="utf-8"))
+    base = cfg["url"].rstrip("/")
+    headers = {
+        "Authorization": f"Bearer {cfg['token']}",
+        "Content-Type": "application/json",
+        "X-Envior-Role": "platform_admin",
+    }
+    projects = json.loads(
+        urllib.request.urlopen(urllib.request.Request(f"{base}/api/v1/projects", headers=headers), timeout=20)
+        .read()
+        .decode("utf-8")
+    )
+    for p in projects:
+        if p.get("slug") == project_slug:
+            return p
+    display_name = " ".join(w.capitalize() for w in project_slug.replace("_", "-").split("-"))
+    payload = json.dumps({
+        "slug": project_slug,
+        "name": display_name,
+        "owner_team": "dscvrysrch",
+        "description": f"Autonomous DscvrySrch -> ENVIOR build | Local UI: {preview_url}",
+    }).encode("utf-8")
+    return json.loads(
+        urllib.request.urlopen(
+            urllib.request.Request(f"{base}/api/v1/projects", data=payload, headers=headers, method="POST"),
+            timeout=20,
+        )
+        .read()
+        .decode("utf-8")
+    )
+
+
+def _maybe_start_workspace_server(workspace_path: Path, port: int) -> bool:
+    """Start the built workspace's FastAPI app if app/main.py exists."""
+    if workspace_path == ROOT or not (workspace_path / "app" / "main.py").exists():
+        return False
+    uvicorn_exe = ROOT / ".venv" / "Scripts" / "uvicorn.exe"
+    if not uvicorn_exe.exists():
+        return False
+    try:
+        subprocess.Popen(
+            [str(uvicorn_exe), "app.main:app", "--host", "0.0.0.0", "--port", str(port)],
+            cwd=workspace_path,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        return True
+    except Exception:
+        return False
+
+
+def _index_verified_workspace_into_catalog(project_slug: str, workspace_path: Path) -> dict[str, object]:
+    """Auto-index POC-Lab-APPROVED workspace modules back into ENVIOR's L3 Capability Catalog."""
+    cfg = json.loads(Path(r"C:\Users\miles\.envior\config.json").read_text(encoding="utf-8"))
+    base = cfg["url"].rstrip("/")
+    headers = {
+        "Authorization": f"Bearer {cfg['token']}",
+        "Content-Type": "application/json",
+        "X-Envior-Role": "platform_admin",
+    }
+    py_modules = sorted(
+        str(p.relative_to(workspace_path))
+        for p in workspace_path.rglob("*.py")
+        if "__pycache__" not in p.parts and ".venv" not in p.parts
+    )[:40]
+    memory_record = {
+        "project_slug": project_slug,
+        "workspace_path": str(workspace_path),
+        "verified_at": datetime.now(UTC).isoformat(),
+        "maturity": "L3",
+        "modules": py_modules,
+    }
+    try:
+        (workspace_path / "catalog_memory.json").write_text(json.dumps(memory_record, indent=2), encoding="utf-8")
+    except Exception:
+        pass
+    try:
+        payload = json.dumps({"repo_path": str(workspace_path), "project_slug": project_slug}).encode("utf-8")
+        resp = json.loads(
+            urllib.request.urlopen(
+                urllib.request.Request(f"{base}/api/v1/catalog/scan", data=payload, headers=headers, method="POST"),
+                timeout=30,
+            )
+            .read()
+            .decode("utf-8")
+        )
+        return {"indexed_remote": True, "modules": len(py_modules), "response": resp}
+    except Exception as exc:
+        return {"indexed_remote": False, "modules": len(py_modules), "note": str(exc)}
+
+
 def main() -> None:
     roadmap_files = sorted((INBOX / "roadmap").glob("*.md"))
     pr_files = sorted((INBOX / "prs").glob("*.md"))
     combined = "\n\n".join(p.read_text(encoding="utf-8", errors="replace") for p in roadmap_files + pr_files)
     prs = _extract_prs(combined)
+
+    project_slug = _detect_project_slug(roadmap_files, pr_files)
+    workspace_path, assigned_port, preview_url = _prepare_workspace_and_port(project_slug)
 
     caps_total, caps_verified = (0, 0)
     try:
@@ -399,6 +533,10 @@ def main() -> None:
     state: dict[str, object] = {
         "running": True,
         "started_at": datetime.now(UTC).isoformat(),
+        "project_slug": project_slug,
+        "workspace_path": str(workspace_path),
+        "assigned_port": assigned_port,
+        "preview_url": preview_url,
         "local_ollama_model": ollama_model,
         "subagent_model": SUBAGENT_MODEL,
         "max_workers": MAX_WORKERS,
@@ -417,12 +555,20 @@ def main() -> None:
         "current_pr": None,
         "logs": [
             f"Loaded {len(roadmap_files)} roadmap file(s) and {len(pr_files)} spec/PR file(s).",
+            f"Project '{project_slug}' -> workspace={workspace_path} | port={assigned_port} ({preview_url}).",
             f"Connected to ENVIOR Catalog: {caps_total} capabilities ({caps_verified} L3 verified for $0 reuse).",
             f"Subagent Swarm configured: up to {MAX_WORKERS} parallel {SUBAGENT_MODEL} workers + Bug-Fixer & Phase Stitcher.",
             f"Discovered {len(prs)} PR(s) in specification.",
         ],
     }
     run_t0 = time.monotonic()
+    _write_status(state)
+
+    try:
+        _ensure_envior_project_registered(project_slug, preview_url)
+        state["logs"].append(f"[ENVIOR] Project '{project_slug}' registered/verified on control plane.")  # type: ignore[attr-defined]
+    except Exception as exc:
+        state["logs"].append(f"[ENVIOR WARN] Could not auto-register project '{project_slug}': {exc}")  # type: ignore[attr-defined]
     _write_status(state)
 
     if not prs:
@@ -476,19 +622,69 @@ def main() -> None:
         if len(pending_prs) > 1:
             _run_phase_stitcher(phase, state)
 
-    state["current_pr"] = "POC Lab Validation Pipeline"
-    state["logs"].append("[POC LAB] Running automated sandbox provisioning, tests, simulations, security scan & report...")  # type: ignore[attr-defined]
+    state["current_pr"] = "POC Lab Validation & Self-Healing Pipeline"
+    state["logs"].append(
+        f"[POC LAB] Running automated sandbox provisioning, tests, simulations, security scan & report "
+        f"(project={project_slug}, max_repair_loops={MAX_REPAIR_ITERATIONS})..."
+    )  # type: ignore[attr-defined]
     _write_status(state)
-    try:
-        poc_summary = run_poc_lab_pipeline("dscvrysrch")
-        state["poc_lab"] = poc_summary
-        vr = poc_summary["validation_report"]
+
+    poc_approved = False
+    for attempt in range(1, MAX_REPAIR_ITERATIONS + 1):
+        try:
+            poc_summary = run_poc_lab_pipeline(project_slug)
+            state["poc_lab"] = poc_summary
+            vr = poc_summary["validation_report"]
+            verdict = str(vr.get("verdict", "UNKNOWN"))  # type: ignore[union-attr]
+            readiness = float(vr.get("readiness_score", 0))  # type: ignore[union-attr]
+            findings = poc_summary.get("security_findings", [])
+            crit_high = sum(
+                1 for f in findings if isinstance(f, dict) and str(f.get("severity", "")).lower() in {"critical", "high"}
+            ) if isinstance(findings, list) else 0
+
+            state["logs"].append(
+                f"[POC LAB ATTEMPT {attempt}/{MAX_REPAIR_ITERATIONS}] verdict={verdict} | "
+                f"readiness={readiness} | crit_high={crit_high} | "
+                f"tests={len(poc_summary['test_runs'])} | sims={len(poc_summary['simulations'])}"  # type: ignore[arg-type]
+            )  # type: ignore[attr-defined]
+            _write_status(state)
+
+            if verdict == "APPROVED" and readiness >= 90 and crit_high == 0:
+                poc_approved = True
+                break
+
+            if attempt < MAX_REPAIR_ITERATIONS:
+                repair_prompt = (
+                    f"POC Lab validation attempt {attempt} for '{project_slug}' did not meet exit gates "
+                    f"(verdict={verdict}, readiness={readiness}, critical_high_findings={crit_high}). "
+                    f"Diagnose failing tests/security findings in {workspace_path}, fix them, run pytest until 100% green, "
+                    f"and commit the repair."
+                )
+                state["logs"].append(
+                    f"[SELF-HEAL {attempt}/{MAX_REPAIR_ITERATIONS - 1}] Delegating POC Lab repair to {SUBAGENT_MODEL} Bug-Fixer..."
+                )  # type: ignore[attr-defined]
+                _write_status(state)
+                subprocess.run(
+                    [AGY_EXE, "--model", SUBAGENT_MODEL, "--prompt", repair_prompt],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    timeout=600,
+                )
+        except Exception as exc:
+            state["logs"].append(f"[POC LAB ERROR attempt {attempt}] {exc}")  # type: ignore[attr-defined]
+            break
+
+    if _maybe_start_workspace_server(workspace_path, assigned_port):
+        state["logs"].append(f"[PREVIEW LIVE] Started {project_slug} server at {preview_url}")  # type: ignore[attr-defined]
+
+    if poc_approved:
+        cat_result = _index_verified_workspace_into_catalog(project_slug, workspace_path)
+        state["catalog_indexing"] = cat_result
         state["logs"].append(
-            f"[POC LAB COMPLETE] verdict={vr['verdict']} | readiness={vr['readiness_score']} | "  # type: ignore[index]
-            f"tests={len(poc_summary['test_runs'])} | sims={len(poc_summary['simulations'])}"  # type: ignore[arg-type]
+            f"[CATALOG MEMORY] Indexed {cat_result.get('modules', 0)} verified module(s) for '{project_slug}' "
+            f"(remote={cat_result.get('indexed_remote')})."
         )  # type: ignore[attr-defined]
-    except Exception as exc:
-        state["logs"].append(f"[POC LAB ERROR] {exc}")  # type: ignore[attr-defined]
 
     state["current_pr"] = None
     state["running"] = False
