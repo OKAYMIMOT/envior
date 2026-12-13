@@ -14,6 +14,16 @@ from packages.ghost.event_model import (
     WorkflowEvent,
     WorkflowEventLog,
 )
+from packages.ghost.reconstruction import (
+    Handoff,
+    ProcessPathEdge,
+    ProcessVariant,
+    ReconstructedInstance,
+    ReconstructedProcess,
+    ReconstructedStep,
+    StepOrigin,
+    reconstruct_process,
+)
 
 __all__ = [
     "AuthorizationError",
@@ -22,8 +32,16 @@ __all__ = [
     "ConnectorIngestionResult",
     "ConnectorRegistry",
     "ConnectorSourceType",
+    "Handoff",
     "ProcessInstance",
+    "ProcessPathEdge",
+    "ProcessVariant",
+    "ReconstructedInstance",
+    "ReconstructedProcess",
+    "ReconstructedStep",
     "RecordOrigin",
+    "StepOrigin",
     "WorkflowEvent",
     "WorkflowEventLog",
+    "reconstruct_process",
 ]
