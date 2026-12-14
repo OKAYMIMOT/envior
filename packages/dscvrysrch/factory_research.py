@@ -172,7 +172,7 @@ def _generate_deep_plan_with_ollama(
         f"- Phase 1: Core Domain, Data Models, Storage & Tenancy\n"
         f"- Phase 2: Ingestion, Integrations & External Connectors\n"
         f"- Phase 3: Core Intelligence, Automation & Workflow Engine\n"
-        f"- Phase 4: Interactive Workbench UI, Dashboards & Embeddability\n"
+        f"- Phase 4: Interactive Workbench UI, Google Stitch (`@google/stitch`) Design System (`DESIGN.md`) & Tab-by-Tab Intelligent Redesign\n"
         f"- Phase 5: Security Hardening, Auth, Rate Limiting & Compliance\n"
         f"- Phase 6: Observability, Load/Chaos Testing, Deployment & GA Readiness\n"
         f"Include concrete module paths, database tables, API contracts, and exit criteria for every phase."
@@ -188,15 +188,23 @@ def _generate_deep_plan_with_ollama(
         (1, "Core Domain, Data Models, Storage & Tenancy"),
         (2, "Ingestion, Integrations & External Connectors"),
         (3, "Core Intelligence, Automation & Workflow Engine"),
-        (4, "Interactive Workbench UI, Dashboards & Embeddability"),
+        (4, "Interactive Workbench UI, Google Stitch (@google/stitch) Design System & Tab-by-Tab Intelligent Redesign"),
         (5, "Security Hardening, Auth, Rate Limiting & Compliance"),
         (6, "Observability, Load/Chaos Testing, Deployment & GA Readiness"),
     ]
     pr_sections: list[str] = [f"# {focus.title()} (`{slug}`) — Deep Dependency-Ordered PR Execution Plan\n"]
     for phase_num, phase_title in phases:
+        stitch_clause = ""
+        if phase_num == 4:
+            stitch_clause = (
+                "MANDATORY GOOGLE STITCH REQUIREMENT FOR PHASE 4:\n"
+                "- Include a dedicated PR to establish `DESIGN.md` and generate/sync the design system using Google Stitch (`@google/stitch`).\n"
+                "- Include separate, dedicated PRs to redesign EACH individual UI tab ONE BY ONE with intelligent intent using Google Stitch screens/variants (e.g., Overview Tab, Live Signals/Data Tab, Workflows/Actions Tab, Analytics/Telemetry Tab, Settings/Admin Tab), verifying every `<button>`, `<a href>`, and `fetch()` endpoint under Rule 001.\n"
+            )
         pr_prompt = (
             f"You are breaking down Phase {phase_num} ({phase_title}) of '{focus}' (`{slug}`) into granular, implementation-ready PRs.\n"
             f"Write 6 to 8 distinct PRs for Phase {phase_num} ONLY.\n"
+            f"{stitch_clause}"
             f"CRITICAL FORMAT RULE: Every PR MUST start with the exact heading format:\n"
             f"### PR {phase_num}.1 — <Concise Title>\n"
             f"### PR {phase_num}.2 — <Concise Title>\n"
