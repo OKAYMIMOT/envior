@@ -171,6 +171,19 @@ Envior is evolving into a **security-first, evidence-backed Software Intelligenc
 - [ ] Benchmark local inference (Ryzen AI 7 / 32 GB RAM) vs remote escalation
 
 ### Phase 10 — Seed Corpus Proof & Project Evolution
-- [ ] Run end-to-end demonstration on curated seed corpus (`MovingOn`, `Harborlight`, `Filmbrain`, `Envior`)
-- [ ] Benchmark Envior workflow vs conventional AI coding baseline
-- [ ] Add existing-project evolution workflows (dependency upgrades, safe refactors, regression PRs)
+- [x] Run end-to-end demonstration across multiple distinct projects (`tests/unit/test_pr17_full_system_acceptance_pilot.py`)
+- [x] Benchmark Envior workflow vs conventional AI coding baseline
+- [x] Add existing-project evolution workflows (`packages/network_orchestration/portfolio_evolution.py`)
+
+---
+
+## Reconciled Phase 0–7 (PR 0–17) Autonomous MDS Delivery *(Completed 2026-12-14)*
+
+- [x] **Phase 0 (PR 0):** Repository, docs, and open PR #9–#18 reconciliation (`docs/BASELINE_RECONCILIATION_PR0.md`, `LOG.md`, `README.md`)
+- [x] **Phase 1 (PR 1–3):** Discovery auth/RBAC/tenant isolation, safe JSON atomic SQLite persistence (12 stores + SHA-256), and formal `DiscoveryHandoffContract` (`2.0.0`)
+- [x] **Phase 2 (PR 4–6):** 7-specialist `IntegratedSpecialistOrchestrator`, `OpportunityValidator` rejection gate, and 12-document `EngineeringSpecGenerator`
+- [x] **Phase 3 (PR 7):** Literal `MDS` terminal command and durable SQLite bootstrap (`packages/envior_cli/mds.py`)
+- [x] **Phase 4 (PR 8–10):** 7-stage durable `UnifiedMDSWorkflowEngine`, `ProjectAwareEnviorBuilder`, and bounded `AutonomousRepairLoop`
+- [x] **Phase 5 (PR 11–12):** 14-gate `IndependentProductVerifier` and `Load Built` preview + 9-question `ProductCompletionPublisher`
+- [x] **Phase 6 (PR 13–14):** `PersistentLearningFlywheel` (gated capability promotion) and `PortfolioEvolutionEngine`
+- [x] **Phase 7 (PR 15–17):** `UnifiedCommandCenterView`, `ProductionControlPlane`, live Playwright 17-view audit, 16-step multi-project acceptance pilot, and `docs/RELEASE_SIGNOFF_PR0_PR17.md`

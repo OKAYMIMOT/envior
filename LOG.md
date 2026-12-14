@@ -1,0 +1,25 @@
+# ENVIOR + Discovery Network — Engineering Log (`LOG.md`)
+
+Canonical root changelog reconciling all recent milestones on `main` (`https://github.com/OKAYMIMOT/envior`).
+
+---
+
+## 2026-12-14 — Full Phase 0–7 (PR 0–17) Completion & 100% Green CI
+
+- **CI Stabilization (`b836b14`, `5cee6f9`, `e570a73`)**:
+  - Resolved 1,647 Ruff lint/format findings, 94 `mypy --strict` errors, 16 pytest `app`-shadowing collection errors (`tests/unit/conftest.py`), and Linux Docker sandbox host-Python interpreter mapping (`workers/testing/sandbox.py`).
+  - GitHub Actions CI (`python-checks`, `builder-preview-e2e`, `trivy-scan`, `secret-scan`, `cd-ecr.yml`, `reap-previews.yml`) verified 100% GREEN.
+- **Phase 0 (`7a9d372`)**: Reconciled repository, docs, open PRs #9–#18 (marked obsolete/superseded), duplicate implementations, and dependency graph in `docs/BASELINE_RECONCILIATION_PR0.md`.
+- **Phase 1 (`bf33adc`, `45a956c`, `0c29e24`, `c10ad18`, `e389152`)**:
+  - Added fail-closed Discovery auth, RBAC, tenant isolation, rate limits, and audit guard (`packages/dscvrysrch/auth_guard.py`).
+  - Replaced unsafe `pickle` with allowlisted JSON + atomic SQLite WAL persistence with SHA-256 corruption checks across all 12 Discovery stores (`packages/dscvrysrch/persistence.py`), plus SQLite durability for `EnviorIntegrationAdapter` (`packages/envior_integration/adapter.py`).
+  - Added formal versioned `DiscoveryHandoffContract` (`2.0.0`) & `DiscoveryEnviorHandoffBroker` (`packages/envior_integration/handoff_contract.py`).
+- **Phase 2 (`ffa98e6`, `6786c7a`, `aefffbc`)**:
+  - Built 7-specialist `IntegratedSpecialistOrchestrator` (`packages/network_orchestration/specialist_orchestrator.py`).
+  - Built `OpportunityValidator` with multi-source triangulation and weak/duplicate/uneconomic rejection (`packages/frontier/opportunity_validation.py`).
+  - Built 12-document `EngineeringSpecGenerator` (`workers/foundry/spec_generator.py`).
+- **Phase 3 (`0f7f08b`)**: Implemented literal `MDS` CLI (`packages/envior_cli/mds.py`, registered in `pyproject.toml`, installed as `.venv\Scripts\MDS.exe`) with durable SQLite bootstrap and subcommands (`status`, `start`, `stop`, `pause`, `resume`, `history`, `project`, `doctor`).
+- **Phase 4 (`80b9fb1`, `d3eea09`, `fb742b9`)**: Built 7-stage durable `UnifiedMDSWorkflowEngine`, `ProjectAwareEnviorBuilder` (provenance + copyleft enforcement), and bounded `AutonomousRepairLoop` with loop-breaker.
+- **Phase 5 (`0d5554d`, `a267749`)**: Built 14-gate `IndependentProductVerifier` and `ProductCompletionPublisher` (`Load Built` preview payload + 9-question `PRODUCT_COMPLETION_REPORT.md`).
+- **Phase 6 (`f6461dc`, `40908ca`)**: Built separated `PersistentLearningFlywheel` (with evidence+security promotion gate) and `PortfolioEvolutionEngine`.
+- **Phase 7 (`cfc8673`, `55d2502`, `dcc5740`, `13fe66e`)**: Built `UnifiedCommandCenterView`, `ProductionControlPlane` (model allowlist, budgets, human approval gates, SHA-256 backup/restore, rollback), live Playwright 17-view Chromium audit (`0` uncaught page errors), 16-step 2-project acceptance pilot (`test_pr17_full_system_acceptance_pilot.py`), and `docs/RELEASE_SIGNOFF_PR0_PR17.md`.
