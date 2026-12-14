@@ -12,10 +12,10 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 import pytest
+from app.store import TenantStore
 from fastapi.testclient import TestClient
 
 from app.main import create_app
-from app.store import TenantStore
 
 
 def test_concurrent_load_burst_40_requests(tmp_path: Path) -> None:
