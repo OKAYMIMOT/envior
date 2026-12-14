@@ -9,9 +9,11 @@ SQLite WAL transaction.
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import importlib
 import json
 import sqlite3
+import threading
 from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
@@ -19,8 +21,14 @@ from typing import Any
 
 from pydantic import BaseModel
 
+
+class PersistenceCorruptionError(RuntimeError):
+    """Raised when persisted Discovery state fails SHA-256 integrity verification."""
+
+
 STORE_ATTRS: tuple[str, ...] = (
     "tenancy_store",
+    "schema_registry",
     "source_registry",
     "artifact_store",
     "data_quality_store",
@@ -141,6 +149,7 @@ class DiscoveryStatePersistence:
 
     def __init__(self, db_path: str | Path) -> None:
         self.db_path = Path(db_path)
+        self._lock = threading.RLock()
         self._init_db()
 
     def _connect(self) -> sqlite3.Connection:
@@ -157,6 +166,7 @@ class DiscoveryStatePersistence:
                 CREATE TABLE IF NOT EXISTS dscvrysrch_store_json (
                     store_name TEXT PRIMARY KEY,
                     payload_json TEXT NOT NULL,
+                    sha256 TEXT NOT NULL DEFAULT '',
                     updated_at TEXT NOT NULL
                 )
                 """
@@ -164,16 +174,25 @@ class DiscoveryStatePersistence:
 
     def restore_into(self, store_name: str, store_obj: Any) -> bool:
         """Restore persisted JSON attributes into an initialized store instance."""
-        with self._connect() as conn:
+        with self._lock, self._connect() as conn:
             row = conn.execute(
-                "SELECT payload_json FROM dscvrysrch_store_json WHERE store_name = ?",
+                "SELECT payload_json, sha256 FROM dscvrysrch_store_json WHERE store_name = ?",
                 (store_name,),
             ).fetchone()
         if row is None:
             return False
-        data = json.loads(row[0])
+        payload_json, expected_sha = row[0], row[1]
+        actual_sha = hashlib.sha256(payload_json.encode("utf-8")).hexdigest()
+        if expected_sha and actual_sha != expected_sha:
+            raise PersistenceCorruptionError(
+                f"SHA-256 mismatch for persisted store '{store_name}': "
+                f"expected {expected_sha}, got {actual_sha}"
+            )
+        data = json.loads(payload_json)
         if not isinstance(data, dict):
-            return False
+            raise PersistenceCorruptionError(
+                f"Corrupted persisted payload for store '{store_name}'"
+            )
         for attr, encoded in data.items():
             if isinstance(encoded, dict) and encoded.get("__type__") == "skipped":
                 continue
@@ -183,38 +202,42 @@ class DiscoveryStatePersistence:
     def save_all(self, app_state: Any) -> int:
         """Atomically persist all present DscvrySrch stores in a single SQLite transaction."""
         now = datetime.now(UTC).isoformat()
-        rows_to_write: list[tuple[str, str, str]] = []
-        for attr in STORE_ATTRS:
-            obj = getattr(app_state, attr, None)
-            if obj is None or not hasattr(obj, "__dict__"):
-                continue
-            encoded_dict = {
-                k: _encode_value(v)
-                for k, v in obj.__dict__.items()
-                if not callable(v) and not k.startswith("__")
-            }
-            rows_to_write.append((attr, json.dumps(encoded_dict), now))
+        rows_to_write: list[tuple[str, str, str, str]] = []
+        with self._lock:
+            for attr in STORE_ATTRS:
+                obj = getattr(app_state, attr, None)
+                if obj is None or not hasattr(obj, "__dict__"):
+                    continue
+                encoded_dict = {
+                    k: _encode_value(v)
+                    for k, v in obj.__dict__.items()
+                    if not callable(v) and not k.startswith("__")
+                }
+                payload_json = json.dumps(encoded_dict, sort_keys=True)
+                digest = hashlib.sha256(payload_json.encode("utf-8")).hexdigest()
+                rows_to_write.append((attr, payload_json, digest, now))
 
-        if not rows_to_write:
-            return 0
+            if not rows_to_write:
+                return 0
 
-        conn = self._connect()
-        try:
-            conn.execute("BEGIN IMMEDIATE")
-            conn.executemany(
-                """
-                INSERT INTO dscvrysrch_store_json (store_name, payload_json, updated_at)
-                VALUES (?, ?, ?)
-                ON CONFLICT(store_name) DO UPDATE SET
-                    payload_json = excluded.payload_json,
-                    updated_at = excluded.updated_at
-                """,
-                rows_to_write,
-            )
-            conn.execute("COMMIT")
-        except Exception:
-            conn.execute("ROLLBACK")
-            raise
-        finally:
-            conn.close()
+            conn = self._connect()
+            try:
+                conn.execute("BEGIN IMMEDIATE")
+                conn.executemany(
+                    """
+                    INSERT INTO dscvrysrch_store_json (store_name, payload_json, sha256, updated_at)
+                    VALUES (?, ?, ?, ?)
+                    ON CONFLICT(store_name) DO UPDATE SET
+                        payload_json = excluded.payload_json,
+                        sha256 = excluded.sha256,
+                        updated_at = excluded.updated_at
+                    """,
+                    rows_to_write,
+                )
+                conn.execute("COMMIT")
+            except Exception:
+                conn.execute("ROLLBACK")
+                raise
+            finally:
+                conn.close()
         return len(rows_to_write)

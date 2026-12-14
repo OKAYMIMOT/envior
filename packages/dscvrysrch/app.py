@@ -156,7 +156,7 @@ def create_app(
     service.state.tenancy_store = _resolve_store(
         "tenancy_store", tenancy_store, IdentityTenancyStore
     )
-    registry = schema_registry or SchemaRegistry()
+    registry = _resolve_store("schema_registry", schema_registry, SchemaRegistry)
     service.state.schema_registry = registry
     src_registry = _resolve_store("source_registry", source_registry, SourceRegistry)
     service.state.source_registry = src_registry
@@ -445,7 +445,13 @@ def create_app(
         async def _persist_on_mutation(request: Any, call_next: Any) -> Any:
             response = await call_next(request)
             if request.method in {"POST", "PUT", "PATCH", "DELETE"} and response.status_code < 500:
-                persistence.save_all(service.state)
+                try:
+                    persistence.save_all(service.state)
+                except Exception:
+                    return JSONResponse(
+                        status_code=500,
+                        content={"detail": "Persistence failure; mutation not durably committed"},
+                    )
             return response
 
     service.include_router(

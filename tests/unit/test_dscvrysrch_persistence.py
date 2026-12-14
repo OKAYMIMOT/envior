@@ -68,3 +68,38 @@ def test_dscvrysrch_stores_persist_across_restarts(tmp_path: Path) -> None:
     got_prob = res_prob_get.json()
     assert (got_prob.get("problem_id") or got_prob.get("id")) == prob_id
     assert got_prob["title"] == "Cold-chain spoilage before regional hub delivery"
+
+
+def test_persistence_detects_sha256_corruption(tmp_path: Path) -> None:
+    """Tampered SQLite store snapshots fail closed with PersistenceCorruptionError."""
+    import sqlite3
+
+    import pytest
+
+    db_file = tmp_path / "corrupt_state.db"
+    app1 = create_app(state_db_path=db_file)
+    client1 = TestClient(app1)
+    res = client1.post(
+        "/api/v1/sources",
+        json={
+            "name": "Integrity Check Source",
+            "connector_type": "public_http",
+            "uri": "https://example.org/integrity",
+            "provenance": {
+                "source_owner": "ops",
+                "source_version": "1.0.0",
+                "license": "MIT",
+            },
+        },
+    )
+    assert res.status_code == 201
+
+    with sqlite3.connect(db_file) as conn:
+        conn.execute(
+            "UPDATE dscvrysrch_store_json SET payload_json = '{\"tampered\": true}' "
+            "WHERE store_name = 'source_registry'"
+        )
+        conn.commit()
+
+    with pytest.raises(persistence_mod.PersistenceCorruptionError):
+        create_app(state_db_path=db_file)
