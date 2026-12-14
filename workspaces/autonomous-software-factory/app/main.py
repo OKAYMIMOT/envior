@@ -6,12 +6,20 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import Settings, get_settings
 from app.connectors import ConnectorRegistry, ingest_signals
 from app.engine import DiscrepancyEngine
 from app.models import DiscrepancyStatus, Severity, Signal, WiredCapability
+from app.security import (
+    PathTraversalError,
+    SlidingWindowRateLimiter,
+    build_security_report,
+    create_store_backup,
+    restore_store_backup,
+)
 from app.store import PersistentStore
 from app.ui import create_ui_router
 
@@ -51,10 +59,31 @@ class SignalIngestRequest(BaseModel):
     actor: str = Field(default="api_ingest", min_length=1)
 
 
+class BackupRequest(BaseModel):
+    """Request payload for POST /api/v1/ops/backup."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    filename: str | None = Field(default=None)
+
+
+class RestoreRequest(BaseModel):
+    """Request payload for POST /api/v1/ops/restore."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    filename: str = Field(min_length=1)
+    expected_sha256: str | None = Field(default=None)
+
+
+_RATE_LIMIT_EXEMPT_PATHS = frozenset({"/health", "/ready", "/version"})
+
+
 def create_app(
     settings: Settings | None = None,
     store: PersistentStore | None = None,
     connectors: ConnectorRegistry | None = None,
+    rate_limiter: SlidingWindowRateLimiter | None = None,
 ) -> FastAPI:
     """Create and configure the FastAPI application."""
     cfg = settings or get_settings()
@@ -70,6 +99,14 @@ def create_app(
     app.state.store = store if store is not None else PersistentStore(cfg.db_path)
     app.state.connectors = connectors if connectors is not None else ConnectorRegistry()
     app.state.engine = DiscrepancyEngine(app.state.store)
+    app.state.rate_limiter = (
+        rate_limiter
+        if rate_limiter is not None
+        else SlidingWindowRateLimiter(
+            max_requests=cfg.rate_limit_max_requests,
+            window_seconds=cfg.rate_limit_window_seconds,
+        )
+    )
 
     app.add_middleware(
         CORSMiddleware,
@@ -82,8 +119,34 @@ def create_app(
     )
 
     @app.middleware("http")
-    async def add_private_network_header(request: Request, call_next: Any) -> Any:
-        response = await call_next(request)
+    async def security_and_rate_limit_middleware(request: Request, call_next: Any) -> Any:
+        if request.url.path not in _RATE_LIMIT_EXEMPT_PATHS:
+            forwarded_for = request.headers.get("x-forwarded-for")
+            client_key = (
+                forwarded_for.split(",")[0].strip()
+                if forwarded_for
+                else (request.client.host if request.client else "unknown")
+            )
+            allowed, remaining, retry_after = app.state.rate_limiter.allow(client_key)
+            if not allowed:
+                return JSONResponse(
+                    status_code=429,
+                    content={
+                        "detail": "Rate limit exceeded. Retry later.",
+                        "retry_after_seconds": retry_after,
+                    },
+                    headers={
+                        "Retry-After": str(max(1, int(retry_after + 0.999))),
+                        "X-RateLimit-Limit": str(app.state.rate_limiter.max_requests),
+                        "X-RateLimit-Remaining": "0",
+                        "Access-Control-Allow-Private-Network": "true",
+                    },
+                )
+            response = await call_next(request)
+            response.headers["X-RateLimit-Limit"] = str(app.state.rate_limiter.max_requests)
+            response.headers["X-RateLimit-Remaining"] = str(remaining)
+        else:
+            response = await call_next(request)
         response.headers["Access-Control-Allow-Private-Network"] = "true"
         return response
 
@@ -218,6 +281,34 @@ def create_app(
         if result is None:
             raise HTTPException(status_code=404, detail="Discrepancy not found")
         return result
+
+    @app.get("/api/v1/ops/security-report")
+    def security_report() -> dict[str, Any]:
+        return build_security_report(cfg, app.state.rate_limiter)
+
+    @app.post("/api/v1/ops/backup")
+    def backup_store(req: BackupRequest | None = None) -> dict[str, Any]:
+        filename = req.filename if req is not None else None
+        try:
+            return create_store_backup(app.state.store, cfg.backup_dir, filename=filename)
+        except PathTraversalError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.post("/api/v1/ops/restore")
+    def restore_store(req: RestoreRequest) -> dict[str, Any]:
+        try:
+            return restore_store_backup(
+                app.state.store,
+                cfg.backup_dir,
+                filename=req.filename,
+                expected_sha256=req.expected_sha256,
+            )
+        except PathTraversalError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     return app
 

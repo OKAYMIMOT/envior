@@ -27,6 +27,9 @@ class Settings(BaseModel):
     environment: str = Field(default="local")
     default_tenant_id: str = Field(default="default")
     db_path: str = Field(default=":memory:")
+    backup_dir: str = Field(default=".backups")
+    rate_limit_max_requests: int = Field(default=120, ge=1)
+    rate_limit_window_seconds: float = Field(default=60.0, gt=0.0)
     wired_capabilities: list[str] = Field(default_factory=lambda: list(WIRED_L3_CAPABILITIES))
 
     @classmethod
@@ -37,6 +40,9 @@ class Settings(BaseModel):
             environment=os.getenv("ASF_ENVIRONMENT", "local"),
             default_tenant_id=os.getenv("ASF_DEFAULT_TENANT_ID", "default"),
             db_path=os.getenv("ASF_DB_PATH", ":memory:"),
+            backup_dir=os.getenv("ASF_BACKUP_DIR", ".backups"),
+            rate_limit_max_requests=int(os.getenv("ASF_RATE_LIMIT_MAX_REQUESTS", "120")),
+            rate_limit_window_seconds=float(os.getenv("ASF_RATE_LIMIT_WINDOW_SECONDS", "60.0")),
         )
 
 
