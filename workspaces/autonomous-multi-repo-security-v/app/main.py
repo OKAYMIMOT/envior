@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import tempfile
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.config import Settings, get_settings
@@ -25,6 +28,18 @@ from app.models import (
     TriageStatus,
     VersionResponse,
     WiredCapabilitiesResponse,
+)
+from app.security import (
+    BackupRequest,
+    BackupResponse,
+    PathTraversalError,
+    RestoreRequest,
+    RestoreResponse,
+    SecurityReportResponse,
+    SlidingWindowRateLimiter,
+    build_security_report,
+    safe_resolve_path,
+    sha256_file,
 )
 from app.store import TenantStore
 from app.ui import FRAME_ANCESTORS_CSP, build_ui_router
@@ -73,12 +88,21 @@ def create_app(
     settings: Settings | None = None,
     store: TenantStore | None = None,
     connector_registry: ConnectorRegistry | None = None,
+    rate_limiter: SlidingWindowRateLimiter | None = None,
+    backup_dir: str | Path | None = None,
 ) -> FastAPI:
     """Create and configure the FastAPI application."""
     cfg = settings or get_settings()
     tenant_store = store or TenantStore(":memory:")
     registry = connector_registry or ConnectorRegistry()
     engine = DiscrepancyEngine(tenant_store)
+    limiter = rate_limiter or SlidingWindowRateLimiter(max_requests=120, window_seconds=60.0)
+    resolved_backup_dir = (
+        Path(backup_dir)
+        if backup_dir is not None
+        else Path(tempfile.gettempdir()) / f"{cfg.service_slug}-backups"
+    )
+    resolved_backup_dir.mkdir(parents=True, exist_ok=True)
 
     application = FastAPI(
         title=cfg.service_name,
@@ -89,6 +113,8 @@ def create_app(
     application.state.store = tenant_store
     application.state.connector_registry = registry
     application.state.engine = engine
+    application.state.rate_limiter = limiter
+    application.state.backup_dir = resolved_backup_dir
 
     application.add_middleware(
         CORSMiddleware,
@@ -101,8 +127,33 @@ def create_app(
 
     @application.middleware("http")
     async def embed_and_pna_headers(request: Request, call_next: Any) -> Response:
+        rate_result = None
+        if request.url.path.startswith("/api/"):
+            client_key = (
+                request.headers.get("x-tenant-id")
+                or (request.client.host if request.client else "anonymous")
+            )
+            rate_result = limiter.allow(client_key)
+            if not rate_result.allowed:
+                return JSONResponse(
+                    status_code=429,
+                    content={
+                        "detail": "Rate limit exceeded. Retry after cooldown.",
+                        "retry_after_seconds": rate_result.reset_after,
+                    },
+                    headers={
+                        "Retry-After": str(max(1, int(rate_result.reset_after))),
+                        "X-RateLimit-Limit": str(rate_result.limit),
+                        "X-RateLimit-Remaining": "0",
+                        "Access-Control-Allow-Private-Network": "true",
+                    },
+                )
+
         response: Response = await call_next(request)
         response.headers.setdefault("Access-Control-Allow-Private-Network", "true")
+        if rate_result is not None:
+            response.headers["X-RateLimit-Limit"] = str(rate_result.limit)
+            response.headers["X-RateLimit-Remaining"] = str(rate_result.remaining)
         if request.url.path in {"/", "/ui"}:
             response.headers["Content-Security-Policy"] = FRAME_ANCESTORS_CSP
         return response
@@ -128,6 +179,7 @@ def create_app(
                 "capabilities": "wired",
                 "store": "ok",
                 "connectors": "ok",
+                "security": "ok",
             },
         )
 
@@ -268,6 +320,92 @@ def create_app(
             discrepancy_id=discrepancy_id,
             status=request.status,
             action=action,
+        )
+
+    @application.post(
+        "/api/v1/ops/backup",
+        response_model=BackupResponse,
+        tags=["ops"],
+    )
+    def create_backup(req: BackupRequest) -> BackupResponse:
+        try:
+            target = safe_resolve_path(resolved_backup_dir, req.filename)
+        except PathTraversalError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        tenant_store.backup_to(target)
+        digest = sha256_file(target)
+        size_bytes = target.stat().st_size
+        tenant_store.append_audit(
+            tenant_id=req.tenant_id,
+            actor=req.actor,
+            action="ops.backup",
+            entity_type="backup",
+            entity_id=target.name,
+            details={"filename": req.filename, "size_bytes": size_bytes, "sha256": digest},
+        )
+        return BackupResponse(
+            status="ok",
+            filename=req.filename,
+            size_bytes=size_bytes,
+            sha256=digest,
+            created_at=datetime.now(UTC),
+        )
+
+    @application.post(
+        "/api/v1/ops/restore",
+        response_model=RestoreResponse,
+        tags=["ops"],
+    )
+    def restore_backup(req: RestoreRequest) -> RestoreResponse:
+        try:
+            source = safe_resolve_path(resolved_backup_dir, req.filename)
+        except PathTraversalError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        if not source.is_file():
+            raise HTTPException(
+                status_code=404,
+                detail=f"Backup file '{req.filename}' not found",
+            )
+
+        tenant_store.restore_from(source)
+        tenant_store.append_audit(
+            tenant_id=req.tenant_id,
+            actor=req.actor,
+            action="ops.restore",
+            entity_type="backup",
+            entity_id=source.name,
+            details={"filename": req.filename},
+        )
+        return RestoreResponse(
+            status="ok",
+            filename=req.filename,
+            restored_at=datetime.now(UTC),
+        )
+
+    @application.get(
+        "/api/v1/ops/security-report",
+        response_model=SecurityReportResponse,
+        tags=["ops"],
+    )
+    def security_report(
+        request: Request,
+        tenant_id: str = Query(default="default", min_length=1, max_length=128),
+    ) -> SecurityReportResponse:
+        chain_valid, chain_errors = tenant_store.verify_audit_chain(tenant_id)
+        entries = tenant_store.list_audit_records(tenant_id, limit=10_000)
+        return build_security_report(
+            service=cfg.service_slug,
+            version=cfg.version,
+            rate_limiter=limiter,
+            backup_dir=resolved_backup_dir,
+            audit_valid=chain_valid,
+            audit_errors=chain_errors,
+            audit_entries=len(entries),
+            tenant_id=tenant_id,
+            wired_capabilities=list(cfg.wired_capabilities),
+            request_headers=dict(request.headers),
         )
 
     return application
