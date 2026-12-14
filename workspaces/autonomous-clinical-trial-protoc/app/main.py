@@ -3,26 +3,91 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Query
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import Settings, get_settings
+from app.connectors import ConnectorRegistry
+from app.engine import DiscrepancyEngine
 from app.models import (
     CapabilitiesWiredResponse,
+    Discrepancy,
+    DiscrepancyStatus,
     HealthResponse,
     ReadyResponse,
+    SeverityLevel,
+    Signal,
+    TriageAction,
     VersionResponse,
 )
+from app.store import TenantStore
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+class SignalIngestRequest(BaseModel):
+    """Request payload for POST /api/v1/signals/ingest."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    tenant_id: str = Field(default="tenant-default", min_length=1, max_length=128)
+    connector: str = Field(default="edc", min_length=1, max_length=64)
+    records: list[dict[str, Any]] = Field(default_factory=list)
+    use_synthetic_fallback: bool = Field(default=True)
+    trial_id: str | None = Field(default=None, max_length=128)
+    actor: str = Field(default="ingestion-api", min_length=1, max_length=128)
+
+
+class SignalIngestResponse(BaseModel):
+    """Response envelope for signal ingestion."""
+
+    tenant_id: str
+    connector: str
+    ingested_count: int
+    used_synthetic_fallback: bool
+    signals: list[Signal]
+
+
+class AnalyzeDiscrepanciesRequest(BaseModel):
+    tenant_id: str = Field(default="tenant-default", min_length=1, max_length=128)
+    signals: list[Signal] = Field(default_factory=list)
+    auto_triage: bool = Field(default=True)
+    persist: bool = Field(default=True)
+
+
+class AnalyzeDiscrepanciesResponse(BaseModel):
+    tenant_id: str
+    signals_analyzed: int
+    discrepancies_detected: int
+    discrepancies: list[Discrepancy]
+    triage_actions: list[TriageAction]
+    summary: dict[str, Any]
+
+
+class DiscrepancyListResponse(BaseModel):
+    tenant_id: str
+    count: int
+    items: list[Discrepancy]
+
+
+def create_app(
+    settings: Settings | None = None,
+    store: TenantStore | None = None,
+    connector_registry: ConnectorRegistry | None = None,
+) -> FastAPI:
     """Create and configure the FastAPI application."""
     cfg = settings or get_settings()
+    tenant_store = store or TenantStore(":memory:")
+    engine = DiscrepancyEngine(store=tenant_store)
+    active_registry = connector_registry or ConnectorRegistry()
 
     application = FastAPI(
         title=cfg.display_name,
         version=cfg.version,
     )
+    application.state.store = tenant_store
+    application.state.engine = engine
+    application.state.connector_registry = active_registry
 
     @application.get("/health", response_model=HealthResponse, tags=["ops"])
     def health() -> HealthResponse:
@@ -41,6 +106,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "config": "ok",
                 "domain_models": "ok",
                 "capabilities": "wired",
+                "discrepancy_engine": "ok",
             },
         )
 
@@ -64,6 +130,121 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             count=len(caps),
             capabilities=caps,
         )
+
+    @application.post(
+        f"{cfg.api_prefix}/discrepancies/analyze",
+        response_model=AnalyzeDiscrepanciesResponse,
+        tags=["discrepancies"],
+    )
+    def analyze_discrepancies(
+        request: AnalyzeDiscrepanciesRequest,
+    ) -> AnalyzeDiscrepanciesResponse:
+        signals_to_analyze = request.signals
+        if not signals_to_analyze:
+            stored = tenant_store.list_signals(request.tenant_id, limit=500)
+            signals_to_analyze = [Signal.model_validate(rec["payload"]) for rec in stored]
+
+        result = engine.analyze_signals(
+            tenant_id=request.tenant_id,
+            signals=signals_to_analyze,
+            auto_triage=request.auto_triage,
+            persist=request.persist,
+        )
+        return AnalyzeDiscrepanciesResponse(
+            tenant_id=result.tenant_id,
+            signals_analyzed=result.signals_analyzed,
+            discrepancies_detected=len(result.discrepancies),
+            discrepancies=result.discrepancies,
+            triage_actions=result.triage_actions,
+            summary=result.summary(),
+        )
+
+    @application.get(
+        f"{cfg.api_prefix}/discrepancies",
+        response_model=DiscrepancyListResponse,
+        tags=["discrepancies"],
+    )
+    def list_discrepancies(
+        tenant_id: str = Query(default=cfg.default_tenant_id, min_length=1),
+        severity: SeverityLevel | None = Query(default=None),
+        category: str | None = Query(default=None),
+        status: DiscrepancyStatus | None = Query(default=None),
+        limit: int = Query(default=100, ge=1, le=500),
+        offset: int = Query(default=0, ge=0),
+    ) -> DiscrepancyListResponse:
+        stored = tenant_store.list_discrepancies(tenant_id, limit=limit, offset=offset)
+        items = [Discrepancy.model_validate(rec["payload"]) for rec in stored]
+        if severity is not None:
+            items = [d for d in items if d.severity == severity]
+        if category is not None:
+            items = [d for d in items if d.category == category]
+        if status is not None:
+            items = [d for d in items if d.status == status]
+        return DiscrepancyListResponse(
+            tenant_id=tenant_id,
+            count=len(items),
+            items=items,
+        )
+
+    @application.get(
+        f"{cfg.api_prefix}/connectors",
+        tags=["ingestion"],
+    )
+    def list_connectors() -> dict[str, Any]:
+        connectors = active_registry.list_connectors()
+        return {"count": len(connectors), "connectors": connectors}
+
+    @application.post(
+        f"{cfg.api_prefix}/signals/ingest",
+        response_model=SignalIngestResponse,
+        tags=["ingestion"],
+    )
+    def ingest_signals(request: SignalIngestRequest) -> SignalIngestResponse:
+        try:
+            normalized, used_fallback = active_registry.ingest_with_fallback(
+                connector_id=request.connector,
+                records=request.records,
+                tenant_id=request.tenant_id,
+                use_synthetic_fallback=request.use_synthetic_fallback,
+                trial_id=request.trial_id,
+            )
+        except KeyError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        persisted: list[Signal] = []
+        for signal in normalized:
+            stored = tenant_store.save_signal(
+                tenant_id=request.tenant_id,
+                signal=signal,
+                actor=request.actor,
+            )
+            persisted.append(
+                signal.model_copy(update={"content_hash": stored["content_hash"]})
+            )
+
+        return SignalIngestResponse(
+            tenant_id=request.tenant_id,
+            connector=request.connector,
+            ingested_count=len(persisted),
+            used_synthetic_fallback=used_fallback,
+            signals=persisted,
+        )
+
+    @application.get(
+        f"{cfg.api_prefix}/signals",
+        tags=["ingestion"],
+    )
+    def list_signals(
+        tenant_id: str = Query(default=cfg.default_tenant_id, min_length=1, max_length=128),
+        limit: int = Query(default=100, ge=1, le=1000),
+        offset: int = Query(default=0, ge=0),
+    ) -> dict[str, Any]:
+        records = tenant_store.list_signals(tenant_id=tenant_id, limit=limit, offset=offset)
+        return {
+            "tenant_id": tenant_id,
+            "count": len(records),
+            "signals": records,
+        }
 
     return application
 
