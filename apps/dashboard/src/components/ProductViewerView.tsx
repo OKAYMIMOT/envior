@@ -3,7 +3,7 @@ import { ExternalLink, Play, RefreshCw } from "lucide-react";
 import type { Project } from "../api/client";
 
 const DEFAULT_PROJECT_URLS: Record<string, string> = {
-  "dscvrysrch": "http://localhost:8088",
+  "dscvrysrch": "http://localhost:5174",
   vaultflow: "http://localhost:8089",
   pulsedesk: "http://localhost:8090",
   envior: "https://enviorlab.app",
@@ -39,7 +39,11 @@ export function ProductViewerView({ activeProject, projects = [], autoReloadKey 
 
   const getUrlForSlug = (slug?: string) => {
     const key = (slug || "").toLowerCase();
-    return savedUrls[key] || DEFAULT_PROJECT_URLS[key] || "http://localhost:8088";
+    if (savedUrls[key]) return savedUrls[key];
+    const proj = sortedProjects.find((p) => (p.slug || "").toLowerCase() === key);
+    const match = proj?.description?.match(/Local UI:\s*(https?:\/\/[^\s|]+)/i);
+    if (match?.[1]) return match[1].replace(/\/$/, "");
+    return DEFAULT_PROJECT_URLS[key] || "http://localhost:8088";
   };
 
   const initialSlug = activeProject?.slug || sortedProjects[0]?.slug || "dscvrysrch";
@@ -179,6 +183,30 @@ export function ProductViewerView({ activeProject, projects = [], autoReloadKey 
             })}
           </div>
         )}
+
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center", marginBottom: 14 }}>
+          <span style={{ fontSize: 12, opacity: 0.7 }}>Quick Launch:</span>
+          {[
+            { label: "PulseFocus", url: "http://localhost:5173" },
+            { label: "FieldNotes", url: "http://localhost:5174" },
+          ].map((app) => (
+            <button
+              key={app.url}
+              type="button"
+              className={baseUrl === app.url ? "btn btn-primary" : "btn"}
+              onClick={() => {
+                setBaseUrl(app.url);
+                setProbeResult("");
+                void renderIntoIframe(app.url, "/");
+              }}
+            >
+              <span>{app.label}</span>
+              <span style={{ opacity: 0.75, fontSize: 11, fontFamily: "monospace" }}>
+                {app.url.replace(/^https?:\/\//, "")}
+              </span>
+            </button>
+          ))}
+        </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <input

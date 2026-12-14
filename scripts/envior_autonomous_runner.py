@@ -27,8 +27,9 @@ INBOX = ROOT / "project-inbox"
 WORKSPACES_DIR = ROOT / "workspaces"
 STATUS_FILE = INBOX / "runner_status.json"
 AGY_EXE = r"C:\Users\miles\AppData\Local\agy\bin\agy.exe"
-SUBAGENT_MODEL = os.environ.get("ENVIOR_SUBAGENT_MODEL", "qwen2.5-coder:7b")
-MAX_WORKERS = int(os.environ.get("ENVIOR_MAX_WORKERS", "3"))
+ORCHESTRATOR_MODEL = os.environ.get("ENVIOR_ORCHESTRATOR_MODEL", "qwen4")
+SUBAGENT_MODEL = os.environ.get("ENVIOR_SUBAGENT_MODEL", "qwen2.5-coder:14b")
+MAX_WORKERS = int(os.environ.get("ENVIOR_MAX_WORKERS", "5"))
 MAX_REPAIR_ITERATIONS = int(os.environ.get("ENVIOR_MAX_REPAIR_ITERATIONS", "3"))
 _STATUS_LOCK = threading.Lock()
 _GIT_LOCK = threading.Lock()
@@ -387,7 +388,7 @@ def _run_phase_stitcher(phase: str, state: dict[str, object]) -> None:
 
 
 def _detect_project_slug(roadmap_files: list[Path], pr_files: list[Path]) -> str:
-    """Infer active project slug from newest inbox *_roadmap.md or *_prs.md file."""
+    """Infer active project slug from newest inbox roadmap/PR markdown file."""
     candidates = sorted(roadmap_files + pr_files, key=lambda p: p.stat().st_mtime, reverse=True)
     for p in candidates:
         stem = p.stem
@@ -396,6 +397,16 @@ def _detect_project_slug(roadmap_files: list[Path], pr_files: list[Path]) -> str
                 slug = re.sub(r"[^a-z0-9-]+", "-", stem[: -len(suffix)].lower()).strip("-")
                 if slug:
                     return slug
+    legacy_envior_stems = {
+        "envior_stabilization_and_discovery_integration_roadmap",
+        "envior_implementation_pr_specifications",
+    }
+    for p in candidates:
+        if p.stem.lower() in legacy_envior_stems:
+            continue
+        slug = re.sub(r"[^a-z0-9-]+", "-", p.stem.lower()).strip("-")
+        if slug:
+            return slug
     return "dscvrysrch"
 
 
@@ -417,6 +428,8 @@ def _prepare_workspace_and_port(project_slug: str) -> tuple[Path, int, str]:
         return ROOT, 8088, "http://localhost:8088"
     ws_path = WORKSPACES_DIR / project_slug
     ws_path.mkdir(parents=True, exist_ok=True)
+    (ws_path / "app").mkdir(parents=True, exist_ok=True)
+    (ws_path / "tests").mkdir(parents=True, exist_ok=True)
     port = _allocate_free_port(8091)
     return ws_path, port, f"http://localhost:{port}"
 
@@ -463,11 +476,14 @@ def _maybe_start_workspace_server(workspace_path: Path, port: int) -> bool:
     if not uvicorn_exe.exists():
         return False
     try:
+        creationflags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
         subprocess.Popen(
             [str(uvicorn_exe), "app.main:app", "--host", "0.0.0.0", "--port", str(port)],
             cwd=workspace_path,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            creationflags=creationflags,
+            close_fds=True,
         )
         return True
     except Exception:
@@ -577,13 +593,16 @@ def main() -> None:
         _write_status(state)
         return
 
-    # Skip PRs already committed in git log
-    git_log = subprocess.run(
-        ["git", "log", "--oneline", "-n", "100"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-    ).stdout
+    # Skip PRs already committed in this workspace's own git log (never match ENVIOR root git log for new workspaces)
+    if workspace_path == ROOT or (workspace_path / ".git").exists():
+        git_log = subprocess.run(
+            ["git", "log", "--oneline", "-n", "100"],
+            cwd=workspace_path,
+            capture_output=True,
+            text=True,
+        ).stdout
+    else:
+        git_log = ""
 
     # Execute phase-by-phase; delegate pending PRs within each phase to parallel qwen2.5-coder:7b subagents
     for phase, phase_prs in _group_prs_by_phase(prs):

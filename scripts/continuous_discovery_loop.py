@@ -64,6 +64,10 @@ def run_discovery_iteration(state: dict[str, Any]) -> dict[str, Any]:
     state["run_id"] = build_state.run_id
     state["current_stage"] = build_state.current_stage
     state["stop_reason"] = build_state.stop_reason
+    state["questions_found"] = int(state.get("questions_found", 0)) + 1
+    if build_state.stop_reason == "verified_success":
+        state["answers_verified"] = int(state.get("answers_verified", 0)) + 1
+    state["prs_generated"] = len(list(PRS_DIR.glob("*.md"))) if PRS_DIR.exists() else 0
     state["last_error"] = None
     return state
 
@@ -72,6 +76,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run Envior continuous discovery Q&A loop.")
     parser.add_argument("--interval", type=int, default=900, help="Seconds between iterations (default: 900).")
     parser.add_argument("--once", action="store_true", help="Run a single iteration and exit.")
+    parser.add_argument("--project-id", type=str, default=None, help="Target project ID for the builder.")
+    parser.add_argument("--project-goal", type=str, default=None, help="Target project goal for the builder.")
     args = parser.parse_args(argv)
 
     stop_requested = False
@@ -84,6 +90,10 @@ def main(argv: list[str] | None = None) -> int:
     signal.signal(signal.SIGTERM, _handle_signal)
 
     state = _load_status()
+    if args.project_id:
+        state["project_id"] = args.project_id
+    if args.project_goal:
+        state["project_goal"] = args.project_goal
     state["running"] = True
     state["started_at"] = state.get("started_at") or _utc_now()
     _save_status(state)
