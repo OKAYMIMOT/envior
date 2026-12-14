@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { CommandPalette } from "./components/CommandPalette";
+import { SpatialCanvasView } from "./components/SpatialCanvasView";
 import { TodayView } from "./components/TodayView";
 import { WorkspaceShell } from "./components/WorkspaceShell";
 import {
@@ -7,6 +8,7 @@ import {
   saveFieldNotes,
   saveFocusSessions,
   saveHabits,
+  saveNoteConnections,
   saveTheme,
 } from "./storage/localStore";
 import type {
@@ -15,6 +17,7 @@ import type {
   FieldNoteKind,
   FocusSession,
   Habit,
+  NoteConnection,
   ThemeMode,
   WorkspaceView,
 } from "./types/models";
@@ -112,6 +115,75 @@ export const App: React.FC = () => {
     });
   }, []);
 
+  const handleMoveNote = useCallback((noteId: string, x: number, y: number) => {
+    const now = new Date().toISOString();
+    setState((prev) => {
+      const nextNotes = prev.fieldNotes.map((n) =>
+        n.id === noteId ? { ...n, x, y, updatedAt: now } : n
+      );
+      saveFieldNotes(nextNotes);
+      return { ...prev, fieldNotes: nextNotes };
+    });
+  }, []);
+
+  const handleUpdateNote = useCallback(
+    (noteId: string, patch: { title?: string; body?: string }) => {
+      const now = new Date().toISOString();
+      setState((prev) => {
+        const nextNotes = prev.fieldNotes.map((n) =>
+          n.id === noteId ? { ...n, ...patch, updatedAt: now } : n
+        );
+        saveFieldNotes(nextNotes);
+        return { ...prev, fieldNotes: nextNotes };
+      });
+    },
+    []
+  );
+
+  const handleDeleteNote = useCallback((noteId: string) => {
+    setState((prev) => {
+      const nextNotes = prev.fieldNotes.filter((n) => n.id !== noteId);
+      const nextConnections = prev.noteConnections.filter(
+        (c) => c.fromNoteId !== noteId && c.toNoteId !== noteId
+      );
+      saveFieldNotes(nextNotes);
+      saveNoteConnections(nextConnections);
+      return {
+        ...prev,
+        fieldNotes: nextNotes,
+        noteConnections: nextConnections,
+      };
+    });
+  }, []);
+
+  const handleCreateConnection = useCallback(
+    (fromNoteId: string, toNoteId: string, label?: string) => {
+      if (fromNoteId === toNoteId) return;
+      const conn: NoteConnection = {
+        id: `nc-${Date.now()}`,
+        fromNoteId,
+        toNoteId,
+        label,
+      };
+      setState((prev) => {
+        const nextConnections = [...prev.noteConnections, conn];
+        saveNoteConnections(nextConnections);
+        return { ...prev, noteConnections: nextConnections };
+      });
+    },
+    []
+  );
+
+  const handleDeleteConnection = useCallback((connectionId: string) => {
+    setState((prev) => {
+      const nextConnections = prev.noteConnections.filter(
+        (c) => c.id !== connectionId
+      );
+      saveNoteConnections(nextConnections);
+      return { ...prev, noteConnections: nextConnections };
+    });
+  }, []);
+
   const handleExportWorkspace = useCallback(
     (format: "json" | "markdown") => {
       if (format === "json") {
@@ -185,6 +257,18 @@ export const App: React.FC = () => {
             onCompleteSession={handleCompleteSession}
             onAddHabit={handleAddHabit}
             onToggleHabitDay={handleToggleHabitDay}
+          />
+        )}
+        {state.activeView === "canvas" && (
+          <SpatialCanvasView
+            notes={state.fieldNotes}
+            connections={state.noteConnections}
+            onCreateNote={handleCreateNote}
+            onMoveNote={handleMoveNote}
+            onUpdateNote={handleUpdateNote}
+            onDeleteNote={handleDeleteNote}
+            onCreateConnection={handleCreateConnection}
+            onDeleteConnection={handleDeleteConnection}
           />
         )}
       </WorkspaceShell>

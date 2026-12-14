@@ -1,4 +1,4 @@
-"""FastAPI control plane & UI shell for AtlasDesk (PR 1.0 - PR 3.0)."""
+"""FastAPI control plane & UI shell for AtlasDesk (PR 1.0 - PR 4.0)."""
 
 from __future__ import annotations
 
@@ -13,15 +13,19 @@ from .models import (
     CommandExecutionResponse,
     CommandItem,
     FieldNote,
+    FieldNoteCreateRequest,
+    FieldNotePositionUpdateRequest,
     FocusSession,
     FocusSessionCreateRequest,
     Habit,
     HabitCreateRequest,
     HabitToggleDayRequest,
+    NoteConnection,
+    NoteConnectionCreateRequest,
     WorkspaceState,
 )
 
-app = FastAPI(title="AtlasDesk", version="0.3.0")
+app = FastAPI(title="AtlasDesk", version="0.4.0")
 
 _STATE = WorkspaceState()
 
@@ -269,6 +273,112 @@ def toggle_habit_day(habit_id: str, payload: HabitToggleDayRequest) -> Habit:
     return target
 
 
+@app.get("/api/v1/canvas/notes", response_model=list[FieldNote])
+def list_canvas_notes() -> list[FieldNote]:
+    return _STATE.field_notes
+
+
+@app.post("/api/v1/canvas/notes", response_model=FieldNote, status_code=201)
+def create_canvas_note(payload: FieldNoteCreateRequest) -> FieldNote:
+    global _STATE
+    now = datetime.now(UTC).isoformat()
+    note = FieldNote(
+        id=f"fn-{len(_STATE.field_notes) + 1}",
+        kind=payload.kind,
+        title=payload.title.strip(),
+        body=payload.body,
+        x=payload.x,
+        y=payload.y,
+        tags=payload.tags or [payload.kind],
+        updated_at=now,
+    )
+    _STATE = _STATE.model_copy(update={"field_notes": [note, *_STATE.field_notes]})
+    return note
+
+
+@app.patch("/api/v1/canvas/notes/{note_id}/position", response_model=FieldNote)
+def update_canvas_note_position(
+    note_id: str, payload: FieldNotePositionUpdateRequest
+) -> FieldNote:
+    global _STATE
+    now = datetime.now(UTC).isoformat()
+    updated_notes: list[FieldNote] = []
+    target: FieldNote | None = None
+    for note in _STATE.field_notes:
+        if note.id == note_id:
+            target = note.model_copy(
+                update={"x": payload.x, "y": payload.y, "updated_at": now}
+            )
+            updated_notes.append(target)
+        else:
+            updated_notes.append(note)
+    if target is None:
+        raise HTTPException(status_code=404, detail=f"Note not found: {note_id}")
+    _STATE = _STATE.model_copy(update={"field_notes": updated_notes})
+    return target
+
+
+@app.delete("/api/v1/canvas/notes/{note_id}")
+def delete_canvas_note(note_id: str) -> dict[str, str]:
+    global _STATE
+    remaining_notes = [n for n in _STATE.field_notes if n.id != note_id]
+    if len(remaining_notes) == len(_STATE.field_notes):
+        raise HTTPException(status_code=404, detail=f"Note not found: {note_id}")
+    remaining_connections = [
+        c
+        for c in _STATE.note_connections
+        if c.from_note_id != note_id and c.to_note_id != note_id
+    ]
+    _STATE = _STATE.model_copy(
+        update={
+            "field_notes": remaining_notes,
+            "note_connections": remaining_connections,
+        }
+    )
+    return {"status": "deleted", "id": note_id}
+
+
+@app.get("/api/v1/canvas/connections", response_model=list[NoteConnection])
+def list_canvas_connections() -> list[NoteConnection]:
+    return _STATE.note_connections
+
+
+@app.post("/api/v1/canvas/connections", response_model=NoteConnection, status_code=201)
+def create_canvas_connection(payload: NoteConnectionCreateRequest) -> NoteConnection:
+    global _STATE
+    if payload.from_note_id == payload.to_note_id:
+        raise HTTPException(
+            status_code=400, detail="Cannot connect a note to itself"
+        )
+    note_ids = {n.id for n in _STATE.field_notes}
+    if payload.from_note_id not in note_ids or payload.to_note_id not in note_ids:
+        raise HTTPException(
+            status_code=404, detail="Both source and target notes must exist"
+        )
+    connection = NoteConnection(
+        id=f"nc-{len(_STATE.note_connections) + 1}",
+        from_note_id=payload.from_note_id,
+        to_note_id=payload.to_note_id,
+        label=payload.label.strip() if payload.label else None,
+    )
+    _STATE = _STATE.model_copy(
+        update={"note_connections": [*_STATE.note_connections, connection]}
+    )
+    return connection
+
+
+@app.delete("/api/v1/canvas/connections/{connection_id}")
+def delete_canvas_connection(connection_id: str) -> dict[str, str]:
+    global _STATE
+    remaining = [c for c in _STATE.note_connections if c.id != connection_id]
+    if len(remaining) == len(_STATE.note_connections):
+        raise HTTPException(
+            status_code=404, detail=f"Connection not found: {connection_id}"
+        )
+    _STATE = _STATE.model_copy(update={"note_connections": remaining})
+    return {"status": "deleted", "id": connection_id}
+
+
 @app.get("/ui", response_class=HTMLResponse)
 def workspace_ui() -> str:
     return """<!doctype html>
@@ -328,6 +438,18 @@ def workspace_ui() -> str:
               <span data-day="0">M</span><span data-day="1">T</span><span data-day="2">W</span><span data-day="3">T</span><span data-day="4">F</span><span data-day="5">S</span><span data-day="6">S</span>
             </div>
           </div>
+        </section>
+        <section id="spatial-canvas-view" style="position:relative;margin-top:24px;min-height:320px;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:14px;overflow:hidden;">
+          <div style="display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--border-subtle);">
+            <strong>Spatial Research Canvas</strong>
+            <span data-note-kind="source">Source</span>
+            <span data-note-kind="insight">Insight</span>
+            <span data-note-kind="question">Question</span>
+            <span data-note-kind="hypothesis">Hypothesis</span>
+          </div>
+          <svg id="canvas-connections-svg" width="100%" height="260" aria-label="SVG Bezier Connections" style="position:absolute;inset:48px 0 0 0;pointer-events:none;">
+            <path d="M 120 80 C 220 80, 220 160, 320 160" fill="none" stroke="var(--accent-secondary, #0f766e)" stroke-width="2" />
+          </svg>
         </section>
       </main>
     </div>

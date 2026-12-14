@@ -94,3 +94,23 @@ class HabitCreateRequest(BaseModel):
 
 class HabitToggleDayRequest(BaseModel):
     day_index: int = Field(ge=0, le=6)
+
+
+class FieldNoteCreateRequest(BaseModel):
+    kind: FieldNoteKind = "insight"
+    title: str = Field(min_length=1, max_length=200)
+    body: str = ""
+    x: float = 120.0
+    y: float = 120.0
+    tags: list[str] = Field(default_factory=list)
+
+
+class FieldNotePositionUpdateRequest(BaseModel):
+    x: float
+    y: float
+
+
+class NoteConnectionCreateRequest(BaseModel):
+    from_note_id: str
+    to_note_id: str
+    label: str | None = None

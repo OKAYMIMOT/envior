@@ -54,3 +54,18 @@ AtlasDesk unifies deep focus, daily habit tracking, and spatial research synthes
 - **Daily Habit Tracker (7-Day Rhythm Dots):**
   - Each habit row displays title, monospace streak counter (`--status-success`), and 7 circular day buttons (`26x26`, `999px` radius) for `M T W T F S S`.
   - Active rhythm dots use `--status-success` fill with `#FFFFFF` label; inactive dots use `--bg-elevated` with `--text-muted`.
+
+## 8. Spatial Research Canvas & SVG Connections (PR 4.0)
+- **Canvas Board:** Fluid `min-height: 560px` container (`--bg-surface`, `1px solid var(--border-subtle)`, `--radius-lg`) with a `24px x 24px` subtle dot-grid background (`radial-gradient(var(--border-subtle) 1px, transparent 1px)`).
+- **Draggable Note Cards (`220px` width, `128px` min-height):**
+  - Surface uses `--bg-surface`, `1px solid var(--border-subtle)`, `--radius-md` (`10px`), and `--shadow-sm`.
+  - Active link-source highlight switches border to `2px solid var(--accent-secondary)`.
+  - Note title uses `--font-serif` (`0.98rem`, weight `600`); body uses `--font-sans` (`0.82rem`, `--text-secondary`).
+- **Note Kind Badges (Pill, `999px` radius, `--bg-elevated` fill):**
+  - `Source`: `--accent-primary`
+  - `Insight`: `--accent-secondary`
+  - `Question`: `--status-warning`
+  - `Hypothesis`: `--status-success`
+- **Live SVG Bezier Connections:**
+  - Full-bleed `<svg>` overlay (`pointer-events: none`) renders cubic Bezier curves (`M x1 y1 C cx1 y1, cx2 y2, x2 y2`) connecting note card centers.
+  - Stroke uses `--accent-secondary`, `strokeWidth: 2`, `strokeLinecap: round`; clicking a curve removes the connection.
