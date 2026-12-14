@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import pytest
+from app.config import WIRED_L3_CAPABILITIES, Settings
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from app.config import WIRED_L3_CAPABILITIES, Settings
 from app.main import app, create_app
 from app.models import (
     AuditRecord,

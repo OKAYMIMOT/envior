@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import FastAPI
 
@@ -14,9 +14,13 @@ from app.models import (
     WiredCapabilitiesResponse,
     WiredCapabilityItem,
 )
+from app.store import TenantStore
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    store: TenantStore | None = None,
+) -> FastAPI:
     """Create and configure the FastAPI application."""
     cfg = settings or get_settings()
 
@@ -25,13 +29,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=cfg.version,
     )
     application.state.settings = cfg
+    application.state.store = store or TenantStore(db_path=cfg.db_path)
 
     @application.get("/health", response_model=HealthResponse, tags=["system"])
     def health() -> HealthResponse:
         return HealthResponse(
             status="ok",
             service=cfg.service_name,
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
         )
 
     @application.get("/ready", response_model=ReadyResponse, tags=["system"])

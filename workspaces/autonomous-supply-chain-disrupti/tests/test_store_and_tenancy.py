@@ -6,7 +6,6 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-
 from app.store import GENESIS_HASH, TenantStore, compute_content_hash
 
 

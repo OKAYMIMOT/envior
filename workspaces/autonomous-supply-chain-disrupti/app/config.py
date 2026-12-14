@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import os
 from functools import lru_cache
-from pydantic import BaseModel, Field
 
+from pydantic import BaseModel, Field
 
 WIRED_L3_CAPABILITIES: tuple[str, ...] = (
     "instructor-container-blueprint",
@@ -32,6 +32,7 @@ class Settings(BaseModel):
     environment: str = Field(default_factory=lambda: os.getenv("ENVIOR_ENV", "local"))
     host: str = Field(default_factory=lambda: os.getenv("ENVIOR_HOST", "0.0.0.0"))
     port: int = Field(default_factory=lambda: int(os.getenv("ENVIOR_PORT", "8091")))
+    db_path: str = Field(default_factory=lambda: os.getenv("ENVIOR_DB_PATH", ":memory:"))
     wired_capabilities: list[str] = Field(default_factory=lambda: list(WIRED_L3_CAPABILITIES))
 
 

@@ -13,16 +13,16 @@ import json
 import sqlite3
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 GENESIS_HASH = "0" * 64
 VALID_COLLECTIONS = frozenset({"signals", "discrepancies", "triage_actions"})
 
 
 def _utc_now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _to_plain_dict(obj: Any) -> dict[str, Any]:
@@ -132,7 +132,7 @@ class TenantStore:
         tenant_id: str,
         collection: str,
         payload: Any,
-        record_id: Optional[str] = None,
+        record_id: str | None = None,
         actor: str = "system",
     ) -> dict[str, Any]:
         """Insert or replace a tenant-scoped record and log an audit entry."""
@@ -188,7 +188,7 @@ class TenantStore:
 
     def get_record(
         self, tenant_id: str, collection: str, record_id: str
-    ) -> Optional[dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         """Retrieve a single record strictly scoped to tenant_id."""
         tid = _validate_tenant_id(tenant_id)
         col = _validate_collection(collection)
@@ -231,7 +231,7 @@ class TenantStore:
         record_id: str,
         patch: dict[str, Any],
         actor: str = "system",
-    ) -> Optional[dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         """Merge patch fields into an existing tenant-scoped record."""
         tid = _validate_tenant_id(tenant_id)
         col = _validate_collection(collection)
@@ -292,7 +292,7 @@ class TenantStore:
     ) -> dict[str, Any]:
         return self.put_record(tenant_id, "signals", signal, actor=actor)
 
-    def get_signal(self, tenant_id: str, signal_id: str) -> Optional[dict[str, Any]]:
+    def get_signal(self, tenant_id: str, signal_id: str) -> dict[str, Any] | None:
         return self.get_record(tenant_id, "signals", signal_id)
 
     def list_signals(
@@ -307,7 +307,7 @@ class TenantStore:
 
     def get_discrepancy(
         self, tenant_id: str, discrepancy_id: str
-    ) -> Optional[dict[str, Any]]:
+    ) -> dict[str, Any] | None:
         return self.get_record(tenant_id, "discrepancies", discrepancy_id)
 
     def list_discrepancies(
@@ -336,7 +336,7 @@ class TenantStore:
         action: str,
         entity_type: str,
         entity_id: str,
-        details: Optional[dict[str, Any]] = None,
+        details: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Append an immutable, hash-chained audit record for tenant_id."""
         tid = _validate_tenant_id(tenant_id)
@@ -421,7 +421,7 @@ class TenantStore:
     def list_audit_records(
         self,
         tenant_id: str,
-        entity_id: Optional[str] = None,
+        entity_id: str | None = None,
         limit: int = 200,
     ) -> list[dict[str, Any]]:
         """List audit ledger entries strictly scoped to tenant_id in chronological order."""
