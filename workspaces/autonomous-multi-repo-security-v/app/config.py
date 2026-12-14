@@ -4,12 +4,10 @@ from __future__ import annotations
 
 import os
 from functools import lru_cache
-from typing import List
 
 from pydantic import BaseModel, Field
 
-
-WIRED_L3_CAPABILITIES: List[str] = [
+WIRED_L3_CAPABILITIES: list[str] = [
     "instructor-container-blueprint",
     "instructor-data-models",
     "instructor-api-subsystem",
@@ -51,7 +49,7 @@ class Settings(BaseModel):
         default_factory=lambda: os.getenv("LOG_LEVEL", "INFO"),
         description="Application log level.",
     )
-    wired_capabilities: List[str] = Field(
+    wired_capabilities: list[str] = Field(
         default_factory=lambda: list(WIRED_L3_CAPABILITIES),
         description="L3-verified ENVIOR capabilities reused by this service.",
     )

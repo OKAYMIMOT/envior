@@ -2,23 +2,23 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, Dict, List, Optional
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _new_id(prefix: str) -> str:
     return f"{prefix}_{uuid4().hex[:12]}"
 
 
-class SeverityLevel(str, Enum):
+class SeverityLevel(StrEnum):
     CRITICAL = "critical"
     HIGH = "high"
     MEDIUM = "medium"
@@ -26,7 +26,7 @@ class SeverityLevel(str, Enum):
     INFO = "info"
 
 
-class TriageStatus(str, Enum):
+class TriageStatus(StrEnum):
     OPEN = "open"
     TRIAGED = "triaged"
     IN_PROGRESS = "in_progress"
@@ -47,9 +47,9 @@ class Signal(BaseModel):
     severity: SeverityLevel = Field(default=SeverityLevel.MEDIUM)
     title: str = Field(..., min_length=1, max_length=256)
     description: str = Field(default="", max_length=4096)
-    payload: Dict[str, Any] = Field(default_factory=dict)
+    payload: dict[str, Any] = Field(default_factory=dict)
     observed_at: datetime = Field(default_factory=_utc_now)
-    content_hash: Optional[str] = Field(default=None, max_length=128)
+    content_hash: str | None = Field(default=None, max_length=128)
 
 
 class Discrepancy(BaseModel):
@@ -97,7 +97,7 @@ class AuditRecord(BaseModel):
     event: str = Field(..., min_length=1, max_length=64)
     actor: str = Field(..., min_length=1, max_length=128)
     payload_hash: str = Field(..., min_length=16, max_length=128)
-    prev_hash: Optional[str] = Field(default=None, max_length=128)
+    prev_hash: str | None = Field(default=None, max_length=128)
     recorded_at: datetime = Field(default_factory=_utc_now)
 
 
@@ -110,7 +110,7 @@ class HealthResponse(BaseModel):
 class ReadyResponse(BaseModel):
     ready: bool
     service: str
-    checks: Dict[str, str]
+    checks: dict[str, str]
 
 
 class VersionResponse(BaseModel):
@@ -123,4 +123,4 @@ class WiredCapabilitiesResponse(BaseModel):
     service: str
     maturity: str = "L3"
     count: int
-    capabilities: List[str]
+    capabilities: list[str]
