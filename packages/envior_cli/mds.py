@@ -16,8 +16,10 @@ Supports:
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import os
+import shutil
 import sqlite3
 import sys
 import uuid
@@ -169,23 +171,44 @@ class MDSStateStore:
 
 
 def run_doctor(db_path: Path) -> dict[str, Any]:
-    """Check API/storage/DB/model-policy readiness."""
+    """Check real DB, storage, core modules, CLI tools, and model-policy readiness."""
     db_ok = True
     try:
         store = MDSStateStore(db_path)
         _ = store.list_runs()
     except Exception:
         db_ok = False
+
+    core_modules = {}
+    for mod in (
+        "packages.dscvrysrch.app",
+        "packages.network_orchestration.mds_workflow_engine",
+        "packages.network_orchestration.specialist_orchestrator",
+        "workers.foundry.project_aware_builder",
+        "workers.testing.independent_product_verifier",
+    ):
+        try:
+            importlib.import_module(mod)
+            core_modules[mod] = "ok"
+        except Exception as exc:
+            core_modules[mod] = f"error: {exc}"
+
+    all_modules_ok = all(v == "ok" for v in core_modules.values())
     return {
         "database": "ok" if db_ok else "error",
         "storage": "ok" if db_path.parent.exists() else "error",
+        "core_modules": core_modules,
+        "tools": {
+            "python": sys.executable,
+            "docker": "available" if shutil.which("docker") else "unavailable",
+        },
         "model_policy": {
             "planning": "gemini-neon-low",
             "task": "gemini-hydrogen-low",
             "local": "local-ollama",
         },
         "queue": "sqlite-durable-ready",
-        "ready": db_ok,
+        "ready": db_ok and all_modules_ok,
     }
 
 

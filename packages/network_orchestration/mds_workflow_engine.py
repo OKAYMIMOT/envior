@@ -11,6 +11,7 @@ handling, human approval gates, and crash/restart recovery.
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Callable
 from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
@@ -272,3 +273,38 @@ class UnifiedMDSWorkflowEngine:
                 (project_id,),
             ).fetchall()
         return [{"event_type": r[0], "detail": r[1], "created_at": r[2]} for r in rows]
+
+    def execute_stage(
+        self,
+        project_id: str,
+        *,
+        executors: dict[WorkflowStage, Callable[[DurableWorkflowJob], dict[str, Any]]],
+        cost_usd: float = 0.0,
+    ) -> tuple[DurableWorkflowJob, dict[str, Any]]:
+        """Dispatch the real executor for the job's current stage, then advance on success."""
+        job = self.get_job(project_id)
+        if job.stage not in executors:
+            raise KeyError(f"No executor registered for stage '{job.stage.value}'")
+        try:
+            output = executors[job.stage](job)
+        except Exception as exc:
+            self.record_failure(project_id, f"{job.stage.value}: {exc}")
+            raise
+        self._save(job, f"stage.executed.{job.stage.value}", str(output)[:500])
+        advanced = self.advance(project_id, cost_usd=cost_usd)
+        return advanced, output
+
+    def run_all_stages(
+        self,
+        project_id: str,
+        *,
+        executors: dict[WorkflowStage, Callable[[DurableWorkflowJob], dict[str, Any]]],
+    ) -> tuple[DurableWorkflowJob, dict[str, dict[str, Any]]]:
+        """Execute every remaining stage in order through real stage executors."""
+        outputs: dict[str, dict[str, Any]] = {}
+        job = self.get_job(project_id)
+        while job.status == WorkflowJobStatus.RUNNING:
+            stage_name = job.stage.value
+            job, out = self.execute_stage(project_id, executors=executors)
+            outputs[stage_name] = out
+        return job, outputs
