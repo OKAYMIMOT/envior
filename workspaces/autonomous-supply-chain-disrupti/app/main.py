@@ -3,18 +3,59 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Query
+from pydantic import BaseModel, Field
 
 from app.config import Settings, get_settings
+from app.engine import DiscrepancyEngine
 from app.models import (
+    Discrepancy,
+    DiscrepancyStatus,
     HealthResponse,
     ReadyResponse,
+    SeverityLevel,
+    Signal,
+    TriageAction,
+    TriageActionType,
     VersionResponse,
     WiredCapabilitiesResponse,
     WiredCapabilityItem,
 )
 from app.store import TenantStore
+
+
+class AnalyzeDiscrepanciesRequest(BaseModel):
+    tenant_id: str = Field(..., min_length=1, max_length=128)
+    signals: list[Signal] | None = None
+    signal_ids: list[str] | None = None
+    vendor_id: str | None = None
+    auto_triage: bool = False
+    persist: bool = True
+    actor: str = Field(default="discrepancy-engine", min_length=1, max_length=128)
+
+
+class AnalyzeDiscrepanciesResponse(BaseModel):
+    tenant_id: str
+    signals_analyzed: int
+    discrepancies_detected: int
+    discrepancies: list[Discrepancy]
+    triage_actions: list[TriageAction]
+
+
+class DiscrepancyListResponse(BaseModel):
+    tenant_id: str
+    count: int
+    discrepancies: list[Discrepancy]
+
+
+class TriageDiscrepancyRequest(BaseModel):
+    tenant_id: str = Field(..., min_length=1, max_length=128)
+    action_type: TriageActionType
+    actor: str = Field(default="operator", min_length=1, max_length=128)
+    rationale: str = Field(..., min_length=1, max_length=2000)
+    parameters: dict[str, Any] = Field(default_factory=dict)
 
 
 def create_app(
@@ -28,8 +69,11 @@ def create_app(
         title=cfg.service_title,
         version=cfg.version,
     )
+    tenant_store = store or TenantStore(db_path=cfg.db_path)
+    engine = DiscrepancyEngine(store=tenant_store)
     application.state.settings = cfg
-    application.state.store = store or TenantStore(db_path=cfg.db_path)
+    application.state.store = tenant_store
+    application.state.engine = engine
 
     @application.get("/health", response_model=HealthResponse, tags=["system"])
     def health() -> HealthResponse:
@@ -71,6 +115,97 @@ def create_app(
             service=cfg.service_name,
             count=len(items),
             capabilities=items,
+        )
+
+    @application.post(
+        "/api/v1/discrepancies/analyze",
+        response_model=AnalyzeDiscrepanciesResponse,
+        tags=["discrepancies"],
+    )
+    def analyze_discrepancies(
+        request: AnalyzeDiscrepanciesRequest,
+    ) -> AnalyzeDiscrepanciesResponse:
+        if request.signals is not None:
+            target_signals = list(request.signals)
+        else:
+            stored = tenant_store.list_signals(request.tenant_id, limit=10_000, offset=0)
+            target_signals = [Signal.model_validate(rec["payload"]) for rec in stored]
+
+        if request.signal_ids is not None:
+            allowed_ids = set(request.signal_ids)
+            target_signals = [s for s in target_signals if s.id in allowed_ids]
+        if request.vendor_id is not None:
+            target_signals = [s for s in target_signals if s.vendor_id == request.vendor_id]
+
+        try:
+            discrepancies, triage_actions = engine.analyze_signals(
+                tenant_id=request.tenant_id,
+                signals=target_signals,
+                persist=request.persist,
+                auto_triage=request.auto_triage,
+                actor=request.actor,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        return AnalyzeDiscrepanciesResponse(
+            tenant_id=request.tenant_id,
+            signals_analyzed=len(target_signals),
+            discrepancies_detected=len(discrepancies),
+            discrepancies=discrepancies,
+            triage_actions=triage_actions,
+        )
+
+    @application.get(
+        "/api/v1/discrepancies",
+        response_model=DiscrepancyListResponse,
+        tags=["discrepancies"],
+    )
+    def list_discrepancies(
+        tenant_id: str = Query(..., min_length=1, max_length=128),
+        severity: SeverityLevel | None = Query(default=None),
+        status: DiscrepancyStatus | None = Query(default=None),
+        vendor_id: str | None = Query(default=None),
+        category: str | None = Query(default=None),
+        limit: int = Query(default=100, ge=1, le=1000),
+        offset: int = Query(default=0, ge=0),
+    ) -> DiscrepancyListResponse:
+        items = engine.list_discrepancies(
+            tenant_id=tenant_id,
+            severity=severity,
+            status=status,
+            vendor_id=vendor_id,
+            category=category,
+            limit=limit,
+            offset=offset,
+        )
+        return DiscrepancyListResponse(
+            tenant_id=tenant_id,
+            count=len(items),
+            discrepancies=items,
+        )
+
+    @application.post(
+        "/api/v1/discrepancies/{discrepancy_id}/triage",
+        response_model=TriageAction,
+        tags=["discrepancies"],
+    )
+    def triage_discrepancy(
+        discrepancy_id: str,
+        request: TriageDiscrepancyRequest,
+    ) -> TriageAction:
+        rec = tenant_store.get_discrepancy(request.tenant_id, discrepancy_id)
+        if rec is None:
+            raise HTTPException(status_code=404, detail="Discrepancy not found")
+        disc = Discrepancy.model_validate(rec["payload"])
+        return engine.execute_triage(
+            tenant_id=request.tenant_id,
+            discrepancy=disc,
+            action_type=request.action_type,
+            actor=request.actor,
+            rationale=request.rationale,
+            parameters=request.parameters,
+            persist=True,
         )
 
     return application

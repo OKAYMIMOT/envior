@@ -147,3 +147,46 @@ class WiredCapabilitiesResponse(BaseModel):
     service: str
     count: int
     capabilities: list[WiredCapabilityItem]
+
+
+class SignalIngestRequest(BaseModel):
+    """Request payload for live or synthetic signal ingestion."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    tenant_id: str = Field(..., min_length=1, max_length=128)
+    source: SignalSource = Field(default=SignalSource.ERP)
+    records: list[dict[str, Any]] = Field(default_factory=list)
+    use_synthetic_fallback: bool = Field(default=False)
+    fallback_limit: int = Field(default=5, ge=1, le=50)
+    actor: str = Field(default="api", min_length=1, max_length=128)
+
+
+class SignalIngestResponse(BaseModel):
+    """Response payload for signal ingestion."""
+
+    tenant_id: str
+    source: SignalSource
+    ingested_count: int
+    used_fallback: bool
+    signals: list[Signal]
+
+
+class SignalListResponse(BaseModel):
+    """Tenant-scoped list of persisted signals."""
+
+    tenant_id: str
+    count: int
+    signals: list[dict[str, Any]]
+
+
+class ConnectorInfo(BaseModel):
+    name: str
+    source: str
+    description: str
+    supports_synthetic_fallback: bool = True
+
+
+class ConnectorListResponse(BaseModel):
+    count: int
+    connectors: list[ConnectorInfo]
