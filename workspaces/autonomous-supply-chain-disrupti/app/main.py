@@ -9,14 +9,20 @@ from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from app.config import Settings, get_settings
+from app.connectors import build_default_registry
 from app.engine import DiscrepancyEngine
 from app.models import (
+    ConnectorInfo,
+    ConnectorListResponse,
     Discrepancy,
     DiscrepancyStatus,
     HealthResponse,
     ReadyResponse,
     SeverityLevel,
     Signal,
+    SignalIngestRequest,
+    SignalIngestResponse,
+    SignalListResponse,
     TriageAction,
     TriageActionType,
     VersionResponse,
@@ -70,9 +76,11 @@ def create_app(
         version=cfg.version,
     )
     tenant_store = store or TenantStore(db_path=cfg.db_path)
+    connector_registry = build_default_registry()
     engine = DiscrepancyEngine(store=tenant_store)
     application.state.settings = cfg
     application.state.store = tenant_store
+    application.state.connector_registry = connector_registry
     application.state.engine = engine
 
     @application.get("/health", response_model=HealthResponse, tags=["system"])
@@ -115,6 +123,65 @@ def create_app(
             service=cfg.service_name,
             count=len(items),
             capabilities=items,
+        )
+
+    @application.get(
+        "/api/v1/connectors",
+        response_model=ConnectorListResponse,
+        tags=["ingestion"],
+    )
+    def list_connectors() -> ConnectorListResponse:
+        items = [ConnectorInfo(**item) for item in connector_registry.list_connectors()]
+        return ConnectorListResponse(count=len(items), connectors=items)
+
+    @application.post(
+        "/api/v1/signals/ingest",
+        response_model=SignalIngestResponse,
+        status_code=201,
+        tags=["ingestion"],
+    )
+    def ingest_signals(request: SignalIngestRequest) -> SignalIngestResponse:
+        if not request.records and not request.use_synthetic_fallback:
+            raise HTTPException(
+                status_code=422,
+                detail="records must be non-empty unless use_synthetic_fallback is true",
+            )
+        try:
+            signals, used_fallback = connector_registry.ingest_records(
+                tenant_id=request.tenant_id,
+                source=request.source,
+                records=request.records,
+                store=tenant_store,
+                actor=request.actor,
+                use_synthetic_fallback=request.use_synthetic_fallback,
+                fallback_limit=request.fallback_limit,
+            )
+        except (KeyError, ValueError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+        return SignalIngestResponse(
+            tenant_id=request.tenant_id,
+            source=request.source,
+            ingested_count=len(signals),
+            used_fallback=used_fallback,
+            signals=signals,
+        )
+
+    @application.get(
+        "/api/v1/signals",
+        response_model=SignalListResponse,
+        tags=["ingestion"],
+    )
+    def list_signals(
+        tenant_id: str = Query(..., min_length=1, max_length=128),
+        limit: int = Query(default=100, ge=1, le=1000),
+        offset: int = Query(default=0, ge=0),
+    ) -> SignalListResponse:
+        items = tenant_store.list_signals(tenant_id, limit=limit, offset=offset)
+        return SignalListResponse(
+            tenant_id=tenant_id,
+            count=len(items),
+            signals=items,
         )
 
     @application.post(

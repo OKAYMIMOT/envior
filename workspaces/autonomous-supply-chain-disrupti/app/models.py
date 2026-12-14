@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 from uuid import uuid4
 
@@ -18,14 +18,14 @@ def _new_id(prefix: str) -> str:
     return f"{prefix}-{uuid4().hex[:12]}"
 
 
-class SeverityLevel(str, Enum):
+class SeverityLevel(StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
     CRITICAL = "critical"
 
 
-class SignalSource(str, Enum):
+class SignalSource(StrEnum):
     ERP = "erp"
     LOGISTICS = "logistics"
     SUPPLIER_PORTAL = "supplier_portal"
@@ -34,14 +34,14 @@ class SignalSource(str, Enum):
     SYNTHETIC = "synthetic"
 
 
-class DiscrepancyStatus(str, Enum):
+class DiscrepancyStatus(StrEnum):
     OPEN = "open"
     TRIAGED = "triaged"
     RESOLVED = "resolved"
     DISMISSED = "dismissed"
 
 
-class TriageActionType(str, Enum):
+class TriageActionType(StrEnum):
     REROUTE_SHIPMENT = "reroute_shipment"
     ACTIVATE_BACKUP_VENDOR = "activate_backup_vendor"
     EXPEDITE_ORDER = "expedite_order"
