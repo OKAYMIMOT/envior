@@ -376,9 +376,7 @@ def create_app(
     service.include_router(build_evidence_router())
     service.include_router(build_document_router(doc_store))
     service.include_router(build_knowledge_graph_router(kg_store))
-    reg_store = _resolve_store(
-        "registries_store", registries_store, ProblemQuestionHypothesisStore
-    )
+    reg_store = _resolve_store("registries_store", registries_store, ProblemQuestionHypothesisStore)
     service.state.registries_store = reg_store
     service.include_router(build_registries_router(reg_store))
     exp_store = _resolve_store("experiment_store", experiment_store, ExperimentRegistryStore)
