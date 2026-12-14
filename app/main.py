@@ -420,3 +420,8 @@ def get_audit_ledger(
     """Return the immutable hash-chained audit ledger for a tenant."""
     tenant = _resolve_tenant_id(tenant_id, x_tenant_id)
     return list_audit_entries(tenant_id=tenant)
+
+
+from packages.command_orchestration.router import router as command_center_router  # noqa: E402
+
+app.include_router(command_center_router)
