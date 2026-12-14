@@ -1,4 +1,4 @@
-"""FastAPI control plane & UI shell for AtlasDesk (PR 1.0 + PR 2.0)."""
+"""FastAPI control plane & UI shell for AtlasDesk (PR 1.0 - PR 3.0)."""
 
 from __future__ import annotations
 
@@ -13,10 +13,15 @@ from .models import (
     CommandExecutionResponse,
     CommandItem,
     FieldNote,
+    FocusSession,
+    FocusSessionCreateRequest,
+    Habit,
+    HabitCreateRequest,
+    HabitToggleDayRequest,
     WorkspaceState,
 )
 
-app = FastAPI(title="AtlasDesk", version="0.2.0")
+app = FastAPI(title="AtlasDesk", version="0.3.0")
 
 _STATE = WorkspaceState()
 
@@ -189,6 +194,81 @@ def execute_command(payload: CommandExecutionRequest) -> CommandExecutionRespons
     raise HTTPException(status_code=404, detail=f"Unknown command: {cmd_id}")
 
 
+def _compute_streak(rhythm_days: list[bool]) -> int:
+    streak = 0
+    for done in reversed(rhythm_days):
+        if done:
+            streak += 1
+        else:
+            break
+    return streak
+
+
+@app.get("/api/v1/focus/sessions", response_model=list[FocusSession])
+def list_focus_sessions() -> list[FocusSession]:
+    return _STATE.focus_sessions
+
+
+@app.post("/api/v1/focus/sessions", response_model=FocusSession, status_code=201)
+def create_focus_session(payload: FocusSessionCreateRequest) -> FocusSession:
+    global _STATE
+    now = datetime.now(UTC).isoformat()
+    session = FocusSession(
+        id=f"fs-{len(_STATE.focus_sessions) + 1}",
+        label=payload.label.strip() or "Deep Focus",
+        duration_minutes=payload.duration_minutes,
+        completed_at=now,
+        status=payload.status,
+    )
+    _STATE = _STATE.model_copy(
+        update={"focus_sessions": [session, *_STATE.focus_sessions]}
+    )
+    return session
+
+
+@app.get("/api/v1/habits", response_model=list[Habit])
+def list_habits() -> list[Habit]:
+    return _STATE.habits
+
+
+@app.post("/api/v1/habits", response_model=Habit, status_code=201)
+def create_habit(payload: HabitCreateRequest) -> Habit:
+    global _STATE
+    now = datetime.now(UTC).isoformat()
+    habit = Habit(
+        id=f"hb-{len(_STATE.habits) + 1}",
+        title=payload.title.strip(),
+        rhythm_days=[False] * 7,
+        streak=0,
+        created_at=now,
+    )
+    _STATE = _STATE.model_copy(update={"habits": [*_STATE.habits, habit]})
+    return habit
+
+
+@app.post("/api/v1/habits/{habit_id}/toggle-day", response_model=Habit)
+def toggle_habit_day(habit_id: str, payload: HabitToggleDayRequest) -> Habit:
+    global _STATE
+    updated_habits: list[Habit] = []
+    target: Habit | None = None
+    for habit in _STATE.habits:
+        if habit.id == habit_id:
+            days = list(habit.rhythm_days[:7])
+            while len(days) < 7:
+                days.append(False)
+            days[payload.day_index] = not days[payload.day_index]
+            target = habit.model_copy(
+                update={"rhythm_days": days, "streak": _compute_streak(days)}
+            )
+            updated_habits.append(target)
+        else:
+            updated_habits.append(habit)
+    if target is None:
+        raise HTTPException(status_code=404, detail=f"Habit not found: {habit_id}")
+    _STATE = _STATE.model_copy(update={"habits": updated_habits})
+    return target
+
+
 @app.get("/ui", response_class=HTMLResponse)
 def workspace_ui() -> str:
     return """<!doctype html>
@@ -227,6 +307,28 @@ def workspace_ui() -> str:
       <main>
         <h1>Unified Workspace Shell</h1>
         <p>Local-first Focus, Habits &amp; Spatial Research.</p>
+        <section id="today-view" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;margin-top:24px;">
+          <div id="focus-timer-card" style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:14px;padding:24px;">
+            <h2>Focus Timer</h2>
+            <div class="preset-row" style="display:flex;gap:8px;margin-bottom:16px;">
+              <button type="button" data-preset="25">25m</button>
+              <button type="button" data-preset="50">50m</button>
+              <button type="button" data-preset="5">5m</button>
+            </div>
+            <svg width="160" height="160" viewBox="0 0 160 160" aria-label="Focus Timer Ring">
+              <circle cx="80" cy="80" r="68" fill="none" stroke="var(--border-subtle)" stroke-width="8" />
+              <circle id="focus-ring-progress" cx="80" cy="80" r="68" fill="none" stroke="var(--accent-primary)" stroke-width="8" stroke-dasharray="427.26" stroke-dashoffset="0" transform="rotate(-90 80 80)" />
+            </svg>
+            <p><span class="kbd">Space</span> Start / Pause</p>
+          </div>
+          <div id="habit-tracker-card" style="background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:14px;padding:24px;">
+            <h2>Daily Habit Tracker</h2>
+            <p>7-day rhythm dots</p>
+            <div class="rhythm-dots" style="display:flex;gap:8px;">
+              <span data-day="0">M</span><span data-day="1">T</span><span data-day="2">W</span><span data-day="3">T</span><span data-day="4">F</span><span data-day="5">S</span><span data-day="6">S</span>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
     <div id="command-palette" class="palette-backdrop" data-open="false" role="dialog" aria-label="Command Palette">

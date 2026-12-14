@@ -1,15 +1,20 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { CommandPalette } from "./components/CommandPalette";
+import { TodayView } from "./components/TodayView";
 import { WorkspaceShell } from "./components/WorkspaceShell";
 import {
   loadWorkspaceState,
   saveFieldNotes,
+  saveFocusSessions,
+  saveHabits,
   saveTheme,
 } from "./storage/localStore";
 import type {
   AtlasWorkspaceState,
   FieldNote,
   FieldNoteKind,
+  FocusSession,
+  Habit,
   ThemeMode,
   WorkspaceView,
 } from "./types/models";
@@ -34,6 +39,58 @@ export const App: React.FC = () => {
 
   const handleSelectView = useCallback((activeView: WorkspaceView) => {
     setState((prev) => ({ ...prev, activeView }));
+  }, []);
+
+  const handleCompleteSession = useCallback(
+    (durationMinutes: 25 | 50 | 5, label: string) => {
+      const session: FocusSession = {
+        id: `fs-${Date.now()}`,
+        label,
+        durationMinutes,
+        completedAt: new Date().toISOString(),
+        status: "completed",
+      };
+      setState((prev) => {
+        const nextSessions = [session, ...prev.focusSessions];
+        saveFocusSessions(nextSessions);
+        return { ...prev, focusSessions: nextSessions };
+      });
+    },
+    []
+  );
+
+  const handleAddHabit = useCallback((title: string) => {
+    const habit: Habit = {
+      id: `hb-${Date.now()}`,
+      title,
+      rhythmDays: [false, false, false, false, false, false, false],
+      streak: 0,
+      createdAt: new Date().toISOString(),
+    };
+    setState((prev) => {
+      const nextHabits = [...prev.habits, habit];
+      saveHabits(nextHabits);
+      return { ...prev, habits: nextHabits };
+    });
+  }, []);
+
+  const handleToggleHabitDay = useCallback((habitId: string, dayIndex: number) => {
+    setState((prev) => {
+      const nextHabits = prev.habits.map((habit) => {
+        if (habit.id !== habitId) return habit;
+        const days = [...habit.rhythmDays];
+        while (days.length < 7) days.push(false);
+        days[dayIndex] = !days[dayIndex];
+        let streak = 0;
+        for (let i = days.length - 1; i >= 0; i -= 1) {
+          if (days[i]) streak += 1;
+          else break;
+        }
+        return { ...habit, rhythmDays: days, streak };
+      });
+      saveHabits(nextHabits);
+      return { ...prev, habits: nextHabits };
+    });
   }, []);
 
   const handleCreateNote = useCallback((kind: FieldNoteKind, title?: string) => {
@@ -119,7 +176,18 @@ export const App: React.FC = () => {
           notes: state.fieldNotes.length,
           connections: state.noteConnections.length,
         }}
-      />
+      >
+        {state.activeView === "today" && (
+          <TodayView
+            focusSessions={state.focusSessions}
+            habits={state.habits}
+            paletteOpen={paletteOpen}
+            onCompleteSession={handleCompleteSession}
+            onAddHabit={handleAddHabit}
+            onToggleHabitDay={handleToggleHabitDay}
+          />
+        )}
+      </WorkspaceShell>
       <CommandPalette
         isOpen={paletteOpen}
         onClose={() => setPaletteOpen(false)}

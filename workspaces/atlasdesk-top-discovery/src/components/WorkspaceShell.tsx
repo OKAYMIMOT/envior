@@ -14,6 +14,7 @@ interface WorkspaceShellProps {
     notes: number;
     connections: number;
   };
+  children?: React.ReactNode;
 }
 
 export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
@@ -24,6 +25,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   onOpenCommandPalette,
   lastExportSummary,
   counts,
+  children,
 }) => {
   return (
     <div className="atlas-shell" data-testid="atlas-workspace-shell">
@@ -123,6 +125,7 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             </p>
           )}
         </header>
+        {children}
       </main>
     </div>
   );

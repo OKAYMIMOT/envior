@@ -43,3 +43,14 @@ AtlasDesk unifies deep focus, daily habit tracking, and spatial research synthes
 - **Dialog Surface:** `--bg-surface` with `1px solid var(--border-subtle)`, `--radius-lg` (`14px`), and `--shadow-sm`.
 - **Keyboard Navigation:** `ArrowDown` / `ArrowUp` cycles active command (`--bg-elevated` highlight), `Enter` executes, `Escape` dismisses.
 - **Shortcut Badges (`.atlas-kbd`):** `--font-mono`, `0.72rem`, `--radius-sm` (`6px`), `--bg-canvas` fill, `--text-muted` foreground (`Ctrl+K`, `Alt+1`, `Alt+2`, `Alt+3`, `Alt+T`).
+
+## 7. Today View: Focus Timer & Daily Habit Tracker (PR 3.0)
+- **Layout:** Responsive two-column CSS Grid (`repeat(auto-fit, minmax(300px, 1fr))`, `--space-6` gap) with `--bg-surface` cards (`--radius-lg`, `1px solid var(--border-subtle)`, `--shadow-sm`).
+- **Focus Timer (25m / 50m / 5m):**
+  - Preset buttons (`25m`, `50m`, `5m`) use `--font-mono`, `--radius-sm`; active preset uses `--accent-primary` fill with `#FFFFFF` text.
+  - Circular SVG progress ring (`176x176`, radius `72`, stroke width `8px`): track uses `--border-subtle`, active arc uses `--accent-primary` rotated `-90deg`.
+  - Countdown display uses `--font-mono` (`2rem`, weight `600`).
+  - `Space` keyboard shortcut toggles Start/Pause when focus is not inside an input/textarea and Command Palette is closed.
+- **Daily Habit Tracker (7-Day Rhythm Dots):**
+  - Each habit row displays title, monospace streak counter (`--status-success`), and 7 circular day buttons (`26x26`, `999px` radius) for `M T W T F S S`.
+  - Active rhythm dots use `--status-success` fill with `#FFFFFF` label; inactive dots use `--bg-elevated` with `--text-muted`.

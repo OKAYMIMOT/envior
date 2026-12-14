@@ -77,3 +77,20 @@ class CommandExecutionResponse(BaseModel):
     state: WorkspaceState
     export_format: Literal["json", "markdown"] | None = None
     export_content: str | None = None
+
+
+FocusPresetMinutes = Literal[25, 50, 5]
+
+
+class FocusSessionCreateRequest(BaseModel):
+    label: str = "Deep Focus"
+    duration_minutes: FocusPresetMinutes = 25
+    status: Literal["active", "completed", "cancelled"] = "completed"
+
+
+class HabitCreateRequest(BaseModel):
+    title: str = Field(min_length=1, max_length=120)
+
+
+class HabitToggleDayRequest(BaseModel):
+    day_index: int = Field(ge=0, le=6)
