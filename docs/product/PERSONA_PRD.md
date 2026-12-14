@@ -66,3 +66,11 @@
   - Updated `scripts/envior_autonomous_runner.py` with `_sync_workspace_to_stitch(...)` and UI PR Builder prompt rules so every future ENVIOR build automatically generates/updates `<workspace>/DESIGN.md`, creates a Stitch Canvas project, uploads `DESIGN.md` + `screens/workbench.html`, and places the desktop screen node on the Canvas board.
   - Backfilled all 6 existing ENVIOR workspaces (`autonomous-software-factory`, `lack-of-autonomy-in-social-media`, `lead-gen-sales-pipeline`, `pulsedesk`, `resource-recovery-and-workflow-e`, `vaultflow`) with `DESIGN.md` and live Stitch Canvas projects.
   - Completed `autonomous-software-factory` (7/7 PRs, 41/41 pytest, POC Lab `APPROVED` readiness `99.0`, Rule 001 UI gate `PASSED`, preview at `http://localhost:8091`).
+
+---
+
+## Update — 2026-12-14 (100% Green CI, Safe JSON Atomic Discovery Persistence & Playwright Audit)
+- **GitHub Actions CI 100% Green (`e570a73`, Run `49358140693`):** Resolved all 1,647 Ruff findings, 94 `mypy --strict` errors, 16 pytest collection shadowing errors, and Linux Docker sandbox interpreter mapping (`workers/testing/sandbox.py`). All CI jobs (`python-checks`, `builder-preview-e2e`, `trivy-scan`, `secret-scan`, `CD - Build & Push to ECR`, `Preview Reaper`) now pass.
+- **Full Safe-JSON Atomic Discovery Persistence (`packages/dscvrysrch/persistence.py`):** Replaced in-memory-only defaults and unsafe `pickle` with allowlisted JSON serialization + atomic SQLite WAL transactions across all 11 DscvrySrch stores (including `registries_store` and `experiment_store`), plus SQLite durability for `EnviorIntegrationAdapter` audit and idempotency cache (`packages/envior_integration/adapter.py`).
+- **End-to-End Discovery → ENVIOR → Discovery Round Trip (`tests/unit/test_pr3_discovery_envior_integration.py`):** Verified correlated request/response, retries, duplicate idempotency, tenant isolation, and full restarts of both services.
+- **Live Playwright Browser Audit & `DESIGN.md`:** Authored root `DESIGN.md`, added automated dashboard UI/UX contract gate (`tests/unit/test_dashboard_ui_audit.py`), and verified 17/17 ENVIOR dashboard views + DscvrySrch `/ui` in headless Chromium (`0` uncaught page errors).
