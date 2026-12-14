@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import pytest
+from app.connectors import ConnectorRegistry
+from app.store import TenantStore
 from fastapi.testclient import TestClient
 
-from app.connectors import ConnectorRegistry
 from app.main import create_app
-from app.store import TenantStore
 
 
 def test_connector_registry_lists_builtin_connectors() -> None:

@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+from app.engine import DiscrepancyEngine
+from app.store import TenantStore
 from fastapi.testclient import TestClient
 
-from app.engine import DiscrepancyEngine
 from app.main import create_app
 from app.models import DiscrepancyStatus, SeverityLevel, Signal, TriageActionStatus
-from app.store import TenantStore
 
 
 def _make_signal(
