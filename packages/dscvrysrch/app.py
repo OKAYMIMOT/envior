@@ -27,6 +27,7 @@ from packages.dscvrysrch.factory_research import run_deep_factory_research
 from packages.dscvrysrch.knowledge_graph import KnowledgeGraphStore
 from packages.dscvrysrch.measurements import MeasurementStore
 from packages.dscvrysrch.observability import configure_logging, tracing_middleware
+from packages.dscvrysrch.persistence import DiscoveryStatePersistence
 from packages.dscvrysrch.registries import ProblemQuestionHypothesisStore
 from packages.dscvrysrch.research_memory import ResearchMemoryStore
 from packages.dscvrysrch.routes_artifacts import build_artifact_router
@@ -109,11 +110,28 @@ def create_app(
     experiment_store: ExperimentRegistryStore | None = None,
     measurement_store: MeasurementStore | None = None,
     research_memory_store: ResearchMemoryStore | None = None,
+    state_db_path: str | Path | None = None,
 ) -> FastAPI:
     """Create and configure the DscvrySrch FastAPI service."""
     cfg = settings or get_settings()
     configure_logging(cfg.log_level)
     started_at = time.monotonic()
+
+    resolved_db = state_db_path or os.environ.get("ENVIOR_DISCOVERY_STATE_DB_PATH")
+    persistence = (
+        DiscoveryStatePersistence(resolved_db)
+        if resolved_db and str(resolved_db).strip() not in {"", ":memory:"}
+        else None
+    )
+
+    def _resolve_store(attr: str, explicit: Any, factory: Callable[[], Any]) -> Any:
+        if explicit is not None:
+            return explicit
+        if persistence is not None:
+            loaded = persistence.load_store(attr)
+            if loaded is not None:
+                return loaded
+        return factory()
 
     checks: dict[str, ReadinessCheck] = {
         "config": lambda: (True, "ok"),
@@ -129,18 +147,24 @@ def create_app(
     )
     service.state.settings = cfg
     service.state.readiness_checks = checks
-    service.state.tenancy_store = tenancy_store or IdentityTenancyStore()
+    service.state.persistence = persistence
+    service.state.tenancy_store = _resolve_store(
+        "tenancy_store", tenancy_store, IdentityTenancyStore
+    )
     registry = schema_registry or SchemaRegistry()
     service.state.schema_registry = registry
-    src_registry = source_registry or SourceRegistry()
+    src_registry = _resolve_store("source_registry", source_registry, SourceRegistry)
     service.state.source_registry = src_registry
-    art_store = artifact_store or ArtifactStore()
+    art_store = _resolve_store("artifact_store", artifact_store, ArtifactStore)
     service.state.artifact_store = art_store
-    service.state.data_quality_store = data_quality_store or DataQualityStore()
-    service.state.evidence_ledger_store = evidence_ledger_store or EvidenceLedgerStore()
-    doc_store = document_index_store or DocumentIndexStore()
+    service.state.data_quality_store = _resolve_store(
+        "data_quality_store", data_quality_store, DataQualityStore
+    )
+    ev_store = _resolve_store("evidence_ledger_store", evidence_ledger_store, EvidenceLedgerStore)
+    service.state.evidence_ledger_store = ev_store
+    doc_store = _resolve_store("document_index_store", document_index_store, DocumentIndexStore)
     service.state.document_index_store = doc_store
-    kg_store = knowledge_graph_store or KnowledgeGraphStore()
+    kg_store = _resolve_store("knowledge_graph_store", knowledge_graph_store, KnowledgeGraphStore)
     service.state.knowledge_graph_store = kg_store
 
     if cfg.tracing_enabled:
@@ -358,15 +382,14 @@ def create_app(
     exp_store = experiment_store or ExperimentRegistryStore()
     service.include_router(build_experiments_router(exp_store))
 
-    meas_store = measurement_store or MeasurementStore()
+    meas_store = _resolve_store("measurement_store", measurement_store, MeasurementStore)
     service.state.measurement_store = meas_store
     service.include_router(build_measurements_router(meas_store))
 
-    mem_store = research_memory_store or ResearchMemoryStore()
+    mem_store = _resolve_store("research_memory_store", research_memory_store, ResearchMemoryStore)
     service.state.research_memory_store = mem_store
     service.include_router(build_research_memory_router(mem_store))
 
-    ev_store = evidence_ledger_store or EvidenceLedgerStore()
     workspace_svc = WorkspaceService(
         source_registry=src_registry,
         evidence_ledger_store=ev_store,
@@ -394,6 +417,15 @@ def create_app(
         allow_headers=["*"],
     )
     service.add_middleware(SecurityHeadersMiddleware)
+    if persistence is not None:
+
+        @service.middleware("http")
+        async def _persist_on_mutation(request: Any, call_next: Any) -> Any:
+            response = await call_next(request)
+            if request.method in {"POST", "PUT", "PATCH", "DELETE"} and response.status_code < 500:
+                persistence.save_all(service.state)
+            return response
+
     service.include_router(
         build_ops_router(
             audit_store=audit_store,
