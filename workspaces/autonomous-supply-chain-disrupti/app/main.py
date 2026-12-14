@@ -30,6 +30,11 @@ from app.models import (
     WiredCapabilitiesResponse,
     WiredCapabilityItem,
 )
+from app.security import (
+    SlidingWindowRateLimiter,
+    attach_security_middleware,
+    build_ops_router,
+)
 from app.store import TenantStore
 from app.ui import build_ui_router
 
@@ -94,12 +99,20 @@ def create_app(
     tenant_store = store or TenantStore(db_path=cfg.db_path)
     connector_registry = build_default_registry()
     engine = DiscrepancyEngine(store=tenant_store)
+    rate_limiter = SlidingWindowRateLimiter(
+        max_requests=cfg.rate_limit_requests,
+        window_seconds=cfg.rate_limit_window_seconds,
+    )
+    attach_security_middleware(application, rate_limiter)
+
     application.state.settings = cfg
     application.state.store = tenant_store
     application.state.connector_registry = connector_registry
     application.state.engine = engine
+    application.state.rate_limiter = rate_limiter
 
     application.include_router(build_ui_router())
+    application.include_router(build_ops_router(tenant_store, cfg, rate_limiter))
 
     @application.get("/health", response_model=HealthResponse, tags=["system"])
     def health() -> HealthResponse:

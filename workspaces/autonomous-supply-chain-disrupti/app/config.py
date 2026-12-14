@@ -33,6 +33,13 @@ class Settings(BaseModel):
     host: str = Field(default_factory=lambda: os.getenv("ENVIOR_HOST", "0.0.0.0"))
     port: int = Field(default_factory=lambda: int(os.getenv("ENVIOR_PORT", "8091")))
     db_path: str = Field(default_factory=lambda: os.getenv("ENVIOR_DB_PATH", ":memory:"))
+    backup_dir: str = Field(default_factory=lambda: os.getenv("ENVIOR_BACKUP_DIR", ".backups"))
+    rate_limit_requests: int = Field(
+        default_factory=lambda: int(os.getenv("ENVIOR_RATE_LIMIT_REQUESTS", "120"))
+    )
+    rate_limit_window_seconds: float = Field(
+        default_factory=lambda: float(os.getenv("ENVIOR_RATE_LIMIT_WINDOW_SECONDS", "60.0"))
+    )
     wired_capabilities: list[str] = Field(default_factory=lambda: list(WIRED_L3_CAPABILITIES))
 
 

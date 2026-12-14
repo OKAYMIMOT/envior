@@ -499,6 +499,20 @@ class TenantStore:
                 dest_conn.close()
         return target
 
+    def restore_from(self, src_path: str | Path) -> Path:
+        """Restore the active SQLite database from a consistent backup file."""
+        source = Path(src_path)
+        if not source.is_file():
+            raise FileNotFoundError(f"Backup file not found: {source}")
+        with self._lock:
+            src_conn = sqlite3.connect(str(source))
+            try:
+                src_conn.backup(self._conn)
+            finally:
+                src_conn.close()
+            self._init_schema()
+        return source
+
     @staticmethod
     def _row_to_record(row: sqlite3.Row) -> dict[str, Any]:
         return {
