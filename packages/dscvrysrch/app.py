@@ -17,6 +17,10 @@ from pydantic import BaseModel
 
 from packages.dscvrysrch.artifacts import ArtifactStore
 from packages.dscvrysrch.auth import IdentityTenancyStore
+from packages.dscvrysrch.auth_guard import (
+    DiscoveryTokenRegistry,
+    build_auth_guard_middleware,
+)
 from packages.dscvrysrch.config import DscvrySrchSettings, get_settings
 from packages.dscvrysrch.data_quality import DataQualityStore
 from packages.dscvrysrch.document_index import DocumentIndexStore
@@ -111,6 +115,8 @@ def create_app(
     measurement_store: MeasurementStore | None = None,
     research_memory_store: ResearchMemoryStore | None = None,
     state_db_path: str | Path | None = None,
+    require_auth: bool | None = None,
+    token_registry: DiscoveryTokenRegistry | None = None,
 ) -> FastAPI:
     """Create and configure the DscvrySrch FastAPI service."""
     cfg = settings or get_settings()
@@ -418,6 +424,21 @@ def create_app(
         allow_headers=["*"],
     )
     service.add_middleware(SecurityHeadersMiddleware)
+    auth_enabled = (
+        require_auth
+        if require_auth is not None
+        else os.environ.get("ENVIOR_DISCOVERY_REQUIRE_AUTH", "0") == "1"
+    )
+    tok_registry = token_registry or DiscoveryTokenRegistry()
+    service.state.token_registry = tok_registry
+    if auth_enabled:
+        service.middleware("http")(
+            build_auth_guard_middleware(
+                token_registry=tok_registry,
+                audit_store=audit_store,
+                rate_limiter=rate_limiter,
+            )
+        )
     if persistence is not None:
 
         @service.middleware("http")
