@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import tempfile
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from app.config import Settings, get_settings
@@ -23,6 +26,16 @@ from app.models import (
     TriageAction,
     TriageActionStatus,
     VersionResponse,
+)
+from app.security import (
+    BackupManager,
+    BackupResponse,
+    PathTraversalError,
+    RestoreResponse,
+    SecurityReportResponse,
+    SlidingWindowRateLimiter,
+    build_security_report,
+    retry_after_header,
 )
 from app.store import TenantStore
 from app.ui import create_ui_router
@@ -90,15 +103,28 @@ class TriageDiscrepancyResponse(BaseModel):
     triage_action: TriageAction
 
 
+class BackupRestoreRequest(BaseModel):
+    filename: str = Field(default="backup.db", min_length=1, max_length=255)
+
+
 def create_app(
     settings: Settings | None = None,
     store: TenantStore | None = None,
+    rate_limiter: SlidingWindowRateLimiter | None = None,
+    backup_dir: str | Path | None = None,
 ) -> FastAPI:
     """Create and configure the FastAPI application."""
     cfg = settings or get_settings()
     tenant_store = store or TenantStore(":memory:")
     connectors = ConnectorRegistry()
     engine = DiscrepancyEngine(store=tenant_store)
+    limiter = rate_limiter or SlidingWindowRateLimiter(max_requests=120, window_seconds=60.0)
+    resolved_backup_dir = (
+        Path(backup_dir)
+        if backup_dir is not None
+        else Path(tempfile.gettempdir()) / f"{cfg.service_name}-backups"
+    )
+    backup_manager = BackupManager(store=tenant_store, backup_dir=resolved_backup_dir)
 
     application = FastAPI(
         title=cfg.display_name,
@@ -114,6 +140,36 @@ def create_app(
     )
 
     @application.middleware("http")
+    async def enforce_rate_limit(request: Request, call_next: Any) -> Response:
+        if request.url.path.startswith(cfg.api_prefix):
+            client_key = request.headers.get("x-forwarded-for") or (
+                request.client.host if request.client else "anonymous"
+            )
+            decision = limiter.allow(client_key)
+            if not decision.allowed:
+                return JSONResponse(
+                    status_code=429,
+                    content={
+                        "detail": "Rate limit exceeded. Retry after window resets.",
+                        "limit": decision.limit,
+                        "reset_after_seconds": decision.reset_after_seconds,
+                    },
+                    headers={
+                        "X-RateLimit-Limit": str(decision.limit),
+                        "X-RateLimit-Remaining": "0",
+                        "X-RateLimit-Reset": str(decision.reset_after_seconds),
+                        "Retry-After": retry_after_header(decision.reset_after_seconds),
+                        "Access-Control-Allow-Private-Network": "true",
+                    },
+                )
+            response: Response = await call_next(request)
+            response.headers["X-RateLimit-Limit"] = str(decision.limit)
+            response.headers["X-RateLimit-Remaining"] = str(decision.remaining)
+            response.headers["X-RateLimit-Reset"] = str(decision.reset_after_seconds)
+            return response
+        return await call_next(request)
+
+    @application.middleware("http")
     async def add_private_network_header(request: Request, call_next: Any) -> Response:
         response: Response = await call_next(request)
         response.headers["Access-Control-Allow-Private-Network"] = "true"
@@ -122,6 +178,8 @@ def create_app(
     application.state.store = tenant_store
     application.state.connectors = connectors
     application.state.engine = engine
+    application.state.rate_limiter = limiter
+    application.state.backup_manager = backup_manager
     application.include_router(create_ui_router(cfg))
 
     @application.get("/health", response_model=HealthResponse, tags=["ops"])
@@ -320,6 +378,46 @@ def create_app(
             actor=request.actor,
         )
         return TriageDiscrepancyResponse(discrepancy=discrepancy, triage_action=action)
+
+    @application.get(
+        f"{cfg.api_prefix}/ops/security-report",
+        response_model=SecurityReportResponse,
+        tags=["ops"],
+    )
+    def security_report(
+        tenant_id: str = Query(default=cfg.default_tenant_id, min_length=1),
+    ) -> SecurityReportResponse:
+        return build_security_report(
+            cfg=cfg,
+            store=tenant_store,
+            rate_limiter=limiter,
+            backup_manager=backup_manager,
+            tenant_id=tenant_id,
+        )
+
+    @application.post(
+        f"{cfg.api_prefix}/ops/backup",
+        response_model=BackupResponse,
+        tags=["ops"],
+    )
+    def create_backup(request: BackupRestoreRequest) -> BackupResponse:
+        try:
+            return backup_manager.create_backup(request.filename)
+        except PathTraversalError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @application.post(
+        f"{cfg.api_prefix}/ops/restore",
+        response_model=RestoreResponse,
+        tags=["ops"],
+    )
+    def restore_backup(request: BackupRestoreRequest) -> RestoreResponse:
+        try:
+            return backup_manager.restore_backup(request.filename)
+        except PathTraversalError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     return application
 
