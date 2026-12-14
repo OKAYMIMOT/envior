@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict
 
 from packages.envior_integration.handoff_contract import DiscoveryHandoffContract
 from workers.foundry.architecture_alternatives import L3_VERIFIED_CAPABILITIES
+from workers.foundry.stitch_skills_catalog import write_stitch_design_md
 
 
 class ProvenanceRecord(BaseModel):
@@ -147,6 +148,7 @@ class ProjectAwareEnviorBuilder:
         }
         manifest_text = json.dumps(manifest, indent=2, sort_keys=True)
         (ws / "assembly.manifest.json").write_text(manifest_text, encoding="utf-8")
+        write_stitch_design_md(ws, project_slug, handoff.opportunity_id)
         manifest_sha = hashlib.sha256(manifest_text.encode("utf-8")).hexdigest()
 
         return ProjectBuildEvidence(
