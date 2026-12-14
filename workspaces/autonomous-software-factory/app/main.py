@@ -162,9 +162,9 @@ def create_app(
     @app.get("/api/v1/discrepancies")
     def list_discrepancies(
         tenant_id: str = Query(default="default", min_length=1),
-        severity: Severity | None = Query(default=None),
-        category: str | None = Query(default=None),
-        status: DiscrepancyStatus | None = Query(default=None),
+        severity: Severity | None = None,
+        category: str | None = None,
+        status: DiscrepancyStatus | None = None,
         limit: int = Query(default=100, ge=1, le=500),
         offset: int = Query(default=0, ge=0),
     ) -> dict[str, object]:
