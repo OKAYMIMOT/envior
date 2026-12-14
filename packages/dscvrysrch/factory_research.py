@@ -123,10 +123,107 @@ def _fetch_envior_l3_capabilities() -> list[str]:
         return []
 
 
+def _pick_ollama_orchestrator(timeout: int = 3) -> str | None:
+    """Select the strongest available local Qwen orchestrator model from Ollama."""
+    try:
+        data = _fetch_json("http://127.0.0.1:11434/api/tags", timeout=timeout)
+        names = [m.get("name", "") for m in data.get("models", []) if isinstance(m, dict)]
+        for preferred in ("qwen4:latest", "qwen2.5:14b", "qwen2.5-coder:14b", "qwen2.5-coder:7b"):
+            if preferred in names:
+                return preferred
+        return names[0] if names else None
+    except Exception:
+        return None
+
+
+def _ollama_generate(model: str, prompt: str, timeout: int = 120) -> str:
+    """Call local Ollama /api/generate and return the response text."""
+    payload = json.dumps({"model": model, "prompt": prompt, "stream": False}).encode("utf-8")
+    req = urllib.request.Request(
+        "http://127.0.0.1:11434/api/generate",
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+        return str(data.get("response", "")).strip()
+
+
+def _generate_deep_plan_with_ollama(
+    focus: str,
+    slug: str,
+    live_signals: list[dict[str, str]],
+    l3_caps: list[str],
+) -> tuple[str | None, str | None]:
+    """Multi-pass local Qwen orchestrator to generate a deep 6-phase roadmap and 36-48+ granular PRs."""
+    model = _pick_ollama_orchestrator()
+    if not model:
+        return None, None
+
+    signal_lines = "\n".join(f"- {s.get('title', '')} ({s.get('source', '')})" for s in live_signals[:12])
+    cap_lines = ", ".join(l3_caps[:15]) if l3_caps else "FastAPI, SQLite, Pydantic v2, RBAC, SecurityGate"
+
+    roadmap_prompt = (
+        f"You are a Principal Systems Architect designing a production-grade software platform for: {focus} (slug: {slug}).\n"
+        f"Live market/engineering signals:\n{signal_lines or '- General industry signals'}\n"
+        f"Reusable L3 capabilities: {cap_lines}\n\n"
+        f"Write an exhaustive, deeply technical 6-Phase Engineering Roadmap in Markdown:\n"
+        f"- Phase 1: Core Domain, Data Models, Storage & Tenancy\n"
+        f"- Phase 2: Ingestion, Integrations & External Connectors\n"
+        f"- Phase 3: Core Intelligence, Automation & Workflow Engine\n"
+        f"- Phase 4: Interactive Workbench UI, Dashboards & Embeddability\n"
+        f"- Phase 5: Security Hardening, Auth, Rate Limiting & Compliance\n"
+        f"- Phase 6: Observability, Load/Chaos Testing, Deployment & GA Readiness\n"
+        f"Include concrete module paths, database tables, API contracts, and exit criteria for every phase."
+    )
+    try:
+        roadmap_md = _ollama_generate(model, roadmap_prompt, timeout=180)
+        if not roadmap_md or len(roadmap_md) < 300:
+            return None, None
+    except Exception:
+        return None, None
+
+    phases = [
+        (1, "Core Domain, Data Models, Storage & Tenancy"),
+        (2, "Ingestion, Integrations & External Connectors"),
+        (3, "Core Intelligence, Automation & Workflow Engine"),
+        (4, "Interactive Workbench UI, Dashboards & Embeddability"),
+        (5, "Security Hardening, Auth, Rate Limiting & Compliance"),
+        (6, "Observability, Load/Chaos Testing, Deployment & GA Readiness"),
+    ]
+    pr_sections: list[str] = [f"# {focus.title()} (`{slug}`) — Deep Dependency-Ordered PR Execution Plan\n"]
+    for phase_num, phase_title in phases:
+        pr_prompt = (
+            f"You are breaking down Phase {phase_num} ({phase_title}) of '{focus}' (`{slug}`) into granular, implementation-ready PRs.\n"
+            f"Write 6 to 8 distinct PRs for Phase {phase_num} ONLY.\n"
+            f"CRITICAL FORMAT RULE: Every PR MUST start with the exact heading format:\n"
+            f"### PR {phase_num}.1 — <Concise Title>\n"
+            f"### PR {phase_num}.2 — <Concise Title>\n"
+            f"...up to PR {phase_num}.6 or {phase_num}.8.\n"
+            f"Under each PR, list:\n"
+            f"- Exact files to create/modify (`app/...`, `tests/...`)\n"
+            f"- Concrete API routes / models / logic\n"
+            f"- Exact pytest acceptance criteria\n"
+            f"No fluff. Make every PR specific to '{focus}'."
+        )
+        try:
+            section = _ollama_generate(model, pr_prompt, timeout=180)
+            if f"### PR {phase_num}." in section:
+                pr_sections.append(f"## Phase {phase_num} — {phase_title}\n\n{section}\n")
+        except Exception:
+            continue
+
+    if len(pr_sections) <= 1:
+        return roadmap_md, None
+    return roadmap_md, "\n".join(pr_sections)
+
+
 def run_deep_factory_research(
     focus_area: str,
     existing_investigations: int = 0,
     pending_reviews: int = 0,
+    use_ollama: bool = True,
 ) -> dict[str, Any]:
     """Run live multi-source research and synthesize a rich ChatGPT brainstorm prompt, roadmap.md, and prs.md."""
     focus = focus_area.strip() or "resource recovery and workflow efficiency"
@@ -281,6 +378,13 @@ def run_deep_factory_research(
         f"- Create `tests/test_poc_lab_e2e.py` covering 40-request concurrent bursts, backup/restore failover, and full signal->discrepancy->triage E2E flow.\n"
         f"- Acceptance: Full `pytest` suite passes 100% with 0 warnings/errors.\n"
     )
+
+    if use_ollama:
+        deep_roadmap, deep_prs = _generate_deep_plan_with_ollama(focus, slug, live_signals, l3_caps)
+        if deep_roadmap:
+            draft_roadmap = deep_roadmap
+        if deep_prs:
+            draft_prs = deep_prs
 
     return {
         "focus_area": focus,
