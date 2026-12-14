@@ -2,37 +2,37 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, Dict, List, Optional
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _new_id(prefix: str) -> str:
     return f"{prefix}-{uuid4().hex[:12]}"
 
 
-class SeverityLevel(str, Enum):
+class SeverityLevel(StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
     CRITICAL = "critical"
 
 
-class DiscrepancyStatus(str, Enum):
+class DiscrepancyStatus(StrEnum):
     OPEN = "open"
     TRIAGED = "triaged"
     RESOLVED = "resolved"
     DISMISSED = "dismissed"
 
 
-class TriageActionStatus(str, Enum):
+class TriageActionStatus(StrEnum):
     PENDING = "pending"
     EXECUTED = "executed"
     FAILED = "failed"
@@ -50,9 +50,9 @@ class Signal(BaseModel):
     site_id: str = Field(default="site-001", min_length=1, max_length=128)
     protocol_version: str = Field(default="v1.0", min_length=1, max_length=64)
     signal_type: str = Field(default="protocol_event", min_length=1, max_length=128)
-    payload: Dict[str, Any] = Field(default_factory=dict)
+    payload: dict[str, Any] = Field(default_factory=dict)
     observed_at: datetime = Field(default_factory=_utc_now)
-    content_hash: Optional[str] = Field(default=None, max_length=64)
+    content_hash: str | None = Field(default=None, max_length=64)
 
     @field_validator("tenant_id", "source", "trial_id")
     @classmethod
@@ -108,7 +108,7 @@ class AuditRecord(BaseModel):
     event: str = Field(..., min_length=1, max_length=128)
     actor: str = Field(default="system", min_length=1, max_length=128)
     content_hash: str = Field(..., min_length=16, max_length=128)
-    previous_hash: Optional[str] = Field(default=None, max_length=128)
+    previous_hash: str | None = Field(default=None, max_length=128)
     timestamp: datetime = Field(default_factory=_utc_now)
 
 
@@ -121,7 +121,7 @@ class HealthResponse(BaseModel):
 class ReadyResponse(BaseModel):
     ready: bool
     service: str
-    checks: Dict[str, str]
+    checks: dict[str, str]
 
 
 class VersionResponse(BaseModel):
@@ -133,4 +133,4 @@ class VersionResponse(BaseModel):
 class CapabilitiesWiredResponse(BaseModel):
     service: str
     count: int
-    capabilities: List[Dict[str, str]]
+    capabilities: list[dict[str, str]]

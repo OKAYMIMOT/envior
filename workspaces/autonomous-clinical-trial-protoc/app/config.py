@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import os
 from functools import lru_cache
-from typing import List
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -76,7 +75,7 @@ class Settings(BaseModel):
     api_prefix: str = Field(default="/api/v1")
     environment: str = Field(default_factory=lambda: os.getenv("ENVIOR_ENV", "development"))
     default_tenant_id: str = Field(default_factory=lambda: os.getenv("DEFAULT_TENANT_ID", "tenant-default"))
-    wired_capabilities: List[WiredCapability] = Field(
+    wired_capabilities: list[WiredCapability] = Field(
         default_factory=lambda: list(WIRED_CAPABILITIES)
     )
 

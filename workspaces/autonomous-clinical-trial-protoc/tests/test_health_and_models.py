@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import pytest
+from app.config import get_settings
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from app.config import get_settings
 from app.main import app, create_app
 from app.models import (
     AuditRecord,
