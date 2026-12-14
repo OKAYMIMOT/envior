@@ -37,3 +37,9 @@ AtlasDesk unifies deep focus, daily habit tracking, and spatial research synthes
 - **Unified Workspace Shell:** Two-column CSS Grid (`240px` persistent left navigation sidebar + `1fr` fluid main stage).
 - **Navigation Views:** `Today` (Focus Timer & Habits), `Canvas` (Spatial Research Board), `Synthesis` (Searchable Grid).
 - **Theme Switcher:** Anchored at the bottom of the left sidebar, persisted in `localStorage` (`atlasdesk.theme.v1`).
+
+## 6. Command Palette & Keyboard Navigation (PR 2.0)
+- **Global Trigger:** `Ctrl+K` / `Cmd+K` opens the centered Command Palette overlay (`width: min(560px, 92vw)`, `padding-top: 12vh`, backdrop `rgba(15, 20, 25, 0.48)`).
+- **Dialog Surface:** `--bg-surface` with `1px solid var(--border-subtle)`, `--radius-lg` (`14px`), and `--shadow-sm`.
+- **Keyboard Navigation:** `ArrowDown` / `ArrowUp` cycles active command (`--bg-elevated` highlight), `Enter` executes, `Escape` dismisses.
+- **Shortcut Badges (`.atlas-kbd`):** `--font-mono`, `0.72rem`, `--radius-sm` (`6px`), `--bg-canvas` fill, `--text-muted` foreground (`Ctrl+K`, `Alt+1`, `Alt+2`, `Alt+3`, `Alt+T`).

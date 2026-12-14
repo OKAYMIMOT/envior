@@ -6,6 +6,8 @@ interface WorkspaceShellProps {
   activeView: WorkspaceView;
   onSelectView: (view: WorkspaceView) => void;
   onToggleTheme: () => void;
+  onOpenCommandPalette: () => void;
+  lastExportSummary?: string | null;
   counts: {
     sessions: number;
     habits: number;
@@ -19,6 +21,8 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
   activeView,
   onSelectView,
   onToggleTheme,
+  onOpenCommandPalette,
+  lastExportSummary,
   counts,
 }) => {
   return (
@@ -33,13 +37,37 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
           </div>
         </div>
 
+        <button
+          type="button"
+          onClick={onOpenCommandPalette}
+          data-testid="command-palette-trigger"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "8px 12px",
+            borderRadius: "var(--radius-sm)",
+            border: "1px solid var(--border-subtle)",
+            background: "var(--bg-elevated)",
+            color: "var(--text-secondary)",
+            cursor: "pointer",
+            fontSize: "0.85rem",
+          }}
+        >
+          <span>Command Palette…</span>
+          <kbd className="atlas-kbd">Ctrl+K</kbd>
+        </button>
+
         <nav style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-          {(["today", "canvas", "synthesis"] as WorkspaceView[]).map((view) => (
+          {(["today", "canvas", "synthesis"] as WorkspaceView[]).map((view, idx) => (
             <button
               key={view}
               type="button"
               onClick={() => onSelectView(view)}
               style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
                 textAlign: "left",
                 padding: "8px 12px",
                 borderRadius: "var(--radius-sm)",
@@ -50,7 +78,8 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
                 cursor: "pointer",
               }}
             >
-              {view.charAt(0).toUpperCase() + view.slice(1)}
+              <span>{view.charAt(0).toUpperCase() + view.slice(1)}</span>
+              <kbd className="atlas-kbd">Alt+{idx + 1}</kbd>
             </button>
           ))}
         </nav>
@@ -85,6 +114,14 @@ export const WorkspaceShell: React.FC<WorkspaceShellProps> = ({
             {counts.sessions} focus sessions · {counts.habits} habits ·{" "}
             {counts.notes} notes · {counts.connections} connections
           </p>
+          {lastExportSummary && (
+            <p
+              data-testid="export-status"
+              style={{ color: "var(--status-success)", fontSize: "0.85rem" }}
+            >
+              {lastExportSummary}
+            </p>
+          )}
         </header>
       </main>
     </div>

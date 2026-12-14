@@ -52,3 +52,28 @@ class WorkspaceState(BaseModel):
     habits: list[Habit] = Field(default_factory=list)
     field_notes: list[FieldNote] = Field(default_factory=list)
     note_connections: list[NoteConnection] = Field(default_factory=list)
+
+
+CommandCategory = Literal["note", "navigation", "theme", "export"]
+
+
+class CommandItem(BaseModel):
+    id: str
+    label: str
+    category: CommandCategory
+    shortcut: str | None = None
+    keywords: list[str] = Field(default_factory=list)
+
+
+class CommandExecutionRequest(BaseModel):
+    command_id: str
+    title: str | None = None
+    note_kind: FieldNoteKind = "insight"
+
+
+class CommandExecutionResponse(BaseModel):
+    command_id: str
+    status: Literal["ok"] = "ok"
+    state: WorkspaceState
+    export_format: Literal["json", "markdown"] | None = None
+    export_content: str | None = None
