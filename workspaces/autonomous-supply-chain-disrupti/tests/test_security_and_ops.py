@@ -5,9 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from app.config import Settings
+from app.store import TenantStore
 from fastapi.testclient import TestClient
 
-from app.config import Settings
 from app.main import create_app
 from app.security import (
     REDACTED_VALUE,
@@ -17,7 +18,6 @@ from app.security import (
     redact_secrets,
     safe_resolve_path,
 )
-from app.store import TenantStore
 
 
 def test_sliding_window_rate_limiter_enforces_and_resets_window() -> None:
