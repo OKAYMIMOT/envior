@@ -3,21 +3,60 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Query
+from pydantic import BaseModel, Field
 
 from app.config import Settings, get_settings
+from app.connectors import ConnectorRegistry
+from app.engine import (
+    AnalyzeRequest,
+    AnalyzeResponse,
+    DiscrepancyEngine,
+    DiscrepancyListResponse,
+)
 from app.models import (
     HealthResponse,
     ReadyResponse,
+    SeverityLevel,
+    TriageStatus,
     VersionResponse,
     WiredCapabilitiesResponse,
 )
+from app.store import TenantStore
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+class SignalIngestRequest(BaseModel):
+    """Request payload for live or synthetic fallback signal ingestion."""
+
+    tenant_id: str = Field(..., min_length=1, max_length=128)
+    source: str = Field(default="github_security", min_length=1, max_length=64)
+    records: list[dict[str, Any]] = Field(default_factory=list)
+    use_synthetic_fallback: bool = Field(default=True)
+    actor: str = Field(default="api-ingest", min_length=1, max_length=128)
+
+
+class SignalIngestResponse(BaseModel):
+    """Response payload returned after normalizing and persisting ingested signals."""
+
+    tenant_id: str
+    source: str
+    used_synthetic_fallback: bool
+    ingested_count: int
+    signals: list[dict[str, Any]]
+
+
+def create_app(
+    settings: Settings | None = None,
+    store: TenantStore | None = None,
+    connector_registry: ConnectorRegistry | None = None,
+) -> FastAPI:
     """Create and configure the FastAPI application."""
     cfg = settings or get_settings()
+    tenant_store = store or TenantStore(":memory:")
+    registry = connector_registry or ConnectorRegistry()
+    engine = DiscrepancyEngine(tenant_store)
 
     application = FastAPI(
         title=cfg.service_name,
@@ -25,6 +64,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         docs_url="/docs",
         openapi_url="/openapi.json",
     )
+    application.state.store = tenant_store
+    application.state.connector_registry = registry
+    application.state.engine = engine
 
     @application.get("/health", response_model=HealthResponse, tags=["system"])
     def health() -> HealthResponse:
@@ -43,6 +85,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 "config": "ok",
                 "models": "ok",
                 "capabilities": "wired",
+                "store": "ok",
+                "connectors": "ok",
             },
         )
 
@@ -66,6 +110,82 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             maturity="L3",
             count=len(caps),
             capabilities=caps,
+        )
+
+    @application.get("/api/v1/connectors", tags=["ingestion"])
+    def list_connectors() -> dict[str, Any]:
+        sources = registry.list_sources()
+        return {"count": len(sources), "connectors": sources}
+
+    @application.post(
+        "/api/v1/signals/ingest",
+        response_model=SignalIngestResponse,
+        tags=["ingestion"],
+    )
+    def ingest_signals(req: SignalIngestRequest) -> SignalIngestResponse:
+        stored, used_fallback = registry.ingest_batch(
+            store=tenant_store,
+            tenant_id=req.tenant_id,
+            source=req.source,
+            records=req.records,
+            use_synthetic_fallback=req.use_synthetic_fallback,
+            actor=req.actor,
+        )
+        return SignalIngestResponse(
+            tenant_id=req.tenant_id,
+            source=req.source,
+            used_synthetic_fallback=used_fallback,
+            ingested_count=len(stored),
+            signals=stored,
+        )
+
+    @application.get("/api/v1/signals", tags=["ingestion"])
+    def list_signals(
+        tenant_id: str = Query(..., min_length=1, max_length=128),
+        limit: int = Query(default=100, ge=1, le=1000),
+        offset: int = Query(default=0, ge=0),
+    ) -> dict[str, Any]:
+        items = tenant_store.list_signals(tenant_id=tenant_id, limit=limit, offset=offset)
+        return {"tenant_id": tenant_id, "count": len(items), "signals": items}
+
+    @application.post(
+        "/api/v1/discrepancies/analyze",
+        response_model=AnalyzeResponse,
+        tags=["discrepancies"],
+    )
+    def analyze_discrepancies(request: AnalyzeRequest) -> AnalyzeResponse:
+        return engine.analyze(
+            tenant_id=request.tenant_id,
+            signals=request.signals,
+            auto_triage=request.auto_triage,
+            actor=request.actor,
+        )
+
+    @application.get(
+        "/api/v1/discrepancies",
+        response_model=DiscrepancyListResponse,
+        tags=["discrepancies"],
+    )
+    def list_discrepancies(
+        tenant_id: str = Query(default="default", min_length=1, max_length=128),
+        severity: SeverityLevel | None = Query(default=None),
+        category: str | None = Query(default=None),
+        status: TriageStatus | None = Query(default=None),
+        limit: int = Query(default=100, ge=1, le=500),
+        offset: int = Query(default=0, ge=0),
+    ) -> DiscrepancyListResponse:
+        items = engine.list_discrepancies(
+            tenant_id=tenant_id,
+            severity=severity,
+            category=category,
+            status=status,
+            limit=limit,
+            offset=offset,
+        )
+        return DiscrepancyListResponse(
+            tenant_id=tenant_id,
+            count=len(items),
+            discrepancies=items,
         )
 
     return application
