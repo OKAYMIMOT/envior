@@ -1,8 +1,11 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { CommandPalette } from "./components/CommandPalette";
+import { ExportModal } from "./components/ExportModal";
 import { SpatialCanvasView } from "./components/SpatialCanvasView";
+import { SynthesisGridView } from "./components/SynthesisGridView";
 import { TodayView } from "./components/TodayView";
 import { WorkspaceShell } from "./components/WorkspaceShell";
+import type { ExportFormat } from "./utils/exportUtils";
 import {
   loadWorkspaceState,
   saveFieldNotes,
@@ -27,6 +30,8 @@ export const App: React.FC = () => {
     loadWorkspaceState()
   );
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [exportModalOpen, setExportModalOpen] = useState(false);
+  const [exportFormat, setExportFormat] = useState<ExportFormat>("markdown");
   const [lastExportSummary, setLastExportSummary] = useState<string | null>(null);
 
   useEffect(() => {
@@ -184,8 +189,15 @@ export const App: React.FC = () => {
     });
   }, []);
 
+  const handleOpenExportModal = useCallback((format: ExportFormat = "markdown") => {
+    setExportFormat(format);
+    setExportModalOpen(true);
+  }, []);
+
   const handleExportWorkspace = useCallback(
     (format: "json" | "markdown") => {
+      setExportFormat(format);
+      setExportModalOpen(true);
       if (format === "json") {
         const payload = JSON.stringify(state, null, 2);
         setLastExportSummary(`Exported JSON (${payload.length} bytes)`);
@@ -271,6 +283,15 @@ export const App: React.FC = () => {
             onDeleteConnection={handleDeleteConnection}
           />
         )}
+        {state.activeView === "synthesis" && (
+          <SynthesisGridView
+            notes={state.fieldNotes}
+            connections={state.noteConnections}
+            onOpenExportModal={handleOpenExportModal}
+            onDeleteNote={handleDeleteNote}
+            onOpenInCanvas={() => handleSelectView("canvas")}
+          />
+        )}
       </WorkspaceShell>
       <CommandPalette
         isOpen={paletteOpen}
@@ -279,6 +300,13 @@ export const App: React.FC = () => {
         onSelectView={handleSelectView}
         onToggleTheme={handleToggleTheme}
         onExportWorkspace={handleExportWorkspace}
+      />
+      <ExportModal
+        isOpen={exportModalOpen}
+        initialFormat={exportFormat}
+        state={state}
+        onClose={() => setExportModalOpen(false)}
+        onExportComplete={(summary) => setLastExportSummary(summary)}
       />
     </>
   );

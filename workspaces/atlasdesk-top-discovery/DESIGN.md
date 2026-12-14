@@ -69,3 +69,13 @@ AtlasDesk unifies deep focus, daily habit tracking, and spatial research synthes
 - **Live SVG Bezier Connections:**
   - Full-bleed `<svg>` overlay (`pointer-events: none`) renders cubic Bezier curves (`M x1 y1 C cx1 y1, cx2 y2, x2 y2`) connecting note card centers.
   - Stroke uses `--accent-secondary`, `strokeWidth: 2`, `strokeLinecap: round`; clicking a curve removes the connection.
+
+## 9. Synthesis Grid View & Markdown/JSON Export Modal (PR 5.0)
+- **Search & Filter Toolbar:**
+  - Full-width surface card (`--bg-surface`, `1px solid var(--border-subtle)`, `--radius-lg`, `--shadow-sm`) with search input (`--bg-canvas`, `--radius-sm`), pill-shaped kind filter chips (`All`, `Source`, `Insight`, `Question`, `Hypothesis` — active chip uses `--accent-primary` fill with `#FFFFFF` text), and primary `Export Markdown / JSON` CTA button.
+- **Responsive Synthesis Card Grid:**
+  - CSS Grid (`repeat(auto-fill, minmax(260px, 1fr))`, `--space-4` gap).
+  - Cards use `--bg-surface`, `1px solid var(--border-subtle)`, `--radius-md` (`10px`), `--shadow-sm`, displaying kind badge, monospace connection count, `--font-serif` title, `--font-sans` body excerpt, `#tag` chips, and quick actions (`View on Canvas`, `Delete`).
+- **Markdown/JSON Export Modal (`role="dialog"`):**
+  - Centered overlay (`width: min(680px, 94vw)`, `max-height: 82vh`, backdrop `rgba(15, 20, 25, 0.52)`) with `Markdown (.md)` and `JSON (.json)` format tabs (`--font-mono`).
+  - Live scrollable `<pre>` preview (`--bg-canvas`, `--font-mono`, `0.8rem`, `--radius-md`) with `Copy to Clipboard` and `Download` actions.

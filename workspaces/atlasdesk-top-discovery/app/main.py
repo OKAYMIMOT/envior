@@ -1,4 +1,4 @@
-"""FastAPI control plane & UI shell for AtlasDesk (PR 1.0 - PR 4.0)."""
+"""FastAPI control plane & UI shell for AtlasDesk (PR 1.0 - PR 5.0)."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from .models import (
     CommandItem,
     FieldNote,
     FieldNoteCreateRequest,
+    FieldNoteKind,
     FieldNotePositionUpdateRequest,
     FocusSession,
     FocusSessionCreateRequest,
@@ -22,10 +23,13 @@ from .models import (
     HabitToggleDayRequest,
     NoteConnection,
     NoteConnectionCreateRequest,
+    SynthesisNoteItem,
+    SynthesisSearchResponse,
+    WorkspaceExportResponse,
     WorkspaceState,
 )
 
-app = FastAPI(title="AtlasDesk", version="0.4.0")
+app = FastAPI(title="AtlasDesk", version="0.5.0")
 
 _STATE = WorkspaceState()
 
@@ -379,6 +383,104 @@ def delete_canvas_connection(connection_id: str) -> dict[str, str]:
     return {"status": "deleted", "id": connection_id}
 
 
+def _build_markdown_export(state: WorkspaceState) -> str:
+    lines = [
+        "# AtlasDesk Workspace Export",
+        "",
+        f"- **Theme:** {state.theme}",
+        f"- **Focus Sessions:** {len(state.focus_sessions)}",
+        f"- **Habits:** {len(state.habits)}",
+        f"- **Field Notes:** {len(state.field_notes)}",
+        f"- **Connections:** {len(state.note_connections)}",
+        "",
+        "## Field Notes",
+    ]
+    if not state.field_notes:
+        lines.append("_No field notes yet._")
+    else:
+        for note in state.field_notes:
+            tags = f" ({', '.join(note.tags)})" if note.tags else ""
+            lines.append(f"### [{note.kind.upper()}] {note.title}{tags}")
+            if note.body.strip():
+                lines.append(note.body.strip())
+            lines.append("")
+
+    lines.append("## Connections")
+    if not state.note_connections:
+        lines.append("_No connections yet._")
+    else:
+        title_by_id = {n.id: n.title for n in state.field_notes}
+        for conn in state.note_connections:
+            src = title_by_id.get(conn.from_note_id, conn.from_note_id)
+            dst = title_by_id.get(conn.to_note_id, conn.to_note_id)
+            label = f" — {conn.label}" if conn.label else ""
+            lines.append(f"- {src} -> {dst}{label}")
+    return "\n".join(lines)
+
+
+@app.get("/api/v1/synthesis/notes", response_model=SynthesisSearchResponse)
+def search_synthesis_notes(
+    q: str = Query(default=""),
+    kind: FieldNoteKind | None = Query(default=None),
+) -> SynthesisSearchResponse:
+    needle = q.strip().lower()
+    conn_counts: dict[str, int] = {}
+    for conn in _STATE.note_connections:
+        conn_counts[conn.from_note_id] = conn_counts.get(conn.from_note_id, 0) + 1
+        conn_counts[conn.to_note_id] = conn_counts.get(conn.to_note_id, 0) + 1
+
+    matched: list[SynthesisNoteItem] = []
+    for note in _STATE.field_notes:
+        if kind is not None and note.kind != kind:
+            continue
+        if needle and not (
+            needle in note.title.lower()
+            or needle in note.body.lower()
+            or needle in note.kind.lower()
+            or any(needle in tag.lower() for tag in note.tags)
+        ):
+            continue
+        matched.append(
+            SynthesisNoteItem(note=note, connection_count=conn_counts.get(note.id, 0))
+        )
+
+    return SynthesisSearchResponse(
+        query=q,
+        kind=kind,
+        total_notes=len(_STATE.field_notes),
+        matched_count=len(matched),
+        items=matched,
+    )
+
+
+@app.get("/api/v1/export", response_model=WorkspaceExportResponse)
+def export_workspace(
+    format: str = Query(default="markdown"),
+) -> WorkspaceExportResponse:
+    fmt = format.strip().lower()
+    if fmt not in {"markdown", "json"}:
+        raise HTTPException(
+            status_code=400, detail="Unsupported export format; use 'markdown' or 'json'"
+        )
+    if fmt == "json":
+        content = json.dumps(_STATE.model_dump(), indent=2)
+        filename = "atlasdesk-export.json"
+    else:
+        content = _build_markdown_export(_STATE)
+        filename = "atlasdesk-export.md"
+
+    return WorkspaceExportResponse(
+        format=fmt,  # type: ignore[arg-type]
+        filename=filename,
+        content=content,
+        byte_length=len(content.encode("utf-8")),
+        note_count=len(_STATE.field_notes),
+        connection_count=len(_STATE.note_connections),
+        session_count=len(_STATE.focus_sessions),
+        habit_count=len(_STATE.habits),
+    )
+
+
 @app.get("/ui", response_class=HTMLResponse)
 def workspace_ui() -> str:
     return """<!doctype html>
@@ -450,6 +552,16 @@ def workspace_ui() -> str:
           <svg id="canvas-connections-svg" width="100%" height="260" aria-label="SVG Bezier Connections" style="position:absolute;inset:48px 0 0 0;pointer-events:none;">
             <path d="M 120 80 C 220 80, 220 160, 320 160" fill="none" stroke="var(--accent-secondary, #0f766e)" stroke-width="2" />
           </svg>
+        </section>
+        <section id="synthesis-grid-view" style="margin-top:24px;padding:24px;background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:14px;">
+          <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;">
+            <strong>Synthesis Grid</strong>
+            <input id="synthesis-search" type="search" placeholder="Search notes by title, body, kind, or tag..." />
+            <button id="export-modal-trigger" type="button">Export Markdown / JSON</button>
+          </div>
+          <div id="export-modal" role="dialog" aria-label="Export Workspace" data-formats="markdown,json" style="margin-top:16px;padding:16px;background:var(--bg-canvas);border:1px solid var(--border-subtle);border-radius:10px;">
+            <pre style="margin:0;font-family:monospace;"># AtlasDesk Workspace Export</pre>
+          </div>
         </section>
       </main>
     </div>

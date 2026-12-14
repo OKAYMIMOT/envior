@@ -114,3 +114,27 @@ class NoteConnectionCreateRequest(BaseModel):
     from_note_id: str
     to_note_id: str
     label: str | None = None
+
+
+class SynthesisNoteItem(BaseModel):
+    note: FieldNote
+    connection_count: int = Field(ge=0, default=0)
+
+
+class SynthesisSearchResponse(BaseModel):
+    query: str = ""
+    kind: FieldNoteKind | None = None
+    total_notes: int = Field(ge=0)
+    matched_count: int = Field(ge=0)
+    items: list[SynthesisNoteItem] = Field(default_factory=list)
+
+
+class WorkspaceExportResponse(BaseModel):
+    format: Literal["markdown", "json"]
+    filename: str
+    content: str
+    byte_length: int = Field(ge=0)
+    note_count: int = Field(ge=0)
+    connection_count: int = Field(ge=0)
+    session_count: int = Field(ge=0)
+    habit_count: int = Field(ge=0)
