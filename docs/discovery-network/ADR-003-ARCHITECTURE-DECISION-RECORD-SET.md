@@ -122,3 +122,5 @@ Each domain package owns its state and exposes only explicit, versioned contract
 | `ADR-001 (Discovery)` | Discovery Network Target Architecture | Accepted | `docs/discovery-network/ADR-001-DISCOVERY-NETWORK-ARCHITECTURE.md` |
 | `ADR-002 (PR 0.3)` | Architecture & Contract Reconciliation | Accepted | `docs/discovery-network/ADR-002-ARCHITECTURE-AND-CONTRACT-RECONCILIATION.md` |
 | `ADR-003 (PR 0.6)` | Architecture Decision Record Set | Accepted | `docs/discovery-network/ADR-003-ARCHITECTURE-DECISION-RECORD-SET.md` |
+
+| `causal` | `packages/causal` | Causal modeling and attribution utilities |

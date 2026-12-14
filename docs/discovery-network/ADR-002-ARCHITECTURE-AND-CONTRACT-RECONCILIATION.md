@@ -58,3 +58,5 @@ This ADR reconciles the **actual implemented codebase** with the roadmap target,
 ## 5. Decision
 - **Adopt incremental reconciliation:** Do not rename `packages/dscvrysrch` to `services/dscvrysrch` or rewrite existing packages.
 - **Enforce boundary discipline:** Specialized systems must not import each other's internals; all cross-system contracts flow through `packages/discovery_contracts` and `packages/network_orchestration`.
+
+- `causal` (`packages/causal`): Causal modeling and attribution utilities for Discovery & Foundry verification.

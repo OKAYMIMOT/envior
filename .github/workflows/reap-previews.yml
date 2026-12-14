@@ -32,7 +32,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install reaper dependencies
-        run: pip install boto3==1.35.99 PyYAML==6.0.2
+        run: pip install boto3==1.35.99 PyYAML==6.0.2 jsonschema>=4.22.0
 
       - name: Run tag-based preview reaper
         if: vars.AWS_ROLE_TO_ASSUME != ''
