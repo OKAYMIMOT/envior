@@ -5,7 +5,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from app.config import Settings, get_settings
@@ -20,11 +21,13 @@ from app.models import (
     HealthResponse,
     ReadyResponse,
     SeverityLevel,
+    TriageAction,
     TriageStatus,
     VersionResponse,
     WiredCapabilitiesResponse,
 )
 from app.store import TenantStore
+from app.ui import FRAME_ANCESTORS_CSP, build_ui_router
 
 
 class SignalIngestRequest(BaseModel):
@@ -47,6 +50,25 @@ class SignalIngestResponse(BaseModel):
     signals: list[dict[str, Any]]
 
 
+class TriageActionRequest(BaseModel):
+    """Request payload for applying a one-click triage action to a discrepancy."""
+
+    tenant_id: str = Field(default="default", min_length=1, max_length=128)
+    action_type: str = Field(default="acknowledge", min_length=1, max_length=64)
+    status: TriageStatus = Field(default=TriageStatus.TRIAGED)
+    actor: str = Field(default="workbench-operator", min_length=1, max_length=128)
+    rationale: str = Field(default="", max_length=2048)
+
+
+class TriageActionResponse(BaseModel):
+    """Response payload returned after applying a triage action."""
+
+    tenant_id: str
+    discrepancy_id: str
+    status: TriageStatus
+    action: TriageAction
+
+
 def create_app(
     settings: Settings | None = None,
     store: TenantStore | None = None,
@@ -67,6 +89,25 @@ def create_app(
     application.state.store = tenant_store
     application.state.connector_registry = registry
     application.state.engine = engine
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+        allow_private_network=True,
+    )
+
+    @application.middleware("http")
+    async def embed_and_pna_headers(request: Request, call_next: Any) -> Response:
+        response: Response = await call_next(request)
+        response.headers.setdefault("Access-Control-Allow-Private-Network", "true")
+        if request.url.path in {"/", "/ui"}:
+            response.headers["Content-Security-Policy"] = FRAME_ANCESTORS_CSP
+        return response
+
+    application.include_router(build_ui_router(cfg))
 
     @application.get("/health", response_model=HealthResponse, tags=["system"])
     def health() -> HealthResponse:
@@ -186,6 +227,47 @@ def create_app(
             tenant_id=tenant_id,
             count=len(items),
             discrepancies=items,
+        )
+
+    @application.post(
+        "/api/v1/discrepancies/{discrepancy_id}/triage",
+        response_model=TriageActionResponse,
+        tags=["discrepancies"],
+    )
+    def triage_discrepancy(
+        discrepancy_id: str,
+        request: TriageActionRequest,
+    ) -> TriageActionResponse:
+        updated = tenant_store.update_record(
+            tenant_id=request.tenant_id,
+            collection="discrepancies",
+            record_id=discrepancy_id,
+            patch={"status": request.status.value},
+            actor=request.actor,
+        )
+        if updated is None:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Discrepancy '{discrepancy_id}' not found for tenant '{request.tenant_id}'",
+            )
+        action = TriageAction(
+            tenant_id=request.tenant_id,
+            discrepancy_id=discrepancy_id,
+            action_type=request.action_type,
+            actor=request.actor,
+            rationale=request.rationale,
+            status=request.status,
+        )
+        tenant_store.save_triage_action(
+            tenant_id=request.tenant_id,
+            triage_action=action,
+            actor=request.actor,
+        )
+        return TriageActionResponse(
+            tenant_id=request.tenant_id,
+            discrepancy_id=discrepancy_id,
+            status=request.status,
+            action=action,
         )
 
     return application
