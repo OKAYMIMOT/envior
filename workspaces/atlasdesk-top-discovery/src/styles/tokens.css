@@ -1,0 +1,78 @@
+/* AtlasDesk Dual Theme CSS Tokens: Warm Paper Light & Deep Ink Dark */
+
+:root,
+[data-theme="warm-paper"] {
+  --bg-canvas: #faf7f2;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f3ede3;
+  --border-subtle: #e5ddd0;
+  --text-primary: #1f1d1a;
+  --text-secondary: #5c564d;
+  --text-muted: #8a8275;
+  --accent-primary: #b45309;
+  --accent-secondary: #0f766e;
+  --status-success: #15803d;
+  --status-warning: #c2410c;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 3px rgba(31, 29, 26, 0.08);
+}
+
+[data-theme="deep-ink"] {
+  --bg-canvas: #0f1419;
+  --bg-surface: #171e26;
+  --bg-elevated: #1f2933;
+  --border-subtle: #2b3845;
+  --text-primary: #f1f5f9;
+  --text-secondary: #9fb0c2;
+  --text-muted: #6c8094;
+  --accent-primary: #f59e0b;
+  --accent-secondary: #2dd4bf;
+  --status-success: #22c55e;
+  --status-warning: #fb923c;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.atlas-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+.atlas-sidebar {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  padding: var(--space-6) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.atlas-main {
+  padding: var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}

@@ -1,0 +1,39 @@
+# AtlasDesk — Design System (`DESIGN.md`)
+
+> Canonical design specification for Google Stitch Canvas and AtlasDesk UI builds (PR 1.0+).
+
+## 1. Visual Philosophy
+AtlasDesk unifies deep focus, daily habit tracking, and spatial research synthesis in a calm, tactile workspace. It ships with two first-class CSS token themes toggled via `data-theme`:
+- **Warm Paper Light** (`data-theme="warm-paper"`): Low-glare editorial paper surface for daytime reading and synthesis.
+- **Deep Ink Dark** (`data-theme="deep-ink"`): High-contrast slate-ink surface for late-night focus sessions.
+
+## 2. Color Tokens
+
+| Token | Warm Paper Light | Deep Ink Dark | Usage |
+| :--- | :--- | :--- | :--- |
+| `--bg-canvas` | `#FAF7F2` | `#0F1419` | Primary workspace & spatial canvas background |
+| `--bg-surface` | `#FFFFFF` | `#171E26` | Sidebar, cards, and note surfaces |
+| `--bg-elevated` | `#F3EDE3` | `#1F2933` | Active navigation items, hover states, chips |
+| `--border-subtle` | `#E5DDD0` | `#2B3845` | 1px hairlines, dividers, card borders |
+| `--text-primary` | `#1F1D1A` | `#F1F5F9` | Primary headings and body copy |
+| `--text-secondary` | `#5C564D` | `#9FB0C2` | Subtitles, metadata, secondary labels |
+| `--text-muted` | `#8A8275` | `#6C8094` | Timestamps, placeholders, keyboard hints |
+| `--accent-primary` | `#B45309` | `#F59E0B` | Primary actions, focus timer ring, active highlights |
+| `--accent-secondary` | `#0F766E` | `#2DD4BF` | Spatial note connections and insight badges |
+| `--status-success` | `#15803D` | `#22C55E` | Completed focus sessions and habit streaks |
+| `--status-warning` | `#C2410C` | `#FB923C` | Attention states and unsaved warnings |
+
+## 3. Typography
+- **UI Sans (`--font-sans`):** `Inter`, system sans-serif — navigation, controls, metadata.
+- **Editorial Serif (`--font-serif`):** `Newsreader`, Georgia, serif — workspace brand title, view headers, long-form notes.
+- **Monospace (`--font-mono`):** `JetBrains Mono`, ui-monospace — timer countdowns, keyboard shortcuts, JSON/Markdown export previews.
+
+## 4. Spacing, Radii & Elevation
+- **Spacing scale:** `--space-1` (`4px`), `--space-2` (`8px`), `--space-3` (`12px`), `--space-4` (`16px`), `--space-6` (`24px`), `--space-8` (`32px`).
+- **Border radii:** `--radius-sm` (`6px`), `--radius-md` (`10px`), `--radius-lg` (`14px`).
+- **Elevation:** `--shadow-sm` (`0 1px 3px rgba(31, 29, 26, 0.08)` in Warm Paper; `0 1px 3px rgba(0, 0, 0, 0.45)` in Deep Ink).
+
+## 5. Layout Architecture
+- **Unified Workspace Shell:** Two-column CSS Grid (`240px` persistent left navigation sidebar + `1fr` fluid main stage).
+- **Navigation Views:** `Today` (Focus Timer & Habits), `Canvas` (Spatial Research Board), `Synthesis` (Searchable Grid).
+- **Theme Switcher:** Anchored at the bottom of the left sidebar, persisted in `localStorage` (`atlasdesk.theme.v1`).
