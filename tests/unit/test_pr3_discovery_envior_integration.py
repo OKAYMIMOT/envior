@@ -259,3 +259,85 @@ def test_adapter_sqlite_persistence_survives_restart_and_correlates_discovery(
     assert second_res.request_id == first_res.request_id
     assert any(ev.status == "idempotent_hit" for ev in adapter2.audit_logger.events)
     assert len(adapter2.audit_logger.events) >= 2
+
+
+def test_full_discovery_to_envior_to_discovery_round_trip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PR 3: Full Discovery -> ENVIOR -> Discovery correlated round trip with restart."""
+    from packages.dscvrysrch.app import create_app as create_discovery_app
+
+    ds_db = tmp_path / "ds_state.db"
+    cp_db = tmp_path / "cp_discovery.db"
+    adapter_db = tmp_path / "adapter_state.db"
+    monkeypatch.setenv("ENVIOR_DISCOVERY_DB_PATH", str(cp_db))
+
+    # 1. Start Discovery service and register a Source + Problem
+    ds_app = create_discovery_app(state_db_path=ds_db)
+    ds_client = TestClient(ds_app)
+    src_resp = ds_client.post(
+        "/api/v1/sources",
+        json={
+            "name": "Grid Outage Telemetry",
+            "connector_type": "public_http",
+            "uri": "https://example.org/grid-outage",
+            "provenance": {
+                "source_owner": "grid-ops",
+                "source_version": "1.0.0",
+                "license": "CC-BY-4.0",
+            },
+        },
+    )
+    assert src_resp.status_code == 201
+    source_id = src_resp.json()["source_id"]
+
+    prob_resp = ds_client.post(
+        "/api/v1/problems",
+        json={
+            "title": "Substation feeder telemetry dropouts",
+            "domain": "energy-grid",
+            "statement": "Feeder sensors drop packets during peak load switching.",
+            "affected_groups": ["grid operators"],
+            "evidence_ids": [source_id],
+        },
+    )
+    assert prob_resp.status_code == 201
+    prob_data = prob_resp.json()
+    problem_id = prob_data.get("problem_id") or prob_data.get("id")
+
+    # 2. Submit correlated EngineeringRequest to ENVIOR Control Plane
+    cp_client = TestClient(_build_test_app())
+    identity = ServiceIdentity(
+        service_id="dscvrysrch",
+        tenant_id="tenant-roundtrip",
+        allowed_scopes=frozenset(
+            {PermissionScope.HEALTH_READ, PermissionScope.JOB_SUBMIT, PermissionScope.JOB_READ}
+        ),
+    )
+    adapter = EnviorIntegrationAdapter(
+        base_url="http://testserver",
+        identity=identity,
+        credentials=CredentialProvider("roundtrip-secret"),
+        http_client=cp_client,  # type: ignore[arg-type]
+        db_path=adapter_db,
+    )
+    req = _make_valid_request(f"req-{problem_id}")
+    submitted = adapter.submit_engineering_request(req, idempotency_key=f"idem-{problem_id}")
+    assert submitted.request_id == f"req-{problem_id}"
+
+    # 3. Fetch correlated result from ENVIOR after simulated adapter restart
+    adapter_restarted = EnviorIntegrationAdapter(
+        base_url="http://testserver",
+        identity=identity,
+        credentials=CredentialProvider("roundtrip-secret"),
+        http_client=cp_client,  # type: ignore[arg-type]
+        db_path=adapter_db,
+    )
+    fetched = adapter_restarted.get_engineering_result(submitted.request_id)
+    assert fetched.request_id == submitted.request_id
+    assert fetched.correlation_id == req.correlation_id
+
+    # 4. Restart Discovery service and confirm source + problem survived
+    ds_restarted = TestClient(create_discovery_app(state_db_path=ds_db))
+    assert ds_restarted.get(f"/api/v1/sources/{source_id}").status_code == 200
+    assert ds_restarted.get(f"/api/v1/problems/{problem_id}").status_code == 200
