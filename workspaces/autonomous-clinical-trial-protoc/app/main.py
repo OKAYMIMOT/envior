@@ -5,7 +5,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from app.config import Settings, get_settings
@@ -20,9 +21,11 @@ from app.models import (
     SeverityLevel,
     Signal,
     TriageAction,
+    TriageActionStatus,
     VersionResponse,
 )
 from app.store import TenantStore
+from app.ui import create_ui_router
 
 
 class SignalIngestRequest(BaseModel):
@@ -74,6 +77,19 @@ class DiscrepancyListResponse(BaseModel):
     items: list[Discrepancy]
 
 
+class TriageDiscrepancyRequest(BaseModel):
+    tenant_id: str = Field(default="tenant-default", min_length=1, max_length=128)
+    action_type: str = Field(default="escalate_capa", min_length=1, max_length=128)
+    status: DiscrepancyStatus = Field(default=DiscrepancyStatus.TRIAGED)
+    actor: str = Field(default="workbench-operator", min_length=1, max_length=128)
+    rationale: str = Field(default="", max_length=2000)
+
+
+class TriageDiscrepancyResponse(BaseModel):
+    discrepancy: Discrepancy
+    triage_action: TriageAction
+
+
 def create_app(
     settings: Settings | None = None,
     store: TenantStore | None = None,
@@ -88,9 +104,25 @@ def create_app(
         title=cfg.display_name,
         version=cfg.version,
     )
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+        allow_private_network=True,
+    )
+
+    @application.middleware("http")
+    async def add_private_network_header(request: Request, call_next: Any) -> Response:
+        response: Response = await call_next(request)
+        response.headers["Access-Control-Allow-Private-Network"] = "true"
+        return response
+
     application.state.store = tenant_store
     application.state.connectors = connectors
     application.state.engine = engine
+    application.include_router(create_ui_router(cfg))
 
     @application.get("/health", response_model=HealthResponse, tags=["ops"])
     def health() -> HealthResponse:
@@ -248,6 +280,46 @@ def create_app(
             count=len(items),
             items=items,
         )
+
+    @application.post(
+        f"{cfg.api_prefix}/discrepancies/{{discrepancy_id}}/triage",
+        response_model=TriageDiscrepancyResponse,
+        tags=["discrepancies"],
+    )
+    def triage_discrepancy(
+        discrepancy_id: str,
+        request: TriageDiscrepancyRequest,
+    ) -> TriageDiscrepancyResponse:
+        rec = tenant_store.get_record(request.tenant_id, "discrepancies", discrepancy_id)
+        if rec is None:
+            raise HTTPException(status_code=404, detail=f"Discrepancy '{discrepancy_id}' not found")
+
+        discrepancy = Discrepancy.model_validate(rec["payload"]).model_copy(
+            update={"status": request.status}
+        )
+        tenant_store.put_record(
+            request.tenant_id,
+            "discrepancies",
+            discrepancy,
+            record_id=discrepancy.id,
+            actor=request.actor,
+        )
+        action = TriageAction(
+            tenant_id=request.tenant_id,
+            discrepancy_id=discrepancy.id,
+            action_type=request.action_type,
+            actor=request.actor,
+            rationale=request.rationale,
+            status=TriageActionStatus.EXECUTED,
+        )
+        tenant_store.put_record(
+            request.tenant_id,
+            "triage_actions",
+            action,
+            record_id=action.id,
+            actor=request.actor,
+        )
+        return TriageDiscrepancyResponse(discrepancy=discrepancy, triage_action=action)
 
     return application
 
