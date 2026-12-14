@@ -128,19 +128,79 @@ const ADMIN_HEADERS = {
   "X-User-Role": "platform_admin",
 };
 
-async function req<T>(path: string, init?: RequestInit): Promise<T> {
+export type ApiErrorKind =
+  | "timeout"
+  | "offline"
+  | "permission_denied"
+  | "validation_error"
+  | "service_unavailable"
+  | "not_found"
+  | "unknown";
+
+export class ApiError extends Error {
+  status: number;
+  kind: ApiErrorKind;
+
+  constructor(message: string, status: number, kind: ApiErrorKind) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.kind = kind;
+  }
+}
+
+export function classifyHttpStatus(status: number): ApiErrorKind {
+  if (status === 401 || status === 403) return "permission_denied";
+  if (status === 400 || status === 422) return "validation_error";
+  if (status === 404) return "not_found";
+  if (status === 502 || status === 503 || status === 504) return "service_unavailable";
+  return "unknown";
+}
+
+export function classifyApiError(err: unknown): ApiErrorKind {
+  if (err instanceof ApiError) return err.kind;
+  if (err instanceof DOMException && err.name === "AbortError") return "timeout";
+  if (err instanceof TypeError) return "offline";
+  return "unknown";
+}
+
+const DEFAULT_TIMEOUT_MS = 15000;
+
+async function req<T>(path: string, init?: RequestInit & { timeoutMs?: number }): Promise<T> {
   const token = getApiToken();
   const headers = new Headers(init?.headers);
   if (token && !headers.has("Authorization")) {
     headers.set("Authorization", `Bearer ${token}`);
   }
-  const res = await fetch(`${API_BASE}${path}`, { ...init, headers });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`${res.status} ${text || res.statusText}`);
+  const controller = new AbortController();
+  const timeoutMs = init?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+
+  try {
+    const res = await fetch(`${API_BASE}${path}`, {
+      ...init,
+      headers,
+      signal: init?.signal ?? controller.signal,
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      const kind = classifyHttpStatus(res.status);
+      throw new ApiError(`${res.status} ${text || res.statusText}`, res.status, kind);
+    }
+    if (res.status === 204) return undefined as T;
+    return (await res.json()) as Promise<T>;
+  } catch (err) {
+    if (err instanceof ApiError) throw err;
+    if (err instanceof DOMException && err.name === "AbortError") {
+      throw new ApiError(`Request timed out after ${timeoutMs}ms`, 408, "timeout");
+    }
+    if (err instanceof TypeError) {
+      throw new ApiError("Control plane unreachable or network offline", 0, "offline");
+    }
+    throw err;
+  } finally {
+    window.clearTimeout(timer);
   }
-  if (res.status === 204) return undefined as T;
-  return res.json() as Promise<T>;
 }
 
 export const fetchProjects = () => req<Project[]>("/api/v1/projects");

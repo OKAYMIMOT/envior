@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bot, Send, ShieldAlert, Sparkles, X } from "lucide-react";
 import { askAssistant, type AssistantResponse, type Project } from "../api/client";
 
@@ -23,6 +23,21 @@ export function AssistantDrawer({
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AssistantResponse | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (open) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") onClose();
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => window.removeEventListener("keydown", onKeyDown);
+    } else if (previousFocusRef.current) {
+      previousFocusRef.current.focus();
+      previousFocusRef.current = null;
+    }
+  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -47,7 +62,13 @@ export function AssistantDrawer({
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
-      <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="drawer-panel"
+        role="dialog"
+        aria-modal="true"
+        aria-label="AI Lab Assistant"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <Bot size={18} color="var(--accent)" />

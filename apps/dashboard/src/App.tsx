@@ -121,8 +121,34 @@ function MiniSparkline({ color, points }: { color: string; points: string }) {
   );
 }
 
+function parseSectionFromHash(): Section {
+  if (typeof window === "undefined") return "overview";
+  const raw = window.location.hash.replace(/^#\/?/, "").trim();
+  const valid = NAV_ITEMS.some((n) => n.id === raw);
+  return valid ? (raw as Section) : "overview";
+}
+
 export function App() {
-  const [section, setSection] = useState<Section>("overview");
+  const [section, setSectionState] = useState<Section>(() => parseSectionFromHash());
+  const [connectionState, setConnectionState] = useState<"connecting" | "connected" | "degraded" | "offline">("connecting");
+
+  const setSection = (next: Section) => {
+    setSectionState(next);
+    if (typeof window !== "undefined") {
+      const targetHash = `#/${next}`;
+      if (window.location.hash !== targetHash) {
+        window.history.replaceState(null, "", targetHash);
+      }
+    }
+  };
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setSectionState(parseSectionFromHash());
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [assistantOpen, setAssistantOpen] = useState(false);
 
@@ -193,13 +219,16 @@ export function App() {
         setFindings(sec);
         setReports(rep);
         setError(null);
+        setConnectionState("connected");
       })
       .catch((err: unknown) => {
         const msg = err instanceof Error ? err.message : "Control plane unreachable";
         // Suppress transient 502/503/504 rolling-deploy gateway HTML during background polling
         if (/^(502|503|504)\b/.test(msg) || msg.includes("Bad Gateway")) {
+          setConnectionState("degraded");
           return;
         }
+        setConnectionState("offline");
         setError(msg);
       });
   };
