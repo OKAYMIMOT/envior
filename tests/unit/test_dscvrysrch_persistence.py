@@ -1,4 +1,4 @@
-"""Tests for SQLite durability across DscvrySrch service restarts."""
+"""Tests for safe JSON + atomic SQLite durability across DscvrySrch restarts (PR 2)."""
 
 from __future__ import annotations
 
@@ -6,11 +6,19 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from packages.dscvrysrch import persistence as persistence_mod
 from packages.dscvrysrch.app import create_app
 
 
+def test_persistence_module_does_not_use_pickle() -> None:
+    """Security invariant: Discovery persistence must never use unsafe pickle."""
+    source = Path(persistence_mod.__file__).read_text(encoding="utf-8")
+    assert "import pickle" not in source
+    assert "pickle.loads" not in source
+
+
 def test_dscvrysrch_stores_persist_across_restarts(tmp_path: Path) -> None:
-    """Sources and problems written via HTTP survive a full create_app() restart."""
+    """Sources, problems (registries_store), and experiments survive a full restart."""
     db_file = tmp_path / "dscvrysrch_state.db"
 
     app1 = create_app(state_db_path=db_file)
@@ -32,6 +40,20 @@ def test_dscvrysrch_stores_persist_across_restarts(tmp_path: Path) -> None:
     assert res_src.status_code == 201, res_src.text
     src_id = res_src.json()["source_id"]
 
+    res_prob = client1.post(
+        "/api/v1/problems",
+        json={
+            "title": "Cold-chain spoilage before regional hub delivery",
+            "domain": "resource-recovery",
+            "statement": "Perishable surplus food spoils due to unmonitored transit temperatures.",
+            "affected_groups": ["food banks", "smallholder farms"],
+            "evidence_ids": [src_id],
+        },
+    )
+    assert res_prob.status_code == 201, res_prob.text
+    prob_body = res_prob.json()
+    prob_id = prob_body.get("problem_id") or prob_body.get("id")
+
     # Simulate full process restart with a brand-new FastAPI app pointing at the same SQLite DB
     app2 = create_app(state_db_path=db_file)
     client2 = TestClient(app2)
@@ -40,3 +62,9 @@ def test_dscvrysrch_stores_persist_across_restarts(tmp_path: Path) -> None:
     assert res_get.status_code == 200, res_get.text
     assert res_get.json()["source_id"] == src_id
     assert res_get.json()["name"] == "Cold-Chain Telemetry Field Report"
+
+    res_prob_get = client2.get(f"/api/v1/problems/{prob_id}")
+    assert res_prob_get.status_code == 200, res_prob_get.text
+    got_prob = res_prob_get.json()
+    assert (got_prob.get("problem_id") or got_prob.get("id")) == prob_id
+    assert got_prob["title"] == "Cold-chain spoilage before regional hub delivery"

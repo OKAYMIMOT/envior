@@ -127,11 +127,10 @@ def create_app(
     def _resolve_store(attr: str, explicit: Any, factory: Callable[[], Any]) -> Any:
         if explicit is not None:
             return explicit
+        instance = factory()
         if persistence is not None:
-            loaded = persistence.load_store(attr)
-            if loaded is not None:
-                return loaded
-        return factory()
+            persistence.restore_into(attr, instance)
+        return instance
 
     checks: dict[str, ReadinessCheck] = {
         "config": lambda: (True, "ok"),
@@ -377,9 +376,13 @@ def create_app(
     service.include_router(build_evidence_router())
     service.include_router(build_document_router(doc_store))
     service.include_router(build_knowledge_graph_router(kg_store))
-    reg_store = registries_store or ProblemQuestionHypothesisStore()
+    reg_store = _resolve_store(
+        "registries_store", registries_store, ProblemQuestionHypothesisStore
+    )
+    service.state.registries_store = reg_store
     service.include_router(build_registries_router(reg_store))
-    exp_store = experiment_store or ExperimentRegistryStore()
+    exp_store = _resolve_store("experiment_store", experiment_store, ExperimentRegistryStore)
+    service.state.experiment_store = exp_store
     service.include_router(build_experiments_router(exp_store))
 
     meas_store = _resolve_store("measurement_store", measurement_store, MeasurementStore)
