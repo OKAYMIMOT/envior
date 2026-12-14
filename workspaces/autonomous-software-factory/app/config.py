@@ -26,6 +26,7 @@ class Settings(BaseModel):
     version: str = Field(default="0.1.0")
     environment: str = Field(default="local")
     default_tenant_id: str = Field(default="default")
+    db_path: str = Field(default=":memory:")
     wired_capabilities: list[str] = Field(default_factory=lambda: list(WIRED_L3_CAPABILITIES))
 
     @classmethod
@@ -35,6 +36,7 @@ class Settings(BaseModel):
             version=os.getenv("ASF_VERSION", "0.1.0"),
             environment=os.getenv("ASF_ENVIRONMENT", "local"),
             default_tenant_id=os.getenv("ASF_DEFAULT_TENANT_ID", "default"),
+            db_path=os.getenv("ASF_DB_PATH", ":memory:"),
         )
 
 

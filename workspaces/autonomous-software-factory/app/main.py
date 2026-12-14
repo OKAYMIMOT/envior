@@ -6,9 +6,13 @@ from fastapi import FastAPI
 
 from app.config import Settings, get_settings
 from app.models import WiredCapability
+from app.store import PersistentStore
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    store: PersistentStore | None = None,
+) -> FastAPI:
     """Create and configure the FastAPI application."""
     cfg = settings or get_settings()
     app = FastAPI(
@@ -20,6 +24,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         ),
     )
     app.state.settings = cfg
+    app.state.store = store if store is not None else PersistentStore(cfg.db_path)
 
     @app.get("/health")
     def health() -> dict[str, str]:

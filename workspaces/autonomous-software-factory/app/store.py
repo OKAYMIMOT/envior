@@ -14,7 +14,7 @@ import json
 import sqlite3
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -23,7 +23,7 @@ ALLOWED_ENTITY_TYPES = frozenset({"signal", "discrepancy", "triage_action"})
 
 
 def utc_now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def canonical_json(data: Any) -> str:
@@ -141,7 +141,9 @@ class PersistentStore:
         with self._lock:
             self._conn.execute(
                 """
-                INSERT INTO records (id, tenant_id, entity_type, payload_json, content_hash, created_at, updated_at)
+                INSERT INTO records (
+                    id, tenant_id, entity_type, payload_json, content_hash, created_at, updated_at
+                )
                 VALUES (?, ?, ?, ?, ?, ?, ?)
                 """,
                 (rec_id, tenant_id, entity_type, payload_json, content_hash, now, now),
@@ -177,7 +179,8 @@ class PersistentStore:
         with self._lock:
             row = self._conn.execute(
                 """
-                SELECT id, tenant_id, entity_type, payload_json, content_hash, created_at, updated_at
+                SELECT
+                    id, tenant_id, entity_type, payload_json, content_hash, created_at, updated_at
                 FROM records
                 WHERE tenant_id = ? AND entity_type = ? AND id = ?
                 """,
@@ -198,7 +201,8 @@ class PersistentStore:
         with self._lock:
             rows = self._conn.execute(
                 """
-                SELECT id, tenant_id, entity_type, payload_json, content_hash, created_at, updated_at
+                SELECT
+                    id, tenant_id, entity_type, payload_json, content_hash, created_at, updated_at
                 FROM records
                 WHERE tenant_id = ? AND entity_type = ?
                 ORDER BY created_at ASC, id ASC
@@ -463,7 +467,8 @@ class PersistentStore:
         for row in rows:
             if row["prev_hash"] != expected_prev:
                 errors.append(
-                    f"seq={row['seq']} prev_hash mismatch: expected {expected_prev}, got {row['prev_hash']}"
+                    f"seq={row['seq']} prev_hash mismatch: "
+                    f"expected {expected_prev}, got {row['prev_hash']}"
                 )
             recomputed = self._compute_entry_hash(
                 event_id=row["event_id"],
@@ -478,7 +483,8 @@ class PersistentStore:
             )
             if recomputed != row["entry_hash"]:
                 errors.append(
-                    f"seq={row['seq']} entry_hash mismatch: expected {recomputed}, got {row['entry_hash']}"
+                    f"seq={row['seq']} entry_hash mismatch: "
+                    f"expected {recomputed}, got {row['entry_hash']}"
                 )
             expected_prev = row["entry_hash"]
 

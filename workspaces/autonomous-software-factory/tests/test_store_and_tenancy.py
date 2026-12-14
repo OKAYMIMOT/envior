@@ -6,7 +6,6 @@ import sqlite3
 from pathlib import Path
 
 import pytest
-
 from app.store import GENESIS_HASH, PersistentStore, compute_content_hash
 
 
@@ -43,7 +42,9 @@ def test_tenant_isolation_crud() -> None:
         assert len(store.list_records("tenant-alpha", "signal")) == 1
         assert len(store.list_records("tenant-beta", "signal")) == 1
         assert store.get_record("tenant-gamma", "signal", "sig-1") is None
-        assert store.update_record("tenant-gamma", "signal", "sig-1", {"severity": "critical"}) is None
+        assert (
+            store.update_record("tenant-gamma", "signal", "sig-1", {"severity": "critical"}) is None
+        )
         assert store.delete_record("tenant-gamma", "signal", "sig-1") is False
 
         # Authorized update recomputes content hash
@@ -69,9 +70,13 @@ def test_tenant_isolation_crud() -> None:
 def test_immutable_evidence_ledger_and_hash_chain() -> None:
     store = PersistentStore(":memory:")
     try:
-        store.create_record("tenant-a", "discrepancy", {"kind": "drift", "score": 0.9}, record_id="d-1")
+        store.create_record(
+            "tenant-a", "discrepancy", {"kind": "drift", "score": 0.9}, record_id="d-1"
+        )
         store.update_record("tenant-a", "discrepancy", "d-1", {"status": "triaged"})
-        store.create_record("tenant-b", "discrepancy", {"kind": "drift", "score": 0.4}, record_id="d-2")
+        store.create_record(
+            "tenant-b", "discrepancy", {"kind": "drift", "score": 0.4}, record_id="d-2"
+        )
 
         audit_a = store.list_audit("tenant-a")
         audit_b = store.list_audit("tenant-b")
@@ -88,7 +93,9 @@ def test_immutable_evidence_ledger_and_hash_chain() -> None:
 
         # SQLite triggers must block direct UPDATE and DELETE on audit_ledger
         with pytest.raises(sqlite3.IntegrityError, match="append-only"):
-            store._conn.execute("UPDATE audit_ledger SET action = 'forged' WHERE tenant_id = 'tenant-a'")
+            store._conn.execute(
+                "UPDATE audit_ledger SET action = 'forged' WHERE tenant_id = 'tenant-a'"
+            )
         with pytest.raises(sqlite3.IntegrityError, match="append-only"):
             store._conn.execute("DELETE FROM audit_ledger WHERE tenant_id = 'tenant-a'")
     finally:
@@ -111,7 +118,8 @@ def test_tamper_detection_when_triggers_bypassed(tmp_path: Path) -> None:
     try:
         raw_conn.execute("DROP TRIGGER trg_audit_ledger_no_update")
         raw_conn.execute(
-            "UPDATE audit_ledger SET actor = 'attacker' WHERE tenant_id = 'tenant-sec' AND action = 'create'"
+            "UPDATE audit_ledger SET actor = 'attacker' "
+            "WHERE tenant_id = 'tenant-sec' AND action = 'create'"
         )
         raw_conn.commit()
     finally:
