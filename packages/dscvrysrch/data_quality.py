@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field
@@ -50,12 +50,12 @@ class DataQualityAssessment(BaseModel):
 
 def _parse_iso_datetime(value: Any) -> datetime | None:
     if isinstance(value, datetime):
-        return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+        return value if value.tzinfo else value.replace(tzinfo=UTC)
     if not isinstance(value, str) or not value.strip():
         return None
     try:
         dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+        return dt if dt.tzinfo else dt.replace(tzinfo=UTC)
     except ValueError:
         return None
 
@@ -79,9 +79,9 @@ class DataQualityAssessor:
         artifact_id: str | None = None,
         now: datetime | None = None,
     ) -> DataQualityAssessment:
-        current_time = now or datetime.now(timezone.utc)
+        current_time = now or datetime.now(UTC)
         if current_time.tzinfo is None:
-            current_time = current_time.replace(tzinfo=timezone.utc)
+            current_time = current_time.replace(tzinfo=UTC)
 
         checks: list[CheckResult] = []
         missingness: dict[str, float] = {}
@@ -98,9 +98,7 @@ class DataQualityAssessor:
                 )
             )
         else:
-            missing_schema_fields = [
-                f for f in req_fields if all(f not in r for r in records)
-            ]
+            missing_schema_fields = [f for f in req_fields if all(f not in r for r in records)]
             if missing_schema_fields:
                 checks.append(
                     CheckResult(
@@ -123,13 +121,11 @@ class DataQualityAssessor:
 
         # 2. Completeness & missingness
         if records:
-            all_keys = sorted({k for r in records for k in r.keys()} | set(req_fields))
+            all_keys = sorted({k for r in records for k in r} | set(req_fields))
             total = len(records)
             incomplete_required: dict[str, float] = {}
             for key in all_keys:
-                missing_count = sum(
-                    1 for r in records if r.get(key) is None or r.get(key) == ""
-                )
+                missing_count = sum(1 for r in records if r.get(key) is None or r.get(key) == "")
                 ratio = round(missing_count / total, 4)
                 missingness[key] = ratio
                 if key in req_fields and ratio > 0.0:

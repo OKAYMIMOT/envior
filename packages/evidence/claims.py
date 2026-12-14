@@ -6,12 +6,12 @@ import hashlib
 import re
 from collections.abc import Iterable
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class ClaimType(str, Enum):
+class ClaimType(StrEnum):
     """Category of an extracted scientific or evidentiary claim."""
 
     EMPIRICAL = "empirical"
@@ -52,9 +52,7 @@ class ExtractionProvenance(BaseModel):
     extractor_version: str = "1.0.0"
     method: str = "rule_based"
     source_url: str | None = None
-    extracted_at: str = Field(
-        default_factory=lambda: datetime.now(UTC).isoformat()
-    )
+    extracted_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 class ExtractedClaim(BaseModel):

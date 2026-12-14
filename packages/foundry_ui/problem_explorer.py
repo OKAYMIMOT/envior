@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Optional
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class ValidationState(str, Enum):
+class ValidationState(StrEnum):
     UNVALIDATED = "unvalidated"
     PARTIALLY_VALIDATED = "partially_validated"
     VALIDATED = "validated"
@@ -17,14 +16,14 @@ class ValidationState(str, Enum):
     REFUTED = "refuted"
 
 
-class SeverityLevel(str, Enum):
+class SeverityLevel(StrEnum):
     LOW = "low"
     MODERATE = "moderate"
     HIGH = "high"
     CRITICAL = "critical"
 
 
-class EvidenceStatus(str, Enum):
+class EvidenceStatus(StrEnum):
     OBSERVED = "observed"
     INFERRED = "inferred"
     UNVERIFIED = "unverified"
@@ -34,19 +33,19 @@ class AffectedGroup(BaseModel):
     group_id: str
     name: str
     description: str = ""
-    estimated_size: Optional[int] = Field(default=None, ge=0)
+    estimated_size: int | None = Field(default=None, ge=0)
     impact_severity: SeverityLevel = SeverityLevel.MODERATE
     evidence_status: EvidenceStatus = EvidenceStatus.UNVERIFIED
-    geographic_scope: Optional[str] = None
+    geographic_scope: str | None = None
 
 
 class ExistingSolution(BaseModel):
     solution_id: str
     name: str
     description: str = ""
-    provider: Optional[str] = None
+    provider: str | None = None
     maturity_level: str = "unknown"
-    effectiveness_score: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    effectiveness_score: float | None = Field(default=None, ge=0.0, le=1.0)
     limitations: list[str] = Field(default_factory=list)
     evidence_status: EvidenceStatus = EvidenceStatus.UNVERIFIED
 
@@ -62,8 +61,8 @@ class ProblemDossier(BaseModel):
     affected_groups: list[AffectedGroup] = Field(default_factory=list)
     existing_solutions: list[ExistingSolution] = Field(default_factory=list)
     evidence_refs: list[str] = Field(default_factory=list)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class ProblemExplorerService:
@@ -76,13 +75,13 @@ class ProblemExplorerService:
         self._dossiers[dossier.problem_id] = dossier
         return dossier
 
-    def get_dossier(self, problem_id: str) -> Optional[ProblemDossier]:
+    def get_dossier(self, problem_id: str) -> ProblemDossier | None:
         return self._dossiers.get(problem_id)
 
     def list_dossiers(
         self,
-        domain: Optional[str] = None,
-        validation_state: Optional[ValidationState] = None,
+        domain: str | None = None,
+        validation_state: ValidationState | None = None,
     ) -> list[ProblemDossier]:
         results = list(self._dossiers.values())
         if domain is not None:
@@ -94,13 +93,13 @@ class ProblemExplorerService:
     def add_affected_group(self, problem_id: str, group: AffectedGroup) -> ProblemDossier:
         dossier = self._require_dossier(problem_id)
         dossier.affected_groups.append(group)
-        dossier.updated_at = datetime.now(timezone.utc)
+        dossier.updated_at = datetime.now(UTC)
         return dossier
 
     def add_existing_solution(self, problem_id: str, solution: ExistingSolution) -> ProblemDossier:
         dossier = self._require_dossier(problem_id)
         dossier.existing_solutions.append(solution)
-        dossier.updated_at = datetime.now(timezone.utc)
+        dossier.updated_at = datetime.now(UTC)
         return dossier
 
     def update_validation_state(
@@ -108,7 +107,7 @@ class ProblemExplorerService:
         problem_id: str,
         validation_state: ValidationState,
         confidence_score: float,
-        uncertainty_notes: Optional[list[str]] = None,
+        uncertainty_notes: list[str] | None = None,
     ) -> ProblemDossier:
         if not (0.0 <= confidence_score <= 1.0):
             raise ValueError("confidence_score must be between 0.0 and 1.0")
@@ -117,7 +116,7 @@ class ProblemExplorerService:
         dossier.confidence_score = confidence_score
         if uncertainty_notes is not None:
             dossier.uncertainty_notes = list(uncertainty_notes)
-        dossier.updated_at = datetime.now(timezone.utc)
+        dossier.updated_at = datetime.now(UTC)
         return dossier
 
     def summarize_dossier(self, problem_id: str) -> dict[str, object]:

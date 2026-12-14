@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
@@ -77,13 +77,13 @@ class TaskAssignment(BaseModel):
     output_schema: OutputSchema
     scope: TaskScope
     status: Literal["assigned", "running", "completed", "failed", "rejected"] = "assigned"
-    assigned_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    assigned_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     @field_validator("deadline", "assigned_at", mode="before")
     @classmethod
     def _ensure_utc(cls, value: datetime) -> datetime:
         if isinstance(value, datetime) and value.tzinfo is None:
-            return value.replace(tzinfo=timezone.utc)
+            return value.replace(tzinfo=UTC)
         return value
 
 
@@ -104,17 +104,21 @@ class TaskAssignmentManager:
         scope: TaskScope,
         assigned_at: datetime | None = None,
     ) -> TaskAssignment:
-        now = assigned_at or datetime.now(timezone.utc)
+        now = assigned_at or datetime.now(UTC)
         if now.tzinfo is None:
-            now = now.replace(tzinfo=timezone.utc)
-        dl = deadline if deadline.tzinfo is not None else deadline.replace(tzinfo=timezone.utc)
+            now = now.replace(tzinfo=UTC)
+        dl = deadline if deadline.tzinfo is not None else deadline.replace(tzinfo=UTC)
 
         if dl <= now:
-            raise ContractValidationError("Task deadline must be in the future relative to assigned_at.")
+            raise ContractValidationError(
+                "Task deadline must be in the future relative to assigned_at."
+            )
 
         missing_inputs = [f for f in input_contract.required_fields if f not in input_payload]
         if missing_inputs:
-            raise ContractValidationError(f"Input payload missing required fields: {missing_inputs}")
+            raise ContractValidationError(
+                f"Input payload missing required fields: {missing_inputs}"
+            )
 
         return TaskAssignment(
             task_id=task_id,
@@ -141,18 +145,22 @@ class TaskAssignmentManager:
         uses_network: bool = False,
         now: datetime | None = None,
     ) -> bool:
-        current = now or datetime.now(timezone.utc)
+        current = now or datetime.now(UTC)
         if current.tzinfo is None:
-            current = current.replace(tzinfo=timezone.utc)
+            current = current.replace(tzinfo=UTC)
 
         if current > assignment.deadline:
             raise ScopeViolationError(f"Task {assignment.task_id} has exceeded its deadline.")
 
         if is_write and not assignment.scope.allow_write:
-            raise ScopeViolationError(f"Worker {assignment.worker_id} is not permitted to perform write actions.")
+            raise ScopeViolationError(
+                f"Worker {assignment.worker_id} is not permitted to perform write actions."
+            )
 
         if uses_network and not assignment.scope.allow_network:
-            raise ScopeViolationError(f"Worker {assignment.worker_id} is not permitted to use network access.")
+            raise ScopeViolationError(
+                f"Worker {assignment.worker_id} is not permitted to use network access."
+            )
 
         if action not in assignment.scope.allowed_actions:
             raise ScopeViolationError(
@@ -164,14 +172,13 @@ class TaskAssignmentManager:
                 f"Tool '{tool}' is outside allowed tools {assignment.scope.allowed_tools}."
             )
 
-        if resource is not None:
-            if not any(
-                resource == allowed or resource.startswith(allowed.rstrip("*") )
-                for allowed in assignment.scope.allowed_resources
-            ):
-                raise ScopeViolationError(
-                    f"Resource '{resource}' is outside allowed resources {assignment.scope.allowed_resources}."
-                )
+        if resource is not None and not any(
+            resource == allowed or resource.startswith(allowed.rstrip("*"))
+            for allowed in assignment.scope.allowed_resources
+        ):
+            raise ScopeViolationError(
+                f"Resource '{resource}' is outside allowed resources {assignment.scope.allowed_resources}."
+            )
 
         return True
 
@@ -202,17 +209,21 @@ class TaskAssignmentManager:
         usage: ExecutionUsage,
         now: datetime | None = None,
     ) -> TaskAssignment:
-        current = now or datetime.now(timezone.utc)
+        current = now or datetime.now(UTC)
         if current.tzinfo is None:
-            current = current.replace(tzinfo=timezone.utc)
+            current = current.replace(tzinfo=UTC)
 
         if current > assignment.deadline:
             raise ScopeViolationError(f"Task {assignment.task_id} completed after deadline.")
 
         self.check_budget(assignment, usage)
 
-        missing_outputs = [f for f in assignment.output_schema.required_fields if f not in output_payload]
+        missing_outputs = [
+            f for f in assignment.output_schema.required_fields if f not in output_payload
+        ]
         if missing_outputs:
-            raise ContractValidationError(f"Output payload missing required fields: {missing_outputs}")
+            raise ContractValidationError(
+                f"Output payload missing required fields: {missing_outputs}"
+            )
 
         return assignment.model_copy(update={"status": "completed"})

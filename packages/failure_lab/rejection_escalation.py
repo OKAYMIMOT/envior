@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from uuid import uuid4
 
 from pydantic import BaseModel, Field, field_validator
 
 
-class WorkflowOutcome(str, Enum):
+class WorkflowOutcome(StrEnum):
     """Supported outcomes for the rejection and escalation workflow."""
 
     REJECT = "reject"
@@ -40,7 +40,7 @@ class WorkflowDecision(BaseModel):
     escalation_target: str | None = None
     failed_checks: list[CheckResult] = Field(default_factory=list)
     rationale: str
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     @field_validator("rationale")
     @classmethod
@@ -97,13 +97,9 @@ class RejectionEscalationWorkflow:
 
         if proposed_outcome == WorkflowOutcome.CONDITIONAL_ACCEPTANCE:
             if blocking_failures:
-                raise ValueError(
-                    "Cannot conditionally accept target with blocking failed checks."
-                )
+                raise ValueError("Cannot conditionally accept target with blocking failed checks.")
             if not clean_conditions:
-                raise ValueError(
-                    "Conditional acceptance requires at least one explicit condition."
-                )
+                raise ValueError("Conditional acceptance requires at least one explicit condition.")
 
         if proposed_outcome == WorkflowOutcome.REJECT and not reasons:
             raise ValueError("Rejection requires at least one rejection reason.")

@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import argparse
 import json
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 from packages.dscvrysrch.workspace import WorkspaceService
 
@@ -45,7 +46,9 @@ def execute_discovery_command(
             workspace_service = app.state.workspace_service
 
         if resource == "source" and action == "list":
-            return [s.model_dump(mode="json") for s in workspace_service.source_registry.list_sources()]
+            return [
+                s.model_dump(mode="json") for s in workspace_service.source_registry.list_sources()
+            ]
         if resource == "evidence" and action == "list":
             return [
                 c.model_dump(mode="json")

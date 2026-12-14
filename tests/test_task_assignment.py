@@ -1,6 +1,6 @@
 """Unit tests for PR 17.3 — Bounded task assignment and scope enforcement."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -19,15 +19,20 @@ from packages.agent_orchestration.task_assignment import (
 
 def _make_manager_and_assignment():
     manager = TaskAssignmentManager()
-    now = datetime(2026, 12, 13, 12, 0, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 13, 12, 0, 0, tzinfo=UTC)
     deadline = now + timedelta(minutes=30)
     assignment = manager.assign_task(
         task_id="task-17-3",
         worker_id="qwen-w3",
         title="Analyze repository module",
         input_contract=InputContract(required_fields=["repo_path", "target_module"]),
-        input_payload={"repo_path": "/workspace/envior", "target_module": "packages/agent_orchestration"},
-        budget=TaskBudget(max_tokens=10000, max_cost_usd=0.50, max_steps=20, max_duration_seconds=600.0),
+        input_payload={
+            "repo_path": "/workspace/envior",
+            "target_module": "packages/agent_orchestration",
+        },
+        budget=TaskBudget(
+            max_tokens=10000, max_cost_usd=0.50, max_steps=20, max_duration_seconds=600.0
+        ),
         deadline=deadline,
         output_schema=OutputSchema(required_fields=["summary", "findings"]),
         scope=TaskScope(
@@ -51,7 +56,7 @@ def test_assign_task_success():
 
 def test_assign_task_rejects_missing_input_fields():
     manager = TaskAssignmentManager()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     with pytest.raises(ContractValidationError, match="missing required fields"):
         manager.assign_task(
             task_id="t1",
@@ -59,7 +64,9 @@ def test_assign_task_rejects_missing_input_fields():
             title="Test",
             input_contract=InputContract(required_fields=["repo_path"]),
             input_payload={},
-            budget=TaskBudget(max_tokens=100, max_cost_usd=0.1, max_steps=5, max_duration_seconds=60),
+            budget=TaskBudget(
+                max_tokens=100, max_cost_usd=0.1, max_steps=5, max_duration_seconds=60
+            ),
             deadline=now + timedelta(minutes=5),
             output_schema=OutputSchema(required_fields=["result"]),
             scope=TaskScope(allowed_actions=["read"]),
@@ -69,7 +76,7 @@ def test_assign_task_rejects_missing_input_fields():
 
 def test_assign_task_rejects_past_deadline():
     manager = TaskAssignmentManager()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     with pytest.raises(ContractValidationError, match="deadline"):
         manager.assign_task(
             task_id="t2",
@@ -77,7 +84,9 @@ def test_assign_task_rejects_past_deadline():
             title="Test",
             input_contract=InputContract(required_fields=[]),
             input_payload={},
-            budget=TaskBudget(max_tokens=100, max_cost_usd=0.1, max_steps=5, max_duration_seconds=60),
+            budget=TaskBudget(
+                max_tokens=100, max_cost_usd=0.1, max_steps=5, max_duration_seconds=60
+            ),
             deadline=now - timedelta(seconds=1),
             output_schema=OutputSchema(required_fields=[]),
             scope=TaskScope(allowed_actions=["read"]),
@@ -101,10 +110,14 @@ def test_authorize_action_allows_valid_scope():
 def test_authorize_action_blocks_write_and_network():
     manager, assignment, now = _make_manager_and_assignment()
     with pytest.raises(ScopeViolationError, match="write"):
-        manager.authorize_action(assignment, action="read", is_write=True, now=now + timedelta(minutes=1))
+        manager.authorize_action(
+            assignment, action="read", is_write=True, now=now + timedelta(minutes=1)
+        )
 
     with pytest.raises(ScopeViolationError, match="network"):
-        manager.authorize_action(assignment, action="read", uses_network=True, now=now + timedelta(minutes=1))
+        manager.authorize_action(
+            assignment, action="read", uses_network=True, now=now + timedelta(minutes=1)
+        )
 
 
 def test_authorize_action_blocks_disallowed_action_tool_resource():

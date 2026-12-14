@@ -7,12 +7,12 @@ concrete requirements or artifacts and can block acceptance.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Iterable
+from enum import StrEnum
 
 
-class ChallengeDimension(str, Enum):
+class ChallengeDimension(StrEnum):
     """Dimensions evaluated during architecture & implementation challenge."""
 
     MISSING_REQUIREMENT = "missing_requirement"
@@ -22,7 +22,7 @@ class ChallengeDimension(str, Enum):
     FAILURE_MODE = "failure_mode"
 
 
-class FindingSeverity(str, Enum):
+class FindingSeverity(StrEnum):
     """Severity levels for architecture challenge findings."""
 
     INFO = "info"
@@ -119,12 +119,10 @@ class ArchitectureChallenger:
 
         blocking_ids = tuple(f.finding_id for f in findings if f.blocks_acceptance)
         counts_by_dimension = {
-            dim.value: sum(1 for f in findings if f.dimension == dim)
-            for dim in ChallengeDimension
+            dim.value: sum(1 for f in findings if f.dimension == dim) for dim in ChallengeDimension
         }
         counts_by_severity = {
-            sev.value: sum(1 for f in findings if f.severity == sev)
-            for sev in FindingSeverity
+            sev.value: sum(1 for f in findings if f.severity == sev) for sev in FindingSeverity
         }
 
         return ArchitectureChallengeReport(
@@ -137,19 +135,13 @@ class ArchitectureChallenger:
             counts_by_severity=counts_by_severity,
         )
 
-    def _check_missing_requirements(
-        self, spec: EngineeringSpec
-    ) -> Iterable[ChallengeFinding]:
+    def _check_missing_requirements(self, spec: EngineeringSpec) -> Iterable[ChallengeFinding]:
         covered_ids = {
-            req_id
-            for artifact in spec.artifacts
-            for req_id in artifact.implements_requirements
+            req_id for artifact in spec.artifacts for req_id in artifact.implements_requirements
         }
         for req in spec.requirements:
             if req.requirement_id not in covered_ids:
-                severity = (
-                    FindingSeverity.BLOCKER if req.mandatory else FindingSeverity.WARNING
-                )
+                severity = FindingSeverity.BLOCKER if req.mandatory else FindingSeverity.WARNING
                 yield ChallengeFinding(
                     finding_id=f"REQ-MISSING-{req.requirement_id}",
                     dimension=ChallengeDimension.MISSING_REQUIREMENT,
@@ -302,9 +294,7 @@ class ArchitectureChallenger:
                 blocks_acceptance=False,
             )
 
-    def _check_failure_modes(
-        self, artifact: BuildArtifact
-    ) -> Iterable[ChallengeFinding]:
+    def _check_failure_modes(self, artifact: BuildArtifact) -> Iterable[ChallengeFinding]:
         for idx, mode in enumerate(artifact.unhandled_failure_modes, start=1):
             yield ChallengeFinding(
                 finding_id=f"FM-UNHANDLED-{artifact.artifact_id}-{idx}",
@@ -312,8 +302,7 @@ class ArchitectureChallenger:
                 severity=FindingSeverity.BLOCKER,
                 title=f"Unhandled failure mode in {artifact.artifact_id}: {mode}",
                 description=(
-                    f"Artifact '{artifact.artifact_id}' does not handle failure mode "
-                    f"'{mode}'."
+                    f"Artifact '{artifact.artifact_id}' does not handle failure mode '{mode}'."
                 ),
                 artifact_refs=(artifact.artifact_id,),
                 blocks_acceptance=True,

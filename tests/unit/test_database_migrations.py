@@ -65,9 +65,7 @@ def test_invalid_table_constraints_rejected() -> None:
     bad_table = TableSchemaSpec(
         name="orders",
         columns=(ColumnSpec("id", "TEXT", primary_key=True),),
-        constraints=(
-            ConstraintSpec("fk_missing_ref", "foreign_key", ("id",)),
-        ),
+        constraints=(ConstraintSpec("fk_missing_ref", "foreign_key", ("id",)),),
     )
     with pytest.raises(ValueError, match="requires reference_table"):
         build_database_migration_plan("order-service", tables=[bad_table])

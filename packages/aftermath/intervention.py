@@ -6,14 +6,14 @@ and assumptions while explicitly distinguishing evidence from assumptions.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
 
-class EpistemicStatus(str, Enum):
+class EpistemicStatus(StrEnum):
     """Distinguishes empirically grounded evidence from unverified assumptions."""
 
     EVIDENCE = "evidence"
@@ -86,7 +86,7 @@ class InterventionModel(BaseModel):
     risks: list[RiskItem] = Field(default_factory=list)
     evidence: list[EvidenceRef] = Field(default_factory=list)
     assumptions: list[Assumption] = Field(default_factory=list)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     @model_validator(mode="after")
     def _validate_outcome_evidence_links(self) -> InterventionModel:
@@ -137,7 +137,9 @@ class InterventionModel(BaseModel):
                 1 for o in self.expected_outcomes if o.epistemic_status == EpistemicStatus.EVIDENCE
             ),
             "outcomes_based_on_assumptions": sum(
-                1 for o in self.expected_outcomes if o.epistemic_status == EpistemicStatus.ASSUMPTION
+                1
+                for o in self.expected_outcomes
+                if o.epistemic_status == EpistemicStatus.ASSUMPTION
             ),
             "costs_grounded_in_evidence": sum(
                 1 for c in self.costs if c.epistemic_status == EpistemicStatus.EVIDENCE

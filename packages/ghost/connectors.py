@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
@@ -34,7 +34,7 @@ class ConnectorAuthorization(BaseModel):
     source_type: ConnectorSourceType
     scopes: list[str] = Field(default_factory=lambda: ["read:workflow_events"])
     authorized_by: str = Field(..., min_length=1, max_length=128)
-    authorized_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    authorized_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     expires_at: datetime | None = None
     revoked: bool = False
 
@@ -43,7 +43,7 @@ class ConnectorAuthorization(BaseModel):
         if self.revoked:
             return False
         if self.expires_at is not None:
-            check_time = now or datetime.now(timezone.utc)
+            check_time = now or datetime.now(UTC)
             if check_time >= self.expires_at:
                 return False
         return True
@@ -62,7 +62,7 @@ class ConnectorIngestionResult(BaseModel):
     source_type: ConnectorSourceType
     events: list[WorkflowEvent] = Field(default_factory=list)
     rejected_count: int = Field(default=0, ge=0)
-    ingested_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    ingested_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class AuthorizedDataConnector:
@@ -150,9 +150,7 @@ class ConnectorRegistry:
     def list_active(self, now: datetime | None = None) -> list[str]:
         """Return IDs of all currently active connectors."""
         return [
-            cid
-            for cid, conn in self._connectors.items()
-            if conn.authorization.is_active(now=now)
+            cid for cid, conn in self._connectors.items() if conn.authorization.is_active(now=now)
         ]
 
     def ingest(

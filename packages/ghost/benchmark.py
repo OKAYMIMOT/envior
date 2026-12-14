@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from time import perf_counter
 from typing import Any
 
@@ -127,7 +127,7 @@ def _evaluate_case(case: BenchmarkCase) -> BenchmarkCaseResult:
         )
 
     if exp.expected_bottleneck_stages:
-        observed_stages = {b.stage for b in analysis.stage_bottlenecks}
+        observed_stages = {b.state for b in analysis.stage_bottlenecks}
         missing = [s for s in exp.expected_bottleneck_stages if s not in observed_stages]
         checks.append(
             BenchmarkCheckResult(
@@ -155,8 +155,7 @@ def _evaluate_case(case: BenchmarkCase) -> BenchmarkCaseResult:
     conformance_rate = comparison.conformance_rate if comparison is not None else None
     if exp.expected_min_conformance_rate is not None:
         passed_min = (
-            conformance_rate is not None
-            and conformance_rate >= exp.expected_min_conformance_rate
+            conformance_rate is not None and conformance_rate >= exp.expected_min_conformance_rate
         )
         checks.append(
             BenchmarkCheckResult(
@@ -169,8 +168,7 @@ def _evaluate_case(case: BenchmarkCase) -> BenchmarkCaseResult:
 
     if exp.expected_max_conformance_rate is not None:
         passed_max = (
-            conformance_rate is not None
-            and conformance_rate <= exp.expected_max_conformance_rate
+            conformance_rate is not None and conformance_rate <= exp.expected_max_conformance_rate
         )
         checks.append(
             BenchmarkCheckResult(
@@ -233,7 +231,7 @@ def run_ghost_benchmark(
 
 def build_default_ghost_benchmark_cases() -> list[BenchmarkCase]:
     """Build deterministic default benchmark cases covering happy-path, rework, and deviation."""
-    base_time = datetime(2026, 1, 1, 9, 0, tzinfo=timezone.utc)
+    base_time = datetime(2026, 1, 1, 9, 0, tzinfo=UTC)
 
     # Case 1: Clean linear workflow matching intended steps
     clean_events = [
@@ -244,7 +242,7 @@ def build_default_ghost_benchmark_cases() -> list[BenchmarkCase]:
             actor_role="analyst",
             state_to="intake",
             timestamp=base_time,
-            origin=RecordOrigin.SYNTHETIC,
+            record_origin=RecordOrigin.SYNTHETIC,
         ),
         WorkflowEvent(
             event_id="c1-e2",
@@ -253,7 +251,7 @@ def build_default_ghost_benchmark_cases() -> list[BenchmarkCase]:
             actor_role="reviewer",
             state_to="review",
             timestamp=base_time + timedelta(minutes=10),
-            origin=RecordOrigin.SYNTHETIC,
+            record_origin=RecordOrigin.SYNTHETIC,
         ),
         WorkflowEvent(
             event_id="c1-e3",
@@ -262,7 +260,7 @@ def build_default_ghost_benchmark_cases() -> list[BenchmarkCase]:
             actor_role="approver",
             state_to="approve",
             timestamp=base_time + timedelta(minutes=20),
-            origin=RecordOrigin.SYNTHETIC,
+            record_origin=RecordOrigin.SYNTHETIC,
         ),
     ]
     clean_intended = IntendedWorkflow(
@@ -291,7 +289,7 @@ def build_default_ghost_benchmark_cases() -> list[BenchmarkCase]:
             actor_role="analyst",
             state_to="intake",
             timestamp=base_time,
-            origin=RecordOrigin.SYNTHETIC,
+            record_origin=RecordOrigin.SYNTHETIC,
         ),
         WorkflowEvent(
             event_id="c2-e2",
@@ -300,7 +298,7 @@ def build_default_ghost_benchmark_cases() -> list[BenchmarkCase]:
             actor_role="reviewer",
             state_to="review",
             timestamp=base_time + timedelta(minutes=5),
-            origin=RecordOrigin.SYNTHETIC,
+            record_origin=RecordOrigin.SYNTHETIC,
         ),
         WorkflowEvent(
             event_id="c2-e3",
@@ -309,7 +307,7 @@ def build_default_ghost_benchmark_cases() -> list[BenchmarkCase]:
             actor_role="reviewer",
             state_to="review",
             timestamp=base_time + timedelta(minutes=65),
-            origin=RecordOrigin.SYNTHETIC,
+            record_origin=RecordOrigin.SYNTHETIC,
         ),
         WorkflowEvent(
             event_id="c2-e4",
@@ -318,7 +316,7 @@ def build_default_ghost_benchmark_cases() -> list[BenchmarkCase]:
             actor_role="approver",
             state_to="approve",
             timestamp=base_time + timedelta(minutes=75),
-            origin=RecordOrigin.SYNTHETIC,
+            record_origin=RecordOrigin.SYNTHETIC,
         ),
     ]
     case_rework = BenchmarkCase(

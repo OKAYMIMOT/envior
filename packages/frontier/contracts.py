@@ -108,9 +108,7 @@ class FrontierMethodologyContract(BaseModel):
     ranking_dimensions: list[RankingDimension] = Field(
         default_factory=lambda: list(RankingDimension)
     )
-    candidate_criteria: CandidateProblemCriteria = Field(
-        default_factory=CandidateProblemCriteria
-    )
+    candidate_criteria: CandidateProblemCriteria = Field(default_factory=CandidateProblemCriteria)
     uncertainty_policy: UncertaintyPolicy = Field(default_factory=UncertaintyPolicy)
 
 

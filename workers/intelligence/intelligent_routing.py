@@ -88,7 +88,9 @@ def default_candidates() -> list[ModelCandidate]:
         ModelCandidate(
             model_id=ALLOWED_TASK_MODEL,
             tier="advanced_reasoning",
-            capabilities=frozenset({"coding", "extraction", "classification", "summarization", "reasoning"}),
+            capabilities=frozenset(
+                {"coding", "extraction", "classification", "summarization", "reasoning"}
+            ),
             evaluation_score=0.90,
             avg_latency_ms=650.0,
             cost_per_call_usd=0.002,

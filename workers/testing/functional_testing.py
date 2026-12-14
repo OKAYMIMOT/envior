@@ -84,10 +84,7 @@ class FunctionalTestRunner:
                 context.update(actual)
                 passed = self._verify_outcomes(actual, step.expected_outcomes)
                 if not passed:
-                    error = (
-                        f"Outcome mismatch: expected {step.expected_outcomes}, "
-                        f"got {actual}"
-                    )
+                    error = f"Outcome mismatch: expected {step.expected_outcomes}, got {actual}"
             except Exception as exc:
                 error = f"{type(exc).__name__}: {exc}"
                 passed = False
@@ -133,9 +130,7 @@ class FunctionalTestRunner:
         ]
 
     @staticmethod
-    def _verify_outcomes(
-        actual: dict[str, Any], expected: dict[str, Any]
-    ) -> bool:
+    def _verify_outcomes(actual: dict[str, Any], expected: dict[str, Any]) -> bool:
         """Verify all expected key/value pairs are present in actual outcomes."""
         for key, value in expected.items():
             if key not in actual or actual[key] != value:

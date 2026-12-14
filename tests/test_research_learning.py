@@ -76,9 +76,7 @@ def test_extract_source_reliability_and_failed_hypothesis() -> None:
     assert failed.lesson_type == LessonType.FAILED_HYPOTHESIS
     assert failed.review_status == ReviewStatus.VERIFIED
 
-    updated = extractor.update_review_status(
-        "rl-2", ReviewStatus.REJECTED, reviewer="bob"
-    )
+    updated = extractor.update_review_status("rl-2", ReviewStatus.REJECTED, reviewer="bob")
     assert updated.review_status == ReviewStatus.REJECTED
     assert updated.reviewer == "bob"
 

@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-from copy import deepcopy
-from dataclasses import dataclass
-from datetime import datetime, timezone
-from enum import Enum
 import hashlib
 import json
-from typing import Any, Dict, List, Optional
 import uuid
+from copy import deepcopy
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
 
 
-class PolicyDecision(str, Enum):
+class PolicyDecision(StrEnum):
     """Policy decision recorded for a consequential action."""
 
     ALLOW = "allow"
@@ -31,8 +31,8 @@ def _compute_record_hash(
     record_id: str,
     actor: str,
     action: str,
-    inputs: Dict[str, Any],
-    outputs: Dict[str, Any],
+    inputs: dict[str, Any],
+    outputs: dict[str, Any],
     policy_decision: PolicyDecision,
     timestamp: datetime,
     previous_hash: str,
@@ -60,8 +60,8 @@ class AuditRecord:
     record_id: str
     actor: str
     action: str
-    inputs: Dict[str, Any]
-    outputs: Dict[str, Any]
+    inputs: dict[str, Any]
+    outputs: dict[str, Any]
     policy_decision: PolicyDecision
     timestamp: datetime
     previous_hash: str
@@ -72,10 +72,10 @@ class AuditLog:
     """Append-only, hash-chained audit log for consequential actions."""
 
     def __init__(self) -> None:
-        self._records: List[AuditRecord] = []
+        self._records: list[AuditRecord] = []
 
     @property
-    def records(self) -> List[AuditRecord]:
+    def records(self) -> list[AuditRecord]:
         """Return a shallow copy of recorded audit entries."""
         return list(self._records)
 
@@ -83,10 +83,10 @@ class AuditLog:
         self,
         actor: str,
         action: str,
-        inputs: Optional[Dict[str, Any]],
-        outputs: Optional[Dict[str, Any]],
+        inputs: dict[str, Any] | None,
+        outputs: dict[str, Any] | None,
         policy_decision: PolicyDecision | str,
-        timestamp: Optional[datetime] = None,
+        timestamp: datetime | None = None,
     ) -> AuditRecord:
         """Record a consequential action with tamper-evident hash chaining."""
         if not actor or not actor.strip():
@@ -99,9 +99,9 @@ class AuditLog:
             if isinstance(policy_decision, PolicyDecision)
             else PolicyDecision(policy_decision)
         )
-        ts = timestamp or datetime.now(timezone.utc)
+        ts = timestamp or datetime.now(UTC)
         if ts.tzinfo is None:
-            ts = ts.replace(tzinfo=timezone.utc)
+            ts = ts.replace(tzinfo=UTC)
 
         norm_inputs = deepcopy(inputs) if inputs is not None else {}
         norm_outputs = deepcopy(outputs) if outputs is not None else {}
@@ -158,10 +158,10 @@ class AuditLog:
 
     def query(
         self,
-        actor: Optional[str] = None,
-        action: Optional[str] = None,
-        policy_decision: Optional[PolicyDecision] = None,
-    ) -> List[AuditRecord]:
+        actor: str | None = None,
+        action: str | None = None,
+        policy_decision: PolicyDecision | None = None,
+    ) -> list[AuditRecord]:
         """Filter audit records by actor, action, and/or policy decision."""
         results = self._records
         if actor is not None:

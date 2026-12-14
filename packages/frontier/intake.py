@@ -9,7 +9,9 @@ from pydantic import BaseModel, Field
 
 from packages.frontier.contracts import FrontierInvestigationInput
 
-_GENERIC_DOMAINS = frozenset({"general", "all", "anything", "everything", "unspecified", "misc", "other"})
+_GENERIC_DOMAINS = frozenset(
+    {"general", "all", "anything", "everything", "unspecified", "misc", "other"}
+)
 _LOCATION_SENSITIVE_DOMAINS = frozenset(
     {
         "healthcare",
@@ -140,9 +142,17 @@ class InvestigationIntakePlanner:
                 )
             )
 
-        bounded_geo = "global (publicly accessible English-language records)" if geo_missing else investigation.geography.strip()
-        bounded_pop = "general affected population" if pop_missing else investigation.population.strip()
-        bounded_time = "last 5 years (2021-2026)" if time_missing else investigation.timeframe.strip()
+        bounded_geo = (
+            "global (publicly accessible English-language records)"
+            if geo_missing
+            else investigation.geography.strip()
+        )
+        bounded_pop = (
+            "general affected population" if pop_missing else investigation.population.strip()
+        )
+        bounded_time = (
+            "last 5 years (2021-2026)" if time_missing else investigation.timeframe.strip()
+        )
 
         scope = InvestigationScope(
             domain=investigation.domain.strip(),
@@ -182,7 +192,9 @@ class InvestigationIntakePlanner:
             "Sources outside the bounded timeframe unless needed for historical baseline",
         ]
         if geo_missing:
-            exclusions.append("Non-public or non-English regional records excluded by default global bound")
+            exclusions.append(
+                "Non-public or non-English regional records excluded by default global bound"
+            )
         for constraint in investigation.constraints:
             exclusions.append(f"Constraint enforced: {constraint}")
 

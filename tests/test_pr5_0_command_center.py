@@ -67,7 +67,9 @@ def test_command_center_api_and_discovery_workspace() -> None:
     assert exec_resp.status_code == 200
     job_id = exec_resp.json()["job"]["id"]
 
-    approve_resp = client.post(f"/api/v1/command-center/jobs/{job_id}/approve", json={"role": "admin"})
+    approve_resp = client.post(
+        f"/api/v1/command-center/jobs/{job_id}/approve", json={"role": "admin"}
+    )
     assert approve_resp.status_code == 200
 
     diag_resp = client.get("/api/v1/command-center/diagnostics")

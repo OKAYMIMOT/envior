@@ -3,19 +3,19 @@
 from __future__ import annotations
 
 import math
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field, model_validator
 
 
-class DatasetSplit(str, Enum):
+class DatasetSplit(StrEnum):
     """Dataset partition for calibration vs held-out validation."""
 
     CALIBRATION = "calibration"
     VALIDATION = "validation"
 
 
-class ValidationStatus(str, Enum):
+class ValidationStatus(StrEnum):
     """Validation status of a simulation model."""
 
     UNVALIDATED = "unvalidated"
@@ -160,9 +160,7 @@ class CalibrationValidator:
                 )
             pred_outputs = predictions.get(record.record_id)
             if pred_outputs is None:
-                raise ValueError(
-                    f"Missing prediction for record_id '{record.record_id}'"
-                )
+                raise ValueError(f"Missing prediction for record_id '{record.record_id}'")
             for key, observed_val in record.observed_outputs.items():
                 if key not in pred_outputs:
                     raise ValueError(

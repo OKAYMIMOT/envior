@@ -8,7 +8,7 @@ requirements.
 from __future__ import annotations
 
 import re
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
@@ -24,7 +24,7 @@ L3_VERIFIED_CAPABILITIES: tuple[str, ...] = (
 )
 
 
-class TestType(str, Enum):
+class TestType(StrEnum):
     UNIT = "unit"
     INTEGRATION = "integration"
     CONTRACT = "contract"
@@ -173,7 +173,9 @@ class TestGenerator:
         )
 
         # 5. Acceptance test
-        criteria_comment = "; ".join(req.acceptance_criteria) if req.acceptance_criteria else req.description
+        criteria_comment = (
+            "; ".join(req.acceptance_criteria) if req.acceptance_criteria else req.description
+        )
         cases.append(
             GeneratedTestCase(
                 test_id=f"{slug}_acceptance_pos",

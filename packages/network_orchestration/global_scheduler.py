@@ -8,16 +8,16 @@ recovers interrupted work with checkpoints, and records observable events.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
-class JobPriority(str, Enum):
+class JobPriority(StrEnum):
     """Priority tiers for scheduled jobs."""
 
     CRITICAL = "critical"
@@ -35,7 +35,7 @@ class JobPriority(str, Enum):
         }[self]
 
 
-class JobStatus(str, Enum):
+class JobStatus(StrEnum):
     """Lifecycle states for a scheduled job."""
 
     QUEUED = "queued"
@@ -141,9 +141,7 @@ class GlobalScheduler:
                     else self.config.default_tenant_concurrency
                 ),
                 budget_limit=(
-                    budget_limit
-                    if budget_limit is not None
-                    else self.config.default_tenant_budget
+                    budget_limit if budget_limit is not None else self.config.default_tenant_budget
                 ),
             )
             self._quotas[tenant_id] = quota

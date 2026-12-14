@@ -10,14 +10,15 @@ Builds on ``packages.evidence.connectors`` to provide:
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import hashlib
 import ipaddress
 import re
 import time
-from typing import Callable
-from urllib.parse import urlparse
 import uuid
+from collections.abc import Callable
+from datetime import UTC, datetime
+from typing import Any
+from urllib.parse import urlparse
 
 from pydantic import BaseModel, Field
 
@@ -83,7 +84,7 @@ class NormalizedResearchRecord(BaseModel):
     untrusted_isolated: bool = True
 
     @classmethod
-    def from_connector_record(cls, record: ConnectorRecord) -> "NormalizedResearchRecord":
+    def from_connector_record(cls, record: ConnectorRecord) -> NormalizedResearchRecord:
         """Normalize a ConnectorRecord and sanitize untrusted text fields."""
         title = sanitize_untrusted_text(record.title)
         abstract = sanitize_untrusted_text(record.abstract)
@@ -106,9 +107,7 @@ class NormalizedResearchRecord(BaseModel):
 class IngestionLogEntry(BaseModel):
     """Structured log entry for an ingestion step."""
 
-    timestamp: str = Field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    timestamp: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
     connector_name: str
     event: str
     detail: str = ""
@@ -265,7 +264,7 @@ class IngestionPipeline:
 
     def _fetch_with_retries(
         self,
-        connector,
+        connector: Any,
         query: str,
         limit: int,
         logs: list[IngestionLogEntry],
@@ -302,5 +301,5 @@ class IngestionPipeline:
                             attempt=attempt,
                         )
                     )
-                return result
+                return result  # type: ignore[no-any-return]
             attempt += 1

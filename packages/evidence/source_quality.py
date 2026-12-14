@@ -280,8 +280,7 @@ def _assess_directness(src: SourceQualityInput) -> FactorAssessment:
     elif src.directness == DirectnessLevel.TERTIARY:
         level = FactorLevel.WEAK
         rationale = (
-            "Tertiary source (e.g., aggregator or encyclopedia) "
-            "removed from primary evidence."
+            "Tertiary source (e.g., aggregator or encyclopedia) removed from primary evidence."
         )
         caveats.append("Indirect reporting; trace back to primary evidence.")
     else:
@@ -354,11 +353,7 @@ def assess_source_quality(
         for f in all_factors
         if f.level in (FactorLevel.STRONG, FactorLevel.ADEQUATE)
     )
-    concerns = tuple(
-        f"{f.factor}: {caveat}"
-        for f in all_factors
-        for caveat in f.caveats
-    )
+    concerns = tuple(f"{f.factor}: {caveat}" for f in all_factors for caveat in f.caveats)
 
     return SourceQualityAssessment(
         source_id=source.source_id,

@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -14,7 +14,7 @@ from packages.evidence.claims import ExtractedClaim
 from packages.evidence.gaps import ResearchGap
 
 
-class ResearchTaskStatus(str, Enum):
+class ResearchTaskStatus(StrEnum):
     """Lifecycle status of a bounded cross-source research task."""
 
     PLANNED = "planned"
@@ -34,17 +34,13 @@ class ResearchTask(BaseModel):
     linked_gap_ids: list[str] = Field(default_factory=list)
     max_results: int = Field(default=5, ge=1, le=50)
     status: ResearchTaskStatus = ResearchTaskStatus.PLANNED
-    created_at: str = Field(
-        default_factory=lambda: datetime.now(UTC).isoformat()
-    )
+    created_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 class ResearchLogEntry(BaseModel):
     """Structured audit log entry for cross-source research execution."""
 
-    timestamp: str = Field(
-        default_factory=lambda: datetime.now(UTC).isoformat()
-    )
+    timestamp: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
     task_id: str
     event: str
     source: str | None = None
@@ -111,9 +107,7 @@ class CrossSourceResearcher:
         for claim in claims:
             if len(tasks) >= self.max_tasks:
                 break
-            is_unresolved = (
-                claim.citation is None or claim.confidence < self.confidence_threshold
-            )
+            is_unresolved = claim.citation is None or claim.confidence < self.confidence_threshold
             if not is_unresolved:
                 continue
             query = claim.text.strip()
@@ -160,9 +154,7 @@ class CrossSourceResearcher:
         for idx, task in enumerate(tasks):
             if idx >= self.max_tasks:
                 budget_exhausted = True
-                skipped = task.model_copy(
-                    update={"status": ResearchTaskStatus.SKIPPED_BUDGET}
-                )
+                skipped = task.model_copy(update={"status": ResearchTaskStatus.SKIPPED_BUDGET})
                 executed_tasks.append(skipped)
                 logs.append(
                     ResearchLogEntry(
@@ -240,9 +232,7 @@ class CrossSourceResearcher:
 
             final_status = (
                 ResearchTaskStatus.FAILED
-                if task_failed and not any(
-                    f.task_id == task.task_id for f in findings
-                )
+                if task_failed and not any(f.task_id == task.task_id for f in findings)
                 else ResearchTaskStatus.COMPLETED
             )
             executed_tasks.append(task.model_copy(update={"status": final_status}))

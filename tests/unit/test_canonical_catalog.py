@@ -14,6 +14,7 @@ from sqlalchemy.pool import StaticPool
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "apps" / "control-plane"))
 from app.capability_routes import CATALOG_SCHEMA_VERSION  # noqa: E402
 from app.catalog_routes import CANONICAL_CATALOG_PREFIX  # noqa: E402
+
 from app.db import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
 

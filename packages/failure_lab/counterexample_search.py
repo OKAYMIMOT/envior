@@ -2,19 +2,19 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from enum import Enum
-from typing import Sequence
+from enum import StrEnum
 
 
-class EvidenceDirection(str, Enum):
+class EvidenceDirection(StrEnum):
     """Whether an evidence item supports or contradicts a conclusion."""
 
     FOR = "for"
     AGAINST = "against"
 
 
-class TargetType(str, Enum):
+class TargetType(StrEnum):
     """What a counterexample contradicts: a claim, mechanism, or intervention assumption."""
 
     CLAIM = "claim"
@@ -128,9 +128,7 @@ class CounterexampleSearcher:
             if not tag_filter or any(t.lower() in tag_filter for t in item.tags):
                 relevant.append(item)
 
-        evidence_for = tuple(
-            item for item in relevant if item.direction == EvidenceDirection.FOR
-        )
+        evidence_for = tuple(item for item in relevant if item.direction == EvidenceDirection.FOR)
         evidence_against = tuple(
             item for item in relevant if item.direction == EvidenceDirection.AGAINST
         )
@@ -184,9 +182,7 @@ class CounterexampleSearcher:
                 continue
             matched.append(case)
 
-        sorted_cases = tuple(
-            sorted(matched, key=lambda c: c.contradiction_strength, reverse=True)
-        )
+        sorted_cases = tuple(sorted(matched, key=lambda c: c.contradiction_strength, reverse=True))
         has_counterexamples = len(sorted_cases) > 0
         summary = (
             f"Found {len(sorted_cases)} counterexample case(s) contradicting "

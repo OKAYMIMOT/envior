@@ -42,7 +42,9 @@ def test_register_get_and_list_dossiers() -> None:
     assert svc.get_dossier("missing") is None
     assert len(svc.list_dossiers()) == 2
     assert [d.problem_id for d in svc.list_dossiers(domain="energy")] == ["prob-2"]
-    assert [d.problem_id for d in svc.list_dossiers(validation_state=ValidationState.UNVALIDATED)] == ["prob-1"]
+    assert [
+        d.problem_id for d in svc.list_dossiers(validation_state=ValidationState.UNVALIDATED)
+    ] == ["prob-1"]
 
 
 def test_add_affected_group_and_existing_solution() -> None:

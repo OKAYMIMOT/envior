@@ -7,8 +7,12 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from packages.pattern.mechanism import Constraint, ConstraintType, MechanismRepresentation, ProcessStep
-
+from packages.pattern.mechanism import (
+    Constraint,
+    ConstraintType,
+    MechanismRepresentation,
+    ProcessStep,
+)
 
 _CAUSAL_MARKERS = (
     "produces",
@@ -153,10 +157,14 @@ class CausalMechanismExtractor:
         extracted_actors = actors or self._extract_actors(description)
         extracted_inputs = inputs or self._extract_inputs(description)
         extracted_conditions = (
-            conditions if conditions is not None else self._extract_clauses(description, _CONDITION_MARKERS)
+            conditions
+            if conditions is not None
+            else self._extract_clauses(description, _CONDITION_MARKERS)
         )
         extracted_constraints = (
-            constraints if constraints is not None else self._extract_clauses(description, _CONSTRAINT_MARKERS)
+            constraints
+            if constraints is not None
+            else self._extract_clauses(description, _CONSTRAINT_MARKERS)
         )
         extracted_outcome = outcome or self._extract_outcome(description)
         causal_chain = self._extract_causal_chain(description, extracted_outcome)
@@ -192,7 +200,9 @@ class CausalMechanismExtractor:
 
     @staticmethod
     def _extract_actors(text: str) -> list[str]:
-        match = re.search(r"(?:actors?|by|agent|operator|team|system)\s*[:\-]?\s*([A-Za-z0-9_ ,\-]+)", text, re.I)
+        match = re.search(
+            r"(?:actors?|by|agent|operator|team|system)\s*[:\-]?\s*([A-Za-z0-9_ ,\-]+)", text, re.I
+        )
         if match:
             parts = [p.strip() for p in match.group(1).split(",") if p.strip()]
             if parts:
@@ -222,7 +232,15 @@ class CausalMechanismExtractor:
 
     @staticmethod
     def _extract_outcome(text: str) -> str:
-        for marker in ("produces", "causes", "leads to", "results in", "enables", "reduces", "increases"):
+        for marker in (
+            "produces",
+            "causes",
+            "leads to",
+            "results in",
+            "enables",
+            "reduces",
+            "increases",
+        ):
             pattern = re.compile(rf"{re.escape(marker)}\s+([^.;\n]+)", re.I)
             match = pattern.search(text)
             if match:

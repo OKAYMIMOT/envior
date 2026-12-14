@@ -7,22 +7,22 @@ machines with validated, durable, and auditable state transitions.
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any
 
 from pydantic import BaseModel, Field
 
 
-class WorkflowDomain(str, Enum):
+class WorkflowDomain(StrEnum):
     """Supported autonomous operating system workflow domains."""
 
     INVESTIGATION = "investigation"
     ENGINEERING = "engineering"
 
 
-class OrchestratorState(str, Enum):
+class OrchestratorState(StrEnum):
     """Explicit lifecycle states for orchestrated workflows."""
 
     CREATED = "created"
@@ -36,13 +36,13 @@ class OrchestratorState(str, Enum):
     CANCELLED = "cancelled"
 
 
-TERMINAL_STATES: Set[OrchestratorState] = {
+TERMINAL_STATES: set[OrchestratorState] = {
     OrchestratorState.COMPLETED,
     OrchestratorState.FAILED,
     OrchestratorState.CANCELLED,
 }
 
-ALLOWED_TRANSITIONS: Dict[OrchestratorState, Set[OrchestratorState]] = {
+ALLOWED_TRANSITIONS: dict[OrchestratorState, set[OrchestratorState]] = {
     OrchestratorState.CREATED: {
         OrchestratorState.PLANNING,
         OrchestratorState.RUNNING,
@@ -109,8 +109,8 @@ class TransitionRecord(BaseModel):
     to_state: OrchestratorState
     actor: str = "system"
     reason: str = ""
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    metadata: Dict[str, Any] = Field(default_factory=dict)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class OrchestratedRun(BaseModel):
@@ -120,19 +120,19 @@ class OrchestratedRun(BaseModel):
     domain: WorkflowDomain
     title: str
     state: OrchestratorState = OrchestratorState.CREATED
-    workflow_id: Optional[str] = None
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    metadata: Dict[str, Any] = Field(default_factory=dict)
-    audit_log: List[TransitionRecord] = Field(default_factory=list)
+    workflow_id: str | None = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    metadata: dict[str, Any] = Field(default_factory=dict)
+    audit_log: list[TransitionRecord] = Field(default_factory=list)
 
 
 class MasterOrchestrator:
     """Coordinates investigation and engineering workflows via an explicit state machine."""
 
-    def __init__(self, storage_path: Optional[Path] = None) -> None:
+    def __init__(self, storage_path: Path | None = None) -> None:
         self._storage_path = Path(storage_path) if storage_path is not None else None
-        self._runs: Dict[str, OrchestratedRun] = {}
+        self._runs: dict[str, OrchestratedRun] = {}
         if self._storage_path is not None and self._storage_path.exists():
             self._load()
 
@@ -141,14 +141,14 @@ class MasterOrchestrator:
         run_id: str,
         domain: WorkflowDomain,
         title: str,
-        workflow_id: Optional[str] = None,
-        metadata: Optional[Dict[str, Any]] = None,
+        workflow_id: str | None = None,
+        metadata: dict[str, Any] | None = None,
     ) -> OrchestratedRun:
         """Register a new workflow run in CREATED state and persist it."""
         if run_id in self._runs:
             raise DuplicateWorkflowRunError(f"Workflow run '{run_id}' already exists")
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         run = OrchestratedRun(
             run_id=run_id,
             domain=domain,
@@ -169,7 +169,7 @@ class MasterOrchestrator:
         to_state: OrchestratorState,
         actor: str = "system",
         reason: str = "",
-        metadata: Optional[Dict[str, Any]] = None,
+        metadata: dict[str, Any] | None = None,
     ) -> OrchestratedRun:
         """Validate, record, and persist a state transition for a workflow run."""
         run = self.get_run(run_id)
@@ -179,7 +179,7 @@ class MasterOrchestrator:
                 f"Cannot transition run '{run_id}' from {run.state.value} to {to_state.value}"
             )
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         record = TransitionRecord(
             sequence=len(run.audit_log) + 1,
             from_state=run.state,
@@ -208,9 +208,9 @@ class MasterOrchestrator:
 
     def list_runs(
         self,
-        domain: Optional[WorkflowDomain] = None,
-        state: Optional[OrchestratorState] = None,
-    ) -> List[OrchestratedRun]:
+        domain: WorkflowDomain | None = None,
+        state: OrchestratorState | None = None,
+    ) -> list[OrchestratedRun]:
         """List workflow runs, optionally filtered by domain and/or state."""
         runs = list(self._runs.values())
         if domain is not None:
@@ -219,7 +219,7 @@ class MasterOrchestrator:
             runs = [r for r in runs if r.state == state]
         return runs
 
-    def get_audit_log(self, run_id: str) -> List[TransitionRecord]:
+    def get_audit_log(self, run_id: str) -> list[TransitionRecord]:
         """Return the ordered transition audit log for a workflow run."""
         return list(self.get_run(run_id).audit_log)
 
@@ -233,9 +233,10 @@ class MasterOrchestrator:
         self._storage_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
     def _load(self) -> None:
+        if self._storage_path is None:
+            return
         raw = json.loads(self._storage_path.read_text(encoding="utf-8"))
         runs_data = raw.get("runs", {})
         self._runs = {
-            run_id: OrchestratedRun.model_validate(data)
-            for run_id, data in runs_data.items()
+            run_id: OrchestratedRun.model_validate(data) for run_id, data in runs_data.items()
         }

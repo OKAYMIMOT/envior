@@ -110,9 +110,7 @@ class KnowledgeGraph:
 
     def query_nodes(self, kind: EntityKind | None = None) -> list[GraphNode]:
         """Return nodes deterministically sorted by (kind, entity_id, id)."""
-        nodes = [
-            n for n in self._nodes.values() if kind is None or n.kind == kind
-        ]
+        nodes = [n for n in self._nodes.values() if kind is None or n.kind == kind]
         return sorted(nodes, key=lambda n: (n.kind.value, n.entity_id, n.id))
 
     def query_edges(
@@ -144,7 +142,9 @@ class KnowledgeGraph:
     ) -> list[GraphNode]:
         """Return deterministic sorted neighbor nodes for node_id."""
         if direction not in {"outgoing", "incoming", "both"}:
-            raise ValueError(f"Invalid direction {direction!r}; expected outgoing, incoming, or both")
+            raise ValueError(
+                f"Invalid direction {direction!r}; expected outgoing, incoming, or both"
+            )
         if node_id not in self._nodes:
             raise KeyError(f"Unknown node_id: {node_id!r}")
 

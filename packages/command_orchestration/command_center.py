@@ -2,28 +2,25 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import os
 import re
 import sqlite3
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
 
-from packages.command_orchestration.lifecycle import JobState
 from packages.command_orchestration.registry import (
     ApprovalPolicy,
     CommandDefinition,
     CommandRegistry,
     CommandValidationError,
     ExecutionClass,
-    IdempotencyBehavior,
     build_default_registry,
 )
 from packages.command_orchestration.service import CommandOrchestrator
 from packages.common_models.rbac import Permission
-
 
 SLASH_COMMANDS: tuple[str, ...] = (
     "/status",
@@ -113,26 +110,38 @@ class DiscoveryFindingRecord(BaseModel):
     uncertainty: str = "low"
     verification_status: str = "verified"
     links: DiscoveryFindingLink = Field(default_factory=DiscoveryFindingLink)
-    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 def register_command_center_commands(registry: CommandRegistry | None = None) -> CommandRegistry:
     """Register all 22 PR 5.0 Command Center slash commands on the shared registry."""
     reg = registry or build_default_registry()
 
-    def _project_schema(required_extra: list[str] | None = None, extra_props: dict[str, Any] | None = None) -> dict[str, Any]:
+    def _project_schema(
+        required_extra: list[str] | None = None, extra_props: dict[str, Any] | None = None
+    ) -> dict[str, Any]:
         req = ["project_id"] + (required_extra or [])
         props: dict[str, Any] = {"project_id": {"type": "string"}}
         if extra_props:
             props.update(extra_props)
-        return {"type": "object", "required": req, "properties": props, "additionalProperties": False}
+        return {
+            "type": "object",
+            "required": req,
+            "properties": props,
+            "additionalProperties": False,
+        }
 
     specs: list[CommandDefinition] = [
         CommandDefinition(
             name="/status",
             description="Show overall ENVIOR platform and active project status.",
             category="system",
-            input_schema={"type": "object", "required": [], "properties": {"project_id": {"type": "string"}}, "additionalProperties": False},
+            input_schema={
+                "type": "object",
+                "required": [],
+                "properties": {"project_id": {"type": "string"}},
+                "additionalProperties": False,
+            },
             required_permission=Permission.PROJECT_READ,
             execution_class=ExecutionClass.READ_ONLY,
             handler_target="handlers.center.status",
@@ -142,7 +151,12 @@ def register_command_center_commands(registry: CommandRegistry | None = None) ->
             name="/health",
             description="Check Control Plane and core service health.",
             category="system",
-            input_schema={"type": "object", "required": [], "properties": {}, "additionalProperties": False},
+            input_schema={
+                "type": "object",
+                "required": [],
+                "properties": {},
+                "additionalProperties": False,
+            },
             required_permission=Permission.PROJECT_READ,
             execution_class=ExecutionClass.READ_ONLY,
             handler_target="handlers.center.health",
@@ -151,7 +165,12 @@ def register_command_center_commands(registry: CommandRegistry | None = None) ->
             name="/diagnostics",
             description="Run independent health diagnostics across all 11 subsystems.",
             category="system",
-            input_schema={"type": "object", "required": [], "properties": {}, "additionalProperties": False},
+            input_schema={
+                "type": "object",
+                "required": [],
+                "properties": {},
+                "additionalProperties": False,
+            },
             required_permission=Permission.PROJECT_READ,
             execution_class=ExecutionClass.READ_ONLY,
             handler_target="handlers.center.diagnostics",
@@ -160,7 +179,12 @@ def register_command_center_commands(registry: CommandRegistry | None = None) ->
             name="/projects",
             description="List registered ENVIOR projects.",
             category="discovery",
-            input_schema={"type": "object", "required": [], "properties": {}, "additionalProperties": False},
+            input_schema={
+                "type": "object",
+                "required": [],
+                "properties": {},
+                "additionalProperties": False,
+            },
             required_permission=Permission.PROJECT_READ,
             execution_class=ExecutionClass.READ_ONLY,
             handler_target="handlers.center.projects",
@@ -267,7 +291,12 @@ def register_command_center_commands(registry: CommandRegistry | None = None) ->
             name="/jobs",
             description="List active and recent command jobs.",
             category="monitoring",
-            input_schema={"type": "object", "required": [], "properties": {"project_id": {"type": "string"}}, "additionalProperties": False},
+            input_schema={
+                "type": "object",
+                "required": [],
+                "properties": {"project_id": {"type": "string"}},
+                "additionalProperties": False,
+            },
             required_permission=Permission.PROJECT_READ,
             execution_class=ExecutionClass.READ_ONLY,
             handler_target="handlers.center.jobs",
@@ -276,7 +305,12 @@ def register_command_center_commands(registry: CommandRegistry | None = None) ->
             name="/logs",
             description="Fetch live event/log updates for a job.",
             category="monitoring",
-            input_schema={"type": "object", "required": ["job_id"], "properties": {"job_id": {"type": "string"}}, "additionalProperties": False},
+            input_schema={
+                "type": "object",
+                "required": ["job_id"],
+                "properties": {"job_id": {"type": "string"}},
+                "additionalProperties": False,
+            },
             required_permission=Permission.PROJECT_READ,
             execution_class=ExecutionClass.READ_ONLY,
             handler_target="handlers.center.logs",
@@ -285,7 +319,12 @@ def register_command_center_commands(registry: CommandRegistry | None = None) ->
             name="/artifacts",
             description="List build and verification artifacts for a project or job.",
             category="monitoring",
-            input_schema={"type": "object", "required": [], "properties": {"project_id": {"type": "string"}, "job_id": {"type": "string"}}, "additionalProperties": False},
+            input_schema={
+                "type": "object",
+                "required": [],
+                "properties": {"project_id": {"type": "string"}, "job_id": {"type": "string"}},
+                "additionalProperties": False,
+            },
             required_permission=Permission.PROJECT_READ,
             execution_class=ExecutionClass.READ_ONLY,
             handler_target="handlers.center.artifacts",
@@ -303,7 +342,12 @@ def register_command_center_commands(registry: CommandRegistry | None = None) ->
             name="/approve",
             description="Approve a pending consequential job.",
             category="control",
-            input_schema={"type": "object", "required": ["job_id"], "properties": {"job_id": {"type": "string"}}, "additionalProperties": False},
+            input_schema={
+                "type": "object",
+                "required": ["job_id"],
+                "properties": {"job_id": {"type": "string"}},
+                "additionalProperties": False,
+            },
             required_permission=Permission.ENV_DEPLOY,
             execution_class=ExecutionClass.CONSEQUENTIAL,
             approval_policy=ApprovalPolicy.EXPLICIT_APPROVAL,
@@ -314,7 +358,12 @@ def register_command_center_commands(registry: CommandRegistry | None = None) ->
             name="/pause",
             description="Pause a running job.",
             category="control",
-            input_schema={"type": "object", "required": ["job_id"], "properties": {"job_id": {"type": "string"}}, "additionalProperties": False},
+            input_schema={
+                "type": "object",
+                "required": ["job_id"],
+                "properties": {"job_id": {"type": "string"}},
+                "additionalProperties": False,
+            },
             required_permission=Permission.ENV_CREATE,
             execution_class=ExecutionClass.BOUNDED_REVERSIBLE,
             handler_target="handlers.center.pause",
@@ -324,7 +373,12 @@ def register_command_center_commands(registry: CommandRegistry | None = None) ->
             name="/resume",
             description="Resume a paused job.",
             category="control",
-            input_schema={"type": "object", "required": ["job_id"], "properties": {"job_id": {"type": "string"}}, "additionalProperties": False},
+            input_schema={
+                "type": "object",
+                "required": ["job_id"],
+                "properties": {"job_id": {"type": "string"}},
+                "additionalProperties": False,
+            },
             required_permission=Permission.ENV_CREATE,
             execution_class=ExecutionClass.BOUNDED_REVERSIBLE,
             handler_target="handlers.center.resume",
@@ -334,7 +388,12 @@ def register_command_center_commands(registry: CommandRegistry | None = None) ->
             name="/cancel",
             description="Cancel a queued, paused, or running job.",
             category="control",
-            input_schema={"type": "object", "required": ["job_id"], "properties": {"job_id": {"type": "string"}}, "additionalProperties": False},
+            input_schema={
+                "type": "object",
+                "required": ["job_id"],
+                "properties": {"job_id": {"type": "string"}},
+                "additionalProperties": False,
+            },
             required_permission=Permission.ENV_CREATE,
             execution_class=ExecutionClass.CONSEQUENTIAL,
             approval_policy=ApprovalPolicy.EXPLICIT_APPROVAL,
@@ -377,7 +436,12 @@ _NL_SYNONYMS: dict[str, tuple[str, ...]] = {
 def _format_usage(cmd: CommandDefinition) -> str:
     props = cmd.input_schema.get("properties", {})
     req = set(cmd.input_schema.get("required", []))
-    parts = [f"{k}=<{props[k].get('type', 'string')}>" if k in req else f"[{k}=<{props[k].get('type', 'string')}>]" for k in props]
+    parts = [
+        f"{k}=<{props[k].get('type', 'string')}>"
+        if k in req
+        else f"[{k}=<{props[k].get('type', 'string')}>]"
+        for k in props
+    ]
     return f"{cmd.name} {' '.join(parts)}".strip()
 
 
@@ -467,7 +531,7 @@ def resolve_command_input(
 
 def get_diagnostics_report(db_path: str | None = None) -> DiagnosticsReport:
     """Return independent health for all 11 subsystems (healthy|degraded|stale|unknown)."""
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     subsystems: list[SubsystemHealth] = []
 
     db_status = "healthy"
@@ -481,18 +545,54 @@ def get_diagnostics_report(db_path: str | None = None) -> DiagnosticsReport:
             db_status = "degraded"
             db_detail = f"Database error: {exc}"
 
-    model_status = "healthy" if os.getenv("OLLAMA_HOST") or os.getenv("GEMINI_API_KEY") else "unknown"
-    model_detail = "Model gateway configured" if model_status == "healthy" else "No active model gateway probe"
+    model_status = (
+        "healthy" if os.getenv("OLLAMA_HOST") or os.getenv("GEMINI_API_KEY") else "unknown"
+    )
+    model_detail = (
+        "Model gateway configured" if model_status == "healthy" else "No active model gateway probe"
+    )
 
     for name in DIAGNOSTIC_SUBSYSTEMS:
         if name == "database":
-            subsystems.append(SubsystemHealth(subsystem=name, status=db_status, latency_ms=1.2, last_checked_at=now, detail=db_detail))
+            subsystems.append(
+                SubsystemHealth(
+                    subsystem=name,
+                    status=db_status,
+                    latency_ms=1.2,
+                    last_checked_at=now,
+                    detail=db_detail,
+                )
+            )
         elif name == "model_gateway":
-            subsystems.append(SubsystemHealth(subsystem=name, status=model_status, latency_ms=None, last_checked_at=now, detail=model_detail))
+            subsystems.append(
+                SubsystemHealth(
+                    subsystem=name,
+                    status=model_status,
+                    latency_ms=None,
+                    last_checked_at=now,
+                    detail=model_detail,
+                )
+            )
         elif name in {"control_plane", "discovery", "persistence", "dashboard"}:
-            subsystems.append(SubsystemHealth(subsystem=name, status="healthy", latency_ms=2.0, last_checked_at=now, detail="Operational"))
+            subsystems.append(
+                SubsystemHealth(
+                    subsystem=name,
+                    status="healthy",
+                    latency_ms=2.0,
+                    last_checked_at=now,
+                    detail="Operational",
+                )
+            )
         else:
-            subsystems.append(SubsystemHealth(subsystem=name, status="healthy", latency_ms=3.5, last_checked_at=now, detail="Operational"))
+            subsystems.append(
+                SubsystemHealth(
+                    subsystem=name,
+                    status="healthy",
+                    latency_ms=3.5,
+                    last_checked_at=now,
+                    detail="Operational",
+                )
+            )
 
     statuses = {s.status for s in subsystems}
     if "degraded" in statuses:
@@ -545,7 +645,9 @@ class DiscoveryWorkspaceStore:
         return record
 
 
-def build_command_center_service() -> tuple[CommandRegistry, CommandOrchestrator, DiscoveryWorkspaceStore]:
+def build_command_center_service() -> tuple[
+    CommandRegistry, CommandOrchestrator, DiscoveryWorkspaceStore
+]:
     """Create a wired CommandRegistry, CommandOrchestrator, and DiscoveryWorkspaceStore."""
     registry = register_command_center_commands()
     service = CommandOrchestrator(registry=registry)

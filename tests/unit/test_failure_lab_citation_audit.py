@@ -2,8 +2,8 @@
 
 from packages.failure_lab import (
     Citation,
-    CitationAuditStatus,
     CitationAuditor,
+    CitationAuditStatus,
     Claim,
     SourceDocument,
 )

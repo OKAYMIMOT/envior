@@ -511,9 +511,7 @@ class ResearchWorkspaceService:
                             "topic": record.topic,
                             "status": str(record.status),
                             "resolution_method": (
-                                str(record.resolution_method)
-                                if record.resolution_method
-                                else None
+                                str(record.resolution_method) if record.resolution_method else None
                             ),
                             "resolution_summary": record.resolution_summary,
                         }
@@ -521,9 +519,7 @@ class ResearchWorkspaceService:
 
         approvals: list[dict[str, Any]] = []
         if self._approval_queue is not None:
-            all_approvals = self._approval_queue.list_queue(
-                investigation_id=investigation_id
-            )
+            all_approvals = self._approval_queue.list_queue(investigation_id=investigation_id)
             for req in all_approvals:
                 if approval_ids is None or req.request_id in approval_ids:
                     approvals.append(
@@ -598,9 +594,7 @@ class ResearchWorkspaceService:
         inv = self._require_investigation(finding.investigation_id)
 
         sources = [
-            self._evidence[eid]
-            for eid in finding.source_evidence_ids
-            if eid in self._evidence
+            self._evidence[eid] for eid in finding.source_evidence_ids if eid in self._evidence
         ]
         experiments = [
             self._experiments[exp_id]
@@ -629,9 +623,7 @@ class ResearchWorkspaceService:
             for art_id in exp.artifact_ids:
                 if art_id not in artifact_id_set:
                     artifact_id_set.append(art_id)
-        artifacts = [
-            self._artifacts[aid] for aid in artifact_id_set if aid in self._artifacts
-        ]
+        artifacts = [self._artifacts[aid] for aid in artifact_id_set if aid in self._artifacts]
 
         reviews = self._collect_reviews(
             conflict_ids=finding.conflict_ids,

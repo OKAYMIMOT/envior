@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
@@ -12,7 +12,7 @@ from packages.humanity_atlas.governance import GeographicResolution
 from packages.humanity_atlas.taxonomy import MeasureUnit, ServiceCategory
 
 
-class MismatchType(str, Enum):
+class MismatchType(StrEnum):
     """Aggregate supply-demand mismatch classification."""
 
     UNDERSUPPLIED = "undersupplied"
@@ -108,7 +108,9 @@ class SupplyDemandMatcher:
         if not points:
             return []
 
-        grouped: dict[tuple[ServiceCategory, MeasureUnit], list[ServiceAvailabilityPoint]] = defaultdict(list)
+        grouped: dict[tuple[ServiceCategory, MeasureUnit], list[ServiceAvailabilityPoint]] = (
+            defaultdict(list)
+        )
         for point in points:
             grouped[(point.service_category, point.measure_unit)].append(point)
 
@@ -184,9 +186,13 @@ class SupplyDemandMatcher:
                 "No allocation decisions are made; redistribution opportunities are research hypotheses.",
             ]
             if any(p.access_constraints for p in group_points):
-                caveats.append("Access constraints exist in one or more regions and may limit effective capacity.")
+                caveats.append(
+                    "Access constraints exist in one or more regions and may limit effective capacity."
+                )
             if any(p.data_completeness.completeness_ratio < 1.0 for p in group_points):
-                caveats.append("Partial data completeness in one or more regions increases estimate uncertainty.")
+                caveats.append(
+                    "Partial data completeness in one or more regions increases estimate uncertainty."
+                )
 
             overall_uncertainty = self._max_uncertainty([b.uncertainty_level for b in balances])
             hypotheses.append(

@@ -1,6 +1,7 @@
 """Tests for Evidence Observatory (PR 19.4)."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+
 import pytest
 
 from packages.foundry_ui.evidence_observatory import (
@@ -25,7 +26,7 @@ def _make_provenance(
         source_id=source_id,
         source_title=f"Source {source_id}",
         source_type=SourceType.PRIMARY,
-        published_at=published_at or datetime.now(timezone.utc),
+        published_at=published_at or datetime.now(UTC),
     )
 
 
@@ -98,16 +99,14 @@ def test_add_evidence_and_contradiction_lifecycle():
     assert updated.verification_state == VerificationState.CONTESTED
     assert len(updated.contradictions) == 1
 
-    resolved = svc.resolve_contradiction(
-        "claim-1", "ctr-1", "Scoped claim to low-turbidity water."
-    )
+    resolved = svc.resolve_contradiction("claim-1", "ctr-1", "Scoped claim to low-turbidity water.")
     assert resolved.contradictions[0].resolved is True
     assert resolved.contradictions[0].resolution_note == "Scoped claim to low-turbidity water."
 
 
 def test_inspect_freshness_and_summary():
     svc = EvidenceObservatoryService()
-    now = datetime(2026, 12, 13, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 13, tzinfo=UTC)
     svc.register_claim(
         ClaimInspection(
             claim_id="claim-fresh",
@@ -139,8 +138,12 @@ def test_inspect_freshness_and_summary():
         )
     )
 
-    assert svc.inspect_freshness("claim-fresh", stale_after_days=90, now=now) == FreshnessStatus.FRESH
-    assert svc.inspect_freshness("claim-stale", stale_after_days=90, now=now) == FreshnessStatus.STALE
+    assert (
+        svc.inspect_freshness("claim-fresh", stale_after_days=90, now=now) == FreshnessStatus.FRESH
+    )
+    assert (
+        svc.inspect_freshness("claim-stale", stale_after_days=90, now=now) == FreshnessStatus.STALE
+    )
 
     summary = svc.get_summary()
     assert summary.total_claims == 2

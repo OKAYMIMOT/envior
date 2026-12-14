@@ -7,12 +7,12 @@ with provenance, versioning, licence, and status tracking.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 
 
-class KnowledgeEntryType(str, Enum):
+class KnowledgeEntryType(StrEnum):
     """Supported categories in the software knowledge library."""
 
     COMPONENT = "component"
@@ -22,7 +22,7 @@ class KnowledgeEntryType(str, Enum):
     ARCHITECTURE_DECISION = "architecture_decision"
 
 
-class KnowledgeStatus(str, Enum):
+class KnowledgeStatus(StrEnum):
     """Lifecycle status of a knowledge entry."""
 
     DRAFT = "draft"
@@ -47,7 +47,7 @@ class ProvenanceRecord:
         if not self.commit_sha.strip():
             raise ValueError("provenance.commit_sha must be non-empty")
         if not self.recorded_at:
-            self.recorded_at = datetime.now(timezone.utc).isoformat()
+            self.recorded_at = datetime.now(UTC).isoformat()
 
 
 @dataclass
@@ -87,9 +87,7 @@ class SoftwareKnowledgeLibrary:
         """Store a knowledge entry under its entry_id and version."""
         versions = self._entries.setdefault(entry.entry_id, {})
         if entry.version in versions:
-            raise ValueError(
-                f"Entry '{entry.entry_id}' version '{entry.version}' already exists"
-            )
+            raise ValueError(f"Entry '{entry.entry_id}' version '{entry.version}' already exists")
         versions[entry.version] = entry
         self._latest_version[entry.entry_id] = entry.version
         return entry

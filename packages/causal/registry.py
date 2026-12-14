@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from packages.pattern.library import ProvenanceLink
 
 
-class EdgeRelationType(str, Enum):
+class EdgeRelationType(StrEnum):
     """Distinguishes correlation from hypothesized or validated causation."""
 
     CORRELATION = "correlation"
@@ -19,7 +19,7 @@ class EdgeRelationType(str, Enum):
     CONFOUNDED = "confounded"
 
 
-class ValidationStatus(str, Enum):
+class ValidationStatus(StrEnum):
     """Evidence-backed validation status for causal models and edges."""
 
     UNVALIDATED = "unvalidated"
@@ -114,9 +114,7 @@ class CausalModelRegistry:
             raise KeyError(f"CausalModel '{model_id}' version '{version}' not found.")
         return versions[version]
 
-    def list_models(
-        self, validation_status: ValidationStatus | None = None
-    ) -> list[CausalModel]:
+    def list_models(self, validation_status: ValidationStatus | None = None) -> list[CausalModel]:
         """List all registered causal models, optionally filtered by validation_status."""
         results: list[CausalModel] = []
         for versions in self._models.values():

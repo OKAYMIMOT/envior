@@ -6,14 +6,14 @@ with explicit provenance, uncertainty, and inspectable lifecycle controls.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, Dict, List, Optional
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
 
 from pydantic import BaseModel, Field
 
 
-class ExperimentKind(str, Enum):
+class ExperimentKind(StrEnum):
     """Supported experiment types in the Experiment Lab."""
 
     ISOLATED_TEST = "isolated_test"
@@ -22,7 +22,7 @@ class ExperimentKind(str, Enum):
     CONTROLLED_EXPERIMENT = "controlled_experiment"
 
 
-class ExperimentStatus(str, Enum):
+class ExperimentStatus(StrEnum):
     """Lifecycle status of an experiment."""
 
     PENDING = "pending"
@@ -39,9 +39,9 @@ class MetricSample(BaseModel):
     name: str
     value: float
     unit: str = ""
-    baseline_value: Optional[float] = None
-    uncertainty: Optional[float] = None
-    recorded_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    baseline_value: float | None = None
+    uncertainty: float | None = None
+    recorded_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class ExperimentVariant(BaseModel):
@@ -50,10 +50,10 @@ class ExperimentVariant(BaseModel):
     variant_id: str
     name: str
     description: str = ""
-    parameters: Dict[str, Any] = Field(default_factory=dict)
-    metrics: List[MetricSample] = Field(default_factory=list)
-    passed: Optional[bool] = None
-    error_message: Optional[str] = None
+    parameters: dict[str, Any] = Field(default_factory=dict)
+    metrics: list[MetricSample] = Field(default_factory=list)
+    passed: bool | None = None
+    error_message: str | None = None
 
 
 class ExperimentComparison(BaseModel):
@@ -62,8 +62,8 @@ class ExperimentComparison(BaseModel):
     experiment_id: str
     baseline_variant_id: str
     candidate_variant_id: str
-    metric_deltas: Dict[str, float] = Field(default_factory=dict)
-    winner_variant_id: Optional[str] = None
+    metric_deltas: dict[str, float] = Field(default_factory=dict)
+    winner_variant_id: str | None = None
     notes: str = ""
 
 
@@ -75,18 +75,18 @@ class ExperimentRecord(BaseModel):
     kind: ExperimentKind
     status: ExperimentStatus = ExperimentStatus.PENDING
     hypothesis: str = ""
-    sandbox_id: Optional[str] = None
-    provenance_ref: Optional[str] = None
-    variants: List[ExperimentVariant] = Field(default_factory=list)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    sandbox_id: str | None = None
+    provenance_ref: str | None = None
+    variants: list[ExperimentVariant] = Field(default_factory=list)
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class ExperimentLabService:
     """In-memory service for creating, controlling, and comparing experiments."""
 
     def __init__(self) -> None:
-        self._experiments: Dict[str, ExperimentRecord] = {}
+        self._experiments: dict[str, ExperimentRecord] = {}
 
     def create_experiment(
         self,
@@ -94,8 +94,8 @@ class ExperimentLabService:
         title: str,
         kind: ExperimentKind,
         hypothesis: str = "",
-        provenance_ref: Optional[str] = None,
-        variants: Optional[List[ExperimentVariant]] = None,
+        provenance_ref: str | None = None,
+        variants: list[ExperimentVariant] | None = None,
     ) -> ExperimentRecord:
         if experiment_id in self._experiments:
             raise ValueError(f"Experiment '{experiment_id}' already exists")
@@ -110,14 +110,14 @@ class ExperimentLabService:
         self._experiments[experiment_id] = record
         return record
 
-    def get_experiment(self, experiment_id: str) -> Optional[ExperimentRecord]:
+    def get_experiment(self, experiment_id: str) -> ExperimentRecord | None:
         return self._experiments.get(experiment_id)
 
     def list_experiments(
         self,
-        kind: Optional[ExperimentKind] = None,
-        status: Optional[ExperimentStatus] = None,
-    ) -> List[ExperimentRecord]:
+        kind: ExperimentKind | None = None,
+        status: ExperimentStatus | None = None,
+    ) -> list[ExperimentRecord]:
         results = list(self._experiments.values())
         if kind is not None:
             results = [exp for exp in results if exp.kind == kind]
@@ -132,7 +132,7 @@ class ExperimentLabService:
         return record
 
     def start_experiment(
-        self, experiment_id: str, sandbox_id: Optional[str] = None
+        self, experiment_id: str, sandbox_id: str | None = None
     ) -> ExperimentRecord:
         record = self._require(experiment_id)
         if record.status not in (ExperimentStatus.PENDING, ExperimentStatus.PAUSED):
@@ -140,7 +140,7 @@ class ExperimentLabService:
         record.status = ExperimentStatus.RUNNING
         if sandbox_id is not None:
             record.sandbox_id = sandbox_id
-        record.updated_at = datetime.now(timezone.utc)
+        record.updated_at = datetime.now(UTC)
         return record
 
     def pause_experiment(self, experiment_id: str) -> ExperimentRecord:
@@ -148,7 +148,7 @@ class ExperimentLabService:
         if record.status != ExperimentStatus.RUNNING:
             raise ValueError(f"Cannot pause experiment in status '{record.status.value}'")
         record.status = ExperimentStatus.PAUSED
-        record.updated_at = datetime.now(timezone.utc)
+        record.updated_at = datetime.now(UTC)
         return record
 
     def resume_experiment(self, experiment_id: str) -> ExperimentRecord:
@@ -156,7 +156,7 @@ class ExperimentLabService:
         if record.status != ExperimentStatus.PAUSED:
             raise ValueError(f"Cannot resume experiment in status '{record.status.value}'")
         record.status = ExperimentStatus.RUNNING
-        record.updated_at = datetime.now(timezone.utc)
+        record.updated_at = datetime.now(UTC)
         return record
 
     def cancel_experiment(self, experiment_id: str) -> ExperimentRecord:
@@ -164,26 +164,24 @@ class ExperimentLabService:
         if record.status in (ExperimentStatus.COMPLETED, ExperimentStatus.CANCELLED):
             raise ValueError(f"Cannot cancel experiment in status '{record.status.value}'")
         record.status = ExperimentStatus.CANCELLED
-        record.updated_at = datetime.now(timezone.utc)
+        record.updated_at = datetime.now(UTC)
         return record
 
-    def complete_experiment(
-        self, experiment_id: str, failed: bool = False
-    ) -> ExperimentRecord:
+    def complete_experiment(self, experiment_id: str, failed: bool = False) -> ExperimentRecord:
         record = self._require(experiment_id)
         if record.status != ExperimentStatus.RUNNING:
             raise ValueError(f"Cannot complete experiment in status '{record.status.value}'")
         record.status = ExperimentStatus.FAILED if failed else ExperimentStatus.COMPLETED
-        record.updated_at = datetime.now(timezone.utc)
+        record.updated_at = datetime.now(UTC)
         return record
 
     def record_variant_result(
         self,
         experiment_id: str,
         variant_id: str,
-        metrics: List[MetricSample],
-        passed: Optional[bool] = None,
-        error_message: Optional[str] = None,
+        metrics: list[MetricSample],
+        passed: bool | None = None,
+        error_message: str | None = None,
     ) -> ExperimentRecord:
         record = self._require(experiment_id)
         for variant in record.variants:
@@ -191,7 +189,7 @@ class ExperimentLabService:
                 variant.metrics.extend(metrics)
                 variant.passed = passed
                 variant.error_message = error_message
-                record.updated_at = datetime.now(timezone.utc)
+                record.updated_at = datetime.now(UTC)
                 return record
         raise KeyError(f"Variant '{variant_id}' not found in experiment '{experiment_id}'")
 
@@ -211,7 +209,7 @@ class ExperimentLabService:
 
         baseline_metrics = {m.name: m.value for m in baseline.metrics}
         candidate_metrics = {m.name: m.value for m in candidate.metrics}
-        deltas: Dict[str, float] = {}
+        deltas: dict[str, float] = {}
         candidate_wins = 0
         baseline_wins = 0
 
@@ -230,7 +228,7 @@ class ExperimentLabService:
                     else:
                         candidate_wins += 1
 
-        winner: Optional[str] = None
+        winner: str | None = None
         if candidate_wins > baseline_wins:
             winner = candidate_variant_id
         elif baseline_wins > candidate_wins:

@@ -3,44 +3,110 @@
 from __future__ import annotations
 
 import re
-from enum import Enum
+from enum import StrEnum
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
 
 from packages.discovery_contracts.models import EvidenceItem
 
-_STOPWORDS = frozenset({
-    "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "has",
-    "have", "in", "is", "it", "of", "on", "or", "that", "the", "to", "was",
-    "were", "with", "this", "these", "those", "there", "their", "they",
-})
+_STOPWORDS = frozenset(
+    {
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "by",
+        "for",
+        "from",
+        "has",
+        "have",
+        "in",
+        "is",
+        "it",
+        "of",
+        "on",
+        "or",
+        "that",
+        "the",
+        "to",
+        "was",
+        "were",
+        "with",
+        "this",
+        "these",
+        "those",
+        "there",
+        "their",
+        "they",
+    }
+)
 
 _CATEGORY_PATTERNS: dict[str, tuple[str, ...]] = {
     "recurring_complaint": (
-        "complaint", "complaints", "recurring", "repeatedly", "frustrated",
-        "users report", "customers report", "keep failing", "reported again",
+        "complaint",
+        "complaints",
+        "recurring",
+        "repeatedly",
+        "frustrated",
+        "users report",
+        "customers report",
+        "keep failing",
+        "reported again",
     ),
     "resource_gap": (
-        "shortage", "lack of", "underfunded", "insufficient", "resource gap",
-        "no access", "missing", "understaffed", "capacity gap",
+        "shortage",
+        "lack of",
+        "underfunded",
+        "insufficient",
+        "resource gap",
+        "no access",
+        "missing",
+        "understaffed",
+        "capacity gap",
     ),
     "process_failure": (
-        "bottleneck", "delay", "delays", "broken", "manual", "error-prone",
-        "timeout", "backlog", "failed", "failure", "outage",
+        "bottleneck",
+        "delay",
+        "delays",
+        "broken",
+        "manual",
+        "error-prone",
+        "timeout",
+        "backlog",
+        "failed",
+        "failure",
+        "outage",
     ),
     "unmet_demand": (
-        "unmet", "waiting list", "waitlist", "oversubscribed", "demand exceeds",
-        "unable to find", "need for", "unserved",
+        "unmet",
+        "waiting list",
+        "waitlist",
+        "oversubscribed",
+        "demand exceeds",
+        "unable to find",
+        "need for",
+        "unserved",
     ),
     "measurable_anomaly": (
-        "spike", "drop", "anomaly", "outlier", "above baseline", "below baseline",
-        "surge", "doubled", "tripled", "%",
+        "spike",
+        "drop",
+        "anomaly",
+        "outlier",
+        "above baseline",
+        "below baseline",
+        "surge",
+        "doubled",
+        "tripled",
+        "%",
     ),
 }
 
 
-class SignalCategory(str, Enum):
+class SignalCategory(StrEnum):
     """Categories of problem signals detected from approved sources."""
 
     RECURRING_COMPLAINT = "recurring_complaint"

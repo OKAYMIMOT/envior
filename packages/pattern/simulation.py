@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from packages.pattern.transfer import TransferHypothesis
 
 
-class TransferClassification(str, Enum):
+class TransferClassification(StrEnum):
     """Distinguishes conceptual analogy from demonstrated or refuted transfer."""
 
     CONCEPTUAL_ANALOGY = "conceptual_analogy"
@@ -97,9 +97,7 @@ class DeterministicTransferSimulator:
                 condition_id=cond.condition_id,
                 satisfied=bool(cond_map.get(cond.condition_id, False)),
                 observed_value=(
-                    "satisfied"
-                    if cond_map.get(cond.condition_id, False)
-                    else "unmet_in_target"
+                    "satisfied" if cond_map.get(cond.condition_id, False) else "unmet_in_target"
                 ),
             )
             for cond in hypothesis.transfer_conditions

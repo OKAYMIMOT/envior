@@ -6,21 +6,21 @@ confirmed, revised, downgraded, or invalidated with an auditable history.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
 
 
-class VerificationAction(str, Enum):
+class VerificationAction(StrEnum):
     CONFIRMED = "confirmed"
     REVISED = "revised"
     DOWNGRADED = "downgraded"
     INVALIDATED = "invalidated"
 
 
-class LessonVerificationStatus(str, Enum):
+class LessonVerificationStatus(StrEnum):
     VERIFIED = "verified"
     REVISED = "revised"
     DOWNGRADED = "downgraded"
@@ -32,7 +32,7 @@ class EvidenceCheck(BaseModel):
     supports_lesson: bool
     summary: str = Field(..., min_length=1)
     outcome_delta: float | None = None
-    recorded_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    recorded_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class VerificationRecord(BaseModel):
@@ -46,7 +46,7 @@ class VerificationRecord(BaseModel):
     reason: str = Field(..., min_length=1)
     evidence_ids: list[str] = Field(default_factory=list)
     revised_summary: str | None = None
-    verified_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    verified_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class VerifiedLesson(BaseModel):

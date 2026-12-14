@@ -92,7 +92,9 @@ def test_prior_art_investigation_matches_and_compares_solutions() -> None:
     assert result.coverage_statement.coverage_status == SearchCoverageStatus.COMPREHENSIVE
     assert result.coverage_statement.total_records_inspected == 4
     assert result.coverage_statement.matches_found == len(result.matches)
-    assert "not found does not mean does not exist" in result.coverage_statement.epistemic_note.lower()
+    assert (
+        "not found does not mean does not exist" in result.coverage_statement.epistemic_note.lower()
+    )
 
 
 def test_prior_art_not_found_never_equates_to_does_not_exist() -> None:
@@ -110,7 +112,9 @@ def test_prior_art_not_found_never_equates_to_does_not_exist() -> None:
     assert result.coverage_statement.total_records_inspected == 4
     assert result.claims_novelty is False
     assert result.unresolved_questions
-    assert "not found does not mean does not exist" in result.coverage_statement.epistemic_note.lower()
+    assert (
+        "not found does not mean does not exist" in result.coverage_statement.epistemic_note.lower()
+    )
 
 
 def test_prior_art_distinguishes_known_partial_gaps_and_unresolved_questions() -> None:

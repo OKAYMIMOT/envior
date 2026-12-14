@@ -31,8 +31,16 @@ def _check_maintenance(candidate: dict[str, Any]) -> dict[str, Any]:
     last_commit_days = candidate.get("last_commit_days")
     if last_commit_days is not None:
         if int(last_commit_days) <= 365:
-            return {"passed": True, "status": "active", "detail": f"last commit {last_commit_days}d ago"}
-        return {"passed": False, "status": "stale", "detail": f"last commit {last_commit_days}d ago (>365d)"}
+            return {
+                "passed": True,
+                "status": "active",
+                "detail": f"last commit {last_commit_days}d ago",
+            }
+        return {
+            "passed": False,
+            "status": "stale",
+            "detail": f"last commit {last_commit_days}d ago (>365d)",
+        }
     if status in {"active", "maintained"}:
         return {"passed": True, "status": status, "detail": f"maintenance status '{status}'"}
     if status:
@@ -82,7 +90,9 @@ def evaluate_candidate_checks(
     allowed_licenses: frozenset[str] | set[str] | None = None,
 ) -> dict[str, Any]:
     """Run licence, maintenance, security, compatibility, and provenance checks."""
-    licenses = frozenset(allowed_licenses) if allowed_licenses is not None else DEFAULT_ALLOWED_LICENSES
+    licenses = (
+        frozenset(allowed_licenses) if allowed_licenses is not None else DEFAULT_ALLOWED_LICENSES
+    )
     compat = analyze_compatibility(target_stack=target_stack or {}, capability=candidate)
     compat_passed = compat.get("outcome") in {"compatible", "compatible_with_adaptation"}
 
@@ -147,7 +157,9 @@ def discover_for_gaps(
                     "checks": eval_result["checks"],
                 }
             )
-        matched.sort(key=lambda item: (item["all_checks_passed"], item["passed_count"]), reverse=True)
+        matched.sort(
+            key=lambda item: (item["all_checks_passed"], item["passed_count"]), reverse=True
+        )
         if not matched:
             unfilled_gaps.append(gap_id)
         gap_recommendations.append(

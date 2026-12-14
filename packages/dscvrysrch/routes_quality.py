@@ -74,9 +74,7 @@ def build_quality_router() -> APIRouter:
         "/sources/{source_id}/assessments",
         response_model=list[DataQualityAssessment],
     )
-    def list_source_assessments(
-        source_id: str, request: Request
-    ) -> list[DataQualityAssessment]:
+    def list_source_assessments(source_id: str, request: Request) -> list[DataQualityAssessment]:
         store: DataQualityStore = request.app.state.data_quality_store
         return store.list_for_source(source_id)
 

@@ -4,11 +4,15 @@ from __future__ import annotations
 
 from packages.discovery_contracts.models import (
     EngineeringRequest as DiscoveryEngineeringRequest,
+)
+from packages.discovery_contracts.models import (
     EngineeringRequestStatus,
 )
 from packages.envior_integration.request_contract import (
     BudgetLimit,
     DataClassification,
+)
+from packages.envior_integration.request_contract import (
     EngineeringRequest as IntegrationEngineeringRequest,
 )
 from packages.envior_integration.requirements_analysis import (

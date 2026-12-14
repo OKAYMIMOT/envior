@@ -53,9 +53,7 @@ class GitHubActionsConnector(BaseConnector):
         conclusion = str(raw.get("conclusion", "unknown")).lower()
         status = str(raw.get("status", "completed")).lower()
         signal_type = (
-            "ci_failure"
-            if conclusion in {"failure", "timed_out", "cancelled"}
-            else "ci_run"
+            "ci_failure" if conclusion in {"failure", "timed_out", "cancelled"} else "ci_run"
         )
         payload = {
             "repo": str(raw.get("repo", "unknown/repo")),

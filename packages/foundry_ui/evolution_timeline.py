@@ -8,13 +8,12 @@ telemetry.
 from __future__ import annotations
 
 from datetime import datetime
-from enum import Enum
-from typing import Dict, List, Optional
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class TimelineEventKind(str, Enum):
+class TimelineEventKind(StrEnum):
     """Supported categories of project evolution events."""
 
     COMMIT = "commit"
@@ -35,9 +34,9 @@ class TimelineEvent(BaseModel):
     summary: str
     actor: str
     occurred_at: datetime
-    source_ref: Optional[str] = None
-    related_event_id: Optional[str] = None
-    metadata: Dict[str, str] = Field(default_factory=dict)
+    source_ref: str | None = None
+    related_event_id: str | None = None
+    metadata: dict[str, str] = Field(default_factory=dict)
 
 
 class EvolutionTimelineSummary(BaseModel):
@@ -45,23 +44,23 @@ class EvolutionTimelineSummary(BaseModel):
 
     project_id: str
     total_events: int
-    counts_by_kind: Dict[TimelineEventKind, int]
-    latest_event_at: Optional[datetime] = None
-    events: List[TimelineEvent] = Field(default_factory=list)
+    counts_by_kind: dict[TimelineEventKind, int]
+    latest_event_at: datetime | None = None
+    events: list[TimelineEvent] = Field(default_factory=list)
 
 
 class RepairChain(BaseModel):
     """A failure event paired with its recorded repair events."""
 
     failure: TimelineEvent
-    repairs: List[TimelineEvent] = Field(default_factory=list)
+    repairs: list[TimelineEvent] = Field(default_factory=list)
 
 
 class ProjectEvolutionTimelineService:
     """Service for recording and querying project evolution timelines."""
 
     def __init__(self) -> None:
-        self._events_by_project: Dict[str, List[TimelineEvent]] = {}
+        self._events_by_project: dict[str, list[TimelineEvent]] = {}
 
     def record_event(self, event: TimelineEvent) -> TimelineEvent:
         """Persist a timeline event, rejecting duplicate event IDs per project."""
@@ -76,8 +75,8 @@ class ProjectEvolutionTimelineService:
     def get_timeline(
         self,
         project_id: str,
-        kinds: Optional[List[TimelineEventKind]] = None,
-        limit: Optional[int] = None,
+        kinds: list[TimelineEventKind] | None = None,
+        limit: int | None = None,
     ) -> EvolutionTimelineSummary:
         """Return a chronologically sorted (newest first) timeline summary."""
         if limit is not None and limit < 1:
@@ -90,7 +89,7 @@ class ProjectEvolutionTimelineService:
 
         events.sort(key=lambda e: (e.occurred_at, e.event_id), reverse=True)
 
-        counts: Dict[TimelineEventKind, int] = {}
+        counts: dict[TimelineEventKind, int] = {}
         for event in events:
             counts[event.kind] = counts.get(event.kind, 0) + 1
 
@@ -107,16 +106,16 @@ class ProjectEvolutionTimelineService:
             events=events,
         )
 
-    def get_repair_chains(self, project_id: str) -> List[RepairChain]:
+    def get_repair_chains(self, project_id: str) -> list[RepairChain]:
         """Return failure events paired with any linked repair events."""
         events = self._events_by_project.get(project_id, [])
         failures = [e for e in events if e.kind == TimelineEventKind.FAILURE]
-        repairs_by_failure: Dict[str, List[TimelineEvent]] = {}
+        repairs_by_failure: dict[str, list[TimelineEvent]] = {}
         for event in events:
             if event.kind == TimelineEventKind.REPAIR and event.related_event_id:
                 repairs_by_failure.setdefault(event.related_event_id, []).append(event)
 
-        chains: List[RepairChain] = []
+        chains: list[RepairChain] = []
         for failure in sorted(failures, key=lambda e: (e.occurred_at, e.event_id), reverse=True):
             linked_repairs = sorted(
                 repairs_by_failure.get(failure.event_id, []),

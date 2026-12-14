@@ -7,11 +7,10 @@ execution progress and artifacts while surfacing evidence and uncertainty caveat
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Dict, List, Optional
+from enum import StrEnum
 
 
-class HandoffReviewStatus(str, Enum):
+class HandoffReviewStatus(StrEnum):
     PENDING = "pending"
     UNDER_REVIEW = "under_review"
     APPROVED = "approved"
@@ -19,7 +18,7 @@ class HandoffReviewStatus(str, Enum):
     REJECTED = "rejected"
 
 
-class ArtifactKind(str, Enum):
+class ArtifactKind(StrEnum):
     SPEC = "spec"
     DIFF = "diff"
     TEST_REPORT = "test_report"
@@ -35,7 +34,7 @@ class EnviorArtifact:
     title: str
     uri: str
     verified: bool = False
-    evidence_summary: Optional[str] = None
+    evidence_summary: str | None = None
     uncertainty_note: str = (
         "Artifact is unverified until reproducible test or scan evidence is attached."
     )
@@ -46,9 +45,9 @@ class EnviorProgressSnapshot:
     request_id: str
     stage: str
     completion_pct: float
-    artifacts: List[EnviorArtifact] = field(default_factory=list)
-    blockers: List[str] = field(default_factory=list)
-    uncertainty_caveats: List[str] = field(
+    artifacts: list[EnviorArtifact] = field(default_factory=list)
+    blockers: list[str] = field(default_factory=list)
+    uncertainty_caveats: list[str] = field(
         default_factory=lambda: [
             "Progress estimates are observational and not predictive of final verification."
         ]
@@ -64,27 +63,27 @@ class EngineeringRequestReview:
     title: str
     problem_statement: str
     status: HandoffReviewStatus = HandoffReviewStatus.PENDING
-    reviewer: Optional[str] = None
+    reviewer: str | None = None
     rationale: str = ""
-    evidence_refs: List[str] = field(default_factory=list)
+    evidence_refs: list[str] = field(default_factory=list)
     uncertainty_caveat: str = (
         "Approval does not imply production readiness without verified ENVIOR artifacts."
     )
-    progress: Optional[EnviorProgressSnapshot] = None
+    progress: EnviorProgressSnapshot | None = None
 
 
 class EngineeringHandoffService:
     """Manages EngineeringRequest reviews, approvals, and ENVIOR progress inspection."""
 
     def __init__(self) -> None:
-        self._requests: Dict[str, EngineeringRequestReview] = {}
+        self._requests: dict[str, EngineeringRequestReview] = {}
 
     def submit_request(
         self,
         request_id: str,
         title: str,
         problem_statement: str,
-        evidence_refs: Optional[List[str]] = None,
+        evidence_refs: list[str] | None = None,
     ) -> EngineeringRequestReview:
         if request_id in self._requests:
             raise ValueError(f"EngineeringRequest '{request_id}' already exists.")
@@ -135,9 +134,9 @@ class EngineeringHandoffService:
         request_id: str,
         stage: str,
         completion_pct: float,
-        artifacts: Optional[List[EnviorArtifact]] = None,
-        blockers: Optional[List[str]] = None,
-        uncertainty_caveats: Optional[List[str]] = None,
+        artifacts: list[EnviorArtifact] | None = None,
+        blockers: list[str] | None = None,
+        uncertainty_caveats: list[str] | None = None,
     ) -> EnviorProgressSnapshot:
         review = self.get_request(request_id)
         snapshot = EnviorProgressSnapshot(
@@ -152,12 +151,10 @@ class EngineeringHandoffService:
         review.progress = snapshot
         return snapshot
 
-    def inspect_progress(self, request_id: str) -> Optional[EnviorProgressSnapshot]:
+    def inspect_progress(self, request_id: str) -> EnviorProgressSnapshot | None:
         return self.get_request(request_id).progress
 
-    def list_artifacts(
-        self, request_id: str, verified_only: bool = False
-    ) -> List[EnviorArtifact]:
+    def list_artifacts(self, request_id: str, verified_only: bool = False) -> list[EnviorArtifact]:
         progress = self.inspect_progress(request_id)
         if progress is None:
             return []
@@ -166,15 +163,15 @@ class EngineeringHandoffService:
         return list(progress.artifacts)
 
     def list_requests(
-        self, status: Optional[HandoffReviewStatus] = None
-    ) -> List[EngineeringRequestReview]:
+        self, status: HandoffReviewStatus | None = None
+    ) -> list[EngineeringRequestReview]:
         items = list(self._requests.values())
         if status is not None:
             items = [r for r in items if r.status == status]
         return items
 
-    def summary(self) -> Dict[str, object]:
-        by_status: Dict[str, int] = {s.value: 0 for s in HandoffReviewStatus}
+    def summary(self) -> dict[str, object]:
+        by_status: dict[str, int] = {s.value: 0 for s in HandoffReviewStatus}
         total_artifacts = 0
         verified_artifacts = 0
         for req in self._requests.values():

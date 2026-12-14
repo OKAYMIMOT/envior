@@ -156,7 +156,11 @@ class AftermathBenchmarkRunner:
         if calibration_report is not None:
             calibration_summary = {
                 "status": calibration_report.status.value,
-                "calibration_rmse": calibration_report.calibration_fit.rmse,
+                "calibration_rmse": (
+                    calibration_report.calibration_fit.rmse
+                    if calibration_report.calibration_fit is not None
+                    else None
+                ),
                 "validation_rmse": (
                     calibration_report.validation_fit.rmse
                     if calibration_report.validation_fit is not None

@@ -11,7 +11,11 @@ from workers.intelligence.intelligent_routing import (
     TaskProfile,
     default_candidates,
 )
-from workers.intelligence.model_routing import ALLOWED_PLANNING_MODEL, ALLOWED_TASK_MODEL, RoutingBudget
+from workers.intelligence.model_routing import (
+    ALLOWED_PLANNING_MODEL,
+    ALLOWED_TASK_MODEL,
+    RoutingBudget,
+)
 
 
 def test_selects_deterministic_for_ast_parse() -> None:
@@ -34,9 +38,7 @@ def test_selects_planning_model_for_vision_and_architecture() -> None:
 
 def test_respects_require_local_and_allow_remote_policy() -> None:
     router = IntelligentRouter(policy=RoutingPolicy(allow_remote=False))
-    decision = router.select(
-        TaskProfile(task_type="coding", required_capabilities=("coding",))
-    )
+    decision = router.select(TaskProfile(task_type="coding", required_capabilities=("coding",)))
     assert decision.selected_model == "local-ollama"
     assert decision.tier == "local_intelligence"
 

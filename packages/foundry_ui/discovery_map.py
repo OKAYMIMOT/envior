@@ -95,8 +95,7 @@ class DiscoveryMapService:
         nodes = [
             node
             for node in self._nodes.values()
-            if (kind is None or node.kind == kind)
-            and (domain is None or node.domain == domain)
+            if (kind is None or node.kind == kind) and (domain is None or node.domain == domain)
         ]
         node_ids = {node.node_id for node in nodes}
         edges = [

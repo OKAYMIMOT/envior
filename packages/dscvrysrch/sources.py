@@ -7,7 +7,7 @@ import time
 import uuid
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import urlparse
 
@@ -21,7 +21,7 @@ class ProvenanceMetadata(BaseModel):
     license: str = Field(min_length=1)
     access_level: str = Field(default="public", min_length=1)
     source_owner: str = Field(min_length=1)
-    retrieved_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    retrieved_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     source_version: str = Field(min_length=1)
     checksum_sha256: str | None = None
     extra: dict[str, Any] = Field(default_factory=dict)
@@ -44,7 +44,7 @@ class SourceRecord(BaseModel):
     content_type: str = "application/octet-stream"
     size_bytes: int = 0
     metadata: dict[str, Any] = Field(default_factory=dict)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class ConnectorQuota(BaseModel):
@@ -135,7 +135,7 @@ class SourceConnector(ABC):
                     license=license_id,
                     access_level=access_level,
                     source_owner=source_owner,
-                    retrieved_at=datetime.now(timezone.utc),
+                    retrieved_at=datetime.now(UTC),
                     source_version=source_version,
                     checksum_sha256=checksum,
                 )
@@ -167,9 +167,7 @@ class PublicWebDocumentConnector(SourceConnector):
     def validate_uri(self, uri: str) -> None:
         parsed = urlparse(uri)
         if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-            raise ConnectorError(
-                f"Invalid web_document URI '{uri}': must use http:// or https://"
-            )
+            raise ConnectorError(f"Invalid web_document URI '{uri}': must use http:// or https://")
 
 
 class PublicDatasetConnector(SourceConnector):

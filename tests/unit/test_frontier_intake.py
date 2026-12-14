@@ -54,17 +54,23 @@ def test_partially_unspecified_request_bounds_defaults_without_unnecessary_clari
 def test_missing_material_variables_trigger_targeted_clarifications() -> None:
     planner = InvestigationIntakePlanner()
 
-    housing_intake = FrontierInvestigationInput(domain="housing", geography="unspecified", population="renters")
+    housing_intake = FrontierInvestigationInput(
+        domain="housing", geography="unspecified", population="renters"
+    )
     housing_plan = planner.plan(housing_intake)
     assert housing_plan.needs_clarification is True
     assert any(c.variable == "geography" for c in housing_plan.clarifications_needed)
 
-    cyber_intake = FrontierInvestigationInput(domain="cybersecurity", geography="US", timeframe="unspecified")
+    cyber_intake = FrontierInvestigationInput(
+        domain="cybersecurity", geography="US", timeframe="unspecified"
+    )
     cyber_plan = planner.plan(cyber_intake)
     assert cyber_plan.needs_clarification is True
     assert any(c.variable == "timeframe" for c in cyber_plan.clarifications_needed)
 
-    generic_intake = FrontierInvestigationInput(domain="general", geography="US", population="adults")
+    generic_intake = FrontierInvestigationInput(
+        domain="general", geography="US", population="adults"
+    )
     generic_plan = planner.plan(generic_intake)
     assert generic_plan.needs_clarification is True
     assert any(c.variable == "domain" for c in generic_plan.clarifications_needed)

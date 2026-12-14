@@ -8,8 +8,8 @@ invalid request.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any, Dict, List, Optional, Protocol
+from enum import StrEnum
+from typing import Any, Protocol
 
 
 class EngineeringLoopError(Exception):
@@ -24,7 +24,7 @@ class UnapprovedEngineeringRequestError(EngineeringLoopError, PermissionError):
     """Raised when engineering is requested without valid approval."""
 
 
-class EngineeringStage(str, Enum):
+class EngineeringStage(StrEnum):
     """Stages of the autonomous engineering loop."""
 
     PLANNING = "planning"
@@ -46,9 +46,9 @@ class EngineeringRequest:
     spec_title: str
     spec_body: str
     approved: bool
-    approved_by: Optional[str] = None
-    approval_token: Optional[str] = None
-    target_capabilities: List[str] = field(default_factory=list)
+    approved_by: str | None = None
+    approval_token: str | None = None
+    target_capabilities: list[str] = field(default_factory=list)
     max_repair_attempts: int = 2
 
 
@@ -60,7 +60,7 @@ class StageResult:
     success: bool
     summary: str
     attempt: int = 1
-    artifacts: Dict[str, Any] = field(default_factory=dict)
+    artifacts: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -72,8 +72,8 @@ class EngineeringRunResult:
     final_stage: EngineeringStage
     succeeded: bool
     repair_attempts_used: int
-    stages: List[StageResult]
-    verification_evidence: Dict[str, Any] = field(default_factory=dict)
+    stages: list[StageResult]
+    verification_evidence: dict[str, Any] = field(default_factory=dict)
 
 
 class EngineeringStageRunner(Protocol):
@@ -108,7 +108,10 @@ class DefaultEngineeringStageRunner:
             stage=EngineeringStage.PLANNING,
             success=True,
             summary=f"Planned implementation for spec {request.spec_id}",
-            artifacts={"spec_id": request.spec_id, "capabilities": list(request.target_capabilities)},
+            artifacts={
+                "spec_id": request.spec_id,
+                "capabilities": list(request.target_capabilities),
+            },
         )
 
     def assemble(self, request: EngineeringRequest, plan_result: StageResult) -> StageResult:
@@ -167,7 +170,9 @@ def validate_engineering_request(request: EngineeringRequest) -> None:
     }
     for name, value in required_fields.items():
         if not isinstance(value, str) or not value.strip():
-            raise EngineeringValidationError(f"EngineeringRequest.{name} must be a non-empty string")
+            raise EngineeringValidationError(
+                f"EngineeringRequest.{name} must be a non-empty string"
+            )
 
     if request.max_repair_attempts < 0:
         raise EngineeringValidationError("EngineeringRequest.max_repair_attempts must be >= 0")
@@ -191,14 +196,14 @@ def validate_engineering_request(request: EngineeringRequest) -> None:
 class AutonomousEngineeringLoop:
     """Coordinates planning, assembly, testing, repair, and verification."""
 
-    def __init__(self, runner: Optional[EngineeringStageRunner] = None) -> None:
+    def __init__(self, runner: EngineeringStageRunner | None = None) -> None:
         self._runner: EngineeringStageRunner = runner or DefaultEngineeringStageRunner()
 
     def run(self, request: EngineeringRequest) -> EngineeringRunResult:
         """Execute the autonomous engineering loop for an approved, valid request."""
         validate_engineering_request(request)
 
-        stages: List[StageResult] = []
+        stages: list[StageResult] = []
 
         plan_result = self._runner.plan(request)
         stages.append(plan_result)

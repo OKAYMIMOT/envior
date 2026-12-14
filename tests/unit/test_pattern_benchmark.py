@@ -56,8 +56,12 @@ def _make_mechanism(
         name=title,
         summary=summary,
         processes=[
-            ProcessStep(step_id=f"{mechanism_id}-s1", name="Intake", description="Receive incoming load"),
-            ProcessStep(step_id=f"{mechanism_id}-s2", name="Throttle", description="Regulate queue"),
+            ProcessStep(
+                step_id=f"{mechanism_id}-s1", name="Intake", description="Receive incoming load"
+            ),
+            ProcessStep(
+                step_id=f"{mechanism_id}-s2", name="Throttle", description="Regulate queue"
+            ),
         ],
         constraints=constraints,
         feedback_loops=loops,
@@ -72,7 +76,9 @@ def _make_sim_result(
         hypothesis_id=f"hyp-{sim_id}",
         classification=classification,
         is_demonstrated=classification == TransferClassification.DEMONSTRATED_TRANSFER,
-        passed_test_count=1 if classification == TransferClassification.DEMONSTRATED_TRANSFER else 0,
+        passed_test_count=1
+        if classification == TransferClassification.DEMONSTRATED_TRANSFER
+        else 0,
         total_test_count=1,
         summary=f"Simulation {sim_id} classified as {classification.value}",
     )

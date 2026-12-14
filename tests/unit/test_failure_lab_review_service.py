@@ -9,8 +9,8 @@ from packages.failure_lab import (
     IndependentReviewService,
     OriginalEvidence,
     RawArtifact,
-    ReviewLifecycleState,
     ReviewerIdentity,
+    ReviewLifecycleState,
 )
 
 

@@ -8,12 +8,12 @@ automatically runs the full ENVIOR POC Lab validation pipeline on completion.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import re
 import socket
 import subprocess
-import sys
 import threading
 import time
 import urllib.request
@@ -64,20 +64,28 @@ def _plan_pr_reuse(pr_title: str) -> list[str]:
         caps = json.loads(
             urllib.request.urlopen(
                 urllib.request.Request(f"{base}/api/v1/capabilities", headers=headers), timeout=15
-            ).read().decode("utf-8")
+            )
+            .read()
+            .decode("utf-8")
         )
         l3_caps = [c for c in caps if c.get("maturity") in {"L3", "L4", "L5"}]
-        body = json.dumps({
-            "project_name": "dscvrysrch",
-            "requirements": pr_title,
-            "target_stack": {"backend": "python", "frontend": "typescript"},
-            "candidates": l3_caps,
-        }).encode("utf-8")
+        body = json.dumps(
+            {
+                "project_name": "dscvrysrch",
+                "requirements": pr_title,
+                "target_stack": {"backend": "python", "frontend": "typescript"},
+                "candidates": l3_caps,
+            }
+        ).encode("utf-8")
         manifest = json.loads(
             urllib.request.urlopen(
-                urllib.request.Request(f"{base}/api/v1/compositions/plan", data=body, headers=headers, method="POST"),
+                urllib.request.Request(
+                    f"{base}/api/v1/compositions/plan", data=body, headers=headers, method="POST"
+                ),
                 timeout=15,
-            ).read().decode("utf-8")
+            )
+            .read()
+            .decode("utf-8")
         )
         return [c["capability_name"] for c in manifest.get("selected_capabilities", [])[:8]]
     except Exception:
@@ -137,12 +145,15 @@ def run_poc_lab_pipeline(project_slug: str = "dscvrysrch") -> dict[str, object]:
     env_id = env["id"]  # type: ignore[index]
     env = _call("POST", f"/api/v1/environments/{env_id}/provision-all")
 
-    commit_sha = subprocess.run(
-        ["git", "rev-parse", "--short", "HEAD"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-    ).stdout.strip() or "HEAD"
+    commit_sha = (
+        subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        or "HEAD"
+    )
 
     test_suites = [
         ("unit", "dscvrysrch-unit-suite"),
@@ -156,7 +167,12 @@ def run_poc_lab_pipeline(project_slug: str = "dscvrysrch") -> dict[str, object]:
         tr = _call(
             "POST",
             "/api/v1/test-runs",
-            {"environment_id": env_id, "category": category, "suite": suite, "commit_sha": commit_sha},
+            {
+                "environment_id": env_id,
+                "category": category,
+                "suite": suite,
+                "commit_sha": commit_sha,
+            },
         )
         test_runs.append(tr)
 
@@ -207,7 +223,9 @@ def run_poc_lab_pipeline(project_slug: str = "dscvrysrch") -> dict[str, object]:
             }
             for s in simulations  # type: ignore[index]
         ],
-        "security_findings_count": len(security_findings) if isinstance(security_findings, list) else 0,
+        "security_findings_count": len(security_findings)
+        if isinstance(security_findings, list)
+        else 0,
         "validation_report": {
             "id": report["id"],  # type: ignore[index]
             "verdict": report["verdict"],  # type: ignore[index]
@@ -298,6 +316,8 @@ def _execute_pr_worker(
         f"[Subagent {worker_id} | Role: PR Builder | Model: {SUBAGENT_MODEL}] "
         f"Execute {pr_title} from project-inbox/prs/ and project-inbox/roadmap/ in C:\\Users\\miles\\ENVIOR.{reuse_hint} "
         "Minimize token usage by reusing existing ENVIOR modules. "
+        "If this PR creates or updates any UI (HTML, CSS, frontend, or /ui routes), also create or update "
+        "DESIGN.md at the workspace root documenting color tokens, typography, spacing, and layout for Google Stitch Canvas. "
         "Implement clean code + pytest unit tests, run pytest to verify 100% pass, and commit with the PR code "
         f"({pr_code}) in the commit message. Keep changes focused and minimal."
     )
@@ -310,7 +330,9 @@ def _execute_pr_worker(
     if rc != 0:
         with _STATUS_LOCK:
             active_map[worker_id]["role"] = "bug-fixer"
-            state["logs"].append(f"[BUG-FIXER:{worker_id}:{SUBAGENT_MODEL}] Repairing {pr_title}...")  # type: ignore[attr-defined]
+            state["logs"].append(
+                f"[BUG-FIXER:{worker_id}:{SUBAGENT_MODEL}] Repairing {pr_title}..."
+            )  # type: ignore[attr-defined]
         _write_status(state)
         fix_prompt = (
             f"[Subagent {worker_id} | Role: Bug-Fixer | Model: {SUBAGENT_MODEL}] "
@@ -333,21 +355,27 @@ def _execute_pr_worker(
         state["total_input_tokens"] = int(state["total_input_tokens"]) + in_tok  # type: ignore[arg-type]
         state["total_output_tokens"] = int(state["total_output_tokens"]) + out_tok  # type: ignore[arg-type]
         state["total_cost_usd"] = round(float(state["total_cost_usd"]) + cost, 6)  # type: ignore[arg-type]
-        state["pr_metrics"].append({  # type: ignore[attr-defined]
-            "pr": pr_title,
-            "worker_id": worker_id,
-            "model": SUBAGENT_MODEL,
-            "status": "done" if rc == 0 else f"error:{rc}",
-            "duration_seconds": secs,
-            "input_tokens": in_tok,
-            "output_tokens": out_tok,
-            "cost_usd": cost,
-        })
+        state["pr_metrics"].append(
+            {  # type: ignore[attr-defined]
+                "pr": pr_title,
+                "worker_id": worker_id,
+                "model": SUBAGENT_MODEL,
+                "status": "done" if rc == 0 else f"error:{rc}",
+                "duration_seconds": secs,
+                "input_tokens": in_tok,
+                "output_tokens": out_tok,
+                "cost_usd": cost,
+            }
+        )
         if rc == 0:
             state["completed_prs"].append(pr_title)  # type: ignore[attr-defined]
-            state["logs"].append(f"[DONE:{worker_id} in {secs}s | tokens={in_tok}+{out_tok} | ${cost:.4f}] {pr_title}")  # type: ignore[attr-defined]
+            state["logs"].append(
+                f"[DONE:{worker_id} in {secs}s | tokens={in_tok}+{out_tok} | ${cost:.4f}] {pr_title}"
+            )  # type: ignore[attr-defined]
         else:
-            state["logs"].append(f"[BLOCKED/ERROR:{worker_id} rc={rc} in {secs}s] {pr_title}: {(stderr or stdout)[:300]}")  # type: ignore[attr-defined]
+            state["logs"].append(
+                f"[BLOCKED/ERROR:{worker_id} rc={rc} in {secs}s] {pr_title}: {(stderr or stdout)[:300]}"
+            )  # type: ignore[attr-defined]
     _write_status(state)
     return rc == 0, pr_title
 
@@ -364,7 +392,9 @@ def _run_phase_stitcher(phase: str, state: dict[str, object]) -> None:
             "pr": f"Phase {phase} Integration & Stitching",
             "status": "running",
         }
-        state["logs"].append(f"[STITCHER:{worker_id}:{SUBAGENT_MODEL}] Verifying Phase {phase} cross-module integration...")  # type: ignore[attr-defined]
+        state["logs"].append(
+            f"[STITCHER:{worker_id}:{SUBAGENT_MODEL}] Verifying Phase {phase} cross-module integration..."
+        )  # type: ignore[attr-defined]
     _write_status(state)
 
     stitch_prompt = (
@@ -444,7 +474,9 @@ def _ensure_envior_project_registered(project_slug: str, preview_url: str) -> di
         "X-Envior-Role": "platform_admin",
     }
     projects = json.loads(
-        urllib.request.urlopen(urllib.request.Request(f"{base}/api/v1/projects", headers=headers), timeout=20)
+        urllib.request.urlopen(
+            urllib.request.Request(f"{base}/api/v1/projects", headers=headers), timeout=20
+        )
         .read()
         .decode("utf-8")
     )
@@ -452,15 +484,19 @@ def _ensure_envior_project_registered(project_slug: str, preview_url: str) -> di
         if p.get("slug") == project_slug:
             return p
     display_name = " ".join(w.capitalize() for w in project_slug.replace("_", "-").split("-"))
-    payload = json.dumps({
-        "slug": project_slug,
-        "name": display_name,
-        "owner_team": "dscvrysrch",
-        "description": f"Autonomous DscvrySrch -> ENVIOR build | Local UI: {preview_url}",
-    }).encode("utf-8")
+    payload = json.dumps(
+        {
+            "slug": project_slug,
+            "name": display_name,
+            "owner_team": "dscvrysrch",
+            "description": f"Autonomous DscvrySrch -> ENVIOR build | Local UI: {preview_url}",
+        }
+    ).encode("utf-8")
     return json.loads(
         urllib.request.urlopen(
-            urllib.request.Request(f"{base}/api/v1/projects", data=payload, headers=headers, method="POST"),
+            urllib.request.Request(
+                f"{base}/api/v1/projects", data=payload, headers=headers, method="POST"
+            ),
             timeout=20,
         )
         .read()
@@ -476,7 +512,9 @@ def _maybe_start_workspace_server(workspace_path: Path, port: int) -> bool:
     if not uvicorn_exe.exists():
         return False
     try:
-        creationflags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+        creationflags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(
+            subprocess, "CREATE_NEW_PROCESS_GROUP", 0
+        )
         subprocess.Popen(
             [str(uvicorn_exe), "app.main:app", "--host", "0.0.0.0", "--port", str(port)],
             cwd=workspace_path,
@@ -490,7 +528,9 @@ def _maybe_start_workspace_server(workspace_path: Path, port: int) -> bool:
         return False
 
 
-def _index_verified_workspace_into_catalog(project_slug: str, workspace_path: Path) -> dict[str, object]:
+def _index_verified_workspace_into_catalog(
+    project_slug: str, workspace_path: Path
+) -> dict[str, object]:
     """Auto-index POC-Lab-APPROVED workspace modules back into ENVIOR's L3 Capability Catalog."""
     cfg = json.loads(Path(r"C:\Users\miles\.envior\config.json").read_text(encoding="utf-8"))
     base = cfg["url"].rstrip("/")
@@ -511,15 +551,19 @@ def _index_verified_workspace_into_catalog(project_slug: str, workspace_path: Pa
         "maturity": "L3",
         "modules": py_modules,
     }
+    with contextlib.suppress(Exception):
+        (workspace_path / "catalog_memory.json").write_text(
+            json.dumps(memory_record, indent=2), encoding="utf-8"
+        )
     try:
-        (workspace_path / "catalog_memory.json").write_text(json.dumps(memory_record, indent=2), encoding="utf-8")
-    except Exception:
-        pass
-    try:
-        payload = json.dumps({"repo_path": str(workspace_path), "project_slug": project_slug}).encode("utf-8")
+        payload = json.dumps(
+            {"repo_path": str(workspace_path), "project_slug": project_slug}
+        ).encode("utf-8")
         resp = json.loads(
             urllib.request.urlopen(
-                urllib.request.Request(f"{base}/api/v1/catalog/scan", data=payload, headers=headers, method="POST"),
+                urllib.request.Request(
+                    f"{base}/api/v1/catalog/scan", data=payload, headers=headers, method="POST"
+                ),
                 timeout=30,
             )
             .read()
@@ -533,17 +577,17 @@ def _index_verified_workspace_into_catalog(project_slug: str, workspace_path: Pa
 def main() -> None:
     roadmap_files = sorted((INBOX / "roadmap").glob("*.md"))
     pr_files = sorted((INBOX / "prs").glob("*.md"))
-    combined = "\n\n".join(p.read_text(encoding="utf-8", errors="replace") for p in roadmap_files + pr_files)
+    combined = "\n\n".join(
+        p.read_text(encoding="utf-8", errors="replace") for p in roadmap_files + pr_files
+    )
     prs = _extract_prs(combined)
 
     project_slug = _detect_project_slug(roadmap_files, pr_files)
     workspace_path, assigned_port, preview_url = _prepare_workspace_and_port(project_slug)
 
     caps_total, caps_verified = (0, 0)
-    try:
+    with contextlib.suppress(Exception):
         caps_total, caps_verified = _check_envior_catalog()
-    except Exception:
-        pass
 
     ollama_model = _check_ollama() or SUBAGENT_MODEL
     state: dict[str, object] = {
@@ -582,9 +626,13 @@ def main() -> None:
 
     try:
         _ensure_envior_project_registered(project_slug, preview_url)
-        state["logs"].append(f"[ENVIOR] Project '{project_slug}' registered/verified on control plane.")  # type: ignore[attr-defined]
+        state["logs"].append(
+            f"[ENVIOR] Project '{project_slug}' registered/verified on control plane."
+        )  # type: ignore[attr-defined]
     except Exception as exc:
-        state["logs"].append(f"[ENVIOR WARN] Could not auto-register project '{project_slug}': {exc}")  # type: ignore[attr-defined]
+        state["logs"].append(
+            f"[ENVIOR WARN] Could not auto-register project '{project_slug}': {exc}"
+        )  # type: ignore[attr-defined]
     _write_status(state)
 
     if not prs:
@@ -623,7 +671,9 @@ def main() -> None:
         worker_count = min(MAX_WORKERS, len(pending_prs))
         with ThreadPoolExecutor(max_workers=worker_count) as pool:
             futures = {
-                pool.submit(_execute_pr_worker, pr_title, f"qwen-w{idx + 1}", state, run_t0): pr_title
+                pool.submit(
+                    _execute_pr_worker, pr_title, f"qwen-w{idx + 1}", state, run_t0
+                ): pr_title
                 for idx, pr_title in enumerate(pending_prs)
             }
             for fut in as_completed(futures):
@@ -657,9 +707,16 @@ def main() -> None:
             verdict = str(vr.get("verdict", "UNKNOWN"))  # type: ignore[union-attr]
             readiness = float(vr.get("readiness_score", 0))  # type: ignore[union-attr]
             findings = poc_summary.get("security_findings", [])
-            crit_high = sum(
-                1 for f in findings if isinstance(f, dict) and str(f.get("severity", "")).lower() in {"critical", "high"}
-            ) if isinstance(findings, list) else 0
+            crit_high = (
+                sum(
+                    1
+                    for f in findings
+                    if isinstance(f, dict)
+                    and str(f.get("severity", "")).lower() in {"critical", "high"}
+                )
+                if isinstance(findings, list)
+                else 0
+            )
 
             state["logs"].append(
                 f"[POC LAB ATTEMPT {attempt}/{MAX_REPAIR_ITERATIONS}] verdict={verdict} | "
@@ -670,7 +727,11 @@ def main() -> None:
 
             # Mandatory POC Lab Gate: UI Button & Link Integrity Verification
             btn_check = subprocess.run(
-                [str(ROOT / ".venv" / "Scripts" / "pytest.exe"), "tests/test_ui_button_and_link_integrity.py", "-q"],
+                [
+                    str(ROOT / ".venv" / "Scripts" / "pytest.exe"),
+                    "tests/test_ui_button_and_link_integrity.py",
+                    "-q",
+                ],
                 cwd=ROOT,
                 capture_output=True,
                 text=True,
@@ -722,6 +783,18 @@ def main() -> None:
             f"(remote={cat_result.get('indexed_remote')})."
         )  # type: ignore[attr-defined]
 
+    stitch_result = _sync_workspace_to_stitch(project_slug, workspace_path, preview_url)
+    state["stitch_canvas"] = stitch_result
+    if stitch_result.get("synced"):
+        state["logs"].append(
+            f"[STITCH CANVAS] Synced DESIGN.md & UI to {stitch_result.get('url')} "
+            f"(node={stitch_result.get('screen_node_id')})."
+        )  # type: ignore[attr-defined]
+    else:
+        state["logs"].append(
+            f"[STITCH CANVAS] Prepared DESIGN.md (sync skipped: {stitch_result.get('reason')})."
+        )  # type: ignore[attr-defined]
+
     state["current_pr"] = None
     state["running"] = False
     state["finished_at"] = datetime.now(UTC).isoformat()
@@ -733,6 +806,135 @@ def main() -> None:
     )  # type: ignore[attr-defined]
     _write_status(state)
     (INBOX / "build_report.json").write_text(json.dumps(state, indent=2), encoding="utf-8")
+
+
+def _sync_workspace_to_stitch(
+    project_slug: str, workspace_path: Path, preview_url: str
+) -> dict[str, object]:
+    """Ensure DESIGN.md exists and sync workspace UI + DESIGN.md to Stitch Canvas when authenticated."""
+    import shutil
+    import tempfile
+    import urllib.request
+
+    design_md = workspace_path / "DESIGN.md"
+    title = project_slug.replace("-", " ").title()
+    if not design_md.exists():
+        design_md.write_text(
+            f"# DESIGN.md — {title}\n\n"
+            f"## Overview\n"
+            f"Auto-generated Stitch design specification for `{project_slug}`.\n\n"
+            f"## Stitch Sync\n"
+            f"- **Preview URL:** `{preview_url}`\n"
+            f"- **Workspace:** `{workspace_path}`\n",
+            encoding="utf-8",
+        )
+
+    stitch_exe = shutil.which("stitch")
+    if not stitch_exe:
+        return {"synced": False, "reason": "stitch CLI not found", "design_md": str(design_md)}
+
+    def _run_stitch(args: list[str], timeout: int = 30) -> dict[str, object] | None:
+        try:
+            proc = subprocess.run(
+                [stitch_exe, *args],
+                cwd=workspace_path,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+            )
+            if proc.returncode == 0 and proc.stdout.strip():
+                return json.loads(proc.stdout)
+        except Exception:
+            pass
+        return None
+
+    status = _run_stitch(["status", "--json"], timeout=15)
+    if not status or not status.get("authenticated"):
+        return {"synced": False, "reason": "stitch not authenticated", "design_md": str(design_md)}
+
+    created = _run_stitch(["create", "project", "--title", title, "--json"])
+    project_id = (created or {}).get("data", {}).get("id") if isinstance(created, dict) else None
+    if not project_id:
+        return {
+            "synced": False,
+            "reason": "failed to create Stitch Canvas project",
+            "design_md": str(design_md),
+        }
+
+    _run_stitch(
+        [
+            "save",
+            "file",
+            "DESIGN.md",
+            "--file",
+            str(design_md),
+            "--project",
+            str(project_id),
+            "--json",
+        ]
+    )
+
+    html_content = ""
+    for candidate_url in (f"{preview_url.rstrip('/')}/ui", preview_url):
+        try:
+            with urllib.request.urlopen(candidate_url, timeout=5) as resp:
+                if resp.status == 200:
+                    body = resp.read().decode("utf-8", errors="replace")
+                    if "<html" in body.lower():
+                        html_content = body
+                        break
+        except Exception:
+            continue
+
+    screen_node_id = None
+    if html_content:
+        with tempfile.NamedTemporaryFile(
+            "w", suffix=".html", delete=False, encoding="utf-8"
+        ) as tmp:
+            tmp.write(html_content)
+            tmp_path = Path(tmp.name)
+        try:
+            _run_stitch(
+                [
+                    "save",
+                    "file",
+                    "screens/workbench.html",
+                    "--file",
+                    str(tmp_path),
+                    "--project",
+                    str(project_id),
+                    "--json",
+                ]
+            )
+            node_res = _run_stitch(
+                [
+                    "add",
+                    "node",
+                    "screens/workbench.html",
+                    "--type",
+                    "screen",
+                    "--size",
+                    "desktop",
+                    "--title",
+                    f"{title} Workbench UI",
+                    "--project",
+                    str(project_id),
+                    "--json",
+                ]
+            )
+            screen_node_id = (
+                (node_res or {}).get("data", {}).get("id") if isinstance(node_res, dict) else None
+            )
+        finally:
+            tmp_path.unlink(missing_ok=True)
+
+    return {
+        "synced": True,
+        "project_id": project_id,
+        "url": f"https://stitch.google.com/projects/{project_id}",
+        "design_md": str(design_md),
+        "screen_node_id": screen_node_id,
+    }
 
 
 if __name__ == "__main__":

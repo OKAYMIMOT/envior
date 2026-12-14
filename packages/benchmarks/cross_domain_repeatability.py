@@ -163,7 +163,9 @@ def _evaluate_domain_fixture(
 
     if test_total == 0:
         status = ChallengeStatus.INCONCLUSIVE
-    elif build_succeeds and test_pass_rate == 1.0 and reuse_ratio >= 0.8 and reliability_score >= 0.8:
+    elif (
+        build_succeeds and test_pass_rate == 1.0 and reuse_ratio >= 0.8 and reliability_score >= 0.8
+    ):
         status = ChallengeStatus.VERIFIED
     else:
         status = ChallengeStatus.FAILED
@@ -217,10 +219,12 @@ def run_cross_domain_repeatability(
     cap_set = set(available_capabilities)
     results_by_fixture: dict[str, DomainChallengeResult] = {}
 
-    def evaluator(fixture: BenchmarkFixture) -> dict[str, float]:
+    def evaluator(
+        fixture: BenchmarkFixture, _repeat_idx: int = 0
+    ) -> tuple[dict[str, float], dict[str, Any] | None]:
         metrics, domain_result = _evaluate_domain_fixture(fixture, cap_set)
         results_by_fixture[fixture.fixture_id] = domain_result
-        return metrics
+        return metrics, None
 
     suite = BenchmarkSuite(
         suite_id="cross-domain-repeatability-v1",
@@ -251,10 +255,14 @@ def run_cross_domain_repeatability(
         results=domain_results,
         mean_quality=round(sum(qualities) / len(qualities), 4) if qualities else 0.0,
         mean_cost_usd=round(sum(costs) / len(costs), 4) if costs else 0.0,
-        mean_reliability=round(sum(reliabilities) / len(reliabilities), 4) if reliabilities else 0.0,
+        mean_reliability=round(sum(reliabilities) / len(reliabilities), 4)
+        if reliabilities
+        else 0.0,
         quality_spread=round(max(qualities) - min(qualities), 4) if qualities else 0.0,
         cost_spread_usd=round(max(costs) - min(costs), 4) if costs else 0.0,
-        reliability_spread=round(max(reliabilities) - min(reliabilities), 4) if reliabilities else 0.0,
+        reliability_spread=round(max(reliabilities) - min(reliabilities), 4)
+        if reliabilities
+        else 0.0,
         all_domains_verified=all_verified,
         failed_or_inconclusive_domains=failed_or_inconclusive,
         release_claim_supported=all_verified,

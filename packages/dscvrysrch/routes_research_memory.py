@@ -72,9 +72,7 @@ def build_research_memory_router(store: ResearchMemoryStore) -> APIRouter:
         x_tenant_id: str = Header(default="default", alias="X-Tenant-Id"),
         x_actor_id: str = Header(default="system", alias="X-Actor-Id"),
     ) -> SupersedeResponse:
-        superseded, created = store.supersede_record(
-            x_tenant_id, x_actor_id, record_id, payload
-        )
+        superseded, created = store.supersede_record(x_tenant_id, x_actor_id, record_id, payload)
         return SupersedeResponse(superseded_record=superseded, new_record=created)
 
     return router

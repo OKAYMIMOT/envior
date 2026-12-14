@@ -100,7 +100,11 @@ def _match_capabilities(
         name = str(cap.get("name", "")).lower()
         tags = [str(t).lower() for t in cap.get("tags", [])]
         haystack = f"{name} {' '.join(tags)}"
-        hits = [req for req in req_tokens if any(tok in haystack for tok in req.replace("-", " ").split())]
+        hits = [
+            req
+            for req in req_tokens
+            if any(tok in haystack for tok in req.replace("-", " ").split())
+        ]
         if hits:
             matched.append(
                 {
@@ -204,7 +208,9 @@ def generate_architecture_alternatives(
         "Inter-service integration and contract alignment across reused modules",
     ]
     if uncovered:
-        modular_risks.append(f"Custom build required for uncovered requirements: {', '.join(uncovered)}")
+        modular_risks.append(
+            f"Custom build required for uncovered requirements: {', '.join(uncovered)}"
+        )
 
     alt_modular = _build_alternative(
         alt_id="alt-modular-reuse",
@@ -257,7 +263,9 @@ def generate_architecture_alternatives(
 
     # Alternative 3: Containerized service-oriented architecture
     container_and_api = [
-        c for c in matched if c.get("kind") in {"container_blueprint", "api_subsystem", "data_models"}
+        c
+        for c in matched
+        if c.get("kind") in {"container_blueprint", "api_subsystem", "data_models"}
     ]
     alt_service = _build_alternative(
         alt_id="alt-service-oriented",

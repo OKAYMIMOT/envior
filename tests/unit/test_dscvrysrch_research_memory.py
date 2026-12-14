@@ -177,10 +177,7 @@ def test_supersession_and_tenant_isolation() -> None:
     sup_data = sup_resp.json()
     assert sup_data["superseded_record"]["outcome_status"] == "superseded"
     assert sup_data["superseded_record"]["is_validated_rule"] is False
-    assert (
-        sup_data["superseded_record"]["superseded_by_id"]
-        == sup_data["new_record"]["record_id"]
-    )
+    assert sup_data["superseded_record"]["superseded_by_id"] == sup_data["new_record"]["record_id"]
     assert sup_data["new_record"]["supersedes_id"] == v1["record_id"]
     assert sup_data["new_record"]["is_validated_rule"] is True
 

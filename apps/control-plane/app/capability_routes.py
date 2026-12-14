@@ -8,13 +8,13 @@ from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from app.auth import require_permission
-from app.db import Base, get_db
-from app.models import AuditEvent
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import Boolean, DateTime, Integer, String, Text, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
+from app.db import Base, get_db
+from app.models import AuditEvent
 from packages.common_models.rbac import Permission, Role
 from workers.intelligence.capability_catalog import (
     VALID_LEVELS,

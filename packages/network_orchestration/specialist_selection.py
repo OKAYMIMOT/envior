@@ -107,9 +107,7 @@ class SpecialistSelector:
                 reasons.append(f"unsupported task_type '{task_type_value}'")
 
             missing_caps = [
-                cap
-                for cap in criteria.required_capabilities
-                if cap not in specialist.capabilities
+                cap for cap in criteria.required_capabilities if cap not in specialist.capabilities
             ]
             if missing_caps:
                 eligible = False
@@ -171,9 +169,7 @@ class SpecialistSelector:
         if criteria.allow_fallback:
             fallbacks = [s for s in specialists if s.available and s.is_fallback]
             if fallbacks:
-                fallbacks.sort(
-                    key=lambda s: (-s.evidence_score, s.cost_per_unit, s.specialist_id)
-                )
+                fallbacks.sort(key=lambda s: (-s.evidence_score, s.cost_per_unit, s.specialist_id))
                 fallback = fallbacks[0]
                 return SelectionResult(
                     selected=fallback,

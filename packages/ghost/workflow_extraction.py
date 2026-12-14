@@ -240,7 +240,9 @@ def extract_workflow_from_evidence(
                 outcomes = []
             dec_uncertainty = UncertaintyNote(
                 level="low" if outcomes else "medium",
-                reason="Decision outcomes explicitly stated." if outcomes else "Decision outcomes not fully enumerated.",
+                reason="Decision outcomes explicitly stated."
+                if outcomes
+                else "Decision outcomes not fully enumerated.",
                 missing_details=[] if outcomes else ["outcomes"],
             )
             dp = DecisionPoint(
@@ -300,7 +302,9 @@ def extract_workflow_from_evidence(
 
         handoff_uncertainty = UncertaintyNote(
             level="medium" if missing_handoff else "low",
-            reason="Handoff target or artifact inferred." if missing_handoff else "Handoff directly evidenced.",
+            reason="Handoff target or artifact inferred."
+            if missing_handoff
+            else "Handoff directly evidenced.",
             missing_details=missing_handoff,
         )
         handoffs.append(

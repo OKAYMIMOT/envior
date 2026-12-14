@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 from uuid import uuid4
 
@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 class ProtocolNotFoundError(KeyError):
@@ -30,13 +30,13 @@ class InvalidExperimentTransitionError(ValueError):
     """Raised when an experiment status transition is not allowed."""
 
 
-class ProtocolStatus(str, Enum):
+class ProtocolStatus(StrEnum):
     DRAFT = "draft"
     REGISTERED = "registered"
     ARCHIVED = "archived"
 
 
-class ExperimentStatus(str, Enum):
+class ExperimentStatus(StrEnum):
     CREATED = "created"
     RUNNING = "running"
     COMPLETED = "completed"
@@ -141,7 +141,9 @@ def validate_protocol_for_run(
 
     effective_scope = experiment_scope.strip() or protocol.scope.strip()
     if not effective_scope:
-        raise ExperimentValidationError("Experiment or protocol must define non-empty scope metadata.")
+        raise ExperimentValidationError(
+            "Experiment or protocol must define non-empty scope metadata."
+        )
 
     approval = {**protocol.approval_metadata, **(experiment_approval or {})}
     approved_by = str(approval.get("approved_by", "")).strip()
@@ -221,16 +223,22 @@ class ExperimentRegistryStore:
             version=latest.version + 1,
             title=title if title is not None else latest.title,
             hypothesis_id=hypothesis_id if hypothesis_id is not None else latest.hypothesis_id,
-            dataset_version=dataset_version if dataset_version is not None else latest.dataset_version,
+            dataset_version=dataset_version
+            if dataset_version is not None
+            else latest.dataset_version,
             baseline=baseline if baseline is not None else latest.baseline,
             variables=list(variables) if variables is not None else list(latest.variables),
             measures=list(measures) if measures is not None else list(latest.measures),
             success_criteria=(
-                list(success_criteria) if success_criteria is not None else list(latest.success_criteria)
+                list(success_criteria)
+                if success_criteria is not None
+                else list(latest.success_criteria)
             ),
             scope=scope if scope is not None else latest.scope,
             approval_metadata=(
-                dict(approval_metadata) if approval_metadata is not None else dict(latest.approval_metadata)
+                dict(approval_metadata)
+                if approval_metadata is not None
+                else dict(latest.approval_metadata)
             ),
             status=status if status is not None else latest.status,
             created_by=created_by,
@@ -238,7 +246,9 @@ class ExperimentRegistryStore:
         versions.append(new_record)
         return new_record
 
-    def get_protocol(self, protocol_id: str, version: int | None = None) -> ExperimentProtocolRecord:
+    def get_protocol(
+        self, protocol_id: str, version: int | None = None
+    ) -> ExperimentProtocolRecord:
         versions = self._protocols.get(protocol_id)
         if not versions:
             raise ProtocolNotFoundError(f"Protocol '{protocol_id}' not found.")

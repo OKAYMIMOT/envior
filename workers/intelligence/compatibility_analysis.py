@@ -44,10 +44,16 @@ def analyze_compatibility(
     for item in incompatibilities:
         unresolved_risks.append({"severity": "high", "category": "incompatibility", "detail": item})
     for item in adaptations:
-        unresolved_risks.append({"severity": "medium", "category": "adaptation_required", "detail": item})
+        unresolved_risks.append(
+            {"severity": "medium", "category": "adaptation_required", "detail": item}
+        )
     for item in unknowns:
         unresolved_risks.append(
-            {"severity": "low", "category": "missing_evidence", "detail": f"Missing evidence for '{item}'"}
+            {
+                "severity": "low",
+                "category": "missing_evidence",
+                "detail": f"Missing evidence for '{item}'",
+            }
         )
 
     # Determine outcome and integration fit

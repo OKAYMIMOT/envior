@@ -82,7 +82,9 @@ def test_sqlite_wal_mode_enabled(tmp_path: Path) -> None:
         conn.close()
 
 
-def test_sqlite_busy_retries_up_to_three_times(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_sqlite_busy_retries_up_to_three_times(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
     """get_conn retries SQLite BUSY/locked errors up to 3 times."""
     attempts = {"count": 0}
     real_connect = sqlite3.connect

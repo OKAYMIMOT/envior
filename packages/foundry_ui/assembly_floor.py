@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
+
 from pydantic import BaseModel, Field
 
 
@@ -187,8 +188,7 @@ class AssemblyFloorService:
 
         is_complete = len(missing_pieces) == 0
         is_compatible = not any(
-            issue.status == CompatibilityStatus.INCOMPATIBLE
-            for issue in compatibility_issues
+            issue.status == CompatibilityStatus.INCOMPATIBLE for issue in compatibility_issues
         )
 
         composition = AssemblyComposition(

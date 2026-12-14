@@ -68,13 +68,8 @@ class NegativeKnowledgeRegistry:
             raise ValueError("title must not be empty")
         if not entry.failure_reason.strip():
             raise ValueError("failure_reason must not be empty")
-        if (
-            entry.scope == FailureScope.CONTEXT_SPECIFIC
-            and not entry.context_conditions
-        ):
-            raise ValueError(
-                "context_conditions must be provided for context_specific failures"
-            )
+        if entry.scope == FailureScope.CONTEXT_SPECIFIC and not entry.context_conditions:
+            raise ValueError("context_conditions must be provided for context_specific failures")
         self._entries[entry.entry_id] = entry
         return entry
 
@@ -119,9 +114,12 @@ class NegativeKnowledgeRegistry:
         for entry in self._entries.values():
             if project_id is not None and entry.project_id != project_id:
                 continue
-            if domain is not None and entry.applicable_domains:
-                if domain not in entry.applicable_domains:
-                    continue
+            if (
+                domain is not None
+                and entry.applicable_domains
+                and domain not in entry.applicable_domains
+            ):
+                continue
             if tag_set:
                 entry_tags = {t.lower() for t in entry.tags}
                 if not (tag_set & entry_tags):
@@ -136,10 +134,7 @@ class NegativeKnowledgeRegistry:
             is_universal = entry.scope == FailureScope.UNIVERSAL
             if is_universal:
                 context_match = True
-                msg = (
-                    f"[UNIVERSAL {entry.kind.value}] {entry.title}: "
-                    f"{entry.failure_reason}"
-                )
+                msg = f"[UNIVERSAL {entry.kind.value}] {entry.title}: {entry.failure_reason}"
             else:
                 context_match = bool(entry.context_conditions) and all(
                     ctx.get(k) == v for k, v in entry.context_conditions.items()

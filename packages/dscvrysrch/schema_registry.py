@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-import re
 from typing import Any
 
 from fastapi import status
@@ -78,9 +78,7 @@ def is_version_compatible(
         return req.minor <= tgt.minor
     if policy == CompatibilityPolicy.FORWARD:
         return req.minor >= tgt.minor
-    if policy == CompatibilityPolicy.FULL:
-        return True
-    return False
+    return policy == CompatibilityPolicy.FULL
 
 
 class SchemaDefinition(BaseModel):
@@ -259,7 +257,4 @@ class SchemaRegistry:
 
     def export_json_schemas(self) -> dict[str, dict[str, Any]]:
         """Generate JSON Schema definitions for all registered canonical objects."""
-        return {
-            f"{defn.name}@{defn.version}": defn.json_schema
-            for defn in self.list_schemas()
-        }
+        return {f"{defn.name}@{defn.version}": defn.json_schema for defn in self.list_schemas()}

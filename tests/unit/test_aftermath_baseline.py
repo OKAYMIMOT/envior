@@ -140,9 +140,7 @@ def test_verify_historical_summaries_within_tolerance() -> None:
         HistoricalSummary(
             step=1, entity_id="warehouse", variable_name="units", observed_value=92.5
         ),
-        HistoricalSummary(
-            step=2, entity_id="retail", variable_name="units", observed_value=25.5
-        ),
+        HistoricalSummary(step=2, entity_id="retail", variable_name="units", observed_value=25.5),
     ]
     result = model.verify_historical_summaries(summaries, tolerance=1.0)
     assert result.passed is True

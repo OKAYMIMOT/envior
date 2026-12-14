@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Optional, Sequence
+from enum import StrEnum
 
 
-class GapReason(str, Enum):
+class GapReason(StrEnum):
     """Reason a research question remains unanswered."""
 
     INSUFFICIENT_EVIDENCE = "insufficient_evidence"
@@ -17,7 +17,7 @@ class GapReason(str, Enum):
     UNREPLICATED_CLAIM = "unreplicated_claim"
 
 
-class RecommendationStatus(str, Enum):
+class RecommendationStatus(StrEnum):
     """Outcome of feasibility and ethics gating for an experiment recommendation."""
 
     RECOMMENDED = "recommended"
@@ -35,8 +35,8 @@ class ResearchGap:
     unanswered_question: str
     needed_evidence: str
     reason: GapReason
-    linked_hypothesis_id: Optional[str] = None
-    no_hypothesis_justification: Optional[str] = None
+    linked_hypothesis_id: str | None = None
+    no_hypothesis_justification: str | None = None
 
     def __post_init__(self) -> None:
         has_hypothesis = bool(self.linked_hypothesis_id and self.linked_hypothesis_id.strip())
@@ -61,7 +61,7 @@ class ExperimentRecommendation:
     is_ethically_permissible: bool
     status: RecommendationStatus
     rationale: str
-    recommended_design: Optional[str] = None
+    recommended_design: str | None = None
 
 
 @dataclass(frozen=True)
@@ -85,8 +85,8 @@ def identify_research_gap(
     unanswered_question: str,
     needed_evidence: str,
     reason: GapReason,
-    linked_hypothesis_id: Optional[str] = None,
-    no_hypothesis_justification: Optional[str] = None,
+    linked_hypothesis_id: str | None = None,
+    no_hypothesis_justification: str | None = None,
 ) -> ResearchGap:
     """Create and validate a ResearchGap with hypothesis linkage or justification."""
     return ResearchGap(
@@ -108,7 +108,7 @@ def recommend_experiment(
     feasibility_reason: str,
     is_ethically_permissible: bool,
     ethics_reason: str,
-    recommended_design: Optional[str] = None,
+    recommended_design: str | None = None,
 ) -> ExperimentRecommendation:
     """Recommend a test only when it is both feasible and ethically permissible."""
     if is_feasible and is_ethically_permissible:

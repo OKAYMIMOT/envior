@@ -3,32 +3,31 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Dict, List, Optional
+from enum import StrEnum
 
 
-class InvestigationStatus(str, Enum):
+class InvestigationStatus(StrEnum):
     ACTIVE = "active"
     PAUSED = "paused"
     COMPLETED = "completed"
     ARCHIVED = "archived"
 
 
-class ProblemStatus(str, Enum):
+class ProblemStatus(StrEnum):
     CANDIDATE = "candidate"
     VALIDATED = "validated"
     REJECTED = "rejected"
     HANDED_OFF = "handed_off"
 
 
-class EvidenceQuality(str, Enum):
+class EvidenceQuality(StrEnum):
     LOW = "low"
     MODERATE = "moderate"
     HIGH = "high"
     VERIFIED = "verified"
 
 
-_QUALITY_SCORE: Dict[EvidenceQuality, float] = {
+_QUALITY_SCORE: dict[EvidenceQuality, float] = {
     EvidenceQuality.LOW: 0.25,
     EvidenceQuality.MODERATE: 0.50,
     EvidenceQuality.HIGH: 0.75,
@@ -67,9 +66,9 @@ class EvidenceItem:
 
 @dataclass(frozen=True)
 class DiscoveryHomeSnapshot:
-    investigations: List[InvestigationSummary] = field(default_factory=list)
-    candidate_problems: List[CandidateProblem] = field(default_factory=list)
-    evidence_items: List[EvidenceItem] = field(default_factory=list)
+    investigations: list[InvestigationSummary] = field(default_factory=list)
+    candidate_problems: list[CandidateProblem] = field(default_factory=list)
+    evidence_items: list[EvidenceItem] = field(default_factory=list)
     total_investigations: int = 0
     active_investigations_count: int = 0
     candidate_problems_count: int = 0
@@ -82,9 +81,9 @@ class DiscoveryHomeService:
     """In-memory service aggregating active investigations, candidate problems, and evidence quality."""
 
     def __init__(self) -> None:
-        self._investigations: Dict[str, InvestigationSummary] = {}
-        self._problems: Dict[str, CandidateProblem] = {}
-        self._evidence: Dict[str, EvidenceItem] = {}
+        self._investigations: dict[str, InvestigationSummary] = {}
+        self._problems: dict[str, CandidateProblem] = {}
+        self._evidence: dict[str, EvidenceItem] = {}
 
     def upsert_investigation(self, investigation: InvestigationSummary) -> None:
         self._investigations[investigation.investigation_id] = investigation
@@ -95,7 +94,7 @@ class DiscoveryHomeService:
     def upsert_evidence(self, evidence: EvidenceItem) -> None:
         self._evidence[evidence.evidence_id] = evidence
 
-    def get_overview(self, investigation_id: Optional[str] = None) -> DiscoveryHomeSnapshot:
+    def get_overview(self, investigation_id: str | None = None) -> DiscoveryHomeSnapshot:
         investigations = [
             inv
             for inv in self._investigations.values()

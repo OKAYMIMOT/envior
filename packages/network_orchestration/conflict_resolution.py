@@ -323,9 +323,7 @@ class ConflictResolver:
         Forcing consensus by majority vote is strictly forbidden.
         """
         raw_method = (
-            method.value
-            if isinstance(method, ResolutionMethod)
-            else str(method).strip().lower()
+            method.value if isinstance(method, ResolutionMethod) else str(method).strip().lower()
         )
         if raw_method in _FORBIDDEN_VOTE_TERMS or "vote" in raw_method:
             raise MajorityVoteForbiddenError(

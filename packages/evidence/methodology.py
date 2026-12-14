@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 
-class ReviewStage(str, Enum):
+class ReviewStage(StrEnum):
     """Lifecycle stages of a reproducible literature/document review."""
 
     PROTOCOL_DEFINED = "protocol_defined"
@@ -21,7 +21,7 @@ class ReviewStage(str, Enum):
     REPORTED = "reported"
 
 
-class EvidenceGrade(str, Enum):
+class EvidenceGrade(StrEnum):
     """Evidence quality grades."""
 
     HIGH = "high"
@@ -62,13 +62,9 @@ class ResearchProtocol(BaseModel):
     research_question: str
     domain: str = "general"
     search_strategy: str = ""
-    criteria: InclusionExclusionCriteria = Field(
-        default_factory=InclusionExclusionCriteria
-    )
+    criteria: InclusionExclusionCriteria = Field(default_factory=InclusionExclusionCriteria)
     grading_rules: dict[str, DomainGradingRule] = Field(default_factory=dict)
-    created_at: str = Field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    created_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
     version: str = "1.0.0"
 
 
@@ -135,7 +131,11 @@ DEFAULT_DOMAIN_GRADING_RULES: dict[str, DomainGradingRule] = {
     ),
     "general": DomainGradingRule(
         domain="general",
-        high_grade_designs=["systematic_review", "randomized_controlled_trial", "controlled_experiment"],
+        high_grade_designs=[
+            "systematic_review",
+            "randomized_controlled_trial",
+            "controlled_experiment",
+        ],
         moderate_grade_designs=["observational", "case_study", "cohort"],
         require_peer_review_for_high=True,
         require_limitations_disclosed=True,

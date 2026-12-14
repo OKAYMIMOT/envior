@@ -6,12 +6,13 @@ import copy
 import math
 import platform
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any, Callable
+from enum import StrEnum
+from typing import Any
 
 
-class ReproductionStatus(str, Enum):
+class ReproductionStatus(StrEnum):
     MATCHED = "matched"
     MISMATCHED = "mismatched"
     DENIED = "denied"
@@ -65,7 +66,9 @@ class ReproductionRecord:
     error: str | None = None
 
 
-def _compare_outputs(expected: Any, actual: Any, path: str = "root", tol: float = 1e-9) -> list[str]:
+def _compare_outputs(
+    expected: Any, actual: Any, path: str = "root", tol: float = 1e-9
+) -> list[str]:
     """Recursively compare expected and actual outputs, returning human-readable diffs."""
     if isinstance(expected, float) and isinstance(actual, (int, float)):
         if math.isclose(expected, float(actual), rel_tol=tol, abs_tol=tol):
@@ -93,7 +96,7 @@ def _compare_outputs(expected: Any, actual: Any, path: str = "root", tol: float 
         if len(expected) != len(actual):
             return [f"{path}: length mismatch ({len(expected)} vs {len(actual)})"]
         diffs = []
-        for idx, (exp_item, act_item) in enumerate(zip(expected, actual)):
+        for idx, (exp_item, act_item) in enumerate(zip(expected, actual, strict=True)):
             diffs.extend(_compare_outputs(exp_item, act_item, f"{path}[{idx}]", tol))
         return diffs
 
@@ -159,7 +162,10 @@ class ReproductionChecker:
             if spec.runner is not None:
                 actual = spec.runner(isolated_inputs)
             elif spec.script is not None:
-                namespace: dict[str, Any] = {"__builtins__": self._SAFE_BUILTINS, "inputs": isolated_inputs}
+                namespace: dict[str, Any] = {
+                    "__builtins__": self._SAFE_BUILTINS,
+                    "inputs": isolated_inputs,
+                }
                 exec(compile(spec.script, f"<calc:{spec.calc_id}>", "exec"), namespace, namespace)
                 actual = namespace.get("result")
             else:

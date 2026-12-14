@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Literal, Optional
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
 
-class EvidenceStatus(str, Enum):
+class EvidenceStatus(StrEnum):
     OBSERVED = "observed"
     INFERRED = "inferred"
     UNVERIFIED = "unverified"
@@ -53,7 +53,7 @@ class WorkflowGraph(BaseModel):
     nodes: list[WorkflowNode] = Field(default_factory=list)
     handoffs: list[WorkflowHandoff] = Field(default_factory=list)
     bottlenecks: list[BottleneckFinding] = Field(default_factory=list)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class WorkflowComparison(BaseModel):
@@ -80,18 +80,16 @@ class WorkflowArchaeologyService:
         self._workflows[workflow.workflow_id] = workflow
         return workflow
 
-    def get_workflow(self, workflow_id: str) -> Optional[WorkflowGraph]:
+    def get_workflow(self, workflow_id: str) -> WorkflowGraph | None:
         return self._workflows.get(workflow_id)
 
-    def list_workflows(self, domain: Optional[str] = None) -> list[WorkflowGraph]:
+    def list_workflows(self, domain: str | None = None) -> list[WorkflowGraph]:
         workflows = list(self._workflows.values())
         if domain is not None:
             workflows = [w for w in workflows if w.domain == domain]
         return workflows
 
-    def add_bottleneck(
-        self, workflow_id: str, bottleneck: BottleneckFinding
-    ) -> BottleneckFinding:
+    def add_bottleneck(self, workflow_id: str, bottleneck: BottleneckFinding) -> BottleneckFinding:
         workflow = self._workflows.get(workflow_id)
         if workflow is None:
             raise KeyError(f"Workflow not found: {workflow_id}")
@@ -150,9 +148,7 @@ class WorkflowArchaeologyService:
 
         return findings
 
-    def compare_workflows(
-        self, baseline_id: str, candidate_id: str
-    ) -> WorkflowComparison:
+    def compare_workflows(self, baseline_id: str, candidate_id: str) -> WorkflowComparison:
         baseline = self._workflows.get(baseline_id)
         candidate = self._workflows.get(candidate_id)
         if baseline is None:
@@ -174,9 +170,7 @@ class WorkflowArchaeologyService:
             candidate_workflow_id=candidate_id,
             node_count_delta=len(candidate.nodes) - len(baseline.nodes),
             handoff_count_delta=len(candidate.handoffs) - len(baseline.handoffs),
-            avg_latency_delta_ms=_avg_handoff_latency(candidate)
-            - _avg_handoff_latency(baseline),
-            bottleneck_count_delta=len(candidate.bottlenecks)
-            - len(baseline.bottlenecks),
+            avg_latency_delta_ms=_avg_handoff_latency(candidate) - _avg_handoff_latency(baseline),
+            bottleneck_count_delta=len(candidate.bottlenecks) - len(baseline.bottlenecks),
             shared_node_names=shared,
         )

@@ -103,9 +103,7 @@ class SoftwareGalaxyService:
             "total_edges": len(edges),
         }
         for node_kind in NodeKind:
-            summary[f"{node_kind.value}_count"] = sum(
-                1 for node in nodes if node.kind == node_kind
-            )
+            summary[f"{node_kind.value}_count"] = sum(1 for node in nodes if node.kind == node_kind)
         return GalaxyGraph(nodes=nodes, edges=edges, summary=summary)
 
     def neighbors(

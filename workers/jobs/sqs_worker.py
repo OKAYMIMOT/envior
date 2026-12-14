@@ -133,13 +133,17 @@ def process_durable_job(
     now = datetime.now(UTC).isoformat()
 
     with eng.begin() as conn:
-        row = conn.execute(
-            text(
-                "SELECT status, attempt_count, max_attempts, checkpoint_json "
-                "FROM jobs WHERE id = :job_id"
-            ),
-            {"job_id": job_id},
-        ).mappings().first()
+        row = (
+            conn.execute(
+                text(
+                    "SELECT status, attempt_count, max_attempts, checkpoint_json "
+                    "FROM jobs WHERE id = :job_id"
+                ),
+                {"job_id": job_id},
+            )
+            .mappings()
+            .first()
+        )
 
         if row is None:
             eng.dispose()
@@ -250,9 +254,13 @@ def recover_interrupted_jobs(database_url: str) -> list[str]:
     recovered: list[str] = []
 
     with eng.begin() as conn:
-        rows = conn.execute(
-            text("SELECT id, attempt_count, max_attempts FROM jobs WHERE status = 'RUNNING'")
-        ).mappings().all()
+        rows = (
+            conn.execute(
+                text("SELECT id, attempt_count, max_attempts FROM jobs WHERE status = 'RUNNING'")
+            )
+            .mappings()
+            .all()
+        )
 
         for row in rows:
             next_status = (

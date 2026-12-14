@@ -41,7 +41,6 @@ from packages.humanity_atlas.governance import (
     RetentionPolicy,
     SensitiveCategory,
 )
-
 from packages.humanity_atlas.matching import (
     MatchingPolicyError,
     MismatchType,

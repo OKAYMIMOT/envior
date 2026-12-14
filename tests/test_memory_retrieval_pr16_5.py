@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -26,7 +26,7 @@ def _make_entry(
     tags: list[str] | None = None,
     updated_at: datetime | None = None,
 ) -> MemoryEntry:
-    now = updated_at or datetime.now(timezone.utc)
+    now = updated_at or datetime.now(UTC)
     return MemoryEntry(
         entry_id=entry_id,
         kind=kind,
@@ -74,7 +74,7 @@ def test_retrieve_includes_applicability_and_provenance() -> None:
 
 
 def test_retrieve_flags_stale_lessons_by_age_and_tag() -> None:
-    now = datetime(2026, 12, 13, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 13, tzinfo=UTC)
     old = now - timedelta(days=120)
 
     store = ResearchMemoryStore()
@@ -108,9 +108,7 @@ def test_retrieve_flags_stale_lessons_by_age_and_tag() -> None:
     )
 
     retriever = MemoryRetriever(store, stale_after_days=90)
-    all_hits = retriever.retrieve(
-        "retry", phase=RetrievalPhase.ENGINEERING, now=now
-    )
+    all_hits = retriever.retrieve("retry", phase=RetrievalPhase.ENGINEERING, now=now)
     assert len(all_hits) == 3
 
     by_id = {h.entry.entry_id: h for h in all_hits}

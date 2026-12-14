@@ -177,6 +177,7 @@ def test_search_cases_retains_context_and_provenance() -> None:
 
 def test_counterexample_case_requires_context_and_source_id() -> None:
     import pytest
+
     from packages.failure_lab.counterexample_search import (
         CounterexampleCase,
         SourceProvenance,

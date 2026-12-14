@@ -9,22 +9,36 @@ from workers.testing.failure_diagnosis import (
 
 
 def test_classify_failure_categories():
-    assert classify_failure("ModuleNotFoundError: No module named 'foo'") == FailureCategory.SYNTAX_OR_IMPORT
-    assert classify_failure("AssertionError: expected 200, got 500") == FailureCategory.ASSERTION_OR_LOGIC
+    assert (
+        classify_failure("ModuleNotFoundError: No module named 'foo'")
+        == FailureCategory.SYNTAX_OR_IMPORT
+    )
+    assert (
+        classify_failure("AssertionError: expected 200, got 500")
+        == FailureCategory.ASSERTION_OR_LOGIC
+    )
     assert classify_failure("KeyError: 'user_id'") == FailureCategory.RUNTIME_EXCEPTION
-    assert classify_failure("TimeoutError: request timed out") == FailureCategory.TIMEOUT_OR_RESOURCE
-    assert classify_failure("ConnectionRefusedError: ECONNREFUSED") == FailureCategory.DEPENDENCY_OR_ENV
-    assert classify_failure("Security policy violation: secret detected") == FailureCategory.SECURITY_OR_POLICY
+    assert (
+        classify_failure("TimeoutError: request timed out") == FailureCategory.TIMEOUT_OR_RESOURCE
+    )
+    assert (
+        classify_failure("ConnectionRefusedError: ECONNREFUSED")
+        == FailureCategory.DEPENDENCY_OR_ENV
+    )
+    assert (
+        classify_failure("Security policy violation: secret detected")
+        == FailureCategory.SECURITY_OR_POLICY
+    )
     assert classify_failure("Something weird happened") == FailureCategory.UNKNOWN
 
 
 def test_extract_code_locations():
     trace = (
-        'Traceback (most recent call last):\n'
+        "Traceback (most recent call last):\n"
         '  File "app/service.py", line 42, in handle_request\n'
-        '    return repo.get(item_id)\n'
+        "    return repo.get(item_id)\n"
         '  File "app/repo.py", line 17, in get\n'
-        '    raise KeyError(item_id)\n'
+        "    raise KeyError(item_id)\n"
     )
     locs = extract_code_locations(trace)
     assert len(locs) == 2
@@ -39,9 +53,9 @@ def test_extract_code_locations():
 def test_diagnose_confirmed_cause_with_trace_and_links():
     diagnoser = FailureDiagnoser()
     trace = (
-        'Traceback (most recent call last):\n'
+        "Traceback (most recent call last):\n"
         '  File "workers/api/handler.py", line 88, in create_order\n'
-        '    assert total > 0\n'
+        "    assert total > 0\n"
     )
     report = diagnoser.diagnose(
         failure_id="fail-101",

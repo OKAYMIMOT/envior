@@ -1,6 +1,6 @@
 """Unit tests for PR 18.7 — Project Evolution Timeline."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -12,7 +12,7 @@ from packages.foundry_ui.evolution_timeline import (
 
 
 def _ts(hour: int) -> datetime:
-    return datetime(2026, 12, 13, hour, 0, 0, tzinfo=timezone.utc)
+    return datetime(2026, 12, 13, hour, 0, 0, tzinfo=UTC)
 
 
 def test_record_and_get_timeline_sorted_newest_first() -> None:
@@ -97,9 +97,7 @@ def test_filter_by_kind_and_limit() -> None:
             )
         )
 
-    filtered = service.get_timeline(
-        "proj-2", kinds=[TimelineEventKind.COMMIT], limit=1
-    )
+    filtered = service.get_timeline("proj-2", kinds=[TimelineEventKind.COMMIT], limit=1)
     assert filtered.total_events == 2
     assert len(filtered.events) == 1
     assert filtered.events[0].event_id == "evt-4"

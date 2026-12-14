@@ -24,7 +24,9 @@ def _sample_adapters() -> tuple[IntegrationAdapterSpec, ...]:
             scope_policy=ScopePolicy(scopes=("billing:read", "charges:write")),
             rate_limit=RateLimitPolicy(requests_per_minute=120, burst_limit=20),
             secret_ref=SecretRef(env_var="STRIPE_API_KEY", provider="stripe"),
-            failure_policy=FailurePolicy(timeout_seconds=10.0, max_retries=2, fallback_mode="fail_closed"),
+            failure_policy=FailurePolicy(
+                timeout_seconds=10.0, max_retries=2, fallback_mode="fail_closed"
+            ),
         ),
         IntegrationAdapterSpec(
             name="resend_email",
@@ -33,7 +35,9 @@ def _sample_adapters() -> tuple[IntegrationAdapterSpec, ...]:
             scope_policy=ScopePolicy(scopes=("emails:send",)),
             rate_limit=RateLimitPolicy(requests_per_minute=60, burst_limit=10),
             secret_ref=SecretRef(env_var="RESEND_API_KEY", provider="resend"),
-            failure_policy=FailurePolicy(timeout_seconds=5.0, max_retries=1, fallback_mode="queue_retry"),
+            failure_policy=FailurePolicy(
+                timeout_seconds=5.0, max_retries=1, fallback_mode="queue_retry"
+            ),
         ),
     )
 
@@ -104,13 +108,19 @@ def test_rejects_duplicate_adapter_names() -> None:
 def test_execute_adapter_in_sandbox_requires_approval_and_uses_mock() -> None:
     adapter = _sample_adapters()[0]
 
-    def mock_transport(spec: IntegrationAdapterSpec, payload: dict[str, object]) -> dict[str, object]:
+    def mock_transport(
+        spec: IntegrationAdapterSpec, payload: dict[str, object]
+    ) -> dict[str, object]:
         return {"mocked": True, "provider": spec.provider, "echo": payload}
 
     with pytest.raises(PermissionError, match="requires approval"):
-        execute_adapter_in_sandbox(adapter, {"amount": 100}, approved=False, mock_transport=mock_transport)
+        execute_adapter_in_sandbox(
+            adapter, {"amount": 100}, approved=False, mock_transport=mock_transport
+        )
 
-    res = execute_adapter_in_sandbox(adapter, {"amount": 100}, approved=True, mock_transport=mock_transport)
+    res = execute_adapter_in_sandbox(
+        adapter, {"amount": 100}, approved=True, mock_transport=mock_transport
+    )
     assert res["status"] == "ok"
     assert res["adapter"] == "stripe_billing"
     assert res["response"]["mocked"] is True

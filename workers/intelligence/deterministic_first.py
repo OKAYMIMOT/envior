@@ -62,9 +62,7 @@ class DeterministicFirstProcessor:
         rules: list[DeterministicRule] | None = None,
         classifier: TaskClassifier | None = None,
     ) -> None:
-        self._rules: list[DeterministicRule] = sorted(
-            rules or [], key=lambda r: r.priority
-        )
+        self._rules: list[DeterministicRule] = sorted(rules or [], key=lambda r: r.priority)
         self._classifier = classifier or TaskClassifier()
         self.stats = DeterministicFirstStats()
 
@@ -104,9 +102,7 @@ class DeterministicFirstProcessor:
         self.stats.model_fallbacks += 1
         classification = self._classifier.classify(task_type=task, prompt=task)
         fallback_output = (
-            model_fallback(task, ctx, classification)
-            if model_fallback is not None
-            else None
+            model_fallback(task, ctx, classification) if model_fallback is not None else None
         )
         return DeterministicFirstResult(
             resolved_deterministically=False,

@@ -8,7 +8,7 @@ contradiction tracking, and supersession.
 from __future__ import annotations
 
 from collections import deque
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, Literal
 from uuid import uuid4
 
@@ -27,7 +27,7 @@ RelationshipType = Literal[
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class EvidenceRef(BaseModel):
@@ -172,7 +172,9 @@ class KnowledgeGraphStore:
         if target_node_id not in self._nodes:
             raise KeyError(f"Target node not found: {target_node_id}")
         if not evidence:
-            raise ValueError("Every knowledge graph edge must include at least one evidence reference.")
+            raise ValueError(
+                "Every knowledge graph edge must include at least one evidence reference."
+            )
 
         edge = KnowledgeEdge(
             edge_id=edge_id or f"edge_{uuid4().hex[:12]}",
@@ -227,7 +229,10 @@ class KnowledgeGraphStore:
         if contradicting_edge_id not in edge.contradicted_by_edge_ids:
             updated = edge.model_copy(
                 update={
-                    "contradicted_by_edge_ids": [*edge.contradicted_by_edge_ids, contradicting_edge_id]
+                    "contradicted_by_edge_ids": [
+                        *edge.contradicted_by_edge_ids,
+                        contradicting_edge_id,
+                    ]
                 }
             )
             self._edges[edge_id] = updated
@@ -240,9 +245,7 @@ class KnowledgeGraphStore:
             return True
         if edge.valid_from > at_time:
             return False
-        if edge.valid_to is not None and edge.valid_to <= at_time:
-            return False
-        return True
+        return not (edge.valid_to is not None and edge.valid_to <= at_time)
 
     def traverse(
         self,

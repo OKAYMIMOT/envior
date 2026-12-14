@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import hashlib
-from datetime import datetime, timezone
-from typing import Callable
+from collections.abc import Callable
+from datetime import UTC, datetime
+from typing import Any
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
@@ -17,7 +18,7 @@ from packages.frontier.signals import (
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def compute_deduplication_key(source: str, category: str, summary: str) -> str:
@@ -77,7 +78,8 @@ class SignalDiscoveryCollector:
         self,
         sources: list[ApprovedSourceRecord] | None = None,
         feeds: list[ConfiguredFeed] | None = None,
-        feed_fetchers: dict[str, Callable[[ConfiguredFeed], list[ApprovedSourceRecord]]] | None = None,
+        feed_fetchers: dict[str, Callable[[ConfiguredFeed], list[ApprovedSourceRecord]]]
+        | None = None,
     ) -> SignalCollectionResult:
         """Collect, enrich, and deduplicate candidate signals from approved sources and feeds."""
         collected: list[DiscoveredSignal] = []
@@ -135,16 +137,17 @@ class SignalDiscoveryCollector:
                 records.extend(feed_fetchers[feed.feed_id](feed))
             if not records:
                 continue
-            _process_records(
-                records,
-                lambda rec, f=feed: RetrievalContext(
+
+            def _make_ctx(rec: ApprovedSourceRecord, f: Any = feed) -> RetrievalContext:
+                return RetrievalContext(
                     feed_id=f.feed_id,
                     feed_name=f.name,
                     feed_type=f.feed_type,
                     source_url=rec.metadata.get("url", f.url or rec.citation_locator),
                     metadata=dict(rec.metadata),
-                ),
-            )
+                )
+
+            _process_records(records, _make_ctx)
 
         return SignalCollectionResult(
             signals=collected,

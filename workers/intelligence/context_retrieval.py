@@ -10,13 +10,13 @@ import re
 import uuid
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from workers.intelligence.durable_memory import DurableEngineeringMemory
 
 
-class ContextSourceType(str, Enum):
+class ContextSourceType(StrEnum):
     """Origin category for retrieved context."""
 
     ENGINEERING_MEMORY = "engineering_memory"

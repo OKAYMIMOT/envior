@@ -24,15 +24,11 @@ def test_flag_toggle_and_billing_checkout_return_200(monkeypatch) -> None:
     assert flags_resp.status_code == 200
     assert flags_resp.json()["mode"] == "mock"
 
-    toggle_resp = client.post(
-        "/api/v1/flags/toggle", json={"name": "auto_remediate"}
-    )
+    toggle_resp = client.post("/api/v1/flags/toggle", json={"name": "auto_remediate"})
     assert toggle_resp.status_code == 200
     assert toggle_resp.json()["name"] == "auto_remediate"
 
-    checkout_resp = client.post(
-        "/api/v1/billing/checkout", json={"plan": "pro", "tenant_id": "t1"}
-    )
+    checkout_resp = client.post("/api/v1/billing/checkout", json={"plan": "pro", "tenant_id": "t1"})
     assert checkout_resp.status_code == 200
     body = checkout_resp.json()
     assert body["mode"] == "mock"

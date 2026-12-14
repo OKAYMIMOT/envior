@@ -104,7 +104,9 @@ def _eval_permissions() -> IntegrationBenchmarkCase:
         allowed_scopes=frozenset({PermissionScope.HEALTH_READ, PermissionScope.JOB_SUBMIT}),
     )
     creds = CredentialProvider(token="tok-bench-123")
-    transport = httpx.MockTransport(lambda req: httpx.Response(200, json={"status": "ok", "capabilities": []}))
+    transport = httpx.MockTransport(
+        lambda req: httpx.Response(200, json={"status": "ok", "capabilities": []})
+    )
     adapter = EnviorIntegrationAdapter(
         base_url="http://localhost:8000",
         identity=identity,
@@ -255,5 +257,8 @@ def run_integration_benchmark(run_id: str = "integration-bench-001") -> Benchmar
         results=results,
         aggregate_score=aggregate_score,
         passed=passed,
-        metadata={"pr": "22.6", "categories": ["contracts", "permissions", "job_state", "traceability"]},
+        metadata={
+            "pr": "22.6",
+            "categories": ["contracts", "permissions", "job_state", "traceability"],
+        },
     )

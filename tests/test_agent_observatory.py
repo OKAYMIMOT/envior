@@ -119,9 +119,7 @@ def test_update_approval_state_and_filtering() -> None:
         )
     )
 
-    updated = service.update_approval_state(
-        "asgn-1", ApprovalState.APPROVED, approved_by="miles"
-    )
+    updated = service.update_approval_state("asgn-1", ApprovalState.APPROVED, approved_by="miles")
     assert updated.approval_state == ApprovalState.APPROVED
     assert updated.decisions[0].approval_state == ApprovalState.APPROVED
     assert updated.decisions[0].approved_by == "miles"

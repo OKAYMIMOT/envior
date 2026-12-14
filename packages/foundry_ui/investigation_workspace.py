@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Optional
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class TaskStatus(str, Enum):
+class TaskStatus(StrEnum):
     PENDING = "pending"
     IN_PROGRESS = "in_progress"
     BLOCKED = "blocked"
@@ -18,7 +17,7 @@ class TaskStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
-class JobStatus(str, Enum):
+class JobStatus(StrEnum):
     QUEUED = "queued"
     RUNNING = "running"
     SUCCEEDED = "succeeded"
@@ -26,14 +25,14 @@ class JobStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
-class DecisionStatus(str, Enum):
+class DecisionStatus(StrEnum):
     PROPOSED = "proposed"
     APPROVED = "approved"
     REJECTED = "rejected"
     DEFERRED = "deferred"
 
 
-class ControlAction(str, Enum):
+class ControlAction(StrEnum):
     PAUSE = "pause"
     RESUME = "resume"
     CANCEL = "cancel"
@@ -45,12 +44,12 @@ class ResearchPlan(BaseModel):
     plan_id: str
     title: str
     objective: str
-    problem_id: Optional[str] = None
+    problem_id: str | None = None
     milestones: list[str] = Field(default_factory=list)
     uncertainty_notes: list[str] = Field(default_factory=list)
     evidence_refs: list[str] = Field(default_factory=list)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class SpecialistTask(BaseModel):
@@ -59,10 +58,10 @@ class SpecialistTask(BaseModel):
     title: str
     specialist_role: str
     status: TaskStatus = TaskStatus.PENDING
-    assigned_to: Optional[str] = None
+    assigned_to: str | None = None
     dependencies: list[str] = Field(default_factory=list)
     uncertainty_notes: list[str] = Field(default_factory=list)
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class JobActivity(BaseModel):
@@ -72,19 +71,19 @@ class JobActivity(BaseModel):
     status: JobStatus = JobStatus.QUEUED
     progress: float = Field(default=0.0, ge=0.0, le=1.0)
     log_summary: str = ""
-    started_at: Optional[datetime] = None
-    finished_at: Optional[datetime] = None
+    started_at: datetime | None = None
+    finished_at: datetime | None = None
 
 
 class InvestigationOutput(BaseModel):
     output_id: str
     task_id: str
     summary: str
-    artifact_uri: Optional[str] = None
+    artifact_uri: str | None = None
     evidence_refs: list[str] = Field(default_factory=list)
     confidence_score: float = Field(default=0.0, ge=0.0, le=1.0)
     is_verified: bool = False
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class InvestigationDecision(BaseModel):
@@ -94,8 +93,8 @@ class InvestigationDecision(BaseModel):
     rationale: str = ""
     status: DecisionStatus = DecisionStatus.PROPOSED
     evidence_refs: list[str] = Field(default_factory=list)
-    decided_by: Optional[str] = None
-    decided_at: Optional[datetime] = None
+    decided_by: str | None = None
+    decided_at: datetime | None = None
 
 
 class WorkspaceControlEvent(BaseModel):
@@ -104,7 +103,7 @@ class WorkspaceControlEvent(BaseModel):
     action: ControlAction
     actor: str
     reason: str = ""
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class InvestigationWorkspaceSnapshot(BaseModel):
@@ -131,7 +130,7 @@ class InvestigationWorkspaceService:
         self._plans[plan.plan_id] = plan
         return plan
 
-    def get_plan(self, plan_id: str) -> Optional[ResearchPlan]:
+    def get_plan(self, plan_id: str) -> ResearchPlan | None:
         return self._plans.get(plan_id)
 
     def list_plans(self) -> list[ResearchPlan]:
@@ -145,7 +144,7 @@ class InvestigationWorkspaceService:
     def update_task_status(self, task_id: str, status: TaskStatus) -> SpecialistTask:
         task = self._require_task(task_id)
         task.status = status
-        task.updated_at = datetime.now(timezone.utc)
+        task.updated_at = datetime.now(UTC)
         return task
 
     def record_job(self, job: JobActivity) -> JobActivity:
@@ -157,8 +156,8 @@ class InvestigationWorkspaceService:
         self,
         job_id: str,
         status: JobStatus,
-        progress: Optional[float] = None,
-        log_summary: Optional[str] = None,
+        progress: float | None = None,
+        log_summary: str | None = None,
     ) -> JobActivity:
         job = self._require_job(job_id)
         job.status = status
@@ -166,7 +165,7 @@ class InvestigationWorkspaceService:
             job.progress = progress
         if log_summary is not None:
             job.log_summary = log_summary
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         if status == JobStatus.RUNNING and job.started_at is None:
             job.started_at = now
         if status in (JobStatus.SUCCEEDED, JobStatus.FAILED, JobStatus.CANCELLED):
@@ -176,7 +175,9 @@ class InvestigationWorkspaceService:
     def add_output(self, output: InvestigationOutput) -> InvestigationOutput:
         self._require_task(output.task_id)
         if output.is_verified and not output.evidence_refs:
-            raise ValueError("Verified investigation outputs must include at least one evidence_ref.")
+            raise ValueError(
+                "Verified investigation outputs must include at least one evidence_ref."
+            )
         self._outputs[output.output_id] = output
         return output
 
@@ -194,7 +195,7 @@ class InvestigationWorkspaceService:
         decision = self._require_decision(decision_id)
         decision.status = status
         decision.decided_by = decided_by
-        decision.decided_at = datetime.now(timezone.utc)
+        decision.decided_at = datetime.now(UTC)
         return decision
 
     def apply_control(self, event: WorkspaceControlEvent) -> WorkspaceControlEvent:
@@ -203,13 +204,17 @@ class InvestigationWorkspaceService:
         if event.action == ControlAction.CANCEL:
             task_ids = {t.task_id for t in self._tasks.values() if t.plan_id == event.plan_id}
             for task in self._tasks.values():
-                if task.task_id in task_ids and task.status in (TaskStatus.PENDING, TaskStatus.IN_PROGRESS, TaskStatus.BLOCKED):
+                if task.task_id in task_ids and task.status in (
+                    TaskStatus.PENDING,
+                    TaskStatus.IN_PROGRESS,
+                    TaskStatus.BLOCKED,
+                ):
                     task.status = TaskStatus.CANCELLED
-                    task.updated_at = datetime.now(timezone.utc)
+                    task.updated_at = datetime.now(UTC)
             for job in self._jobs.values():
                 if job.task_id in task_ids and job.status in (JobStatus.QUEUED, JobStatus.RUNNING):
                     job.status = JobStatus.CANCELLED
-                    job.finished_at = datetime.now(timezone.utc)
+                    job.finished_at = datetime.now(UTC)
         return event
 
     def get_workspace_snapshot(self, plan_id: str) -> InvestigationWorkspaceSnapshot:

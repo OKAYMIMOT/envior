@@ -56,9 +56,7 @@ def test_connector_permission_policy_enforces_classification_and_inference() -> 
     assert "not permitted" in reason
 
     # Export disabled by policy
-    allowed, reason = policy.check_action(
-        DataClassification.PUBLIC, ConnectorOperation.EXPORT
-    )
+    allowed, reason = policy.check_action(DataClassification.PUBLIC, ConnectorOperation.EXPORT)
     assert allowed is False
 
 

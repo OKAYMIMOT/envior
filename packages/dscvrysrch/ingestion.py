@@ -15,9 +15,8 @@ import time
 import uuid
 from collections import defaultdict, deque
 from collections.abc import Callable
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any
+from datetime import UTC, datetime
+from enum import StrEnum
 from urllib.parse import urlparse
 
 from pydantic import BaseModel, Field
@@ -25,7 +24,6 @@ from pydantic import BaseModel, Field
 from packages.dscvrysrch.sources import (
     ConnectorError,
     ConnectorFetchResult,
-    ConnectorQuota,
     ProvenanceMetadata,
     SourceConnector,
 )
@@ -53,7 +51,7 @@ class UnsafeURLError(ConnectorError):
     retryable: bool = False
 
 
-class IngestionStatus(str, Enum):
+class IngestionStatus(StrEnum):
     """Outcome status for an ingestion attempt."""
 
     SUCCESS = "success"
@@ -75,7 +73,7 @@ class NormalizedDocument(BaseModel):
     provenance: ProvenanceMetadata
     untrusted: bool = True
     sanitization_applied: bool = False
-    ingested_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    ingested_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class IngestionLogEntry(BaseModel):
@@ -90,7 +88,7 @@ class IngestionLogEntry(BaseModel):
     error_message: str | None = None
     document_id: str | None = None
     duplicate_of: str | None = None
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class IngestionResult(BaseModel):

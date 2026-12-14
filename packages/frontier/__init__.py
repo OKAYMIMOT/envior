@@ -1,5 +1,14 @@
 """FRONTIER problem discovery service and methodology contract."""
 
+from packages.frontier.assessment import (
+    DimensionAssessment,
+    DimensionInput,
+    ImpactOpportunityAssessor,
+    OpportunityAssessmentResult,
+    UncertaintyLevel,
+    WeightProfile,
+    WeightSensitivityScenario,
+)
 from packages.frontier.benchmark import (
     BenchmarkCandidate,
     BenchmarkMetrics,
@@ -10,34 +19,6 @@ from packages.frontier.benchmark import (
     FrontierBenchmarkRunner,
     build_default_benchmark_dataset,
     evaluate_system_output,
-)
-from packages.frontier.assessment import (
-    DimensionAssessment,
-    DimensionInput,
-    ImpactOpportunityAssessor,
-    OpportunityAssessmentResult,
-    UncertaintyLevel,
-    WeightProfile,
-    WeightSensitivityScenario,
-)
-from packages.frontier.dossier import (
-    DossierAlternative,
-    DossierCitation,
-    DossierGap,
-    DossierInput,
-    DossierWorkflow,
-    ExpertReviewRecord,
-    ProblemDossier,
-    ReviewStatus,
-)
-from packages.frontier.hypotheses import (
-    CompetingExplanation,
-    DiscriminatingEvidenceSpec,
-    FrontierHypothesis,
-    HypothesisGenerationInput,
-    HypothesisGenerationResult,
-    ResearchHypothesisGenerator,
-    ResearchQuestion,
 )
 from packages.frontier.contracts import (
     METHODOLOGY_VERSION,
@@ -51,6 +32,24 @@ from packages.frontier.contracts import (
     ResearchStage,
     UncertaintyPolicy,
     is_valid_candidate_problem,
+)
+from packages.frontier.dossier import (
+    DossierAlternative,
+    DossierCitation,
+    DossierGap,
+    DossierInput,
+    DossierWorkflow,
+    ExpertReviewRecord,
+    ReviewStatus,
+)
+from packages.frontier.hypotheses import (
+    CompetingExplanation,
+    DiscriminatingEvidenceSpec,
+    FrontierHypothesis,
+    HypothesisGenerationInput,
+    HypothesisGenerationResult,
+    ResearchHypothesisGenerator,
+    ResearchQuestion,
 )
 from packages.frontier.intake import (
     ClarificationPrompt,

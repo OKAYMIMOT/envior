@@ -30,7 +30,9 @@ def test_ui_embeddability_and_cors_for_product_viewer() -> None:
         assert "frame-ancestors" in resp.headers.get("Content-Security-Policy", "")
         assert resp.headers.get("access-control-allow-origin") == "*"
 
-    caps_resp = client.get("/api/v1/capabilities/wired", headers={"Origin": "https://enviorlab.app"})
+    caps_resp = client.get(
+        "/api/v1/capabilities/wired", headers={"Origin": "https://enviorlab.app"}
+    )
     assert caps_resp.status_code == 200
     body = caps_resp.json()
     assert body["service"] == "dscvrysrch"

@@ -10,14 +10,13 @@ Provides structured verification models and evaluators for:
 from __future__ import annotations
 
 import re
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class EvidenceStatus(str, Enum):
+class EvidenceStatus(StrEnum):
     """Consistent evidence labels required by PR 7.0."""
 
     VERIFIED = "Verified"
@@ -69,7 +68,7 @@ class OperationalSignOffReport(BaseModel):
 
     commit_sha: str
     environment: str
-    generated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     test_inventory: TestInventorySummary
     failure_injections: list[FailureInjectionResult] = Field(default_factory=list)
     security_checks: list[SecurityCheckResult] = Field(default_factory=list)
@@ -106,7 +105,9 @@ class OperationalSignOffReport(BaseModel):
 
 
 _SECRET_PATTERNS = [
-    re.compile(r"(?i)(api[_-]?key|secret|token|password)\s*[:=]\s*['\"]?([A-Za-z0-9_\-\.]{8,})['\"]?"),
+    re.compile(
+        r"(?i)(api[_-]?key|secret|token|password)\s*[:=]\s*['\"]?([A-Za-z0-9_\-\.]{8,})['\"]?"
+    ),
     re.compile(r"sk-[A-Za-z0-9]{16,}"),
     re.compile(r"ghp_[A-Za-z0-9]{20,}"),
 ]

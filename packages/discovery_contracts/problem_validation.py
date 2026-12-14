@@ -120,7 +120,9 @@ def validate_problem_candidate(
 ) -> ProblemValidationAssessment:
     """Validate a candidate problem, rejecting weak candidates with missing-evidence explanations."""
     affected_groups = list(record.candidate.affected_groups)
-    resolved_context = context.strip() or f"{record.candidate.domain}: {record.candidate.description}"
+    resolved_context = (
+        context.strip() or f"{record.candidate.domain}: {record.candidate.description}"
+    )
     resolved_frequency = frequency or _infer_frequency(record.signal_count)
     resolved_severity = severity or _infer_severity(record.signal_categories)
     resolved_scale = scale or _infer_scale(affected_groups)

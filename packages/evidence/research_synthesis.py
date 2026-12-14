@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Iterable
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
@@ -16,7 +16,7 @@ from packages.evidence.synthesis import (
 )
 
 
-class FindingCategory(str, Enum):
+class FindingCategory(StrEnum):
     """Epistemic category separating facts, interpretations, and hypotheses."""
 
     SOURCED_FACT = "sourced_fact"
@@ -112,11 +112,10 @@ def synthesize_research(
     unanswered_questions: list[UnansweredQuestion] = []
 
     fact_idx = 0
-    interp_idx = 0
     hyp_idx = 0
     q_idx = 0
 
-    for topic, topic_records in sorted(by_topic.items()):
+    for interp_idx, (topic, topic_records) in enumerate(sorted(by_topic.items()), start=1):
         status = topic_status.get(topic, CorroborationStatus.INCONCLUSIVE)
         topic_fact_ids: list[str] = []
 
@@ -146,7 +145,6 @@ def synthesize_research(
         topic_uncertainty = round(1.0 - avg_conf, 4)
         claim_ids = [r.claim_id for r in topic_records]
 
-        interp_idx += 1
         interpretations.append(
             Interpretation(
                 interpretation_id=f"interp-{interp_idx}",

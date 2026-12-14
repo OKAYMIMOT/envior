@@ -3,14 +3,14 @@
 from __future__ import annotations
 
 from collections import deque
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, field_validator
 
 
-class HistoryDomain(str, Enum):
+class HistoryDomain(StrEnum):
     """Supported domain boundaries in the unified project history."""
 
     INVESTIGATION = "investigation"
@@ -29,7 +29,7 @@ class HistoryRecord(BaseModel):
     domain: HistoryDomain
     owner: str
     title: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     metadata: dict[str, Any] = Field(default_factory=dict)
 
     @field_validator("record_id", "owner", "title")
@@ -46,7 +46,7 @@ class HistoryLink(BaseModel):
     source_id: str
     target_id: str
     relation: str
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 

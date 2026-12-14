@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
-from typing import Any, Sequence
+from typing import Any
 
 from workers.foundry.assembler import validate_identifier, validate_project_name
 from workers.foundry.reuse_first_assembly import (
@@ -156,9 +157,7 @@ def _default_tables_for_project() -> tuple[TableSchemaSpec, ...]:
                 ColumnSpec("name", "TEXT", nullable=False),
                 ColumnSpec("created_at", "TIMESTAMP", nullable=False, default="CURRENT_TIMESTAMP"),
             ),
-            constraints=(
-                ConstraintSpec("uq_records_name", "unique", ("name",)),
-            ),
+            constraints=(ConstraintSpec("uq_records_name", "unique", ("name",)),),
             reused_capability="instructor-data-models",
         ),
         TableSchemaSpec(
@@ -199,12 +198,12 @@ def build_database_migration_plan(
 
     reuse_report = assemble_reuse_first(
         project_name=project_name,
-        candidates=list(capabilities) if capabilities is not None else list(DEFAULT_L3_VERIFIED_CAPABILITIES),
+        candidates=list(capabilities)
+        if capabilities is not None
+        else list(DEFAULT_L3_VERIFIED_CAPABILITIES),
     )
 
-    reused_caps: list[str] = [
-        d.capability_name for d in reuse_report.selected_components
-    ]
+    reused_caps: list[str] = [d.capability_name for d in reuse_report.selected_components]
     for t in resolved_tables:
         if t.reused_capability and t.reused_capability not in reused_caps:
             reused_caps.append(t.reused_capability)
@@ -281,9 +280,7 @@ def verify_migrations_against_assumptions(
         for row_idx, row in enumerate(rows):
             for col in non_null_cols:
                 if row.get(col) is None:
-                    violations.append(
-                        f"{table_name}[{row_idx}]: NOT NULL column '{col}' is null."
-                    )
+                    violations.append(f"{table_name}[{row_idx}]: NOT NULL column '{col}' is null.")
             for col in unique_cols:
                 val = row.get(col)
                 if val is not None:

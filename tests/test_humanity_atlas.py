@@ -1,6 +1,7 @@
 """Unit tests for Humanity Atlas UI models and service (PR 19.10)."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+
 import pytest
 
 from packages.foundry_ui.humanity_atlas import (
@@ -31,7 +32,7 @@ def test_unverified_resource_forces_availability_false():
 
 
 def test_stale_resource_forces_availability_false():
-    now = datetime(2026, 12, 13, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 13, tzinfo=UTC)
     service = HumanityAtlasService(stale_after_days=30)
     res = service.register_resource(
         PublicResourceRecord(
@@ -51,7 +52,7 @@ def test_stale_resource_forces_availability_false():
 
 
 def test_fresh_resource_preserves_availability():
-    now = datetime(2026, 12, 13, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 13, tzinfo=UTC)
     service = HumanityAtlasService(stale_after_days=30)
     res = service.register_resource(
         PublicResourceRecord(
@@ -70,7 +71,7 @@ def test_fresh_resource_preserves_availability():
 
 
 def test_match_resources_and_missing_need_raises():
-    now = datetime(2026, 12, 13, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 13, tzinfo=UTC)
     service = HumanityAtlasService(stale_after_days=30)
     service.register_need(
         NeedRecord(
@@ -104,7 +105,7 @@ def test_match_resources_and_missing_need_raises():
 
 
 def test_summary_reports_freshness_counts_and_coverage_gaps():
-    now = datetime(2026, 12, 13, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 13, tzinfo=UTC)
     service = HumanityAtlasService(stale_after_days=30)
     service.register_need(
         NeedRecord(

@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Any, Callable, Sequence
+from datetime import UTC, datetime
+from typing import Any
 
 from workers.intelligence.model_registry import ModelEntry
 
@@ -115,9 +116,7 @@ RunnerFn = Callable[[ModelEntry, HeldOutTask], tuple[str, int, int, float]]
 ScorerFn = Callable[[HeldOutTask, str], tuple[bool, float, dict[str, Any]]]
 
 
-def default_keyword_scorer(
-    task: HeldOutTask, output: str
-) -> tuple[bool, float, dict[str, Any]]:
+def default_keyword_scorer(task: HeldOutTask, output: str) -> tuple[bool, float, dict[str, Any]]:
     """Score output by checking presence of expected keywords (case-insensitive)."""
     if not task.expected_keywords:
         passed = bool(output and output.strip())
@@ -127,12 +126,14 @@ def default_keyword_scorer(
     matched = [kw for kw in task.expected_keywords if kw.lower() in lowered]
     score = len(matched) / len(task.expected_keywords)
     passed = score >= 1.0
-    return passed, score, {
-        "matched_keywords": matched,
-        "missing_keywords": [
-            kw for kw in task.expected_keywords if kw.lower() not in lowered
-        ],
-    }
+    return (
+        passed,
+        score,
+        {
+            "matched_keywords": matched,
+            "missing_keywords": [kw for kw in task.expected_keywords if kw.lower() not in lowered],
+        },
+    )
 
 
 class ModelEvaluator:
@@ -216,7 +217,7 @@ class ModelEvaluator:
             avg_latency_ms=avg_latency,
             total_cost_usd=total_cost,
             task_results=tuple(results),
-            evaluated_at=datetime.now(timezone.utc).isoformat(),
+            evaluated_at=datetime.now(UTC).isoformat(),
         )
 
     def benchmark_providers(
@@ -233,8 +234,7 @@ class ModelEvaluator:
             raise ValueError("At least one available ModelEntry is required.")
 
         summaries = [
-            self.evaluate_model(e, tasks, runner=runner, scorer=scorer)
-            for e in available_entries
+            self.evaluate_model(e, tasks, runner=runner, scorer=scorer) for e in available_entries
         ]
 
         # Rank by empirical held-out performance (avg_score, pass_rate),
@@ -261,5 +261,5 @@ class ModelEvaluator:
             suite_name=suite_name,
             summaries=tuple(ranked),
             recommended=recommended,
-            created_at=datetime.now(timezone.utc).isoformat(),
+            created_at=datetime.now(UTC).isoformat(),
         )

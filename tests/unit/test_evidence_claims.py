@@ -23,7 +23,10 @@ def test_localize_citation_exact_and_line_numbers() -> None:
     assert span.confidence == 1.0
     assert span.line_start == 2
     assert span.line_end == 2
-    assert doc.text[span.start_char : span.end_char] == "The treatment reduced errors by 42% in trials."
+    assert (
+        doc.text[span.start_char : span.end_char]
+        == "The treatment reduced errors by 42% in trials."
+    )
     assert "Line one intro." in span.context_snippet
 
 

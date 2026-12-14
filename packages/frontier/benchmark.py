@@ -97,8 +97,14 @@ def build_default_benchmark_dataset() -> list[BenchmarkCandidate]:
             source_kind=BenchmarkSourceKind.REAL_PUBLIC,
             is_valid_problem=True,
             rank=1,
-            claims=["18% of rural clinics report temperature excursions", "Solar fridges reduce spoilage"],
-            supported_claims=["18% of rural clinics report temperature excursions", "Solar fridges reduce spoilage"],
+            claims=[
+                "18% of rural clinics report temperature excursions",
+                "Solar fridges reduce spoilage",
+            ],
+            supported_claims=[
+                "18% of rural clinics report temperature excursions",
+                "Solar fridges reduce spoilage",
+            ],
             evidence_ids=["ev-pub-001a", "ev-pub-001b"],
             human_reviewed_valid=True,
         ),
@@ -251,8 +257,12 @@ class FrontierBenchmarkRunner:
         dataset = ground_truth if ground_truth is not None else build_default_benchmark_dataset()
         active_thresholds = thresholds or BenchmarkThresholds()
 
-        frontier_metrics = evaluate_system_output(frontier_output, dataset, active_thresholds, top_k=top_k)
-        baseline_metrics = evaluate_system_output(baseline_output, dataset, active_thresholds, top_k=top_k)
+        frontier_metrics = evaluate_system_output(
+            frontier_output, dataset, active_thresholds, top_k=top_k
+        )
+        baseline_metrics = evaluate_system_output(
+            baseline_output, dataset, active_thresholds, top_k=top_k
+        )
         human_metrics = (
             evaluate_system_output(human_sample, dataset, active_thresholds, top_k=top_k)
             if human_sample is not None
@@ -267,7 +277,9 @@ class FrontierBenchmarkRunner:
         quality_gate_passed = frontier_metrics.thresholds_met
 
         real_count = sum(1 for c in dataset if c.source_kind == BenchmarkSourceKind.REAL_PUBLIC)
-        synthetic_count = sum(1 for c in dataset if c.source_kind == BenchmarkSourceKind.SYNTHETIC_CONTROL)
+        synthetic_count = sum(
+            1 for c in dataset if c.source_kind == BenchmarkSourceKind.SYNTHETIC_CONTROL
+        )
 
         status_label = "PASSED" if quality_gate_passed else "FAILED"
         summary = (

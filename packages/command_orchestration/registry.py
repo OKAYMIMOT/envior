@@ -72,10 +72,7 @@ class CommandRegistry:
         self._latest[cmd.name] = cmd
 
     def get(self, name: str, version: str | None = None) -> CommandDefinition:
-        if version:
-            cmd = self._commands.get((name, version))
-        else:
-            cmd = self._latest.get(name)
+        cmd = self._commands.get((name, version)) if version else self._latest.get(name)
         if cmd is None:
             raise CommandValidationError(f"Unknown command: {name!r} (version={version!r})")
         return cmd

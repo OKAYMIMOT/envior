@@ -179,9 +179,7 @@ class BenchmarkHarness:
                 )
 
         finished_at = datetime.now(UTC)
-        aggregate_score = (
-            round(sum(r.score for r in results) / len(results), 6) if results else 0.0
-        )
+        aggregate_score = round(sum(r.score for r in results) / len(results), 6) if results else 0.0
         suite_passed = bool(results) and all(r.passed for r in results)
 
         run = BenchmarkRun(

@@ -6,12 +6,12 @@ explicitly distinguishing attempted reuse from verified successful reuse.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
-from enum import Enum
-from typing import Iterable
+from enum import StrEnum
 
 
-class ReuseOutcome(str, Enum):
+class ReuseOutcome(StrEnum):
     """Lifecycle outcome of a component reuse attempt."""
 
     ATTEMPTED = "attempted"
@@ -43,13 +43,10 @@ class ReuseEvent:
             raise ValueError("defects_found must be >= 0")
         if self.maintenance_cost_hours < 0:
             raise ValueError("maintenance_cost_hours must be >= 0")
-        if (
-            self.outcome == ReuseOutcome.VERIFIED_SUCCESS
-            and not (self.verified_evidence_id and self.verified_evidence_id.strip())
+        if self.outcome == ReuseOutcome.VERIFIED_SUCCESS and not (
+            self.verified_evidence_id and self.verified_evidence_id.strip()
         ):
-            raise ValueError(
-                "verified_evidence_id is required when outcome is VERIFIED_SUCCESS"
-            )
+            raise ValueError("verified_evidence_id is required when outcome is VERIFIED_SUCCESS")
 
 
 @dataclass(frozen=True)
@@ -108,9 +105,7 @@ def compute_reuse_effectiveness(
         verified_success_rate=verified / total,
         avg_integration_effort_hours=total_effort / total,
         total_defects=total_defects,
-        defect_rate_per_verified_reuse=(
-            total_defects / verified if verified > 0 else 0.0
-        ),
+        defect_rate_per_verified_reuse=(total_defects / verified if verified > 0 else 0.0),
         total_maintenance_cost_hours=total_maint,
         avg_maintenance_cost_hours=total_maint / total,
     )

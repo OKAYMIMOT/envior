@@ -22,8 +22,13 @@ def test_default_l3_capabilities_all_selected_and_traceable() -> None:
     selected_names = {c.capability_name for c in result.selected_components}
     assert "instructor-container-blueprint" in selected_names
     assert "stripe-python-api-subsystem" in selected_names
-    assert all(c.trace_id.startswith("reuse-discovery-network-") for c in result.selected_components)
-    assert all(a.trace_id == c.trace_id for a, c in zip(result.integration_adapters, result.selected_components))
+    assert all(
+        c.trace_id.startswith("reuse-discovery-network-") for c in result.selected_components
+    )
+    assert all(
+        a.trace_id == c.trace_id
+        for a, c in zip(result.integration_adapters, result.selected_components, strict=True)
+    )
 
 
 def test_domain_filtering_explains_exclusions() -> None:
@@ -48,7 +53,13 @@ def test_policy_exclusions_maturity_license_and_deprecated() -> None:
     candidates = [
         {"name": "cap-low", "maturity": "L2", "domain": "api", "license": "MIT"},
         {"name": "cap-gpl", "maturity": "L3", "domain": "api", "license": "GPL-3.0"},
-        {"name": "cap-old", "maturity": "L4", "domain": "api", "license": "MIT", "deprecated": True},
+        {
+            "name": "cap-old",
+            "maturity": "L4",
+            "domain": "api",
+            "license": "MIT",
+            "deprecated": True,
+        },
         {"name": "cap-ok", "maturity": "L3", "domain": "api", "license": "Apache-2.0"},
     ]
     result = assemble_reuse_first(project_name="Policy Check", candidates=candidates)

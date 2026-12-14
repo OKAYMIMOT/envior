@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
@@ -34,7 +34,7 @@ _STOP_WORDS = frozenset(
 )
 
 
-class SolutionCategory(str, Enum):
+class SolutionCategory(StrEnum):
     """Categories of existing solutions and prior art."""
 
     INTERVENTION = "intervention"
@@ -46,7 +46,7 @@ class SolutionCategory(str, Enum):
     WORKAROUND = "workaround"
 
 
-class EffectivenessLevel(str, Enum):
+class EffectivenessLevel(StrEnum):
     """Reported effectiveness level of an existing solution."""
 
     HIGH = "high"
@@ -56,7 +56,7 @@ class EffectivenessLevel(str, Enum):
     UNKNOWN = "unknown"
 
 
-class SearchCoverageStatus(str, Enum):
+class SearchCoverageStatus(StrEnum):
     """Coverage level of a prior-art search."""
 
     COMPREHENSIVE = "comprehensive"
@@ -233,9 +233,7 @@ class PriorArtInvestigator:
         else:
             coverage_status = SearchCoverageStatus.MINIMAL
 
-        unsearched = [
-            f"category:{c.value}" for c in SolutionCategory if c not in target_categories
-        ]
+        unsearched = [f"category:{c.value}" for c in SolutionCategory if c not in target_categories]
         if not searched_sources:
             unsearched.append("no_external_sources_specified")
         if not matches:
@@ -243,9 +241,7 @@ class PriorArtInvestigator:
                 "No prior art matched the inspected corpus; external sources may still contain existing solutions."
             )
         elif unsearched:
-            unresolved_questions.append(
-                f"Unsearched areas remain: {', '.join(unsearched)}."
-            )
+            unresolved_questions.append(f"Unsearched areas remain: {', '.join(unsearched)}.")
 
         coverage_statement = SearchCoverageStatement(
             queries_executed=[" ".join(query_terms)] if query_terms else [],

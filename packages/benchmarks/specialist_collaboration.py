@@ -48,15 +48,11 @@ def evaluate_handoff(envelope: HandoffEnvelope) -> dict[str, float]:
     """Compute deterministic handoff quality metrics for a single specialist handoff."""
     req_set = set(envelope.required_artifacts)
     prov_set = set(envelope.provided_artifacts)
-    artifact_completeness = (
-        len(req_set & prov_set) / len(req_set) if req_set else 1.0
-    )
+    artifact_completeness = len(req_set & prov_set) / len(req_set) if req_set else 1.0
 
     exp_ctx = set(envelope.expected_context_keys)
     got_ctx = set(envelope.context_keys)
-    context_preservation = (
-        len(exp_ctx & got_ctx) / len(exp_ctx) if exp_ctx else 1.0
-    )
+    context_preservation = len(exp_ctx & got_ctx) / len(exp_ctx) if exp_ctx else 1.0
 
     handoff_ack = 1.0 if envelope.acknowledged else 0.0
     return {
@@ -247,7 +243,9 @@ def build_specialist_collaboration_suite(
         suite_id="specialist-collaboration-v1",
         name="Specialist Collaboration Benchmark (PR 22.4)",
         fixtures=fixtures if fixtures is not None else default_collaboration_fixtures(),
-        scoring_rules=scoring_rules if scoring_rules is not None else default_collaboration_scoring_rules(),
+        scoring_rules=scoring_rules
+        if scoring_rules is not None
+        else default_collaboration_scoring_rules(),
         evaluator=_collaboration_evaluator,
         metadata={"pr": "22.4"},
     )

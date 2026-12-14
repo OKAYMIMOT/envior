@@ -141,10 +141,7 @@ def test_universal_failure_always_warns_and_filters_work() -> None:
     assert warnings[0].context_match is True
 
     # Non-matching domain filters it out
-    assert (
-        registry.check_warnings(project_id="proj-2", domain="cli", tags=["security"])
-        == []
-    )
+    assert registry.check_warnings(project_id="proj-2", domain="cli", tags=["security"]) == []
 
 
 def test_validation_rejects_missing_fields_or_context_conditions() -> None:

@@ -6,14 +6,13 @@ and approval states from persisted records without fabricated telemetry.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Dict, List, Optional
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class ApprovalState(str, Enum):
+class ApprovalState(StrEnum):
     """Approval gate state for an agent assignment or decision."""
 
     PENDING = "pending"
@@ -22,7 +21,7 @@ class ApprovalState(str, Enum):
     NOT_REQUIRED = "not_required"
 
 
-class ToolCallStatus(str, Enum):
+class ToolCallStatus(StrEnum):
     """Execution status of a recorded tool call."""
 
     RUNNING = "running"
@@ -30,7 +29,7 @@ class ToolCallStatus(str, Enum):
     ERROR = "error"
 
 
-class AssignmentStatus(str, Enum):
+class AssignmentStatus(StrEnum):
     """Lifecycle status of an agent assignment."""
 
     ACTIVE = "active"
@@ -46,10 +45,10 @@ class ToolCallRecord(BaseModel):
     tool_name: str
     arguments_summary: str = ""
     status: ToolCallStatus = ToolCallStatus.SUCCESS
-    output_summary: Optional[str] = None
-    error_message: Optional[str] = None
+    output_summary: str | None = None
+    error_message: str | None = None
     duration_ms: int = 0
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class AgentDecision(BaseModel):
@@ -59,8 +58,8 @@ class AgentDecision(BaseModel):
     summary: str
     rationale: str = ""
     approval_state: ApprovalState = ApprovalState.NOT_REQUIRED
-    approved_by: Optional[str] = None
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    approved_by: str | None = None
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class AgentAssignment(BaseModel):
@@ -71,13 +70,13 @@ class AgentAssignment(BaseModel):
     role: str
     task_title: str
     status: AssignmentStatus = AssignmentStatus.ACTIVE
-    tool_calls: List[ToolCallRecord] = Field(default_factory=list)
-    decisions: List[AgentDecision] = Field(default_factory=list)
-    outputs: List[str] = Field(default_factory=list)
-    errors: List[str] = Field(default_factory=list)
+    tool_calls: list[ToolCallRecord] = Field(default_factory=list)
+    decisions: list[AgentDecision] = Field(default_factory=list)
+    outputs: list[str] = Field(default_factory=list)
+    errors: list[str] = Field(default_factory=list)
     approval_state: ApprovalState = ApprovalState.NOT_REQUIRED
-    started_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    started_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class AgentObservatorySnapshot(BaseModel):
@@ -90,21 +89,21 @@ class AgentObservatorySnapshot(BaseModel):
     pending_approvals_count: int
     total_tool_calls: int
     total_errors: int
-    assignments: List[AgentAssignment]
+    assignments: list[AgentAssignment]
 
 
 class AgentObservatoryService:
     """Service for recording and querying agent observatory telemetry."""
 
     def __init__(self) -> None:
-        self._assignments: Dict[str, AgentAssignment] = {}
+        self._assignments: dict[str, AgentAssignment] = {}
 
     def record_assignment(self, assignment: AgentAssignment) -> AgentAssignment:
         """Persist or update an agent assignment record."""
         self._assignments[assignment.assignment_id] = assignment
         return assignment
 
-    def get_assignment(self, assignment_id: str) -> Optional[AgentAssignment]:
+    def get_assignment(self, assignment_id: str) -> AgentAssignment | None:
         """Return a single assignment by ID, or None if not found."""
         return self._assignments.get(assignment_id)
 
@@ -114,7 +113,7 @@ class AgentObservatoryService:
         assignment.tool_calls.append(tool_call)
         if tool_call.status == ToolCallStatus.ERROR and tool_call.error_message:
             assignment.errors.append(tool_call.error_message)
-        assignment.updated_at = datetime.now(timezone.utc)
+        assignment.updated_at = datetime.now(UTC)
         return assignment
 
     def record_decision(self, assignment_id: str, decision: AgentDecision) -> AgentAssignment:
@@ -123,28 +122,28 @@ class AgentObservatoryService:
         assignment.decisions.append(decision)
         if decision.approval_state == ApprovalState.PENDING:
             assignment.approval_state = ApprovalState.PENDING
-        assignment.updated_at = datetime.now(timezone.utc)
+        assignment.updated_at = datetime.now(UTC)
         return assignment
 
     def record_output(self, assignment_id: str, output: str) -> AgentAssignment:
         """Append an output artifact/message to an existing assignment."""
         assignment = self._require_assignment(assignment_id)
         assignment.outputs.append(output)
-        assignment.updated_at = datetime.now(timezone.utc)
+        assignment.updated_at = datetime.now(UTC)
         return assignment
 
     def record_error(self, assignment_id: str, error: str) -> AgentAssignment:
         """Append an error message to an existing assignment."""
         assignment = self._require_assignment(assignment_id)
         assignment.errors.append(error)
-        assignment.updated_at = datetime.now(timezone.utc)
+        assignment.updated_at = datetime.now(UTC)
         return assignment
 
     def update_approval_state(
         self,
         assignment_id: str,
         approval_state: ApprovalState,
-        approved_by: Optional[str] = None,
+        approved_by: str | None = None,
     ) -> AgentAssignment:
         """Update the approval state of an assignment."""
         assignment = self._require_assignment(assignment_id)
@@ -153,13 +152,13 @@ class AgentObservatoryService:
             if decision.approval_state == ApprovalState.PENDING:
                 decision.approval_state = approval_state
                 decision.approved_by = approved_by
-        assignment.updated_at = datetime.now(timezone.utc)
+        assignment.updated_at = datetime.now(UTC)
         return assignment
 
     def get_snapshot(
         self,
-        status_filter: Optional[AssignmentStatus] = None,
-        approval_filter: Optional[ApprovalState] = None,
+        status_filter: AssignmentStatus | None = None,
+        approval_filter: ApprovalState | None = None,
     ) -> AgentObservatorySnapshot:
         """Build a snapshot from persisted assignments with optional filters."""
         all_items = list(self._assignments.values())

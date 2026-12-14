@@ -31,7 +31,9 @@ def _point(region_id: str, count: int) -> ServiceAvailabilityPoint:
         available_capacity=float(count),
         estimated_need=10.0,
         measure_unit=MeasureUnit.INDIVIDUALS_SERVED,
-        data_completeness=DataCompleteness(completeness_ratio=1.0, uncertainty_level=UncertaintyLevel.LOW),
+        data_completeness=DataCompleteness(
+            completeness_ratio=1.0, uncertainty_level=UncertaintyLevel.LOW
+        ),
         source_id="src-1",
     )
 
@@ -94,7 +96,7 @@ def test_benchmark_detects_false_gaps_missed_gaps_and_missing_populations() -> N
     bench = HumanityAtlasBenchmark()
     mapped_points = [
         _point("county-a", 10),  # matches ref
-        _point("county-b", 2),   # undercounted (ref=10)
+        _point("county-b", 2),  # undercounted (ref=10)
         # county-c missing completely
     ]
     gap_claims = [

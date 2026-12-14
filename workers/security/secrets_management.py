@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 
@@ -20,7 +20,7 @@ class SecretLeakageError(ValueError):
     """Raised when a secret is detected in a disallowed output surface."""
 
 
-class SecretScope(str, Enum):
+class SecretScope(StrEnum):
     EXECUTION = "execution"
     PROMPT = "prompt"
     LOG = "log"
@@ -33,9 +33,7 @@ _SENSITIVE_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\bghp_[A-Za-z0-9]{20,}\b"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     re.compile(r"\bBearer\s+[A-Za-z0-9\-._~+/]+=*\b", re.IGNORECASE),
-    re.compile(
-        r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----"
-    ),
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----"),
 )
 
 _REDACTED = "[REDACTED]"
@@ -67,13 +65,9 @@ class SecretVault:
         if not value:
             raise ValueError("Secret value must be non-empty")
         scopes = (
-            allowed_scopes
-            if allowed_scopes is not None
-            else frozenset({SecretScope.EXECUTION})
+            allowed_scopes if allowed_scopes is not None else frozenset({SecretScope.EXECUTION})
         )
-        self._secrets[name] = SecretRecord(
-            name=name, value=value, allowed_scopes=scopes
-        )
+        self._secrets[name] = SecretRecord(name=name, value=value, allowed_scopes=scopes)
 
     def inject_into_env(
         self,
@@ -84,9 +78,7 @@ class SecretVault:
     ) -> dict[str, str]:
         """Inject authorized execution-scoped secrets into an environment dict."""
         if not actor_authorized:
-            raise SecretAccessDeniedError(
-                "Actor is not authorized for secret injection"
-            )
+            raise SecretAccessDeniedError("Actor is not authorized for secret injection")
         env = dict(base_env) if base_env is not None else {}
         for name in secret_names:
             record = self._secrets.get(name)
@@ -102,9 +94,7 @@ class SecretVault:
     def redact_text(self, text: str) -> str:
         """Redact all registered secret values and common secret patterns."""
         result = text
-        for record in sorted(
-            self._secrets.values(), key=lambda r: len(r.value), reverse=True
-        ):
+        for record in sorted(self._secrets.values(), key=lambda r: len(r.value), reverse=True):
             if record.value in result:
                 result = result.replace(record.value, _REDACTED)
         for pattern in _SENSITIVE_PATTERNS:
@@ -117,9 +107,7 @@ class SecretVault:
             return
         for record in self._secrets.values():
             if record.value in text:
-                raise SecretLeakageError(
-                    f"Secret {record.name!r} leaked into {target_scope.value}"
-                )
+                raise SecretLeakageError(f"Secret {record.name!r} leaked into {target_scope.value}")
         for pattern in _SENSITIVE_PATTERNS:
             if pattern.search(text):
                 raise SecretLeakageError(

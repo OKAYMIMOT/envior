@@ -245,9 +245,7 @@ def test_deferred_disagreement_and_validation_errors() -> None:
     assert len(deferred.findings) == 2
 
     assert len(resolver.list_conflicts(investigation_id="inv-106")) == 1
-    assert (
-        len(resolver.list_conflicts(status=ResolutionStatus.UNRESOLVED_DISAGREEMENT)) == 1
-    )
+    assert len(resolver.list_conflicts(status=ResolutionStatus.UNRESOLVED_DISAGREEMENT)) == 1
 
     with pytest.raises(ConflictNotFoundError):
         resolver.get_conflict("conf-does-not-exist")

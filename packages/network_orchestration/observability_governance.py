@@ -68,9 +68,7 @@ class StopConditionTriggeredError(InvestigationGovernanceError):
         self.investigation_id = investigation_id
         self.reason = reason
         self.details = details
-        super().__init__(
-            f"Investigation '{investigation_id}' stopped ({reason.value}): {details}"
-        )
+        super().__init__(f"Investigation '{investigation_id}' stopped ({reason.value}): {details}")
 
 
 # Default per-1K-token USD pricing (prompt, completion).
@@ -319,9 +317,8 @@ class NetworkObservabilityService:
     ) -> ModelUsageEvent:
         """Record a model usage event and enforce budgets / stop conditions."""
         budget = self._budgets.get(investigation_id)
-        if (
-            self._statuses.get(investigation_id) == GovernanceStatus.STOPPED
-            and (budget is None or budget.enforce_hard_stop)
+        if self._statuses.get(investigation_id) == GovernanceStatus.STOPPED and (
+            budget is None or budget.enforce_hard_stop
         ):
             last = self._stop_events[investigation_id][-1]
             raise StopConditionTriggeredError(investigation_id, last.reason, last.details)
@@ -576,9 +573,7 @@ class NetworkObservabilityService:
     def get_network_snapshot(self) -> NetworkObservabilitySnapshot:
         """Return an aggregate observability snapshot across all investigations and systems."""
         inv_ids = (
-            set(self._budgets.keys())
-            | set(self._usage_events.keys())
-            | set(self._statuses.keys())
+            set(self._budgets.keys()) | set(self._usage_events.keys()) | set(self._statuses.keys())
         )
         all_events = [ev for events in self._usage_events.values() for ev in events]
         total_calls = len(all_events)
@@ -595,9 +590,7 @@ class NetworkObservabilityService:
         active_count = len(inv_ids) - stopped_count
 
         queue_depths = {
-            sys_id: samples[-1].depth
-            for sys_id, samples in self._queue_samples.items()
-            if samples
+            sys_id: samples[-1].depth for sys_id, samples in self._queue_samples.items() if samples
         }
         system_quality = {
             sys_id: round(sum(s.quality_score for s in samples) / len(samples), 4)

@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
 WORKSPACE_ROOT = Path(__file__).resolve().parent.parent
@@ -80,7 +80,7 @@ class SequenceCreate(BaseModel):
 
 
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _default_state() -> dict[str, Any]:
@@ -241,7 +241,9 @@ def score_lead(lead: dict[str, Any], products: list[dict[str, Any]]) -> tuple[in
         if "discovery" in pain or "research" in pain:
             product_id = next((p["id"] for p in products if "dscvry" in p["id"]), products[0]["id"])
         elif "content" in pain or "social" in pain:
-            product_id = next((p["id"] for p in products if "autonomy" in p["id"]), products[0]["id"])
+            product_id = next(
+                (p["id"] for p in products if "autonomy" in p["id"]), products[0]["id"]
+            )
         else:
             product_id = products[0]["id"]
     return score, product_id or ""
@@ -296,7 +298,11 @@ def compute_analytics(state: dict[str, Any]) -> dict[str, Any]:
 @app.get("/health")
 @app.get("/api/v1/health")
 def health() -> dict[str, Any]:
-    return {"status": "ok", "service": "lead-gen-sales-pipeline", "reused_capabilities": REUSED_CAPABILITIES}
+    return {
+        "status": "ok",
+        "service": "lead-gen-sales-pipeline",
+        "reused_capabilities": REUSED_CAPABILITIES,
+    }
 
 
 @app.get("/api/v1/products")
@@ -343,7 +349,9 @@ def create_lead(payload: LeadCreate) -> dict[str, Any]:
 @app.patch("/api/v1/leads/{lead_id}/stage")
 def update_lead_stage(lead_id: str, payload: LeadStageUpdate) -> dict[str, Any]:
     if payload.stage not in PIPELINE_STAGES:
-        raise HTTPException(status_code=400, detail=f"Invalid stage. Must be one of {PIPELINE_STAGES}")
+        raise HTTPException(
+            status_code=400, detail=f"Invalid stage. Must be one of {PIPELINE_STAGES}"
+        )
     state = load_state()
     for lead in state["leads"]:
         if lead["id"] == lead_id:
@@ -739,3 +747,65 @@ DASHBOARD_HTML = """<!DOCTYPE html>
 @app.get("/", response_class=HTMLResponse)
 def dashboard() -> HTMLResponse:
     return HTMLResponse(content=DASHBOARD_HTML)
+
+
+@app.get("/api/v1/leads/export")
+def export_leads(format: str = "json") -> Any:
+    """Export all leads as JSON or CSV."""
+    import csv
+    import io
+
+    state = load_state()
+    leads = state.get("leads", [])
+    if format.lower() == "csv":
+        buf = io.StringIO()
+        fieldnames = [
+            "id",
+            "name",
+            "company",
+            "role",
+            "industry",
+            "stage",
+            "email",
+            "intent_signal",
+            "created_at",
+        ]
+        writer = csv.DictWriter(buf, fieldnames=fieldnames, extrasaction="ignore")
+        writer.writeheader()
+        for lead in leads:
+            writer.writerow(lead)
+        return PlainTextResponse(
+            content=buf.getvalue(),
+            media_type="text/csv",
+            headers={"Content-Disposition": "attachment; filename=leads.csv"},
+        )
+    return {"count": len(leads), "leads": leads}
+
+
+@app.get("/api/v1/activity")
+def get_activity(limit: int = 20) -> dict[str, Any]:
+    """Return recent pipeline activity across leads, sequences, and products."""
+    state = load_state()
+    events: list[dict[str, Any]] = []
+    for lead in state.get("leads", []):
+        events.append(
+            {
+                "type": "lead",
+                "id": lead.get("id"),
+                "label": f"{lead.get('name', 'Unknown')} ({lead.get('company', '')})",
+                "stage": lead.get("stage", "New"),
+                "timestamp": lead.get("updated_at") or lead.get("created_at", ""),
+            }
+        )
+    for seq in state.get("sequences", []):
+        events.append(
+            {
+                "type": "sequence",
+                "id": seq.get("id"),
+                "label": seq.get("subject", "Outreach sequence"),
+                "stage": seq.get("status", "draft"),
+                "timestamp": seq.get("created_at", ""),
+            }
+        )
+    events.sort(key=lambda e: str(e.get("timestamp", "")), reverse=True)
+    return {"count": len(events[:limit]), "events": events[:limit]}

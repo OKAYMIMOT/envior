@@ -13,16 +13,14 @@ from app.auth import require_permission
 from app.builder_routes import router as builder_router
 from app.capability_routes import router as capability_router
 from app.catalog_routes import router as catalog_router
-from app.db import Base, engine, get_db
+from app.command_routes import router as command_router
 from app.discovery_routes import router as discovery_router
 from app.fde_routes import router as fde_router
 from app.foundry_routes import router as foundry_router
 from app.intelligence_routes import router as intelligence_router
-from app.command_routes import router as command_router
 from app.jobs_routes import router as jobs_router
 from app.lab_routes import router as lab_router
 from app.memory_routes import router as memory_router
-from app.models import AuditEvent, Environment, Project, ProjectTemplate
 from app.schemas import (
     AuditEventRead,
     EnvironmentCreate,
@@ -52,6 +50,8 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from sqlalchemy import Engine, inspect, select, text
 from sqlalchemy.orm import Session
 
+from app.db import Base, engine, get_db
+from app.models import AuditEvent, Environment, Project, ProjectTemplate
 from packages.common_models import (
     EnvironmentState,
     InvalidStateTransitionError,

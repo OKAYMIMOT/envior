@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
@@ -12,7 +12,7 @@ class IncompatibleMeasureError(ValueError):
     """Raised when incompatible measures are treated as equivalent."""
 
 
-class NeedCategory(str, Enum):
+class NeedCategory(StrEnum):
     """Domain-specific categories for human needs."""
 
     FOOD_SECURITY = "food_security"
@@ -27,7 +27,7 @@ class NeedCategory(str, Enum):
     EMERGENCY_RELIEF = "emergency_relief"
 
 
-class ServiceCategory(str, Enum):
+class ServiceCategory(StrEnum):
     """Domain-specific categories for public and community services."""
 
     FOOD_PANTRY_DISTRIBUTION = "food_pantry_distribution"
@@ -42,7 +42,7 @@ class ServiceCategory(str, Enum):
     DISASTER_RESPONSE = "disaster_response"
 
 
-class EligibilityType(str, Enum):
+class EligibilityType(StrEnum):
     """Categories of service eligibility criteria."""
 
     UNIVERSAL = "universal"
@@ -54,7 +54,7 @@ class EligibilityType(str, Enum):
     CRISIS_REFERRAL = "crisis_referral"
 
 
-class ResourceType(str, Enum):
+class ResourceType(StrEnum):
     """Types of resources delivered by services."""
 
     PHYSICAL_GOODS = "physical_goods"
@@ -65,7 +65,7 @@ class ResourceType(str, Enum):
     INFORMATION_REFERRAL = "information_referral"
 
 
-class MeasureUnit(str, Enum):
+class MeasureUnit(StrEnum):
     """Explicit units of measurement to prevent incompatible comparisons."""
 
     MEALS_PER_WEEK = "meals_per_week"
@@ -76,7 +76,7 @@ class MeasureUnit(str, Enum):
     INDIVIDUALS_SERVED = "individuals_served"
 
 
-class DomainReviewStatus(str, Enum):
+class DomainReviewStatus(StrEnum):
     """Validation status of a taxonomy version."""
 
     DRAFT = "draft"
@@ -103,7 +103,7 @@ class DomainReviewRecord(BaseModel):
 
     reviewer_id: str = Field(..., min_length=1)
     reviewer_role: str = Field(..., min_length=1)
-    reviewed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    reviewed_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     status: DomainReviewStatus
     notes: str = ""
 
@@ -112,7 +112,7 @@ class TaxonomyVersion(BaseModel):
     """Versioned needs and service taxonomy."""
 
     version: str = Field(..., min_length=1)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     entries: dict[str, TaxonomyEntry] = Field(default_factory=dict)
     review_records: list[DomainReviewRecord] = Field(default_factory=list)
     status: DomainReviewStatus = DomainReviewStatus.DRAFT

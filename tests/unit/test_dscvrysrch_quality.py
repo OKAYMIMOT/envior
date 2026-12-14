@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi.testclient import TestClient
 
@@ -14,7 +14,7 @@ from packages.dscvrysrch.data_quality import (
 
 
 def test_verified_assessment_for_clean_fresh_data() -> None:
-    now = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 12, 12, 0, tzinfo=UTC)
     assessor = DataQualityAssessor()
     records = [
         {"id": "1", "temp": 22.5, "ts": (now - timedelta(hours=1)).isoformat()},
@@ -40,7 +40,7 @@ def test_verified_assessment_for_clean_fresh_data() -> None:
 
 
 def test_stale_primary_source_is_flagged_not_verified() -> None:
-    now = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 12, 12, 0, tzinfo=UTC)
     assessor = DataQualityAssessor()
     records = [
         {"id": "1", "ts": (now - timedelta(hours=72)).isoformat()},

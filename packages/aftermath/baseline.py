@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 
-class VariableProvenance(str, Enum):
+class VariableProvenance(StrEnum):
     """Whether a variable is directly observed or assumed."""
 
     OBSERVED = "observed"
@@ -200,9 +200,7 @@ class BaselineSystemModel(BaseModel):
         all_passed = True
 
         for summary in summaries:
-            sim_val = history[summary.step].get(summary.entity_id, {}).get(
-                summary.variable_name
-            )
+            sim_val = history[summary.step].get(summary.entity_id, {}).get(summary.variable_name)
             if sim_val is None:
                 raise KeyError(
                     f"Missing simulated variable {summary.entity_id}.{summary.variable_name}"

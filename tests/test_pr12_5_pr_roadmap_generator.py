@@ -13,10 +13,36 @@ from workers.foundry.pr_roadmap_generator import (
 )
 
 
-def test_generate_pr_roadmap_from_project_inbox() -> None:
+def test_generate_pr_roadmap_from_project_inbox(tmp_path: Path) -> None:
+    prs_dir = Path("project-inbox/prs")
+    roadmap_dir = Path("project-inbox/roadmap")
+    if not (prs_dir / "DISCOVERY_NETWORK_ENVIOR_PR_BACKLOG.md").exists():
+        prs_dir = tmp_path / "prs"
+        roadmap_dir = tmp_path / "roadmap"
+        prs_dir.mkdir(parents=True, exist_ok=True)
+        roadmap_dir.mkdir(parents=True, exist_ok=True)
+        backlog_lines = [
+            "# Project 0 — Stabilization\n",
+        ]
+        for idx in range(1, 12):
+            pr_id = "0.1" if idx == 1 else f"1.{idx}"
+            backlog_lines.append(
+                f"### PR {pr_id} — Vector search and billing API {idx}\n"
+                "- Integrate vector-db retrieval and stripe billing.\n"
+                "**Acceptance**\n"
+                "- Endpoints return 200.\n"
+            )
+        (prs_dir / "DISCOVERY_NETWORK_ENVIOR_PR_BACKLOG.md").write_text(
+            "\n".join(backlog_lines), encoding="utf-8"
+        )
+        (roadmap_dir / "MASTER_ROADMAP.md").write_text(
+            "# Discovery Network + ENVIOR — Master Roadmap\n\n## Phase 1\n- Core stabilization.\n",
+            encoding="utf-8",
+        )
+
     roadmap = generate_pr_roadmap(
-        prs_dir="project-inbox/prs",
-        roadmap_dir="project-inbox/roadmap",
+        prs_dir=str(prs_dir),
+        roadmap_dir=str(roadmap_dir),
     )
 
     assert "DISCOVERY_NETWORK_ENVIOR_PR_BACKLOG.md" in roadmap["pr_sources"]

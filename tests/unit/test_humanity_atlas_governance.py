@@ -1,6 +1,6 @@
 """Unit tests for PR 7.1: HUMANITY ATLAS ethical data model and governance."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -20,7 +20,7 @@ from packages.humanity_atlas import (
 
 
 def _now() -> datetime:
-    return datetime(2026, 12, 12, 12, 0, 0, tzinfo=timezone.utc)
+    return datetime(2026, 12, 12, 12, 0, 0, tzinfo=UTC)
 
 
 def _sample_record(**overrides) -> EthicalDataRecord:
@@ -55,9 +55,7 @@ def test_prohibited_sensitive_field_rejected():
 
 def test_geographic_resolution_limit_enforced():
     model = PrivacyThreatModel(
-        reidentification=ReidentificationControl(
-            max_granularity=GeographicResolution.MUNICIPALITY
-        )
+        reidentification=ReidentificationControl(max_granularity=GeographicResolution.MUNICIPALITY)
     )
     engine = EthicalGovernanceEngine(model)
     rec = _sample_record(resolution=GeographicResolution.CENSUS_TRACT)

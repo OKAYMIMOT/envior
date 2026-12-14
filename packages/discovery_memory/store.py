@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
 
 from packages.discovery_memory.models import (
     MemoryEntry,
@@ -14,7 +13,7 @@ from packages.discovery_memory.models import (
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class ResearchMemoryStore:
@@ -43,11 +42,11 @@ class ResearchMemoryStore:
         self,
         entry_id: str,
         *,
-        title: Optional[str] = None,
-        summary: Optional[str] = None,
-        applicability_scope: Optional[str] = None,
-        tags: Optional[list[str]] = None,
-        provenance: Optional[MemoryProvenance] = None,
+        title: str | None = None,
+        summary: str | None = None,
+        applicability_scope: str | None = None,
+        tags: list[str] | None = None,
+        provenance: MemoryProvenance | None = None,
     ) -> MemoryEntry:
         """Create a new version of an existing memory entry.
 
@@ -80,7 +79,7 @@ class ResearchMemoryStore:
         versions.append(updated)
         return updated
 
-    def get(self, entry_id: str, version: Optional[int] = None) -> Optional[MemoryEntry]:
+    def get(self, entry_id: str, version: int | None = None) -> MemoryEntry | None:
         """Retrieve the latest version (or a specific version) of a memory entry."""
         versions = self._versions.get(entry_id)
         if not versions:
@@ -100,9 +99,9 @@ class ResearchMemoryStore:
         self,
         query: str = "",
         *,
-        kind: Optional[MemoryEntryKind] = None,
-        tag: Optional[str] = None,
-        investigation_id: Optional[str] = None,
+        kind: MemoryEntryKind | None = None,
+        tag: str | None = None,
+        investigation_id: str | None = None,
         include_all_versions: bool = False,
     ) -> list[MemoryEntry]:
         """Search memory entries deterministically by text, kind, tag, or investigation."""

@@ -63,7 +63,9 @@ def run_autonomous_remediation(
             "SELECT entry_hash FROM audit_ledger WHERE tenant_id = ? ORDER BY rowid DESC LIMIT 1",
             (tenant_id,),
         ).fetchone()
-        prev_hash = str(prev_row["entry_hash"]) if prev_row and prev_row["entry_hash"] else GENESIS_HASH
+        prev_hash = (
+            str(prev_row["entry_hash"]) if prev_row and prev_row["entry_hash"] else GENESIS_HASH
+        )
 
         provenance_hash = compute_sha256(
             {

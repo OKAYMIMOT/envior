@@ -230,8 +230,12 @@ class GoAdapter(LanguageAdapter):
     _SINGLE_IMPORT_RE = re.compile(r"""^\s*import\s+"([^"]+)"\s*$""", re.MULTILINE)
     _BLOCK_IMPORT_RE = re.compile(r"""import\s*\((.*?)\)""", re.DOTALL)
     _QUOTED_RE = re.compile(r'"([^"]+)"')
-    _FUNC_RE = re.compile(r"""^\s*func\s+(?:\([^)]+\)\s*)?([A-Za-z_][A-Za-z0-9_]*)\s*\(""", re.MULTILINE)
-    _TYPE_RE = re.compile(r"""^\s*type\s+([A-Z][A-Za-z0-9_]*)\s+(struct|interface)\b""", re.MULTILINE)
+    _FUNC_RE = re.compile(
+        r"""^\s*func\s+(?:\([^)]+\)\s*)?([A-Za-z_][A-Za-z0-9_]*)\s*\(""", re.MULTILINE
+    )
+    _TYPE_RE = re.compile(
+        r"""^\s*type\s+([A-Z][A-Za-z0-9_]*)\s+(struct|interface)\b""", re.MULTILINE
+    )
     _ROUTE_RE = re.compile(
         r"""\.(GET|POST|PUT|PATCH|DELETE)\s*\(\s*"([^"]+)"\s*,""",
         re.IGNORECASE,

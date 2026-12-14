@@ -1,6 +1,7 @@
 """Tests for human approval gates (PR 21.5)."""
 
 from datetime import timedelta
+
 import pytest
 
 from workers.security.approval_gates import (
@@ -43,18 +44,14 @@ def test_all_gate_categories_require_and_honor_approval(category, action, resour
         enforcer.enforce(category, action, "agent-1", resource, approval_id=req.request_id)
 
     enforcer.approve(req.request_id, approver_id="human-admin", approver_role="admin")
-    approved = enforcer.enforce(
-        category, action, "agent-1", resource, approval_id=req.request_id
-    )
+    approved = enforcer.enforce(category, action, "agent-1", resource, approval_id=req.request_id)
     assert approved.status == ApprovalStatus.APPROVED
     assert approved.decided_by == "human-admin"
 
 
 def test_self_approval_bypass_blocked():
     enforcer = ApprovalGateEnforcer()
-    req = enforcer.request_approval(
-        GateCategory.PRODUCTION, "deploy", "user-1", "env:prod"
-    )
+    req = enforcer.request_approval(GateCategory.PRODUCTION, "deploy", "user-1", "env:prod")
     with pytest.raises(ApprovalBypassError, match="Self-approval"):
         enforcer.approve(req.request_id, approver_id="user-1", approver_role="admin")
 

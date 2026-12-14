@@ -8,14 +8,14 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 
 
 class SelfCertificationError(ValueError):
     """Raised when a generation process attempts to self-certify its output."""
 
 
-class EvaluationPath(str, Enum):
+class EvaluationPath(StrEnum):
     """Supported independent evaluation paths."""
 
     INDEPENDENT_TEST_SUITE = "independent_test_suite"
@@ -61,9 +61,7 @@ class IndependentEvaluationResult:
 class IndependentBuildEvaluator:
     """Evaluates build outputs via an independent process and path."""
 
-    def evaluate(
-        self, request: IndependentEvaluationRequest
-    ) -> IndependentEvaluationResult:
+    def evaluate(self, request: IndependentEvaluationRequest) -> IndependentEvaluationResult:
         """Evaluate a build revision, rejecting any self-certification attempt."""
         if not request.build_revision.strip():
             raise ValueError("build_revision must not be empty")
@@ -94,11 +92,7 @@ class IndependentBuildEvaluator:
             )
 
         certified = len(failed) == 0
-        rejection_reason = (
-            None
-            if certified
-            else f"Failed independent checks: {', '.join(failed)}"
-        )
+        rejection_reason = None if certified else f"Failed independent checks: {', '.join(failed)}"
 
         return IndependentEvaluationResult(
             evaluation_id=f"eval-{uuid.uuid4().hex[:12]}",

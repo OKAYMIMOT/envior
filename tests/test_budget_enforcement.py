@@ -23,7 +23,9 @@ def test_task_limit_triggers_safe_stop():
 
     enforcer.record_usage("task-1", "proj-1", spend_usd=0.6, tokens=500, requests=1)
 
-    blocked = enforcer.check_budget("task-1", "proj-1", estimated_spend_usd=0.5, estimated_tokens=200)
+    blocked = enforcer.check_budget(
+        "task-1", "proj-1", estimated_spend_usd=0.5, estimated_tokens=200
+    )
     assert blocked.allowed is False
     assert blocked.safe_stop is True
     assert blocked.violated_scope == BudgetScope.TASK

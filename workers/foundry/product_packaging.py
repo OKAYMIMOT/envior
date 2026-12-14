@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass
-from typing import Any, Sequence
+from typing import Any
 
 from workers.foundry.assembler import validate_identifier, validate_project_name
 from workers.foundry.reuse_first_assembly import DEFAULT_L3_VERIFIED_CAPABILITIES
@@ -114,9 +115,7 @@ def build_operator_runbook(
             f"docker compose -f deploy/{package_slug}/compose.yaml up -d",
             f".venv/bin/python -m {package_slug.replace('-', '_')}.main",
         ),
-        test_commands=(
-            ".venv/bin/pytest -q",
-        ),
+        test_commands=(".venv/bin/pytest -q",),
         required_env_vars=env_vars,
     )
 
@@ -176,9 +175,7 @@ def package_product(
         else reused_caps[0]
     )
     primary_api_cap = (
-        "instructor-api-subsystem"
-        if "instructor-api-subsystem" in reused_caps
-        else reused_caps[0]
+        "instructor-api-subsystem" if "instructor-api-subsystem" in reused_caps else reused_caps[0]
     )
 
     artifacts = (

@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel, Field, field_validator
 
 
-class ReviewVerdict(str, Enum):
+class ReviewVerdict(StrEnum):
     """Canonical review verdicts for FAILURE LAB evaluations."""
 
     SUPPORTED = "supported"
@@ -17,7 +17,7 @@ class ReviewVerdict(str, Enum):
     REJECTED = "rejected"
 
 
-class EscalationReason(str, Enum):
+class EscalationReason(StrEnum):
     """Reasons a review verdict is escalated for human or senior review."""
 
     WEAK_EVIDENCE = "weak_evidence"
@@ -58,10 +58,12 @@ class VerdictDecision(BaseModel):
 class ReviewVerdictEngine:
     """Issues review verdicts while enforcing evidence and anti-promotion rules."""
 
-    _PROMOTED_VERDICTS = frozenset({
-        ReviewVerdict.SUPPORTED,
-        ReviewVerdict.SUPPORTED_WITH_LIMITS,
-    })
+    _PROMOTED_VERDICTS = frozenset(
+        {
+            ReviewVerdict.SUPPORTED,
+            ReviewVerdict.SUPPORTED_WITH_LIMITS,
+        }
+    )
 
     def issue_verdict(
         self,
@@ -92,9 +94,7 @@ class ReviewVerdictEngine:
             escalated = True
             escalation_reasons.append(EscalationReason.WEAK_EVIDENCE)
             if producer_system_status is not None:
-                escalation_reasons.append(
-                    EscalationReason.PRODUCER_STATUS_OVERRIDE_ATTEMPT
-                )
+                escalation_reasons.append(EscalationReason.PRODUCER_STATUS_OVERRIDE_ATTEMPT)
                 producer_status_ignored = True
 
         return VerdictDecision(

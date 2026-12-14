@@ -57,9 +57,7 @@ def test_build_cannot_be_forced_to_supported() -> None:
     )
 
     with pytest.raises(ExperimentIngestionError):
-        ExperimentResultIngestor().ingest(
-            evidence, research_validity=ResearchValidity.SUPPORTED
-        )
+        ExperimentResultIngestor().ingest(evidence, research_validity=ResearchValidity.SUPPORTED)
 
 
 def test_benchmark_ingestion_extracts_structured_measurements() -> None:

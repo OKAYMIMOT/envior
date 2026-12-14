@@ -7,18 +7,17 @@ prioritization, and portfolio decisions while surfacing uncertainty caveats.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Dict, List, Optional
+from enum import StrEnum
 
 
-class EvidenceQuality(str, Enum):
+class EvidenceQuality(StrEnum):
     HIGH = "high"
     MEDIUM = "medium"
     LOW = "low"
     INSUFFICIENT = "insufficient"
 
 
-class DecisionStatus(str, Enum):
+class DecisionStatus(StrEnum):
     PROPOSED = "proposed"
     UNDER_REVIEW = "under_review"
     APPROVED = "approved"
@@ -32,8 +31,8 @@ class RiskItem:
     description: str
     severity: str  # low, medium, high, critical
     likelihood: str  # low, medium, high
-    mitigation: Optional[str] = None
-    evidence_refs: List[str] = field(default_factory=list)
+    mitigation: str | None = None
+    evidence_refs: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -45,9 +44,9 @@ class OpportunityAlternative:
     effort_score: float  # 1.0 to 10.0
     confidence: float  # 0.0 to 1.0
     evidence_quality: EvidenceQuality = EvidenceQuality.LOW
-    evidence_refs: List[str] = field(default_factory=list)
+    evidence_refs: list[str] = field(default_factory=list)
     uncertainty_notes: str = "Outcome is not predictive without supporting evidence."
-    risks: List[RiskItem] = field(default_factory=list)
+    risks: list[RiskItem] = field(default_factory=list)
 
     def value_effort_ratio(self) -> float:
         return round(self.expected_impact / max(self.effort_score, 0.1), 3)
@@ -56,11 +55,11 @@ class OpportunityAlternative:
 @dataclass
 class PortfolioDecision:
     opportunity_id: str
-    chosen_alternative_id: Optional[str]
+    chosen_alternative_id: str | None
     status: DecisionStatus
     rationale: str
     decided_by: str
-    evidence_refs: List[str] = field(default_factory=list)
+    evidence_refs: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -69,29 +68,29 @@ class OpportunityPortfolioItem:
     title: str
     problem_statement: str
     priority_score: float
-    alternatives: List[OpportunityAlternative] = field(default_factory=list)
-    risks: List[RiskItem] = field(default_factory=list)
+    alternatives: list[OpportunityAlternative] = field(default_factory=list)
+    risks: list[RiskItem] = field(default_factory=list)
     evidence_quality: EvidenceQuality = EvidenceQuality.LOW
     uncertainty_caveat: str = (
         "Candidate opportunities and scenarios are not predictive without verified evidence."
     )
-    decision: Optional[PortfolioDecision] = None
+    decision: PortfolioDecision | None = None
 
 
 class OpportunityPortfolioService:
     """Manages opportunity comparisons, risks, evidence quality, prioritization, and decisions."""
 
     def __init__(self) -> None:
-        self._opportunities: Dict[str, OpportunityPortfolioItem] = {}
+        self._opportunities: dict[str, OpportunityPortfolioItem] = {}
 
     def add_opportunity(self, item: OpportunityPortfolioItem) -> OpportunityPortfolioItem:
         self._opportunities[item.id] = item
         return item
 
-    def get_opportunity(self, opportunity_id: str) -> Optional[OpportunityPortfolioItem]:
+    def get_opportunity(self, opportunity_id: str) -> OpportunityPortfolioItem | None:
         return self._opportunities.get(opportunity_id)
 
-    def compare_alternatives(self, opportunity_id: str) -> Dict[str, object]:
+    def compare_alternatives(self, opportunity_id: str) -> dict[str, object]:
         item = self._opportunities.get(opportunity_id)
         if item is None:
             raise KeyError(f"Opportunity not found: {opportunity_id}")
@@ -123,7 +122,7 @@ class OpportunityPortfolioService:
             ],
         }
 
-    def prioritize_opportunities(self) -> List[OpportunityPortfolioItem]:
+    def prioritize_opportunities(self) -> list[OpportunityPortfolioItem]:
         quality_weight = {
             EvidenceQuality.HIGH: 4,
             EvidenceQuality.MEDIUM: 3,
@@ -139,11 +138,11 @@ class OpportunityPortfolioService:
     def record_decision(
         self,
         opportunity_id: str,
-        chosen_alternative_id: Optional[str],
+        chosen_alternative_id: str | None,
         status: DecisionStatus,
         rationale: str,
         decided_by: str,
-        evidence_refs: Optional[List[str]] = None,
+        evidence_refs: list[str] | None = None,
     ) -> PortfolioDecision:
         item = self._opportunities.get(opportunity_id)
         if item is None:
@@ -167,9 +166,9 @@ class OpportunityPortfolioService:
         item.decision = decision
         return decision
 
-    def get_portfolio_summary(self) -> Dict[str, object]:
-        status_counts: Dict[str, int] = {s.value: 0 for s in DecisionStatus}
-        evidence_counts: Dict[str, int] = {q.value: 0 for q in EvidenceQuality}
+    def get_portfolio_summary(self) -> dict[str, object]:
+        status_counts: dict[str, int] = {s.value: 0 for s in DecisionStatus}
+        evidence_counts: dict[str, int] = {q.value: 0 for q in EvidenceQuality}
 
         for opp in self._opportunities.values():
             evidence_counts[opp.evidence_quality.value] += 1

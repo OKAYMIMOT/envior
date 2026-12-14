@@ -339,8 +339,7 @@ class TransferHypothesisGenerator:
                 FailureMode(
                     mode_id="fail-1",
                     trigger=(
-                        f"Hidden contextual mismatch between "
-                        f"{source.domain} and {target.domain}."
+                        f"Hidden contextual mismatch between {source.domain} and {target.domain}."
                     ),
                     consequence="Surface structural analogy fails under real target dynamics.",
                     mitigation="Run bounded prototype test before full-scale transfer.",
@@ -462,9 +461,7 @@ class TransferabilityEvaluator:
         missing_count = sum(1 for ec in enabling_conditions if not ec.present_in_target)
         if missing_count == 0 and structural_score >= 0.7:
             uncertainty_level = "moderate"
-            uncertainty_rationale = (
-                "Enabling conditions appear present, but cross-domain transfer still requires empirical validation."
-            )
+            uncertainty_rationale = "Enabling conditions appear present, but cross-domain transfer still requires empirical validation."
         else:
             uncertainty_level = "high"
             uncertainty_rationale = (
@@ -501,4 +498,3 @@ class TransferabilityEvaluator:
             structural_score=match.structural_score,
             matching_reasons=match.reasons,
         )
-

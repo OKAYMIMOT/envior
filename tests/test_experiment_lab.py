@@ -104,13 +104,9 @@ def test_record_variant_and_compare() -> None:
         passed=True,
     )
 
-    comp_lower_better = svc.compare_variants(
-        "exp-1", "v-base", "v-cand", higher_is_better=False
-    )
+    comp_lower_better = svc.compare_variants("exp-1", "v-base", "v-cand", higher_is_better=False)
     assert comp_lower_better.metric_deltas["p95_ms"] == pytest.approx(-31.0)
     assert comp_lower_better.winner_variant_id == "v-cand"
 
-    comp_higher_better = svc.compare_variants(
-        "exp-1", "v-base", "v-cand", higher_is_better=True
-    )
+    comp_higher_better = svc.compare_variants("exp-1", "v-base", "v-cand", higher_is_better=True)
     assert comp_higher_better.winner_variant_id == "v-base"

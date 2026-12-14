@@ -7,14 +7,15 @@ policy violation, uncertainty threshold, or human decision.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, Callable, Dict, List, Optional
+from collections.abc import Callable
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
 
 from pydantic import BaseModel, Field
 
 
-class InvestigationStep(str, Enum):
+class InvestigationStep(StrEnum):
     """Ordered steps executed in each autonomous investigation iteration."""
 
     DISCOVERY = "discovery"
@@ -25,7 +26,7 @@ class InvestigationStep(str, Enum):
     CHALLENGE = "challenge"
 
 
-STEP_ORDER: List[InvestigationStep] = [
+STEP_ORDER: list[InvestigationStep] = [
     InvestigationStep.DISCOVERY,
     InvestigationStep.EVIDENCE,
     InvestigationStep.WORKFLOW,
@@ -35,7 +36,7 @@ STEP_ORDER: List[InvestigationStep] = [
 ]
 
 
-class StopReason(str, Enum):
+class StopReason(StrEnum):
     """Explicit reasons an autonomous investigation loop can terminate."""
 
     COMPLETED = "completed"
@@ -63,11 +64,11 @@ class StepOutcome(BaseModel):
     iteration: int
     cost: float = Field(default=0.0, ge=0.0)
     uncertainty: float = Field(default=0.0, ge=0.0, le=1.0)
-    policy_violation: Optional[str] = None
-    human_decision: Optional[str] = None
+    policy_violation: str | None = None
+    human_decision: str | None = None
     completed: bool = False
-    findings: Dict[str, Any] = Field(default_factory=dict)
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    findings: dict[str, Any] = Field(default_factory=dict)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class InvestigationResult(BaseModel):
@@ -78,19 +79,19 @@ class InvestigationResult(BaseModel):
     iterations_executed: int
     total_cost: float
     final_uncertainty: float
-    steps_executed: List[StepOutcome] = Field(default_factory=list)
-    stopped_at_step: Optional[InvestigationStep] = None
-    policy_violation: Optional[str] = None
-    human_decision: Optional[str] = None
+    steps_executed: list[StepOutcome] = Field(default_factory=list)
+    stopped_at_step: InvestigationStep | None = None
+    policy_violation: str | None = None
+    human_decision: str | None = None
 
 
-StepRunner = Callable[[InvestigationStep, int, Dict[str, Any]], StepOutcome]
+StepRunner = Callable[[InvestigationStep, int, dict[str, Any]], StepOutcome]
 
 
 def _default_step_runner(
     step: InvestigationStep,
     iteration: int,
-    context: Dict[str, Any],
+    context: dict[str, Any],
 ) -> StepOutcome:
     """Default deterministic step runner used when no custom runner is provided."""
     return StepOutcome(
@@ -108,8 +109,8 @@ class AutonomousInvestigationLoop:
 
     def __init__(
         self,
-        config: Optional[InvestigationConfig] = None,
-        step_runner: Optional[StepRunner] = None,
+        config: InvestigationConfig | None = None,
+        step_runner: StepRunner | None = None,
     ) -> None:
         self.config = config or InvestigationConfig()
         self.step_runner = step_runner or _default_step_runner
@@ -117,11 +118,11 @@ class AutonomousInvestigationLoop:
     def run(
         self,
         run_id: str,
-        initial_context: Optional[Dict[str, Any]] = None,
+        initial_context: dict[str, Any] | None = None,
     ) -> InvestigationResult:
         """Run the investigation loop until a stop condition is reached."""
-        context: Dict[str, Any] = dict(initial_context or {})
-        steps_executed: List[StepOutcome] = []
+        context: dict[str, Any] = dict(initial_context or {})
+        steps_executed: list[StepOutcome] = []
         total_cost = 0.0
         final_uncertainty = 0.0
         iterations_executed = 0

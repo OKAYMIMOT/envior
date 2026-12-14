@@ -250,7 +250,7 @@ def _record_finding(
     status: FindingEpistemicStatus,
     state: str,
     instance_id: str,
-    event_id: str,
+    event_id: str | None,
     waiting_seconds: float,
     evidence: str,
 ) -> None:
@@ -259,7 +259,7 @@ def _record_finding(
     if entry is None:
         buckets[key] = {
             "instance_ids": [instance_id],
-            "event_ids": [event_id],
+            "event_ids": [event_id] if event_id is not None else [],
             "occurrence_count": 1,
             "total_waiting_seconds": waiting_seconds,
             "evidence": evidence,
@@ -269,9 +269,9 @@ def _record_finding(
     if instance_id not in inst_ids:
         inst_ids.append(instance_id)
     ev_ids: list[str] = entry["event_ids"]  # type: ignore[assignment]
-    if event_id not in ev_ids:
+    if event_id is not None and event_id not in ev_ids:
         ev_ids.append(event_id)
-    entry["occurrence_count"] = int(entry["occurrence_count"]) + 1  # type: ignore[arg-type]
+    entry["occurrence_count"] = int(entry["occurrence_count"]) + 1  # type: ignore[call-overload]
     entry["total_waiting_seconds"] = float(entry["total_waiting_seconds"]) + waiting_seconds  # type: ignore[arg-type]
 
 

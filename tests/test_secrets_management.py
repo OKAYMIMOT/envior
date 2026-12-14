@@ -49,9 +49,7 @@ def test_inject_into_env_rejects_unknown_or_disallowed_scope() -> None:
 def test_inject_into_env_succeeds_without_mutating_base_env() -> None:
     vault = _make_vault()
     base = {"PATH": "/usr/bin"}
-    env = vault.inject_into_env(
-        ["DB_PASSWORD", "STRIPE_KEY"], base_env=base, actor_authorized=True
-    )
+    env = vault.inject_into_env(["DB_PASSWORD", "STRIPE_KEY"], base_env=base, actor_authorized=True)
     assert env["DB_PASSWORD"] == "super-secret-db-pass-99"
     assert env["STRIPE_KEY"] == "sk-test1234567890abcdef1234"
     assert env["PATH"] == "/usr/bin"

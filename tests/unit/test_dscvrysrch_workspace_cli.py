@@ -69,8 +69,14 @@ def test_cli_and_api_share_same_service_logic() -> None:
     parser = build_parser()
 
     for argv, api_path in [
-        (["discovery", "--local", "workspace", "investigations", "--tenant-id", "tenant-a"], "/api/v1/workspace/investigations?tenant_id=tenant-a"),
-        (["discovery", "--local", "workspace", "review", "--tenant-id", "tenant-a"], "/api/v1/workspace/review?tenant_id=tenant-a"),
+        (
+            ["discovery", "--local", "workspace", "investigations", "--tenant-id", "tenant-a"],
+            "/api/v1/workspace/investigations?tenant_id=tenant-a",
+        ),
+        (
+            ["discovery", "--local", "workspace", "review", "--tenant-id", "tenant-a"],
+            "/api/v1/workspace/review?tenant_id=tenant-a",
+        ),
     ]:
         args = parser.parse_args(argv)
         cli_result = execute_discovery_command(
@@ -99,7 +105,7 @@ def test_cli_list_commands_local_and_remote_paths() -> None:
         remote_args = parser.parse_args(["discovery", resource, "list"])
         execute_discovery_command(
             remote_args,
-            lambda method, path, _body: called.append((method, path)) or [],
+            lambda method, path, _body, _called=called: _called.append((method, path)) or [],
         )
         assert len(called) == 1
         assert called[0][0] == "GET"

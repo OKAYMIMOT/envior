@@ -9,10 +9,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PACKAGES_DIR = REPO_ROOT / "packages"
 ADR_002_PATH = (
-    REPO_ROOT
-    / "docs"
-    / "discovery-network"
-    / "ADR-002-ARCHITECTURE-AND-CONTRACT-RECONCILIATION.md"
+    REPO_ROOT / "docs" / "discovery-network" / "ADR-002-ARCHITECTURE-AND-CONTRACT-RECONCILIATION.md"
 )
 
 SPECIALIZED_SYSTEMS = (
@@ -93,9 +90,7 @@ def test_every_top_level_package_is_accounted_for_in_adr_002() -> None:
     """Every top-level package under packages/ must be documented in ADR-002."""
     text = ADR_002_PATH.read_text(encoding="utf-8")
     discovered = sorted(
-        p.name
-        for p in PACKAGES_DIR.iterdir()
-        if p.is_dir() and not p.name.startswith(("__", "."))
+        p.name for p in PACKAGES_DIR.iterdir() if p.is_dir() and not p.name.startswith(("__", "."))
     )
     missing = [pkg for pkg in discovered if pkg not in text]
     assert not missing, f"Packages missing from ADR-002 reconciliation: {missing}"

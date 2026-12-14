@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
+
 from pydantic import BaseModel, Field
 
 
-class SensitivityDimension(str, Enum):
+class SensitivityDimension(StrEnum):
     """Dimensions tested for sensitivity, bias, and robustness."""
 
     METRIC_CHOICE = "metric_choice"
@@ -16,7 +17,7 @@ class SensitivityDimension(str, Enum):
     SUBGROUP_EFFECT = "subgroup_effect"
 
 
-class FindingGrade(str, Enum):
+class FindingGrade(StrEnum):
     """Confidence grade of a finding before and after sensitivity analysis."""
 
     STRONG = "strong"
@@ -78,9 +79,7 @@ class SensitivityAnalyzer:
         """Evaluate a single sensitivity check and determine materiality."""
         abs_delta = abs(check.perturbed_value - check.baseline_value)
         rel_delta: float | None = (
-            abs_delta / abs(check.baseline_value)
-            if check.baseline_value != 0.0
-            else None
+            abs_delta / abs(check.baseline_value) if check.baseline_value != 0.0 else None
         )
         is_material = (
             rel_delta >= check.materiality_threshold
@@ -89,9 +88,7 @@ class SensitivityAnalyzer:
         )
 
         if is_material:
-            delta_str = (
-                f"{rel_delta:.1%}" if rel_delta is not None else f"{abs_delta:.4f}"
-            )
+            delta_str = f"{rel_delta:.1%}" if rel_delta is not None else f"{abs_delta:.4f}"
             disclosure = (
                 f"Material sensitivity in {check.dimension.value} ({check.label}): "
                 f"baseline={check.baseline_value:.4f}, perturbed={check.perturbed_value:.4f}, "
@@ -100,9 +97,7 @@ class SensitivityAnalyzer:
             if check.notes:
                 disclosure = f"{disclosure} {check.notes}"
         else:
-            disclosure = (
-                f"Non-material sensitivity in {check.dimension.value} ({check.label})."
-            )
+            disclosure = f"Non-material sensitivity in {check.dimension.value} ({check.label})."
 
         return SensitivityCheckResult(
             dimension=check.dimension,
@@ -135,9 +130,7 @@ class SensitivityAnalyzer:
             else:
                 final_grade = _DOWNGRADE_MAP[initial_grade]
 
-        robustness_score = (
-            1.0 - (len(material) / len(results)) if results else 1.0
-        )
+        robustness_score = 1.0 - (len(material) / len(results)) if results else 1.0
 
         return SensitivityAnalysisReport(
             finding_id=finding_id,

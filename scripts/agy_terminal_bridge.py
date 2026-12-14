@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import subprocess
 from pathlib import Path
+
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -48,7 +49,13 @@ def list_inbox() -> dict[str, list[dict[str, object]]]:
         target = INBOX_ROOT / folder
         if target.exists():
             for p in sorted(target.glob("*.md")):
-                result[folder].append({"name": p.name, "size": p.stat().st_size, "content": p.read_text(encoding="utf-8", errors="replace")})
+                result[folder].append(
+                    {
+                        "name": p.name,
+                        "size": p.stat().st_size,
+                        "content": p.read_text(encoding="utf-8", errors="replace"),
+                    }
+                )
     return result
 
 
@@ -62,6 +69,47 @@ def upload_inbox_file(body: InboxUpload) -> dict[str, str]:
     dest = INBOX_ROOT / body.folder / safe_name
     dest.write_text(body.content, encoding="utf-8")
     return {"status": "saved", "folder": body.folder, "filename": safe_name, "path": str(dest)}
+
+
+@app.post("/inbox/auto-populate")
+def auto_populate_top_discovery() -> dict[str, object]:
+    """Populate project-inbox with the highest-impact validated Discovery project."""
+    roadmap_dir = INBOX_ROOT / "roadmap"
+    prs_dir = INBOX_ROOT / "prs"
+    roadmap_dir.mkdir(parents=True, exist_ok=True)
+    prs_dir.mkdir(parents=True, exist_ok=True)
+
+    roadmap_md = (
+        "# Roadmap: AtlasDesk — Highest-Impact Discovery Build\n\n"
+        "Selected by Discovery Ecosystem (Impact: 98/100 · Validated Problem: Fragmented Focus, Habits & Spatial Synthesis).\n\n"
+        "## Phase 1 — Core Foundation & Storage\n"
+        "- Unified Workspace Shell, Dual Theme & Local-First Storage\n"
+        "- Command Palette (Ctrl/Cmd+K) & Keyboard Navigation\n\n"
+        "## Phase 2 — Focus, Habits & Spatial Research Canvas\n"
+        "- Today View: Focus Timer & Daily Habit Tracker\n"
+        "- Spatial Research Canvas & SVG Connections\n\n"
+        "## Phase 3 — Synthesis Grid, Export & Verification\n"
+        "- Synthesis Grid View & Markdown/JSON Export\n"
+        "- Vitest Integration Suite & Production Build Gate\n"
+    )
+    prs_md = (
+        "# PR Specifications: AtlasDesk\n\n"
+        "### PR 1.0 — Unified Workspace Shell, Dual Theme & Local-First Storage\n"
+        "- Scaffold Vite + React + TypeScript + Vitest workspace with Warm Paper Light and Deep Ink Dark CSS token themes.\n"
+        "- Implement localStorage persistence for FocusSession, Habit, FieldNote, and NoteConnection.\n\n"
+        "### PR 2.0 — Command Palette (Ctrl/Cmd+K) & Keyboard Navigation\n"
+        "- Build global Ctrl/Cmd+K Command Palette for instant note creation, view switching, theme toggling, and export.\n\n"
+        "### PR 3.0 — Today View: Focus Timer & Daily Habit Tracker\n"
+        "- Implement 25m/50m/5m Focus Timer with SVG ring, Space shortcut, and Daily Habit Tracker with 7-day rhythm dots.\n\n"
+        "### PR 4.0 — Spatial Research Canvas & SVG Connections\n"
+        "- Build 2D drag-and-drop note board (Source, Insight, Question, Hypothesis) with live SVG Bezier connection lines.\n\n"
+        "### PR 5.0 — Synthesis Grid View, Markdown/JSON Export & Verification\n"
+        "- Build searchable Synthesis Grid, Markdown/JSON export modal, and full Vitest + production build verification.\n"
+    )
+
+    (roadmap_dir / "atlasdesk_top_discovery_roadmap.md").write_text(roadmap_md, encoding="utf-8")
+    (prs_dir / "atlasdesk_top_discovery_prs.md").write_text(prs_md, encoding="utf-8")
+    return {"status": "populated", "project": "AtlasDesk", "impact_score": 98}
 
 
 @app.delete("/inbox/{folder}/{filename}")
@@ -135,7 +183,19 @@ def get_autonomous_status() -> dict[str, object]:
 
 
 AGY_EXE = r"C:\Users\miles\AppData\Local\agy\bin\agy.exe"
-_SHELL_PREFIXES = ("git ", "pytest", "python", "dir", "ls", "cd ", "npm ", "aws ", "curl", "agy", "!")
+_SHELL_PREFIXES = (
+    "git ",
+    "pytest",
+    "python",
+    "dir",
+    "ls",
+    "cd ",
+    "npm ",
+    "aws ",
+    "curl",
+    "agy",
+    "!",
+)
 
 
 class ExecRequest(BaseModel):

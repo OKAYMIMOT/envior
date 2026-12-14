@@ -14,6 +14,7 @@ from packages.envior_mcp.adapter import EnviorMcpAdapter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "apps" / "control-plane"))
 from app.auth import authorize_project_access  # noqa: E402
+
 from app.main import _RATE_LIMIT_BUCKETS, app  # noqa: E402
 
 client = TestClient(app)

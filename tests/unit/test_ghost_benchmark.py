@@ -1,6 +1,6 @@
 """Unit tests for GHOST benchmark (PR 8.7)."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from packages.ghost import (
     BenchmarkCase,
@@ -27,7 +27,7 @@ def test_default_ghost_benchmark_passes() -> None:
 
 
 def test_benchmark_detects_failed_expectation() -> None:
-    base_time = datetime(2026, 1, 1, 9, 0, tzinfo=timezone.utc)
+    base_time = datetime(2026, 1, 1, 9, 0, tzinfo=UTC)
     events = [
         WorkflowEvent(
             event_id="e1",

@@ -5,7 +5,6 @@ from pydantic import ValidationError
 
 from packages.pattern.experiment import (
     ExperimentSuite,
-    ExperimentVariable,
     MechanismExperiment,
     MechanismExperimentGenerator,
     OutcomeMeasure,
@@ -13,12 +12,9 @@ from packages.pattern.experiment import (
     StopCondition,
 )
 from packages.pattern.transfer import (
-    BoundaryCondition,
     DisconfirmingTest,
-    FailureMode,
-    TransferCondition,
-    TransferHypothesis,
     TransferabilityEvaluation,
+    TransferHypothesis,
 )
 
 
@@ -110,9 +106,7 @@ def test_experiment_validation_rejects_empty_required_lists() -> None:
             falsification_hypothesis="Some hypothesis",
             variables=[],
             baseline="baseline",
-            outcome_measures=[
-                OutcomeMeasure(name="m", metric="m", falsification_criterion="c")
-            ],
+            outcome_measures=[OutcomeMeasure(name="m", metric="m", falsification_criterion="c")],
             sample_data_needs=[
                 SampleDataRequirement(
                     data_source="ds", minimum_sample_size=10, collection_window="7d"

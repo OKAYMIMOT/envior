@@ -242,8 +242,10 @@ def cluster_signals(
     clusters: list[SignalCluster] = []
     for group in groups:
         reason = _build_grouping_reason(group)
-        label = ", ".join(reason.shared_terms[:3]) if reason.shared_terms else (
-            ", ".join(group[0].canonical_terms[:3]) or "unlabeled-cluster"
+        label = (
+            ", ".join(reason.shared_terms[:3])
+            if reason.shared_terms
+            else (", ".join(group[0].canonical_terms[:3]) or "unlabeled-cluster")
         )
         clusters.append(
             SignalCluster(

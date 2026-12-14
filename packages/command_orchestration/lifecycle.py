@@ -36,11 +36,15 @@ ALLOWED_TRANSITIONS: dict[JobState, frozenset[JobState]] = {
     JobState.VALIDATING: frozenset(
         {JobState.AWAITING_APPROVAL, JobState.QUEUED, JobState.FAILED, JobState.CANCELLED}
     ),
-    JobState.AWAITING_APPROVAL: frozenset(
-        {JobState.QUEUED, JobState.CANCELLED, JobState.FAILED}
-    ),
+    JobState.AWAITING_APPROVAL: frozenset({JobState.QUEUED, JobState.CANCELLED, JobState.FAILED}),
     JobState.QUEUED: frozenset(
-        {JobState.RUNNING, JobState.CANCELLING, JobState.CANCELLED, JobState.FAILED, JobState.INTERRUPTED}
+        {
+            JobState.RUNNING,
+            JobState.CANCELLING,
+            JobState.CANCELLED,
+            JobState.FAILED,
+            JobState.INTERRUPTED,
+        }
     ),
     JobState.RUNNING: frozenset(
         {

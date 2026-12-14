@@ -3,32 +3,31 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Dict, List, Optional
+from enum import StrEnum
 
 
-class ProjectStatus(str, Enum):
+class ProjectStatus(StrEnum):
     ACTIVE = "active"
     PAUSED = "paused"
     BLOCKED = "blocked"
     COMPLETED = "completed"
 
 
-class JobStatus(str, Enum):
+class JobStatus(StrEnum):
     QUEUED = "queued"
     RUNNING = "running"
     COMPLETED = "completed"
     FAILED = "failed"
 
 
-class BuildStatus(str, Enum):
+class BuildStatus(StrEnum):
     PENDING = "pending"
     BUILDING = "building"
     PASSED = "passed"
     FAILED = "failed"
 
 
-class BlockerSeverity(str, Enum):
+class BlockerSeverity(StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
@@ -86,11 +85,11 @@ class VerifiedResult:
 
 @dataclass(frozen=True)
 class FoundryHomeSnapshot:
-    projects: List[ProjectSummary] = field(default_factory=list)
-    jobs: List[JobSummary] = field(default_factory=list)
-    builds: List[BuildSummary] = field(default_factory=list)
-    blockers: List[BlockerItem] = field(default_factory=list)
-    verified_results: List[VerifiedResult] = field(default_factory=list)
+    projects: list[ProjectSummary] = field(default_factory=list)
+    jobs: list[JobSummary] = field(default_factory=list)
+    builds: list[BuildSummary] = field(default_factory=list)
+    blockers: list[BlockerItem] = field(default_factory=list)
+    verified_results: list[VerifiedResult] = field(default_factory=list)
     total_projects: int = 0
     active_jobs_count: int = 0
     verified_builds_count: int = 0
@@ -102,11 +101,11 @@ class FoundryHomeService:
     """Aggregates real-time state for Foundry Home."""
 
     def __init__(self) -> None:
-        self._projects: Dict[str, ProjectSummary] = {}
-        self._jobs: Dict[str, JobSummary] = {}
-        self._builds: Dict[str, BuildSummary] = {}
-        self._blockers: Dict[str, BlockerItem] = {}
-        self._verified_results: Dict[str, VerifiedResult] = {}
+        self._projects: dict[str, ProjectSummary] = {}
+        self._jobs: dict[str, JobSummary] = {}
+        self._builds: dict[str, BuildSummary] = {}
+        self._blockers: dict[str, BlockerItem] = {}
+        self._verified_results: dict[str, VerifiedResult] = {}
 
     def upsert_project(self, project: ProjectSummary) -> None:
         self._projects[project.project_id] = project
@@ -123,26 +122,23 @@ class FoundryHomeService:
     def record_verified_result(self, result: VerifiedResult) -> None:
         self._verified_results[result.result_id] = result
 
-    def get_overview(self, project_id: Optional[str] = None) -> FoundryHomeSnapshot:
+    def get_overview(self, project_id: str | None = None) -> FoundryHomeSnapshot:
         """Return a snapshot of projects, jobs, builds, blockers, and verified results."""
         projects = [
-            p for p in self._projects.values()
-            if project_id is None or p.project_id == project_id
+            p for p in self._projects.values() if project_id is None or p.project_id == project_id
         ]
-        jobs = [
-            j for j in self._jobs.values()
-            if project_id is None or j.project_id == project_id
-        ]
+        jobs = [j for j in self._jobs.values() if project_id is None or j.project_id == project_id]
         builds = [
-            b for b in self._builds.values()
-            if project_id is None or b.project_id == project_id
+            b for b in self._builds.values() if project_id is None or b.project_id == project_id
         ]
         blockers = [
-            bl for bl in self._blockers.values()
+            bl
+            for bl in self._blockers.values()
             if project_id is None or bl.project_id == project_id
         ]
         results = [
-            r for r in self._verified_results.values()
+            r
+            for r in self._verified_results.values()
             if project_id is None or r.project_id == project_id
         ]
 

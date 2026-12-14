@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from enum import Enum
-from typing import Dict, List, Optional, Set
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class DataClassification(str, Enum):
+class DataClassification(StrEnum):
     """Sensitivity classification of a data asset."""
 
     PUBLIC = "public"
@@ -17,7 +16,7 @@ class DataClassification(str, Enum):
     RESTRICTED = "restricted"
 
 
-class PrivacyLevel(str, Enum):
+class PrivacyLevel(StrEnum):
     """Privacy categorization for personal or sensitive data."""
 
     NONE = "none"
@@ -31,8 +30,8 @@ class SourcePermission(BaseModel):
     """Access permissions tied to a data source."""
 
     source_id: str
-    allowed_roles: Set[str] = Field(default_factory=set)
-    allowed_actions: Set[str] = Field(default_factory=lambda: {"read"})
+    allowed_roles: set[str] = Field(default_factory=set)
+    allowed_actions: set[str] = Field(default_factory=lambda: {"read"})
     allow_external_sharing: bool = False
 
 
@@ -41,7 +40,7 @@ class RetentionPolicy(BaseModel):
 
     retention_days: int = Field(ge=0)
     auto_delete: bool = False
-    archive_after_days: Optional[int] = Field(default=None, ge=0)
+    archive_after_days: int | None = Field(default=None, ge=0)
 
 
 class DeletionRequirement(BaseModel):
@@ -62,21 +61,21 @@ class DataAssetGovernance(BaseModel):
     source_permission: SourcePermission
     retention_policy: RetentionPolicy
     deletion_requirement: DeletionRequirement = Field(default_factory=DeletionRequirement)
-    tags: Dict[str, str] = Field(default_factory=dict)
+    tags: dict[str, str] = Field(default_factory=dict)
 
 
 class DataGovernanceRegistry:
     """In-memory registry for tracking and evaluating data governance policies."""
 
     def __init__(self) -> None:
-        self._assets: Dict[str, DataAssetGovernance] = {}
+        self._assets: dict[str, DataAssetGovernance] = {}
 
     def register_asset(self, asset: DataAssetGovernance) -> DataAssetGovernance:
         """Register or update governance metadata for an asset."""
         self._assets[asset.asset_id] = asset
         return asset
 
-    def get_asset(self, asset_id: str) -> Optional[DataAssetGovernance]:
+    def get_asset(self, asset_id: str) -> DataAssetGovernance | None:
         """Retrieve governance metadata for an asset, or None if not found."""
         return self._assets.get(asset_id)
 
@@ -103,16 +102,10 @@ class DataGovernanceRegistry:
         req = asset.deletion_requirement
         if not req.deletable:
             return False
-        if req.requires_approval and not has_approval:
-            return False
-        return True
+        return not (req.requires_approval and not has_approval)
 
     def list_by_classification(
         self, classification: DataClassification
-    ) -> List[DataAssetGovernance]:
+    ) -> list[DataAssetGovernance]:
         """List all registered assets matching the given classification."""
-        return [
-            asset
-            for asset in self._assets.values()
-            if asset.classification == classification
-        ]
+        return [asset for asset in self._assets.values() if asset.classification == classification]

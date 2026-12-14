@@ -6,14 +6,13 @@ and calibration status without implying predictive validity without evidence.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Dict, List, Optional
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class CalibrationStatus(str, Enum):
+class CalibrationStatus(StrEnum):
     UNCALIBRATED = "uncalibrated"
     PARTIALLY_CALIBRATED = "partially_calibrated"
     CALIBRATED = "calibrated"
@@ -33,7 +32,7 @@ class AssumptionItem(BaseModel):
     assumption_id: str
     statement: str
     confidence: float = Field(ge=0.0, le=1.0)
-    evidence_refs: List[str] = Field(default_factory=list)
+    evidence_refs: list[str] = Field(default_factory=list)
     is_validated: bool = False
 
 
@@ -57,20 +56,20 @@ class ConsequenceScenario(BaseModel):
     scenario_id: str
     title: str
     description: str = ""
-    controls: List[ScenarioControl] = Field(default_factory=list)
-    assumptions: List[AssumptionItem] = Field(default_factory=list)
-    sensitivity: List[SensitivityEntry] = Field(default_factory=list)
-    uncertainty_bands: List[UncertaintyBand] = Field(default_factory=list)
+    controls: list[ScenarioControl] = Field(default_factory=list)
+    assumptions: list[AssumptionItem] = Field(default_factory=list)
+    sensitivity: list[SensitivityEntry] = Field(default_factory=list)
+    uncertainty_bands: list[UncertaintyBand] = Field(default_factory=list)
     calibration_status: CalibrationStatus = CalibrationStatus.UNCALIBRATED
     evidence_count: int = 0
     caveat: str = "Scenario is exploratory; not predictive without calibrated evidence."
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class SimulationComparison(BaseModel):
     baseline_id: str
     alternative_id: str
-    delta_summary: Dict[str, float] = Field(default_factory=dict)
+    delta_summary: dict[str, float] = Field(default_factory=dict)
     caveat: str
 
 
@@ -78,7 +77,7 @@ class ConsequenceSimulatorService:
     """In-memory service for managing Consequence Simulator scenarios."""
 
     def __init__(self) -> None:
-        self._scenarios: Dict[str, ConsequenceScenario] = {}
+        self._scenarios: dict[str, ConsequenceScenario] = {}
 
     def create_scenario(self, scenario: ConsequenceScenario) -> ConsequenceScenario:
         """Register a scenario, enforcing non-predictive guardrails when uncalibrated."""
@@ -96,16 +95,14 @@ class ConsequenceSimulatorService:
                 "Scenario is uncalibrated or lacks supporting evidence; "
                 "outputs are exploratory and not predictive."
             )
-        stored = scenario.model_copy(
-            update={"uncertainty_bands": updated_bands, "caveat": caveat}
-        )
+        stored = scenario.model_copy(update={"uncertainty_bands": updated_bands, "caveat": caveat})
         self._scenarios[stored.scenario_id] = stored
         return stored
 
-    def get_scenario(self, scenario_id: str) -> Optional[ConsequenceScenario]:
+    def get_scenario(self, scenario_id: str) -> ConsequenceScenario | None:
         return self._scenarios.get(scenario_id)
 
-    def list_scenarios(self) -> List[ConsequenceScenario]:
+    def list_scenarios(self) -> list[ConsequenceScenario]:
         return list(self._scenarios.values())
 
     def update_control(
@@ -116,7 +113,7 @@ class ConsequenceSimulatorService:
         if scenario is None:
             raise KeyError(f"Scenario not found: {scenario_id}")
 
-        updated_controls: List[ScenarioControl] = []
+        updated_controls: list[ScenarioControl] = []
         found = False
         for ctrl in scenario.controls:
             if ctrl.parameter_name == parameter_name:
@@ -133,9 +130,7 @@ class ConsequenceSimulatorService:
         self._scenarios[scenario_id] = updated
         return updated
 
-    def compare_scenarios(
-        self, baseline_id: str, alternative_id: str
-    ) -> SimulationComparison:
+    def compare_scenarios(self, baseline_id: str, alternative_id: str) -> SimulationComparison:
         """Compare median uncertainty bands between two scenarios."""
         baseline = self._scenarios.get(baseline_id)
         alternative = self._scenarios.get(alternative_id)

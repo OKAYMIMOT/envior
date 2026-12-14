@@ -123,8 +123,12 @@ def test_foundry_home_filters_by_project_id():
     service = FoundryHomeService()
     service.upsert_project(ProjectSummary(project_id="p1", name="Alpha"))
     service.upsert_project(ProjectSummary(project_id="p2", name="Beta"))
-    service.upsert_job(JobSummary(job_id="j1", project_id="p1", title="J1", status=JobStatus.QUEUED))
-    service.upsert_job(JobSummary(job_id="j2", project_id="p2", title="J2", status=JobStatus.RUNNING))
+    service.upsert_job(
+        JobSummary(job_id="j1", project_id="p1", title="J1", status=JobStatus.QUEUED)
+    )
+    service.upsert_job(
+        JobSummary(job_id="j2", project_id="p2", title="J2", status=JobStatus.RUNNING)
+    )
 
     p1_snapshot = service.get_overview(project_id="p1")
     assert p1_snapshot.total_projects == 1

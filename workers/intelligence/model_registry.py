@@ -24,10 +24,9 @@ class ModelCostMetadata:
         """Estimate total USD cost for given input and output token counts."""
         if input_tokens < 0 or output_tokens < 0:
             raise ValueError("Token counts must be non-negative.")
-        return (
-            (input_tokens / 1000.0) * self.input_cost_per_1k_usd
-            + (output_tokens / 1000.0) * self.output_cost_per_1k_usd
-        )
+        return (input_tokens / 1000.0) * self.input_cost_per_1k_usd + (
+            output_tokens / 1000.0
+        ) * self.output_cost_per_1k_usd
 
 
 @dataclass

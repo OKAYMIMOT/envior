@@ -7,10 +7,11 @@ artifacts so reviewers never rely on producer summaries as sole input.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, Callable
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
 from uuid import uuid4
 
 
@@ -18,7 +19,7 @@ class IndependentReviewError(ValueError):
     """Raised when independence or raw-evidence requirements are violated."""
 
 
-class ReviewLifecycleState(str, Enum):
+class ReviewLifecycleState(StrEnum):
     """Lifecycle states for an independent review, separate from producer state."""
 
     PENDING = "pending"
@@ -94,8 +95,8 @@ class ReviewRecord:
     retrieved_evidence: list[OriginalEvidence] = field(default_factory=list)
     retrieved_artifacts: list[RawArtifact] = field(default_factory=list)
     findings: list[str] = field(default_factory=list)
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 class EvidenceStore:
@@ -163,7 +164,7 @@ class IndependentReviewService:
         """Retrieve original evidence and raw experiment artifacts."""
         review = self._get_review(review_id)
         review.state = ReviewLifecycleState.RETRIEVING_EVIDENCE
-        review.updated_at = datetime.now(timezone.utc)
+        review.updated_at = datetime.now(UTC)
 
         evidence = self._store.get_evidence(evidence_ids or [])
         artifacts = self._store.get_artifacts(artifact_ids or [])
@@ -172,7 +173,7 @@ class IndependentReviewService:
 
         if review.instructions.require_raw_evidence and not (evidence or artifacts):
             review.state = ReviewLifecycleState.BLOCKED
-            review.updated_at = datetime.now(timezone.utc)
+            review.updated_at = datetime.now(UTC)
             raise IndependentReviewError(
                 "Cannot proceed with producer summary alone: no original evidence or raw artifacts retrieved."
             )
@@ -185,17 +186,17 @@ class IndependentReviewService:
             review.retrieved_evidence or review.retrieved_artifacts
         ):
             review.state = ReviewLifecycleState.BLOCKED
-            review.updated_at = datetime.now(timezone.utc)
+            review.updated_at = datetime.now(UTC)
             raise IndependentReviewError(
                 "Review blocked: raw evidence or artifacts must be retrieved before evaluation."
             )
 
         review.state = ReviewLifecycleState.EVALUATING
-        review.updated_at = datetime.now(timezone.utc)
+        review.updated_at = datetime.now(UTC)
 
         review.findings = self._evaluator(review)
         review.state = ReviewLifecycleState.COMPLETED
-        review.updated_at = datetime.now(timezone.utc)
+        review.updated_at = datetime.now(UTC)
         return review
 
     def get_review(self, review_id: str) -> ReviewRecord:
@@ -215,5 +216,7 @@ class IndependentReviewService:
             f"'{review.instructions.instruction_id}'."
         )
         if review.instructions.ignore_producer_framing and review.producer_summary:
-            findings.append("Producer summary excluded as sole input; raw inputs inspected directly.")
+            findings.append(
+                "Producer summary excluded as sole input; raw inputs inspected directly."
+            )
         return findings

@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import StrEnum
+from typing import Any
 from uuid import uuid4
 
 from pydantic import BaseModel, Field, field_validator
@@ -12,7 +13,7 @@ from packages.discovery_contracts.models import Claim, ClaimStatus, EvidenceItem
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _new_id(prefix: str) -> str:
@@ -46,7 +47,7 @@ class EvidenceLedgerEntry(BaseModel):
 
     @field_validator("source_id", "source_link", "excerpt", "location", "extraction_method")
     @classmethod
-    def _require_non_empty_provenance(cls, value: str, info) -> str:
+    def _require_non_empty_provenance(cls, value: str, info: Any) -> str:
         if not value or not value.strip():
             raise MissingProvenanceError(f"Missing required provenance field: {info.field_name}")
         return value.strip()
@@ -195,5 +196,7 @@ class EvidenceLedger:
         return ClaimTrace(
             claim=record,
             supporting_evidence=[self._evidence[eid] for eid in record.supporting_evidence_ids],
-            contradicting_evidence=[self._evidence[eid] for eid in record.contradicting_evidence_ids],
+            contradicting_evidence=[
+                self._evidence[eid] for eid in record.contradicting_evidence_ids
+            ],
         )

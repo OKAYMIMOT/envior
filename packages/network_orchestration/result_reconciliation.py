@@ -9,13 +9,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, Callable
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
 
 
-class ReconciliationStatus(str, Enum):
+class ReconciliationStatus(StrEnum):
     """Overall status of a reconciliation run."""
 
     CLEAN = "clean"
@@ -33,7 +34,7 @@ class WorkerResult:
     schema_name: str = "default"
     confidence: float = 1.0
     evidence_refs: tuple[str, ...] = ()
-    timestamp: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 @dataclass(frozen=True)
@@ -70,7 +71,9 @@ class ConflictRecord:
     variants: tuple[WorkerResult, ...]
     disagreement_keys: tuple[str, ...]
     escalated: bool = True
-    escalation_reason: str = "Conflicting outputs retained for escalation; arbitrary merge prohibited."
+    escalation_reason: str = (
+        "Conflicting outputs retained for escalation; arbitrary merge prohibited."
+    )
 
 
 @dataclass(frozen=True)
@@ -101,10 +104,7 @@ def _find_disagreement_keys(variants: list[WorkerResult]) -> tuple[str, ...]:
         all_keys.update(v.payload.keys())
     diff_keys: list[str] = []
     for key in sorted(all_keys):
-        values = [
-            json.dumps(v.payload.get(key), sort_keys=True, default=str)
-            for v in variants
-        ]
+        values = [json.dumps(v.payload.get(key), sort_keys=True, default=str) for v in variants]
         if len(set(values)) > 1:
             diff_keys.append(key)
     return tuple(diff_keys)
@@ -208,9 +208,7 @@ class ResultReconciler:
 
         requires_escalation = bool(conflicts or schema_errors)
         status = (
-            ReconciliationStatus.ESCALATED
-            if requires_escalation
-            else ReconciliationStatus.CLEAN
+            ReconciliationStatus.ESCALATED if requires_escalation else ReconciliationStatus.CLEAN
         )
         return ReconciliationReport(
             status=status,

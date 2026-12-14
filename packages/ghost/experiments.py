@@ -214,9 +214,7 @@ def generate_improvement_hypotheses(
                         f"Rework loop at '{label}' occurred {loop.occurrence_count} times "
                         f"({baseline_rate:.1%} of instances)."
                     ),
-                    proposed_change=(
-                        f"Add exit criteria checklist before '{label}' completes."
-                    ),
+                    proposed_change=(f"Add exit criteria checklist before '{label}' completes."),
                     expected_mechanism=(
                         "Catches defects earlier and prevents backward transitions."
                     ),

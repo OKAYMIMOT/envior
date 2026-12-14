@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -25,7 +25,7 @@ def _make_source(
     last_updated_at: datetime | None = None,
     authorized: bool = True,
 ) -> PublicSourceDescriptor:
-    now = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 12, 12, 0, tzinfo=UTC)
     return PublicSourceDescriptor(
         source_id=source_id,
         name="California 211 Public Directory",
@@ -47,7 +47,7 @@ def _make_source(
 
 
 def test_register_and_ingest_public_directory_and_dataset() -> None:
-    now = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 12, 12, 0, tzinfo=UTC)
     connector = PublicResourceConnector()
     connector.register_source(_make_source("src-dir", SourceKind.PUBLIC_SERVICE_DIRECTORY))
     connector.register_source(_make_source("src-inv", SourceKind.PUBLISHED_RESOURCE_INVENTORY))
@@ -75,7 +75,7 @@ def test_register_and_ingest_public_directory_and_dataset() -> None:
 
 
 def test_rejects_unauthorized_source_and_pii_records() -> None:
-    now = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 12, 12, 0, tzinfo=UTC)
     connector = PublicResourceConnector()
 
     with pytest.raises(GovernanceViolationError):
@@ -99,7 +99,7 @@ def test_rejects_unauthorized_source_and_pii_records() -> None:
 
 
 def test_source_freshness_and_geographic_coverage_visibility() -> None:
-    now = datetime(2026, 12, 12, 12, 0, tzinfo=timezone.utc)
+    now = datetime(2026, 12, 12, 12, 0, tzinfo=UTC)
     connector = PublicResourceConnector()
     connector.register_source(
         _make_source(

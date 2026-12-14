@@ -28,7 +28,10 @@ def test_build_architecture_graph_from_l3_capabilities() -> None:
 
     edge_pairs = {(e["source"], e["target"]): e for e in graph["edges"]}
     assert ("instructor-api-subsystem", "instructor-data-models") in edge_pairs
-    assert edge_pairs[("instructor-api-subsystem", "instructor-data-models")]["crosses_trust_boundary"] is True
+    assert (
+        edge_pairs[("instructor-api-subsystem", "instructor-data-models")]["crosses_trust_boundary"]
+        is True
+    )
     assert len(graph["boundary_crossings"]) >= 1
     assert "edge" in graph["trust_boundaries"]
     assert "internal" in graph["trust_boundaries"]

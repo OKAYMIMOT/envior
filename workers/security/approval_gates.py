@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
-from enum import Enum
-from typing import Dict, Optional
 import uuid
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
+from enum import StrEnum
 
 
-class GateCategory(str, Enum):
+class GateCategory(StrEnum):
     """Categories of actions that require human approval."""
 
     PRODUCTION = "production"
@@ -19,7 +18,7 @@ class GateCategory(str, Enum):
     HIGH_IMPACT = "high_impact"
 
 
-class ApprovalStatus(str, Enum):
+class ApprovalStatus(StrEnum):
     """Lifecycle states of an approval request."""
 
     PENDING = "pending"
@@ -61,14 +60,12 @@ class ApprovalRequest:
     actor_id: str
     resource: str
     reason: str = ""
-    amount_usd: Optional[float] = None
+    amount_usd: float | None = None
     status: ApprovalStatus = ApprovalStatus.PENDING
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-    expires_at: datetime = field(
-        default_factory=lambda: datetime.now(timezone.utc) + timedelta(hours=1)
-    )
-    decided_by: Optional[str] = None
-    decided_at: Optional[datetime] = None
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    expires_at: datetime = field(default_factory=lambda: datetime.now(UTC) + timedelta(hours=1))
+    decided_by: str | None = None
+    decided_at: datetime | None = None
     decision_note: str = ""
 
 
@@ -76,7 +73,7 @@ class ApprovalGateEnforcer:
     """Server-side enforcer for human approval gates."""
 
     def __init__(self, default_ttl_seconds: int = 3600) -> None:
-        self._requests: Dict[str, ApprovalRequest] = {}
+        self._requests: dict[str, ApprovalRequest] = {}
         self._default_ttl_seconds = default_ttl_seconds
 
     def request_approval(
@@ -86,11 +83,11 @@ class ApprovalGateEnforcer:
         actor_id: str,
         resource: str,
         reason: str = "",
-        amount_usd: Optional[float] = None,
-        ttl_seconds: Optional[int] = None,
+        amount_usd: float | None = None,
+        ttl_seconds: int | None = None,
     ) -> ApprovalRequest:
         """Create a new pending human approval request."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         ttl = ttl_seconds if ttl_seconds is not None else self._default_ttl_seconds
         req = ApprovalRequest(
             request_id=f"apr_{uuid.uuid4().hex[:12]}",
@@ -106,7 +103,9 @@ class ApprovalGateEnforcer:
         self._requests[req.request_id] = req
         return req
 
-    def _validate_approver(self, req: ApprovalRequest, approver_id: str, approver_role: str) -> None:
+    def _validate_approver(
+        self, req: ApprovalRequest, approver_id: str, approver_role: str
+    ) -> None:
         if approver_role not in HUMAN_APPROVER_ROLES:
             raise ApprovalBypassError(
                 f"Role '{approver_role}' is not authorized to approve gated actions."
@@ -124,7 +123,7 @@ class ApprovalGateEnforcer:
         """Approve a pending request as an authorized human approver."""
         req = self.get_request(request_id)
         self._validate_approver(req, approver_id, approver_role)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         if now >= req.expires_at:
             req.status = ApprovalStatus.EXPIRED
             raise ApprovalExpiredError(f"Approval request '{request_id}' has expired.")
@@ -146,7 +145,7 @@ class ApprovalGateEnforcer:
         self._validate_approver(req, approver_id, approver_role)
         req.status = ApprovalStatus.DENIED
         req.decided_by = approver_id
-        req.decided_at = datetime.now(timezone.utc)
+        req.decided_at = datetime.now(UTC)
         req.decision_note = note
         return req
 
@@ -162,7 +161,7 @@ class ApprovalGateEnforcer:
         action: str,
         actor_id: str,
         resource: str,
-        approval_id: Optional[str] = None,
+        approval_id: str | None = None,
     ) -> ApprovalRequest:
         """Enforce that a valid, matching, non-expired human approval exists."""
         if not approval_id:
@@ -170,7 +169,7 @@ class ApprovalGateEnforcer:
                 f"Human approval required for {category.value} action '{action}' on '{resource}'."
             )
         req = self.get_request(approval_id)
-        if datetime.now(timezone.utc) >= req.expires_at:
+        if datetime.now(UTC) >= req.expires_at:
             req.status = ApprovalStatus.EXPIRED
             raise ApprovalExpiredError(f"Approval '{approval_id}' has expired.")
         if req.status == ApprovalStatus.DENIED:

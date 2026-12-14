@@ -7,14 +7,15 @@ cancellation, deadlines, system selection, and idempotent side-effect tracking.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timedelta, timezone
-from enum import Enum
+from datetime import UTC, datetime, timedelta
+from enum import StrEnum
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Set
+from typing import Any
 
 
-class WorkflowStatus(str, Enum):
+class WorkflowStatus(StrEnum):
     PENDING = "pending"
     RUNNING = "running"
     COMPLETED = "completed"
@@ -23,7 +24,7 @@ class WorkflowStatus(str, Enum):
     TIMED_OUT = "timed_out"
 
 
-class StepStatus(str, Enum):
+class StepStatus(StrEnum):
     PENDING = "pending"
     RUNNING = "running"
     COMPLETED = "completed"
@@ -45,7 +46,7 @@ class SystemDescriptor:
     """Describes an intelligence system available for investigation tasks."""
 
     system_id: str
-    capabilities: List[str] = field(default_factory=list)
+    capabilities: list[str] = field(default_factory=list)
     priority: int = 100
 
 
@@ -55,16 +56,16 @@ class WorkflowStep:
 
     step_id: str
     name: str
-    requirements: List[str] = field(default_factory=list)
-    depends_on: List[str] = field(default_factory=list)
+    requirements: list[str] = field(default_factory=list)
+    depends_on: list[str] = field(default_factory=list)
     max_retries: int = 2
-    deadline_seconds: Optional[float] = None
-    idempotency_key: Optional[str] = None
-    selected_systems: List[str] = field(default_factory=list)
+    deadline_seconds: float | None = None
+    idempotency_key: str | None = None
+    selected_systems: list[str] = field(default_factory=list)
     status: StepStatus = StepStatus.PENDING
     attempts: int = 0
-    result: Optional[Dict[str, Any]] = None
-    error: Optional[str] = None
+    result: dict[str, Any] | None = None
+    error: str | None = None
 
     def effective_idempotency_key(self, workflow_id: str) -> str:
         return self.idempotency_key or f"{workflow_id}:{self.step_id}"
@@ -76,15 +77,15 @@ class WorkflowState:
 
     workflow_id: str
     investigation_id: str
-    steps: Dict[str, WorkflowStep] = field(default_factory=dict)
+    steps: dict[str, WorkflowStep] = field(default_factory=dict)
     status: WorkflowStatus = WorkflowStatus.PENDING
-    deadline_at: Optional[str] = None
-    completed_idempotency_keys: List[str] = field(default_factory=list)
-    created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-    updated_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
-    metadata: Dict[str, Any] = field(default_factory=dict)
+    deadline_at: str | None = None
+    completed_idempotency_keys: list[str] = field(default_factory=list)
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
+    updated_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
+    metadata: dict[str, Any] = field(default_factory=dict)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "workflow_id": self.workflow_id,
             "investigation_id": self.investigation_id,
@@ -104,8 +105,8 @@ class WorkflowState:
         }
 
     @classmethod
-    def from_dict(cls, data: Dict[str, Any]) -> "WorkflowState":
-        steps: Dict[str, WorkflowStep] = {}
+    def from_dict(cls, data: dict[str, Any]) -> WorkflowState:
+        steps: dict[str, WorkflowStep] = {}
         for sid, raw_step in data.get("steps", {}).items():
             step_copy = dict(raw_step)
             step_copy["status"] = StepStatus(step_copy["status"])
@@ -124,32 +125,30 @@ class WorkflowState:
 
 
 def select_systems(
-    requirements: List[str],
-    available_systems: List[SystemDescriptor],
-) -> List[str]:
+    requirements: list[str],
+    available_systems: list[SystemDescriptor],
+) -> list[str]:
     """Select systems whose capabilities cover the requested requirements."""
     if not requirements:
         return [s.system_id for s in sorted(available_systems, key=lambda x: x.priority)]
 
     req_set = set(requirements)
     matched = [
-        sys_desc
-        for sys_desc in available_systems
-        if req_set.issubset(set(sys_desc.capabilities))
+        sys_desc for sys_desc in available_systems if req_set.issubset(set(sys_desc.capabilities))
     ]
     matched.sort(key=lambda x: (x.priority, x.system_id))
     return [sys_desc.system_id for sys_desc in matched]
 
 
-def validate_workflow_graph(steps: Dict[str, WorkflowStep]) -> None:
+def validate_workflow_graph(steps: dict[str, WorkflowStep]) -> None:
     """Validate that all dependencies exist and the graph is acyclic."""
     for step_id, step in steps.items():
         for dep in step.depends_on:
             if dep not in steps:
                 raise WorkflowCycleError(f"Step '{step_id}' depends on unknown step '{dep}'.")
 
-    visiting: Set[str] = set()
-    visited: Set[str] = set()
+    visiting: set[str] = set()
+    visited: set[str] = set()
 
     def _visit(node: str) -> None:
         if node in visited:
@@ -169,14 +168,14 @@ def validate_workflow_graph(steps: Dict[str, WorkflowStep]) -> None:
 class WorkflowStore:
     """Persists workflow state to memory and optionally a JSON file for restart recovery."""
 
-    def __init__(self, storage_path: Optional[Path] = None) -> None:
+    def __init__(self, storage_path: Path | None = None) -> None:
         self._storage_path = Path(storage_path) if storage_path else None
-        self._workflows: Dict[str, WorkflowState] = {}
+        self._workflows: dict[str, WorkflowState] = {}
         if self._storage_path and self._storage_path.exists():
             self._load()
 
     def save(self, state: WorkflowState) -> None:
-        state.updated_at = datetime.now(timezone.utc).isoformat()
+        state.updated_at = datetime.now(UTC).isoformat()
         self._workflows[state.workflow_id] = state
         if self._storage_path:
             self._storage_path.parent.mkdir(parents=True, exist_ok=True)
@@ -189,11 +188,13 @@ class WorkflowStore:
         return self._workflows[workflow_id]
 
     def _load(self) -> None:
+        if self._storage_path is None:
+            return
         raw = json.loads(self._storage_path.read_text(encoding="utf-8"))
         self._workflows = {wid: WorkflowState.from_dict(data) for wid, data in raw.items()}
 
 
-StepExecutor = Callable[[WorkflowState, WorkflowStep], Dict[str, Any]]
+StepExecutor = Callable[[WorkflowState, WorkflowStep], dict[str, Any]]
 
 
 class WorkflowEngine:
@@ -201,9 +202,9 @@ class WorkflowEngine:
 
     def __init__(
         self,
-        store: Optional[WorkflowStore] = None,
-        available_systems: Optional[List[SystemDescriptor]] = None,
-        executor: Optional[StepExecutor] = None,
+        store: WorkflowStore | None = None,
+        available_systems: list[SystemDescriptor] | None = None,
+        executor: StepExecutor | None = None,
     ) -> None:
         self.store = store or WorkflowStore()
         self.available_systems = available_systems or []
@@ -213,9 +214,9 @@ class WorkflowEngine:
         self,
         workflow_id: str,
         investigation_id: str,
-        steps: List[WorkflowStep],
-        deadline_seconds: Optional[float] = None,
-        metadata: Optional[Dict[str, Any]] = None,
+        steps: list[WorkflowStep],
+        deadline_seconds: float | None = None,
+        metadata: dict[str, Any] | None = None,
     ) -> WorkflowState:
         step_map = {s.step_id: s for s in steps}
         validate_workflow_graph(step_map)
@@ -226,9 +227,7 @@ class WorkflowEngine:
 
         deadline_at = None
         if deadline_seconds is not None:
-            deadline_at = (
-                datetime.now(timezone.utc) + timedelta(seconds=deadline_seconds)
-            ).isoformat()
+            deadline_at = (datetime.now(UTC) + timedelta(seconds=deadline_seconds)).isoformat()
 
         state = WorkflowState(
             workflow_id=workflow_id,
@@ -254,7 +253,7 @@ class WorkflowEngine:
     def run_workflow(
         self,
         workflow_id: str,
-        now: Optional[datetime] = None,
+        now: datetime | None = None,
     ) -> WorkflowState:
         """Run or resume a workflow until completion, failure, cancellation, or timeout."""
         state = self.store.get(workflow_id)
@@ -266,7 +265,7 @@ class WorkflowEngine:
         ):
             return state
 
-        current_time = now or datetime.now(timezone.utc)
+        current_time = now or datetime.now(UTC)
         if self._is_expired(state.deadline_at, current_time):
             return self._mark_timed_out(state)
 
@@ -274,7 +273,7 @@ class WorkflowEngine:
         self.store.save(state)
 
         while True:
-            if self._is_expired(state.deadline_at, now or datetime.now(timezone.utc)):
+            if self._is_expired(state.deadline_at, now or datetime.now(UTC)):
                 return self._mark_timed_out(state)
 
             ready_steps = self._get_ready_steps(state)
@@ -326,20 +325,17 @@ class WorkflowEngine:
                     return
 
     @staticmethod
-    def _get_ready_steps(state: WorkflowState) -> List[WorkflowStep]:
-        ready: List[WorkflowStep] = []
+    def _get_ready_steps(state: WorkflowState) -> list[WorkflowStep]:
+        ready: list[WorkflowStep] = []
         for step in state.steps.values():
             if step.status != StepStatus.PENDING:
                 continue
-            if all(
-                state.steps[dep].status == StepStatus.COMPLETED
-                for dep in step.depends_on
-            ):
+            if all(state.steps[dep].status == StepStatus.COMPLETED for dep in step.depends_on):
                 ready.append(step)
         return ready
 
     @staticmethod
-    def _is_expired(deadline_at: Optional[str], current_time: datetime) -> bool:
+    def _is_expired(deadline_at: str | None, current_time: datetime) -> bool:
         if not deadline_at:
             return False
         return current_time >= datetime.fromisoformat(deadline_at)

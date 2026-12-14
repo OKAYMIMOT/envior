@@ -152,9 +152,7 @@ def generate_research_report(
 
     report_contradictions: list[ReportContradictionEntry] = []
     if synthesis is not None:
-        all_contradictions = [
-            ctr for topic in synthesis.topics for ctr in topic.contradictions
-        ]
+        all_contradictions = [ctr for topic in synthesis.topics for ctr in topic.contradictions]
         for ctr in sorted(all_contradictions, key=lambda x: x.topic):
             report_contradictions.append(
                 ReportContradictionEntry(
@@ -222,9 +220,7 @@ def verify_report_reproducibility(
     drift_ratio = round(1.0 - overlap_ratio, 6)
     missing = sorted(first_included - second_included)
     extra = sorted(second_included - first_included)
-    within_variability = (
-        drift_ratio <= first_report.retrieval_variability.max_source_drift_ratio
-    )
+    within_variability = drift_ratio <= first_report.retrieval_variability.max_source_drift_ratio
 
     return ReproducibilityCheckResult(
         reproduced=(first_included == second_included),

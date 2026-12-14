@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import Enum
-from typing import Dict, Optional
+from enum import StrEnum
 
 
-class BudgetScope(str, Enum):
+class BudgetScope(StrEnum):
     """Scope at which a budget limit or usage record applies."""
 
     TASK = "task"
@@ -19,9 +18,9 @@ class BudgetScope(str, Enum):
 class BudgetLimit:
     """Configured resource limits for a budget scope."""
 
-    max_spend_usd: Optional[float] = None
-    max_tokens: Optional[int] = None
-    max_requests: Optional[int] = None
+    max_spend_usd: float | None = None
+    max_tokens: int | None = None
+    max_requests: int | None = None
 
 
 @dataclass
@@ -39,27 +38,27 @@ class BudgetDecision:
 
     allowed: bool
     safe_stop: bool
-    violated_scope: Optional[BudgetScope] = None
+    violated_scope: BudgetScope | None = None
     reason: str = "within budget"
 
 
 class BudgetEnforcer:
     """Enforces per-task, project, and global budget limits with safe stop behavior."""
 
-    def __init__(self, global_limit: Optional[BudgetLimit] = None) -> None:
-        self._global_limit: Optional[BudgetLimit] = global_limit
-        self._project_limits: Dict[str, BudgetLimit] = {}
-        self._task_limits: Dict[str, BudgetLimit] = {}
+    def __init__(self, global_limit: BudgetLimit | None = None) -> None:
+        self._global_limit: BudgetLimit | None = global_limit
+        self._project_limits: dict[str, BudgetLimit] = {}
+        self._task_limits: dict[str, BudgetLimit] = {}
 
         self._global_usage = BudgetUsage()
-        self._project_usage: Dict[str, BudgetUsage] = {}
-        self._task_usage: Dict[str, BudgetUsage] = {}
+        self._project_usage: dict[str, BudgetUsage] = {}
+        self._task_usage: dict[str, BudgetUsage] = {}
 
     def set_limit(
         self,
         scope: BudgetScope,
         limit: BudgetLimit,
-        scope_id: Optional[str] = None,
+        scope_id: str | None = None,
     ) -> None:
         """Set or update the budget limit for a given scope."""
         if scope == BudgetScope.GLOBAL:
@@ -75,7 +74,7 @@ class BudgetEnforcer:
     def get_usage(
         self,
         scope: BudgetScope,
-        scope_id: Optional[str] = None,
+        scope_id: str | None = None,
     ) -> BudgetUsage:
         """Return current usage for a given scope."""
         if scope == BudgetScope.GLOBAL:
@@ -89,7 +88,7 @@ class BudgetEnforcer:
     def reset_scope(
         self,
         scope: BudgetScope,
-        scope_id: Optional[str] = None,
+        scope_id: str | None = None,
     ) -> None:
         """Reset accumulated usage for a given scope."""
         if scope == BudgetScope.GLOBAL:
@@ -105,12 +104,12 @@ class BudgetEnforcer:
     def _check_single_scope(
         self,
         scope: BudgetScope,
-        limit: Optional[BudgetLimit],
+        limit: BudgetLimit | None,
         usage: BudgetUsage,
         delta_spend_usd: float,
         delta_tokens: int,
         delta_requests: int,
-    ) -> Optional[BudgetDecision]:
+    ) -> BudgetDecision | None:
         if limit is None:
             return None
 
@@ -124,20 +123,14 @@ class BudgetEnforcer:
                 violated_scope=scope,
                 reason=f"{scope.value} spend limit exceeded",
             )
-        if (
-            limit.max_tokens is not None
-            and usage.tokens + delta_tokens > limit.max_tokens
-        ):
+        if limit.max_tokens is not None and usage.tokens + delta_tokens > limit.max_tokens:
             return BudgetDecision(
                 allowed=False,
                 safe_stop=True,
                 violated_scope=scope,
                 reason=f"{scope.value} token limit exceeded",
             )
-        if (
-            limit.max_requests is not None
-            and usage.requests + delta_requests > limit.max_requests
-        ):
+        if limit.max_requests is not None and usage.requests + delta_requests > limit.max_requests:
             return BudgetDecision(
                 allowed=False,
                 safe_stop=True,

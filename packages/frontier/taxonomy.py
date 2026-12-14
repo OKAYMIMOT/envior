@@ -302,9 +302,7 @@ class ProblemClusterer:
         predicted_pairs = {
             tuple(sorted((d.problem_id_a, d.problem_id_b))) for d in result.duplicates
         }
-        expected_pairs = {
-            tuple(sorted(pair)) for pair in (expected_duplicates or set())
-        }
+        expected_pairs = {tuple(sorted(pair)) for pair in (expected_duplicates or set())}
 
         if not predicted_pairs and not expected_pairs:
             dup_precision = 1.0

@@ -1,6 +1,6 @@
 """Unit tests for PR 8.2: GHOST authorized data connectors."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -27,7 +27,7 @@ def _make_auth(**overrides) -> ConnectorAuthorization:
 
 def test_authorized_connector_ingests_valid_records() -> None:
     connector = AuthorizedDataConnector(_make_auth())
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     result = connector.ingest(
         [
             {
@@ -63,7 +63,7 @@ def test_authorized_connector_ingests_valid_records() -> None:
 
 def test_connector_rejects_malformed_or_pii_records() -> None:
     connector = AuthorizedDataConnector(_make_auth())
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     result = connector.ingest(
         [
             {
@@ -96,7 +96,7 @@ def test_connector_rejects_malformed_or_pii_records() -> None:
 
 
 def test_expired_or_revoked_authorization_raises() -> None:
-    past = datetime.now(timezone.utc) - timedelta(hours=1)
+    past = datetime.now(UTC) - timedelta(hours=1)
     expired_connector = AuthorizedDataConnector(_make_auth(expires_at=past))
     with pytest.raises(AuthorizationError, match="inactive or expired"):
         expired_connector.ingest([])
@@ -119,7 +119,7 @@ def test_registry_register_revoke_and_ingest() -> None:
 
     assert registry.list_active() == ["gh-actions-1"]
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     res = registry.ingest(
         "gh-actions-1",
         [

@@ -49,11 +49,6 @@ from packages.discovery_contracts.governance import (
     validate_sandbox_spec,
     validate_social_research_request,
 )
-from .investigation_events import (
-    InvestigationEvent,
-    InvestigationEventStore,
-    InvestigationEventType,
-)
 from packages.discovery_contracts.models import (
     SCHEMA_VERSION,
     SUPPORTED_SCHEMA_VERSIONS,
@@ -83,6 +78,12 @@ from packages.discovery_contracts.models import (
     WorkflowStatus,
     is_supported_schema_version,
     migrate_research_record,
+)
+
+from .investigation_events import (
+    InvestigationEvent,
+    InvestigationEventStore,
+    InvestigationEventType,
 )
 
 __all__ = [

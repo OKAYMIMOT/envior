@@ -2,18 +2,17 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Optional
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
-class MemoryEntryKind(str, Enum):
+class MemoryEntryKind(StrEnum):
     """Supported categories of research memory entries."""
 
     ACCEPTED_FINDING = "accepted_finding"
@@ -23,7 +22,7 @@ class MemoryEntryKind(str, Enum):
     APPLICABILITY_LIMIT = "applicability_limit"
 
 
-class PromotionStatus(str, Enum):
+class PromotionStatus(StrEnum):
     """Explicit lifecycle state preventing silent promotion to facts."""
 
     MEMORY_ONLY = "memory_only"
@@ -37,7 +36,7 @@ class MemoryProvenance(BaseModel):
     source_ids: list[str] = Field(default_factory=list)
     claim_ids: list[str] = Field(default_factory=list)
     evidence_ids: list[str] = Field(default_factory=list)
-    investigation_id: Optional[str] = None
+    investigation_id: str | None = None
     author: str = Field(..., min_length=1)
     created_at: datetime = Field(default_factory=_utc_now)
 
@@ -51,10 +50,10 @@ class MemoryEntry(BaseModel):
     summary: str = Field(..., min_length=1)
     applicability_scope: str = Field(default="general")
     version: int = Field(default=1, ge=1)
-    previous_version_id: Optional[str] = None
+    previous_version_id: str | None = None
     promotion_status: PromotionStatus = Field(default=PromotionStatus.MEMORY_ONLY)
-    promoted_by: Optional[str] = None
-    promotion_justification: Optional[str] = None
+    promoted_by: str | None = None
+    promotion_justification: str | None = None
     provenance: MemoryProvenance
     tags: list[str] = Field(default_factory=list)
     created_at: datetime = Field(default_factory=_utc_now)

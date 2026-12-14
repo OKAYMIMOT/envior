@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 from packages.humanity_atlas.governance import (
     ConsentScope,
-    DataAccessAction,
     EthicalDataRecord,
     EthicalGovernanceEngine,
     GeographicResolution,
@@ -18,7 +17,7 @@ from packages.humanity_atlas.governance import (
 )
 
 
-class SourceKind(str, Enum):
+class SourceKind(StrEnum):
     """Supported public data source types."""
 
     PUBLIC_SERVICE_DIRECTORY = "public_service_directory"
@@ -26,7 +25,7 @@ class SourceKind(str, Enum):
     PUBLISHED_RESOURCE_INVENTORY = "published_resource_inventory"
 
 
-class UpdateFrequency(str, Enum):
+class UpdateFrequency(StrEnum):
     """Expected update cadence of a public source."""
 
     REALTIME = "realtime"
@@ -130,7 +129,7 @@ class PublicResourceConnector:
     ) -> list[IngestedResourceRecord]:
         """Validate and ingest aggregate records from a registered public source."""
         source = self._require_source(source_id)
-        current_time = now or datetime.now(timezone.utc)
+        current_time = now or datetime.now(UTC)
         ingested: list[IngestedResourceRecord] = []
 
         for idx, raw in enumerate(raw_records):
@@ -184,12 +183,12 @@ class PublicResourceConnector:
     ) -> SourceFreshnessStatus:
         """Return freshness and geographic coverage status for a registered source."""
         source = self._require_source(source_id)
-        current_time = now or datetime.now(timezone.utc)
+        current_time = now or datetime.now(UTC)
         last_updated = source.last_updated_at
         if last_updated.tzinfo is None:
-            last_updated = last_updated.replace(tzinfo=timezone.utc)
+            last_updated = last_updated.replace(tzinfo=UTC)
         if current_time.tzinfo is None:
-            current_time = current_time.replace(tzinfo=timezone.utc)
+            current_time = current_time.replace(tzinfo=UTC)
 
         age_hours = max(0.0, (current_time - last_updated).total_seconds() / 3600.0)
         threshold = _FRESHNESS_THRESHOLD_HOURS[source.update_frequency]
@@ -211,10 +210,7 @@ class PublicResourceConnector:
         self, now: datetime | None = None
     ) -> list[SourceFreshnessStatus]:
         """Return freshness and geographic coverage visibility for all registered sources."""
-        return [
-            self.get_source_freshness(source_id, now=now)
-            for source_id in self._sources
-        ]
+        return [self.get_source_freshness(source_id, now=now) for source_id in self._sources]
 
     @property
     def ingested_records(self) -> list[IngestedResourceRecord]:

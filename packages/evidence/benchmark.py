@@ -8,10 +8,10 @@ failure analysis.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 
 
-class FailureCategory(str, Enum):
+class FailureCategory(StrEnum):
     """Categories of benchmark evaluation failures."""
 
     MISSED_SOURCE = "missed_source"
@@ -147,9 +147,15 @@ def evaluate_case(case: BenchmarkCase, prediction: BenchmarkPrediction) -> CaseE
     expected_citations = set(case.expected_citations)
     predicted_citations = set(prediction.predicted_citations)
     if predicted_citations:
-        valid_citations = len(predicted_citations & expected_citations) if expected_citations else len(predicted_citations)
+        valid_citations = (
+            len(predicted_citations & expected_citations)
+            if expected_citations
+            else len(predicted_citations)
+        )
         citation_precision = valid_citations / len(predicted_citations)
-        extra_citations = sorted(predicted_citations - expected_citations) if expected_citations else []
+        extra_citations = (
+            sorted(predicted_citations - expected_citations) if expected_citations else []
+        )
         if extra_citations:
             failures.append(
                 FailureAnalysisEntry(
@@ -162,7 +168,10 @@ def evaluate_case(case: BenchmarkCase, prediction: BenchmarkPrediction) -> CaseE
         citation_precision = 1.0 if not expected_citations else 0.0
 
     claim_support = _safe_div(prediction.supported_claim_count, prediction.total_claim_count)
-    if prediction.total_claim_count > 0 and prediction.supported_claim_count < prediction.total_claim_count:
+    if (
+        prediction.total_claim_count > 0
+        and prediction.supported_claim_count < prediction.total_claim_count
+    ):
         unsupported = prediction.total_claim_count - prediction.supported_claim_count
         failures.append(
             FailureAnalysisEntry(
@@ -310,10 +319,16 @@ def compare_against_baseline(
     """Compare candidate benchmark summary against a baseline."""
     deltas = {
         "source_recall": round(candidate.mean_source_recall - baseline.mean_source_recall, 4),
-        "citation_precision": round(candidate.mean_citation_precision - baseline.mean_citation_precision, 4),
+        "citation_precision": round(
+            candidate.mean_citation_precision - baseline.mean_citation_precision, 4
+        ),
         "claim_support": round(candidate.mean_claim_support - baseline.mean_claim_support, 4),
-        "contradiction_f1": round(candidate.mean_contradiction_f1 - baseline.mean_contradiction_f1, 4),
-        "synthesis_quality": round(candidate.mean_synthesis_quality - baseline.mean_synthesis_quality, 4),
+        "contradiction_f1": round(
+            candidate.mean_contradiction_f1 - baseline.mean_contradiction_f1, 4
+        ),
+        "synthesis_quality": round(
+            candidate.mean_synthesis_quality - baseline.mean_synthesis_quality, 4
+        ),
     }
     improved = tuple(k for k, v in deltas.items() if v > 0)
     regressed = tuple(k for k, v in deltas.items() if v < 0)

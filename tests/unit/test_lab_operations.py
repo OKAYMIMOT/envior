@@ -174,8 +174,9 @@ def test_full_lab_operations_and_lifecycle() -> None:
 
 
 def test_ensure_columns_upgrades_old_table() -> None:
-    from app.main import _ensure_columns
     from sqlalchemy import inspect, text
+
+    from app.main import _ensure_columns
 
     old = create_engine("sqlite:///:memory:", poolclass=StaticPool)
     with old.begin() as conn:

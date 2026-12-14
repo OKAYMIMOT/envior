@@ -123,7 +123,9 @@ class PatternBenchmarkRunner:
         )
         keyword_p, keyword_r = self._evaluate_method(
             cases,
-            lambda q: self._keyword_retrieve(q, top_k=top_k, exclude_same_domain=exclude_same_domain),
+            lambda q: self._keyword_retrieve(
+                q, top_k=top_k, exclude_same_domain=exclude_same_domain
+            ),
         )
         embedding_p, embedding_r = self._evaluate_method(
             cases,
@@ -135,7 +137,9 @@ class PatternBenchmarkRunner:
         all_sims = [sim for case in cases for sim in case.simulation_results]
         if all_sims:
             demonstrated = sum(
-                1 for sim in all_sims if sim.classification == TransferClassification.DEMONSTRATED_TRANSFER
+                1
+                for sim in all_sims
+                if sim.classification == TransferClassification.DEMONSTRATED_TRANSFER
             )
             false_analogies = len(all_sims) - demonstrated
             transfer_success_rate = demonstrated / len(all_sims)

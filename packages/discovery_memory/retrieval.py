@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import re
-from datetime import datetime, timedelta, timezone
-from enum import Enum
-from typing import Optional
+from datetime import UTC, datetime, timedelta
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
@@ -18,14 +17,14 @@ from packages.discovery_memory.store import ResearchMemoryStore
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _tokenize(text: str) -> list[str]:
     return [tok for tok in re.split(r"[^a-z0-9_]+", text.lower()) if len(tok) >= 2]
 
 
-class RetrievalPhase(str, Enum):
+class RetrievalPhase(StrEnum):
     """Workflow phase requesting memory retrieval."""
 
     RESEARCH = "research"
@@ -66,7 +65,7 @@ class RetrievedMemory(BaseModel):
     applicability_scope: str
     provenance: MemoryProvenance
     is_stale: bool = False
-    staleness_reason: Optional[str] = None
+    staleness_reason: str | None = None
     matched_terms: list[str] = Field(default_factory=list)
 
 
@@ -84,9 +83,7 @@ class MemoryRetriever:
         self._store = store
         self._stale_after = timedelta(days=stale_after_days)
 
-    def _check_staleness(
-        self, entry: MemoryEntry, now: datetime
-    ) -> tuple[bool, Optional[str]]:
+    def _check_staleness(self, entry: MemoryEntry, now: datetime) -> tuple[bool, str | None]:
         if "stale" in [t.lower() for t in entry.tags]:
             return True, "explicitly tagged as stale"
         age = now - entry.updated_at
@@ -102,11 +99,11 @@ class MemoryRetriever:
         query: str,
         *,
         phase: RetrievalPhase = RetrievalPhase.RESEARCH,
-        applicability_scope: Optional[str] = None,
-        kinds: Optional[list[MemoryEntryKind]] = None,
+        applicability_scope: str | None = None,
+        kinds: list[MemoryEntryKind] | None = None,
         limit: int = 10,
         include_stale: bool = True,
-        now: Optional[datetime] = None,
+        now: datetime | None = None,
     ) -> list[RetrievedMemory]:
         """Retrieve relevant lessons ordered by relevance, flagging stale lessons."""
         if limit < 1:
@@ -148,9 +145,7 @@ class MemoryRetriever:
             if query_terms and not matched:
                 continue
 
-            base_score = (
-                len(matched) / len(query_terms) if query_terms else 1.0
-            )
+            base_score = len(matched) / len(query_terms) if query_terms else 1.0
             score = round(base_score * phase_weights.get(entry.kind, 1.0), 4)
             if is_stale:
                 score = round(score * 0.85, 4)

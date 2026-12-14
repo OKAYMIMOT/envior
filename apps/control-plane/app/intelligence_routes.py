@@ -10,13 +10,13 @@ from typing import Annotated, Any
 
 from app.auth import require_permission
 from app.capability_routes import CapabilityRecord
-from app.db import Base, SessionLocal, get_db
-from app.models import AuditEvent
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import DateTime, ForeignKey, String, Text, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
+from app.db import Base, SessionLocal, get_db
+from app.models import AuditEvent
 from packages.common_models.rbac import Permission, Role
 from workers.intelligence.dna_analyzer import ANALYZER_VERSION, analyze_repository
 from workers.intelligence.extractor import extract_capabilities_from_dna

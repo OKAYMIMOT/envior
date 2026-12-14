@@ -2,28 +2,27 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Optional
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class ProductRunState(str, Enum):
+class ProductRunState(StrEnum):
     READY = "ready"
     RUNNING = "running"
     STOPPED = "stopped"
     FAILED = "failed"
 
 
-class CheckStatus(str, Enum):
+class CheckStatus(StrEnum):
     PASSED = "passed"
     FAILED = "failed"
     SKIPPED = "skipped"
     PENDING = "pending"
 
 
-class ReadinessLevel(str, Enum):
+class ReadinessLevel(StrEnum):
     READY = "ready"
     BLOCKED = "blocked"
     NEEDS_REVIEW = "needs_review"
@@ -36,7 +35,7 @@ class ProductArtifact(BaseModel):
     uri: str
     sha256: str
     size_bytes: int = Field(ge=0)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class TestRunRecord(BaseModel):
@@ -47,7 +46,7 @@ class TestRunRecord(BaseModel):
     failed_count: int = Field(ge=0)
     skipped_count: int = Field(ge=0, default=0)
     duration_seconds: float = Field(ge=0.0, default=0.0)
-    executed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    executed_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class SecurityScanRecord(BaseModel):
@@ -58,7 +57,7 @@ class SecurityScanRecord(BaseModel):
     high_findings: int = Field(ge=0, default=0)
     medium_findings: int = Field(ge=0, default=0)
     low_findings: int = Field(ge=0, default=0)
-    scanned_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    scanned_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class ReadinessGate(BaseModel):
@@ -83,8 +82,8 @@ class RunnableProduct(BaseModel):
     artifacts: list[ProductArtifact] = Field(default_factory=list)
     test_runs: list[TestRunRecord] = Field(default_factory=list)
     security_scans: list[SecurityScanRecord] = Field(default_factory=list)
-    readiness: Optional[DeploymentReadiness] = None
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    readiness: DeploymentReadiness | None = None
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class LaunchDeckSnapshot(BaseModel):
@@ -106,12 +105,10 @@ class LaunchDeckService:
         self._products[stored.product_id] = stored
         return stored
 
-    def get_product(self, product_id: str) -> Optional[RunnableProduct]:
+    def get_product(self, product_id: str) -> RunnableProduct | None:
         return self._products.get(product_id)
 
-    def list_products(
-        self, run_state: Optional[ProductRunState] = None
-    ) -> list[RunnableProduct]:
+    def list_products(self, run_state: ProductRunState | None = None) -> list[RunnableProduct]:
         items = list(self._products.values())
         if run_state is not None:
             items = [p for p in items if p.run_state == run_state]
@@ -162,10 +159,7 @@ class LaunchDeckService:
 
         if product.test_runs:
             latest_test = max(product.test_runs, key=lambda t: t.executed_at)
-            tests_ok = (
-                latest_test.status == CheckStatus.PASSED
-                and latest_test.failed_count == 0
-            )
+            tests_ok = latest_test.status == CheckStatus.PASSED and latest_test.failed_count == 0
             detail = (
                 f"{latest_test.suite_name}: {latest_test.passed_count} passed, "
                 f"{latest_test.failed_count} failed"
@@ -173,9 +167,7 @@ class LaunchDeckService:
         else:
             tests_ok = False
             detail = "No test runs recorded"
-        gates.append(
-            ReadinessGate(gate_name="tests_passed", passed=tests_ok, detail=detail)
-        )
+        gates.append(ReadinessGate(gate_name="tests_passed", passed=tests_ok, detail=detail))
         if not tests_ok:
             blocking_reasons.append(detail)
 
@@ -194,14 +186,10 @@ class LaunchDeckService:
             scan_ok = False
             scan_detail = "No security scans recorded"
         gates.append(
-            ReadinessGate(
-                gate_name="security_scan_passed", passed=scan_ok, detail=scan_detail
-            )
+            ReadinessGate(gate_name="security_scan_passed", passed=scan_ok, detail=scan_detail)
         )
         if not scan_ok:
             blocking_reasons.append(scan_detail)
 
         level = ReadinessLevel.READY if not blocking_reasons else ReadinessLevel.BLOCKED
-        return DeploymentReadiness(
-            level=level, gates=gates, blocking_reasons=blocking_reasons
-        )
+        return DeploymentReadiness(level=level, gates=gates, blocking_reasons=blocking_reasons)

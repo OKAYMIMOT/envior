@@ -262,8 +262,7 @@ class DiscrepancyEngine:
         for sig in target_signals:
             if sig.tenant_id != tenant_id:
                 raise ValueError(
-                    f"Signal '{sig.id}' belongs to tenant '{sig.tenant_id}', "
-                    f"expected '{tenant_id}'"
+                    f"Signal '{sig.id}' belongs to tenant '{sig.tenant_id}', expected '{tenant_id}'"
                 )
             for finding in evaluate_signal(sig):
                 disc = Discrepancy(

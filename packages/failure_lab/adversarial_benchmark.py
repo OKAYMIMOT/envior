@@ -7,9 +7,10 @@ and published known limitations.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
-from enum import Enum
-from typing import Any, Sequence
+from enum import StrEnum
+from typing import Any
 
 from packages.failure_lab.review_verdict import (
     ReviewVerdict,
@@ -18,7 +19,7 @@ from packages.failure_lab.review_verdict import (
 )
 
 
-class ErrorCategory(str, Enum):
+class ErrorCategory(StrEnum):
     """Categories of seeded errors and clean controls in the benchmark."""
 
     CLEAN = "clean"

@@ -88,9 +88,7 @@ def test_software_galaxy_empty_graph() -> None:
 
 def test_software_galaxy_rejects_unknown_edge_endpoints() -> None:
     service = SoftwareGalaxyService()
-    service.add_node(
-        GalaxyNode(node_id="n1", label="Node 1", kind=NodeKind.REPOSITORY)
-    )
+    service.add_node(GalaxyNode(node_id="n1", label="Node 1", kind=NodeKind.REPOSITORY))
     with pytest.raises(ValueError, match="Unknown target_id"):
         service.add_edge(
             GalaxyEdge(

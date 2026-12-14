@@ -6,13 +6,13 @@ Production settings cannot be accidentally inferred from development defaults.
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 
-class EnvironmentName(str, Enum):
+class EnvironmentName(StrEnum):
     """Supported deployment environment names."""
 
     LOCAL = "local"
@@ -114,7 +114,9 @@ def list_supported_environments() -> list[EnvironmentName]:
 
 def _validate_production_profile(overrides: dict[str, Any]) -> EnvironmentProfile:
     """Build and strictly validate a production profile without dev-default inference."""
-    missing = [key for key in _REQUIRED_PRODUCTION_KEYS if key not in overrides or not overrides[key]]
+    missing = [
+        key for key in _REQUIRED_PRODUCTION_KEYS if key not in overrides or not overrides[key]
+    ]
     if missing:
         raise ProfileValidationError(
             "Production profile requires explicit settings and cannot infer from development defaults; "
@@ -122,7 +124,11 @@ def _validate_production_profile(overrides: dict[str, Any]) -> EnvironmentProfil
         )
 
     db_url = str(overrides["database_url"])
-    if db_url.startswith(_FORBIDDEN_PROD_DB_PREFIXES) or "localhost" in db_url or "127.0.0.1" in db_url:
+    if (
+        db_url.startswith(_FORBIDDEN_PROD_DB_PREFIXES)
+        or "localhost" in db_url
+        or "127.0.0.1" in db_url
+    ):
         raise ProfileValidationError(
             f"Production database_url cannot use local/in-memory development defaults: {db_url}"
         )

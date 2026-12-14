@@ -53,7 +53,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Cache-Control", "no-store")
         response.headers.setdefault("X-XSS-Protection", "1; mode=block")
-        return response
+        return response  # type: ignore[no-any-return]
 
 
 @dataclass

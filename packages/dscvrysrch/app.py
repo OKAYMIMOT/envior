@@ -23,6 +23,7 @@ from packages.dscvrysrch.document_index import DocumentIndexStore
 from packages.dscvrysrch.errors import register_exception_handlers
 from packages.dscvrysrch.evidence_ledger import EvidenceLedgerStore
 from packages.dscvrysrch.experiments import ExperimentRegistryStore
+from packages.dscvrysrch.factory_research import run_deep_factory_research
 from packages.dscvrysrch.knowledge_graph import KnowledgeGraphStore
 from packages.dscvrysrch.measurements import MeasurementStore
 from packages.dscvrysrch.observability import configure_logging, tracing_middleware
@@ -52,7 +53,6 @@ from packages.dscvrysrch.security_ops import (
     TelemetryCollector,
 )
 from packages.dscvrysrch.sources import SourceRegistry
-from packages.dscvrysrch.factory_research import run_deep_factory_research
 from packages.dscvrysrch.ui import render_dscvrysrch_ui
 from packages.dscvrysrch.workspace import WorkspaceService
 
@@ -241,7 +241,6 @@ def create_app(
             return Path(override).expanduser().resolve()
         return Path(__file__).resolve().parents[2] / "project-inbox"
 
-
     @router.post("/factory/launch-envior")
     def factory_launch_envior(payload: FactoryLaunchRequest) -> dict[str, Any]:
         """Write roadmap.md and prs.md into ENVIOR project-inbox and optionally trigger autonomous build."""
@@ -251,7 +250,12 @@ def create_app(
         roadmap_dir.mkdir(parents=True, exist_ok=True)
         prs_dir.mkdir(parents=True, exist_ok=True)
 
-        safe_slug = "".join(c if c.isalnum() or c in "-_" else "_" for c in payload.project_slug).strip("_-") or "project"
+        safe_slug = (
+            "".join(c if c.isalnum() or c in "-_" else "_" for c in payload.project_slug).strip(
+                "_-"
+            )
+            or "project"
+        )
         roadmap_path = roadmap_dir / f"{safe_slug}_roadmap.md"
         prs_path = prs_dir / f"{safe_slug}_prs.md"
         roadmap_path.write_text(payload.roadmap_md, encoding="utf-8")
@@ -262,7 +266,11 @@ def create_app(
             try:
                 req = urllib.request.Request("http://127.0.0.1:8787/inbox/go", method="POST")
                 with urllib.request.urlopen(req, timeout=8) as resp:
-                    runner_response = {"triggered": True, "bridge_status": resp.status, "body": resp.read().decode("utf-8")}
+                    runner_response = {
+                        "triggered": True,
+                        "bridge_status": resp.status,
+                        "body": resp.read().decode("utf-8"),
+                    }
             except Exception as exc:
                 runner_response = {"triggered": False, "error": str(exc)}
 
@@ -287,24 +295,30 @@ def create_app(
             try:
                 ollama_req = urllib.request.Request(
                     "http://127.0.0.1:11434/api/generate",
-                    data=json.dumps({
-                        "model": candidate_model,
-                        "prompt": (
-                            f"{research['chatgpt_prompt']}\n\n"
-                            "Return ONLY valid JSON with keys 'roadmap_md' and 'prs_md'. "
-                            "Make both documents maximally detailed, exhaustive, and implementation-ready with zero placeholders."
-                        ),
-                        "stream": False,
-                        "format": "json",
-                        "options": {"num_predict": 8192, "temperature": 0.25},
-                    }).encode("utf-8"),
+                    data=json.dumps(
+                        {
+                            "model": candidate_model,
+                            "prompt": (
+                                f"{research['chatgpt_prompt']}\n\n"
+                                "Return ONLY valid JSON with keys 'roadmap_md' and 'prs_md'. "
+                                "Make both documents maximally detailed, exhaustive, and implementation-ready with zero placeholders."
+                            ),
+                            "stream": False,
+                            "format": "json",
+                            "options": {"num_predict": 8192, "temperature": 0.25},
+                        }
+                    ).encode("utf-8"),
                     headers={"Content-Type": "application/json"},
                     method="POST",
                 )
                 with urllib.request.urlopen(ollama_req, timeout=120) as resp:
                     raw = json.loads(resp.read().decode("utf-8")).get("response", "")
                     parsed = json.loads(raw) if raw.strip().startswith("{") else {}
-                    if parsed.get("roadmap_md") and parsed.get("prs_md") and "### PR " in str(parsed.get("prs_md")):
+                    if (
+                        parsed.get("roadmap_md")
+                        and parsed.get("prs_md")
+                        and "### PR " in str(parsed.get("prs_md"))
+                    ):
                         roadmap_md = str(parsed["roadmap_md"])
                         prs_md = str(parsed["prs_md"])
                         brainstorm_source = f"ollama:{candidate_model}"
@@ -395,7 +409,8 @@ def create_app(
         status_path = _resolve_project_inbox_dir() / "discovery_loop_status.json"
         if status_path.exists():
             try:
-                return json.loads(status_path.read_text(encoding="utf-8"))
+                data: dict[str, Any] = json.loads(status_path.read_text(encoding="utf-8"))
+                return data
             except (OSError, json.JSONDecodeError):
                 pass
         return {

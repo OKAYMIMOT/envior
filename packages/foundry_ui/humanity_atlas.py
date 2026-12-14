@@ -7,12 +7,11 @@ eligibility/capacity caveats, and data-quality uncertainty surfacing.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
-from enum import Enum
-from typing import Dict, List, Optional
+from datetime import UTC, datetime, timedelta
+from enum import StrEnum
 
 
-class FreshnessStatus(str, Enum):
+class FreshnessStatus(StrEnum):
     FRESH = "fresh"
     STALE = "stale"
     UNVERIFIED = "unverified"
@@ -27,7 +26,7 @@ class NeedRecord:
     region: str
     description: str
     severity: str = "moderate"
-    evidence_refs: List[str] = field(default_factory=list)
+    evidence_refs: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -41,10 +40,10 @@ class PublicResourceRecord:
     source: str
     eligibility: str = "unspecified"
     capacity_caveat: str = "Capacity not verified"
-    last_verified_at: Optional[datetime] = None
+    last_verified_at: datetime | None = None
     freshness_status: FreshnessStatus = FreshnessStatus.UNVERIFIED
     availability_confirmed: bool = False
-    data_quality_caveats: List[str] = field(default_factory=list)
+    data_quality_caveats: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -56,7 +55,7 @@ class ResourceMatch:
     resource_name: str
     freshness_status: FreshnessStatus
     availability_confirmed: bool
-    caveats: List[str]
+    caveats: list[str]
 
 
 @dataclass(frozen=True)
@@ -78,7 +77,7 @@ class HumanityAtlasSummary:
     fresh_resources: int
     stale_resources: int
     unverified_resources: int
-    coverage_gaps: List[CoverageGap]
+    coverage_gaps: list[CoverageGap]
 
 
 class HumanityAtlasService:
@@ -86,8 +85,8 @@ class HumanityAtlasService:
 
     def __init__(self, stale_after_days: int = 30) -> None:
         self._stale_after = timedelta(days=stale_after_days)
-        self._needs: Dict[str, NeedRecord] = {}
-        self._resources: Dict[str, PublicResourceRecord] = {}
+        self._needs: dict[str, NeedRecord] = {}
+        self._resources: dict[str, PublicResourceRecord] = {}
 
     def register_need(self, need: NeedRecord) -> NeedRecord:
         self._needs[need.need_id] = need
@@ -96,9 +95,9 @@ class HumanityAtlasService:
     def register_resource(
         self,
         resource: PublicResourceRecord,
-        now: Optional[datetime] = None,
+        now: datetime | None = None,
     ) -> PublicResourceRecord:
-        ref_now = now or datetime.now(timezone.utc)
+        ref_now = now or datetime.now(UTC)
         caveats = list(resource.data_quality_caveats)
 
         if resource.last_verified_at is None:
@@ -108,7 +107,7 @@ class HumanityAtlasService:
         else:
             verified_at = resource.last_verified_at
             if verified_at.tzinfo is None:
-                verified_at = verified_at.replace(tzinfo=timezone.utc)
+                verified_at = verified_at.replace(tzinfo=UTC)
             if ref_now - verified_at > self._stale_after:
                 freshness = FreshnessStatus.STALE
                 if "Source verification is stale" not in caveats:
@@ -139,11 +138,11 @@ class HumanityAtlasService:
         self._resources[normalized.resource_id] = normalized
         return normalized
 
-    def match_resources_for_need(self, need_id: str) -> List[ResourceMatch]:
+    def match_resources_for_need(self, need_id: str) -> list[ResourceMatch]:
         if need_id not in self._needs:
             raise KeyError(f"Unknown need_id: {need_id}")
         need = self._needs[need_id]
-        matches: List[ResourceMatch] = []
+        matches: list[ResourceMatch] = []
         for res in self._resources.values():
             if res.category == need.category and res.region == need.region:
                 caveats = list(res.data_quality_caveats)
@@ -163,22 +162,16 @@ class HumanityAtlasService:
 
     def get_summary(self) -> HumanityAtlasSummary:
         fresh = sum(
-            1
-            for r in self._resources.values()
-            if r.freshness_status == FreshnessStatus.FRESH
+            1 for r in self._resources.values() if r.freshness_status == FreshnessStatus.FRESH
         )
         stale = sum(
-            1
-            for r in self._resources.values()
-            if r.freshness_status == FreshnessStatus.STALE
+            1 for r in self._resources.values() if r.freshness_status == FreshnessStatus.STALE
         )
         unverified = sum(
-            1
-            for r in self._resources.values()
-            if r.freshness_status == FreshnessStatus.UNVERIFIED
+            1 for r in self._resources.values() if r.freshness_status == FreshnessStatus.UNVERIFIED
         )
 
-        gaps: List[CoverageGap] = []
+        gaps: list[CoverageGap] = []
         for need in self._needs.values():
             matches = self.match_resources_for_need(need.need_id)
             if not matches:

@@ -99,9 +99,7 @@ def test_cross_project_access_fails_closed() -> None:
     # Verify cross-project denial audit events were recorded for prj_alpha.
     alpha_audits = store.list_audit_events(project_id="prj_alpha")
     denied_bob = [
-        e
-        for e in alpha_audits
-        if e.actor_id == "bob" and e.outcome == AuditOutcome.DENIED
+        e for e in alpha_audits if e.actor_id == "bob" and e.outcome == AuditOutcome.DENIED
     ]
     assert len(denied_bob) >= 5
 
@@ -234,10 +232,7 @@ def test_service_identities_are_strictly_scoped() -> None:
     audits = client.get("/api/v1/projects/prj_1/audit-events", headers=_auth(owner_token))
     assert audits.status_code == 200
     svc_events = [e for e in audits.json() if e["actor_id"] == "svc_indexer"]
+    assert any(e["outcome"] == "allowed" and e["action"] == "project.read" for e in svc_events)
     assert any(
-        e["outcome"] == "allowed" and e["action"] == "project.read" for e in svc_events
-    )
-    assert any(
-        e["outcome"] == "denied" and e["action"] == "investigation.create"
-        for e in svc_events
+        e["outcome"] == "denied" and e["action"] == "investigation.create" for e in svc_events
     )

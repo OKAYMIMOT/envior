@@ -85,9 +85,7 @@ def test_adr_003_linked_implementations_and_related_adrs_exist() -> None:
 def test_adr_003_accounts_for_every_top_level_package() -> None:
     content = ADR_PATH.read_text(encoding="utf-8")
     discovered = sorted(
-        p.name
-        for p in PACKAGES_DIR.iterdir()
-        if p.is_dir() and not p.name.startswith(("__", "."))
+        p.name for p in PACKAGES_DIR.iterdir() if p.is_dir() and not p.name.startswith(("__", "."))
     )
     missing = [pkg for pkg in discovered if pkg not in content]
     assert not missing, f"Packages missing from ADR-003 domain ownership table: {missing}"

@@ -119,24 +119,18 @@ def test_contract_verification_against_capability_registry() -> None:
         ),
     )
 
-    report = harness.run_evaluation(
-        "core-v1", "lit-review-sys", "1.0.0", verify_contracts=True
-    )
+    report = harness.run_evaluation("core-v1", "lit-review-sys", "1.0.0", verify_contracts=True)
     assert report.passed_tests == 2
 
     # Unregistered system raises SystemNotRegisteredError
     with pytest.raises(SystemNotRegisteredError):
-        harness.run_evaluation(
-            "core-v1", "unknown-sys", "1.0.0", verify_contracts=True
-        )
+        harness.run_evaluation("core-v1", "unknown-sys", "1.0.0", verify_contracts=True)
 
     # Mismatched contract version raises ContractMismatchError
     bad_case = _sample_suite()[0].model_copy(update={"contract_version": "2.0.0"})
     harness.register_suite("bad-contract", [bad_case])
     with pytest.raises(ContractMismatchError):
-        harness.run_evaluation(
-            "bad-contract", "lit-review-sys", "1.0.0", verify_contracts=True
-        )
+        harness.run_evaluation("bad-contract", "lit-review-sys", "1.0.0", verify_contracts=True)
 
 
 def test_executor_exception_is_captured_as_error_result() -> None:
@@ -212,9 +206,7 @@ def test_release_gate_blocks_regressing_system_version() -> None:
     assert EvaluationMetric.REPRODUCIBILITY in regressed_metrics
 
     with pytest.raises(ReleaseGateBlockedError):
-        harness.evaluate_release_gate(
-            regressed_candidate.run_id, raise_on_block=True
-        )
+        harness.evaluate_release_gate(regressed_candidate.run_id, raise_on_block=True)
 
 
 def test_release_gate_blocks_below_minimum_threshold_without_baseline() -> None:
@@ -263,9 +255,7 @@ def test_evaluation_router_end_to_end() -> None:
         ),
     }
     active_version = {"v": "1.0.0"}
-    harness.register_executor(
-        "lit-review-sys", lambda _c: scores_by_version[active_version["v"]]
-    )
+    harness.register_executor("lit-review-sys", lambda _c: scores_by_version[active_version["v"]])
 
     app = FastAPI()
     app.include_router(create_evaluation_router(harness))

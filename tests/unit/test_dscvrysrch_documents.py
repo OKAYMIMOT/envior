@@ -107,9 +107,7 @@ def test_extraction_failures_are_visible() -> None:
     assert malformed_json.error is not None
     assert "Extraction failed" in malformed_json.error
 
-    failed_docs = store.list_documents(
-        project_id="proj_1", status=ExtractionStatus.FAILED
-    )
+    failed_docs = store.list_documents(project_id="proj_1", status=ExtractionStatus.FAILED)
     assert len(failed_docs) == 2
 
 

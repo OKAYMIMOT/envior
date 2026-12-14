@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 from uuid import uuid4
 
@@ -13,13 +13,13 @@ from packages.discovery_contracts.api_contracts import APIErrorCode
 from packages.dscvrysrch.errors import DiscoveryServiceError
 
 
-class MemoryKind(str, Enum):
+class MemoryKind(StrEnum):
     DOCUMENT = "document"
     KNOWLEDGE = "knowledge"
     EXPERIMENTAL = "experimental"
 
 
-class OutcomeStatus(str, Enum):
+class OutcomeStatus(StrEnum):
     VALIDATED = "validated"
     FAILED = "failed"
     NULL_RESULT = "null_result"
@@ -97,7 +97,7 @@ class SupersedeLearningRecordRequest(BaseModel):
 
 
 def _utc_now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 class ResearchMemoryStore:

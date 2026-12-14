@@ -58,7 +58,10 @@ def test_hardcoded_prompt_regression(tmp_path: Path) -> None:
         project_goal="Custom telemetry pipeline for edge devices",
         approved=True,
     )
-    assert state.stages["discovery"]["outputs"]["research_topic"] == "Custom telemetry pipeline for edge devices"
+    assert (
+        state.stages["discovery"]["outputs"]["research_topic"]
+        == "Custom telemetry pipeline for edge devices"
+    )
 
 
 def test_multiple_project_isolation(tmp_path: Path) -> None:
@@ -70,7 +73,10 @@ def test_multiple_project_isolation(tmp_path: Path) -> None:
     assert s1.stop_reason == StopReason.VERIFIED_SUCCESS.value
     assert s2.project_id == "proj-beta"
     assert s2.stop_reason == StopReason.APPROVAL_REQUIRED.value
-    assert builder.state_store.load("proj-alpha").run_id != builder.state_store.load("proj-beta").run_id
+    assert (
+        builder.state_store.load("proj-alpha").run_id
+        != builder.state_store.load("proj-beta").run_id
+    )
 
 
 def test_intentional_defect_detection_and_bounded_repair(tmp_path: Path) -> None:

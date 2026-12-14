@@ -49,8 +49,12 @@ def test_revise_lesson_with_mixed_evidence() -> None:
     record = verifier.verify_lesson(
         lesson,
         [
-            EvidenceCheck(evidence_id="ev_1", supports_lesson=True, summary="Worked for single-region"),
-            EvidenceCheck(evidence_id="ev_2", supports_lesson=False, summary="Multi-region still lagged"),
+            EvidenceCheck(
+                evidence_id="ev_1", supports_lesson=True, summary="Worked for single-region"
+            ),
+            EvidenceCheck(
+                evidence_id="ev_2", supports_lesson=False, summary="Multi-region still lagged"
+            ),
         ],
         revised_summary="Invalidating cache on write prevents stale reads in single-region setups.",
     )
@@ -86,7 +90,9 @@ def test_invalidate_lesson_with_contradicting_evidence() -> None:
     record = verifier.verify_lesson(
         lesson,
         [
-            EvidenceCheck(evidence_id="ev_1", supports_lesson=False, summary="Stale reads persisted"),
+            EvidenceCheck(
+                evidence_id="ev_1", supports_lesson=False, summary="Stale reads persisted"
+            ),
             EvidenceCheck(evidence_id="ev_2", supports_lesson=False, summary="Regression in prod"),
         ],
     )

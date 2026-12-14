@@ -99,9 +99,7 @@ class ResearchHypothesisGenerator:
             mechanisms = [mechanisms[0], f"confounding {item.domain} factor"]
 
         symptoms_text = (
-            "; ".join(item.observed_symptoms)
-            if item.observed_symptoms
-            else item.problem_statement
+            "; ".join(item.observed_symptoms) if item.observed_symptoms else item.problem_statement
         )
         constraints_text = (
             "; ".join(item.known_constraints)

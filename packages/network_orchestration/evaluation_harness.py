@@ -111,9 +111,7 @@ class StandardizedTestCase(BaseModel):
     input_payload: dict[str, Any] = Field(default_factory=dict)
     expected_behavior: str = Field(default="")
     expect_graceful_failure: bool = Field(default=False)
-    required_metrics: list[EvaluationMetric] = Field(
-        default_factory=lambda: list(EvaluationMetric)
-    )
+    required_metrics: list[EvaluationMetric] = Field(default_factory=lambda: list(EvaluationMetric))
 
 
 class TestCaseResult(BaseModel):
@@ -151,9 +149,7 @@ class QualityThresholdPolicy(BaseModel):
     """Policy governing release gate thresholds and regression tolerances."""
 
     policy_id: str = Field(default="default-release-gate")
-    critical_metrics: list[EvaluationMetric] = Field(
-        default_factory=lambda: list(EvaluationMetric)
-    )
+    critical_metrics: list[EvaluationMetric] = Field(default_factory=lambda: list(EvaluationMetric))
     min_scores: dict[EvaluationMetric, float] = Field(
         default_factory=lambda: {
             EvaluationMetric.EVIDENCE_QUALITY: 0.75,
@@ -213,9 +209,7 @@ def _aggregate_scores(results: list[TestCaseResult]) -> MetricScores:
     count = len(results)
     return MetricScores(
         evidence_quality=round(sum(r.scores.evidence_quality for r in results) / count, 6),
-        citation_correctness=round(
-            sum(r.scores.citation_correctness for r in results) / count, 6
-        ),
+        citation_correctness=round(sum(r.scores.citation_correctness for r in results) / count, 6),
         reproducibility=round(sum(r.scores.reproducibility for r in results) / count, 6),
         task_success=round(sum(r.scores.task_success for r in results) / count, 6),
         failure_handling=round(sum(r.scores.failure_handling for r in results) / count, 6),
@@ -253,15 +247,11 @@ class NetworkEvaluationHarness:
         """Register a callable executor for a target system."""
         self._executors[system_id] = executor
 
-    def _verify_system_contracts(
-        self, system_id: str, cases: list[StandardizedTestCase]
-    ) -> None:
+    def _verify_system_contracts(self, system_id: str, cases: list[StandardizedTestCase]) -> None:
         if self._capability_registry is None:
             return
         registration = self._capability_registry.get(system_id)
-        registered_contracts = {
-            c.capability: c.version for c in registration.capabilities
-        }
+        registered_contracts = {c.capability: c.version for c in registration.capabilities}
         for case in cases:
             if case.contract_name not in registered_contracts:
                 raise ContractMismatchError(
@@ -486,9 +476,7 @@ class NetworkEvaluationHarness:
             baseline_version=baseline.system_version if baseline else None,
             run_id=candidate.run_id,
             baseline_run_id=baseline.run_id if baseline else None,
-            decision=(
-                ReleaseGateDecision.APPROVED if passed else ReleaseGateDecision.BLOCKED
-            ),
+            decision=(ReleaseGateDecision.APPROVED if passed else ReleaseGateDecision.BLOCKED),
             passed=passed,
             regressions=regressions,
         )
@@ -561,9 +549,7 @@ def create_evaluation_router(harness: NetworkEvaluationHarness) -> APIRouter:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
 
     @router.post("/baselines/{system_id}", response_model=EvaluationRunReport)
-    def set_baseline(
-        system_id: str, payload: _SetBaselineRequest
-    ) -> EvaluationRunReport:
+    def set_baseline(system_id: str, payload: _SetBaselineRequest) -> EvaluationRunReport:
         try:
             return harness.set_baseline(system_id, payload.run_id)
         except EvaluationRunNotFoundError as exc:

@@ -6,7 +6,7 @@ selection rationale, and enforces human approval where policy requires it.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -81,9 +81,7 @@ class ArchitectureSelectionResult(BaseModel):
     approval_reasons: list[str] = Field(default_factory=list)
     approval_status: str
     evaluations: list[AlternativeEvaluation] = Field(default_factory=list)
-    recorded_at: str = Field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    recorded_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 def _evaluate_alternative(
@@ -158,10 +156,7 @@ def select_architecture(
 ) -> ArchitectureSelectionResult:
     """Evaluate architecture alternatives against requirements and policy."""
     active_policy = policy or SelectionPolicy()
-    evaluations = [
-        _evaluate_alternative(alt, requirements, active_policy)
-        for alt in alternatives
-    ]
+    evaluations = [_evaluate_alternative(alt, requirements, active_policy) for alt in alternatives]
 
     eligible_evals = [ev for ev in evaluations if ev.eligible]
     if not eligible_evals:
@@ -188,8 +183,7 @@ def select_architecture(
         approval_status = "pending_approval"
 
     rationale = (
-        f"Selected '{best.name}' ({best.alternative_id}) with score {best.score}: "
-        f"{best.rationale}."
+        f"Selected '{best.name}' ({best.alternative_id}) with score {best.score}: {best.rationale}."
     )
     if requires_approval:
         rationale += (

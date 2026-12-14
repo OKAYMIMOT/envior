@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Sequence
 
 from packages.failure_lab.counterexample_search import (
     AlternativeExplanation,
@@ -72,9 +72,7 @@ class HypothesisChallenger:
 
         evidence_ids = tuple(item.evidence_id for item in hypothesis.evidence)
         for_evidence = tuple(
-            item
-            for item in hypothesis.evidence
-            if item.direction == EvidenceDirection.FOR
+            item for item in hypothesis.evidence if item.direction == EvidenceDirection.FOR
         )
 
         # 1. Alternative explanations grounded in the hypothesis & evidence
@@ -128,9 +126,7 @@ class HypothesisChallenger:
                     assumption_id=f"{hypothesis.hypothesis_id}-asm-{idx}",
                     statement=cleaned,
                     target_evidence_ids=evidence_ids,
-                    risk_if_false=(
-                        f"If '{cleaned}' is false, '{statement}' is unsupported."
-                    ),
+                    risk_if_false=(f"If '{cleaned}' is false, '{statement}' is unsupported."),
                 )
             )
 
@@ -176,14 +172,11 @@ class HypothesisChallenger:
                 DisconfirmingTest(
                     test_id=f"{hypothesis.hypothesis_id}-test-1",
                     description=(
-                        f"Attempt to reproduce '{statement}' with independent "
-                        "negative controls."
+                        f"Attempt to reproduce '{statement}' with independent negative controls."
                     ),
                     target_assumption_id=None,
                     target_evidence_ids=evidence_ids,
-                    expected_if_false=(
-                        f"Null or opposite effect disconfirms '{statement}'."
-                    ),
+                    expected_if_false=(f"Null or opposite effect disconfirms '{statement}'."),
                 )
             )
 
@@ -202,9 +195,7 @@ class HypothesisChallenger:
                 if eid not in targeted_set:
                     targeted_set.append(eid)
 
-        is_targeted = bool(statement) and (
-            not hypothesis.evidence or len(targeted_set) > 0
-        )
+        is_targeted = bool(statement) and (not hypothesis.evidence or len(targeted_set) > 0)
 
         return HypothesisChallengeReport(
             hypothesis_id=hypothesis.hypothesis_id,

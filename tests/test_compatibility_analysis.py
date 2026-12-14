@@ -75,7 +75,10 @@ def test_analyze_compatibility_incompatible_and_risks() -> None:
     result = analyze_compatibility(target_stack=target, capability=cap)
     assert result["outcome"] == "incompatible"
     assert result["integration_fit"] == "poor"
-    assert any(r["severity"] == "high" and r["category"] == "incompatibility" for r in result["unresolved_risks"])
+    assert any(
+        r["severity"] == "high" and r["category"] == "incompatibility"
+        for r in result["unresolved_risks"]
+    )
 
 
 def test_analyze_compatibility_missing_metadata_unknown() -> None:

@@ -194,9 +194,7 @@ class DocumentIndexStore:
                         source_version=source_version,
                         chunk_type="text",
                         content=stripped,
-                        locator=DocumentLocator(
-                            line_start=idx, line_end=idx, char_offset=offset
-                        ),
+                        locator=DocumentLocator(line_start=idx, line_end=idx, char_offset=offset),
                     )
                 )
             offset += len(line) + 1

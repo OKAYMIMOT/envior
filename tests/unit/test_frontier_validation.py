@@ -62,8 +62,18 @@ def test_scoped_validation_identifies_what_cannot_be_established() -> None:
         title="Rural clinic power interruptions",
         description="Clinics experience frequent outages.",
         evidence=[
-            _ev(1, "https://gov.example/report-1", "Regional audit", "Daily outages affect 40% of clinics."),
-            _ev(2, "https://ngo.example/survey-2", "NGO survey", "Critical cold-chain loss reported."),
+            _ev(
+                1,
+                "https://gov.example/report-1",
+                "Regional audit",
+                "Daily outages affect 40% of clinics.",
+            ),
+            _ev(
+                2,
+                "https://ngo.example/survey-2",
+                "NGO survey",
+                "Critical cold-chain loss reported.",
+            ),
         ],
         affected_groups=["rural clinics"],
         geography="East Africa",

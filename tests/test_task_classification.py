@@ -80,7 +80,12 @@ def test_classify_batch() -> None:
     results = classifier.classify_batch(
         [
             {"task_id": "a", "task_type": "search", "prompt": "lookup"},
-            {"task_id": "b", "task_type": "batch_eval", "prompt": "implement test", "context_tokens": 20_000},
+            {
+                "task_id": "b",
+                "task_type": "batch_eval",
+                "prompt": "implement test",
+                "context_tokens": 20_000,
+            },
         ]
     )
     assert len(results) == 2

@@ -6,14 +6,14 @@ inspection while surfacing uncertainty and avoiding unverified claims.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
-from enum import Enum
-from typing import Literal, Optional
+from datetime import UTC, datetime, timedelta
+from enum import StrEnum
+from typing import Literal
 
 from pydantic import BaseModel, Field
 
 
-class SourceType(str, Enum):
+class SourceType(StrEnum):
     PRIMARY = "primary"
     SECONDARY = "secondary"
     DATASET = "dataset"
@@ -22,21 +22,21 @@ class SourceType(str, Enum):
     OTHER = "other"
 
 
-class FreshnessStatus(str, Enum):
+class FreshnessStatus(StrEnum):
     FRESH = "fresh"
     AGING = "aging"
     STALE = "stale"
     UNKNOWN = "unknown"
 
 
-class VerificationState(str, Enum):
+class VerificationState(StrEnum):
     VERIFIED = "verified"
     UNVERIFIED = "unverified"
     CONTESTED = "contested"
     RETRACTED = "retracted"
 
 
-class ContradictionSeverity(str, Enum):
+class ContradictionSeverity(StrEnum):
     MINOR = "minor"
     MODERATE = "moderate"
     CRITICAL = "critical"
@@ -47,12 +47,12 @@ class ProvenanceRecord(BaseModel):
     source_id: str
     source_title: str
     source_type: SourceType = SourceType.OTHER
-    url: Optional[str] = None
-    author: Optional[str] = None
-    retrieved_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    published_at: Optional[datetime] = None
+    url: str | None = None
+    author: str | None = None
+    retrieved_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    published_at: datetime | None = None
     freshness_status: FreshnessStatus = FreshnessStatus.UNKNOWN
-    checksum_or_ref: Optional[str] = None
+    checksum_or_ref: str | None = None
 
 
 class EvidenceItem(BaseModel):
@@ -74,7 +74,7 @@ class ContradictionRecord(BaseModel):
     description: str
     severity: ContradictionSeverity = ContradictionSeverity.MODERATE
     resolved: bool = False
-    resolution_note: Optional[str] = None
+    resolution_note: str | None = None
 
 
 class ClaimInspection(BaseModel):
@@ -109,13 +109,13 @@ class EvidenceObservatoryService:
         self._claims[claim.claim_id] = claim
         return claim
 
-    def get_claim(self, claim_id: str) -> Optional[ClaimInspection]:
+    def get_claim(self, claim_id: str) -> ClaimInspection | None:
         return self._claims.get(claim_id)
 
     def list_claims(
         self,
-        verification_state: Optional[VerificationState] = None,
-        domain: Optional[str] = None,
+        verification_state: VerificationState | None = None,
+        domain: str | None = None,
     ) -> list[ClaimInspection]:
         results = list(self._claims.values())
         if verification_state is not None:
@@ -159,7 +159,7 @@ class EvidenceObservatoryService:
         self,
         claim_id: str,
         stale_after_days: int = 90,
-        now: Optional[datetime] = None,
+        now: datetime | None = None,
     ) -> FreshnessStatus:
         claim = self._claims.get(claim_id)
         if claim is None:
@@ -168,7 +168,7 @@ class EvidenceObservatoryService:
             claim.freshness_summary = FreshnessStatus.UNKNOWN
             return FreshnessStatus.UNKNOWN
 
-        ref_now = now or datetime.now(timezone.utc)
+        ref_now = now or datetime.now(UTC)
         stale_cutoff = ref_now - timedelta(days=stale_after_days)
         aging_cutoff = ref_now - timedelta(days=max(1, stale_after_days // 2))
 
@@ -176,7 +176,7 @@ class EvidenceObservatoryService:
         for item in claim.evidence_items:
             ts = item.provenance.published_at or item.provenance.retrieved_at
             if ts.tzinfo is None:
-                ts = ts.replace(tzinfo=timezone.utc)
+                ts = ts.replace(tzinfo=UTC)
             if ts < stale_cutoff:
                 item.provenance.freshness_status = FreshnessStatus.STALE
             elif ts < aging_cutoff:
@@ -202,12 +202,7 @@ class EvidenceObservatoryService:
             for e in c.evidence_items
             if e.provenance.freshness_status == FreshnessStatus.STALE
         )
-        unresolved = sum(
-            1
-            for c in claims
-            for ctr in c.contradictions
-            if not ctr.resolved
-        )
+        unresolved = sum(1 for c in claims for ctr in c.contradictions if not ctr.resolved)
         return ObservatorySummary(
             total_claims=len(claims),
             verified_claims=sum(

@@ -41,11 +41,16 @@ def test_invalid_command_and_invalid_parameters() -> None:
         orch.submit_command("lab.run_tests", {}, requester="u1", role=Role.PLATFORM_ADMIN)
 
     with pytest.raises(CommandValidationError, match="must be string"):
-        orch.submit_command("lab.run_tests", {"target": 123}, requester="u1", role=Role.PLATFORM_ADMIN)
+        orch.submit_command(
+            "lab.run_tests", {"target": 123}, requester="u1", role=Role.PLATFORM_ADMIN
+        )
 
     with pytest.raises(CommandValidationError, match="Unexpected parameters"):
         orch.submit_command(
-            "lab.run_tests", {"target": "unit", "extra": "bad"}, requester="u1", role=Role.PLATFORM_ADMIN
+            "lab.run_tests",
+            {"target": "unit", "extra": "bad"},
+            requester="u1",
+            role=Role.PLATFORM_ADMIN,
         )
 
 
@@ -77,7 +82,9 @@ def test_approval_required_approved_and_denied() -> None:
         orch.claim_job(job.id, worker_id="w-1")
 
     # Approve -> queued
-    approved = orch.approve_job(job.id, approver="admin-1", approver_role=Role.PLATFORM_ADMIN, approved=True)
+    approved = orch.approve_job(
+        job.id, approver="admin-1", approver_role=Role.PLATFORM_ADMIN, approved=True
+    )
     assert approved.state == JobState.QUEUED
     assert approved.approver == "admin-1"
 
@@ -89,7 +96,11 @@ def test_approval_required_approved_and_denied() -> None:
         role=Role.PLATFORM_ADMIN,
     )
     denied = orch.approve_job(
-        job2.id, approver="admin-1", approver_role=Role.PLATFORM_ADMIN, approved=False, reason="unsafe"
+        job2.id,
+        approver="admin-1",
+        approver_role=Role.PLATFORM_ADMIN,
+        approved=False,
+        reason="unsafe",
     )
     assert denied.state == JobState.CANCELLED
 
@@ -124,8 +135,12 @@ def test_duplicate_command_idempotency() -> None:
 
 def test_concurrent_jobs_and_log_redaction() -> None:
     orch = CommandOrchestrator()
-    j1 = orch.submit_command("lab.run_tests", {"target": "a"}, requester="u1", role=Role.PLATFORM_ADMIN)
-    j2 = orch.submit_command("lab.run_tests", {"target": "b"}, requester="u2", role=Role.PLATFORM_ADMIN)
+    j1 = orch.submit_command(
+        "lab.run_tests", {"target": "a"}, requester="u1", role=Role.PLATFORM_ADMIN
+    )
+    j2 = orch.submit_command(
+        "lab.run_tests", {"target": "b"}, requester="u2", role=Role.PLATFORM_ADMIN
+    )
 
     orch.claim_job(j1.id, worker_id="w1")
     orch.claim_job(j2.id, worker_id="w2")
@@ -143,13 +158,17 @@ def test_concurrent_jobs_and_log_redaction() -> None:
 
 def test_worker_interruption_timeout_and_cancellation() -> None:
     orch = CommandOrchestrator()
-    j_lease = orch.submit_command("lab.run_tests", {"target": "x"}, requester="u1", role=Role.PLATFORM_ADMIN)
+    j_lease = orch.submit_command(
+        "lab.run_tests", {"target": "x"}, requester="u1", role=Role.PLATFORM_ADMIN
+    )
     orch.claim_job(j_lease.id, worker_id="w1", lease_seconds=5)
     recovered = orch.recover_abandoned_jobs(now=datetime.now(UTC) + timedelta(seconds=10))
     assert len(recovered) == 1
     assert recovered[0].state == JobState.INTERRUPTED
 
-    j_cancel = orch.submit_command("lab.run_tests", {"target": "y"}, requester="u1", role=Role.PLATFORM_ADMIN)
+    j_cancel = orch.submit_command(
+        "lab.run_tests", {"target": "y"}, requester="u1", role=Role.PLATFORM_ADMIN
+    )
     orch.claim_job(j_cancel.id, worker_id="w2")
     orch.cancel_job(j_cancel.id, actor="u1")
     assert j_cancel.state == JobState.CANCELLED
@@ -157,7 +176,9 @@ def test_worker_interruption_timeout_and_cancellation() -> None:
 
 def test_restart_recovery_and_event_stream_reconnect() -> None:
     orch = CommandOrchestrator()
-    j = orch.submit_command("lab.run_tests", {"target": "z"}, requester="u1", role=Role.PLATFORM_ADMIN)
+    j = orch.submit_command(
+        "lab.run_tests", {"target": "z"}, requester="u1", role=Role.PLATFORM_ADMIN
+    )
     orch.claim_job(j.id, worker_id="w1")
 
     interrupted = orch.mark_interrupted_on_restart()

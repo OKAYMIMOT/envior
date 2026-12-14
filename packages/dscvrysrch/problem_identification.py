@@ -8,8 +8,8 @@ reported friction, unmet needs, and operational failures, reusing
 from __future__ import annotations
 
 from collections import defaultdict
+from collections.abc import Iterable
 from enum import StrEnum
-from typing import Iterable
 
 from pydantic import Field
 

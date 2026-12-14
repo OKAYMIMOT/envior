@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import threading
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import StrEnum
 
 from pydantic import BaseModel, Field
@@ -157,7 +157,7 @@ class HypothesisRecord(BaseModel):
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _merge_evidence(existing: list[str], new_refs: list[str] | None) -> list[str]:
@@ -415,9 +415,7 @@ class ProblemQuestionHypothesisStore:
             if q is None:
                 raise RegistryNotFoundError(f"Research question '{question_id}' not found")
             if parent_hypothesis_id is not None and parent_hypothesis_id not in self._hypotheses:
-                raise RegistryNotFoundError(
-                    f"Parent hypothesis '{parent_hypothesis_id}' not found"
-                )
+                raise RegistryNotFoundError(f"Parent hypothesis '{parent_hypothesis_id}' not found")
             record = HypothesisRecord(
                 hypothesis_id=f"hyp-{uuid.uuid4().hex[:12]}",
                 tenant_id=tenant_id,

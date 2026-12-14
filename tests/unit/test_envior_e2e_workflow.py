@@ -20,12 +20,14 @@ from packages.envior_integration import (
 def _make_adapter() -> EnviorIntegrationAdapter:
     identity = ServiceIdentity(
         service_id="discovery-network",
-        allowed_scopes=frozenset({
-            PermissionScope.PLAN_CREATE,
-            PermissionScope.WORKSPACE_CREATE,
-            PermissionScope.JOB_SUBMIT,
-            PermissionScope.CAPABILITY_READ,
-        }),
+        allowed_scopes=frozenset(
+            {
+                PermissionScope.PLAN_CREATE,
+                PermissionScope.WORKSPACE_CREATE,
+                PermissionScope.JOB_SUBMIT,
+                PermissionScope.CAPABILITY_READ,
+            }
+        ),
     )
     return EnviorIntegrationAdapter(
         base_url="http://localhost:8000",
@@ -73,9 +75,7 @@ def test_e2e_investigation_to_prototype_happy_path() -> None:
             "Validate structured extraction using L3-verified instructor capabilities."
         ),
         requested_capabilities=("instructor-data-models", "instructor-api-subsystem"),
-        workspace_inputs=(
-            WorkspaceInput(name="src/main.py", content="print('ok')\n"),
-        ),
+        workspace_inputs=(WorkspaceInput(name="src/main.py", content="print('ok')\n"),),
     )
 
     result = workflow.run(dossier)

@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import importlib.util
-from pathlib import Path
 import sys
+from pathlib import Path
 
-_BUS_PATH = Path(__file__).resolve().parents[2] / "apps" / "control-plane" / "app" / "events" / "bus.py"
+_BUS_PATH = (
+    Path(__file__).resolve().parents[2] / "apps" / "control-plane" / "app" / "events" / "bus.py"
+)
 _SPEC = importlib.util.spec_from_file_location("event_bus_module", _BUS_PATH)
 assert _SPEC is not None and _SPEC.loader is not None
 _MODULE = importlib.util.module_from_spec(_SPEC)

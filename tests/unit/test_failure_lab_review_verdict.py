@@ -98,10 +98,7 @@ def test_weak_findings_cannot_be_promoted_by_producer_status_alone(
     assert decision.escalated is True
     assert decision.producer_status_ignored is True
     assert EscalationReason.WEAK_EVIDENCE in decision.escalation_reasons
-    assert (
-        EscalationReason.PRODUCER_STATUS_OVERRIDE_ATTEMPT
-        in decision.escalation_reasons
-    )
+    assert EscalationReason.PRODUCER_STATUS_OVERRIDE_ATTEMPT in decision.escalation_reasons
 
 
 def test_explicit_escalation_appends_reason_and_note() -> None:

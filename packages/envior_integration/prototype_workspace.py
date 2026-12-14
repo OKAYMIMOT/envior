@@ -10,8 +10,8 @@ import re
 import shutil
 import tempfile
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from pathlib import Path
 
 from packages.envior_integration.request_contract import DataClassification
@@ -21,7 +21,7 @@ class WorkspaceError(ValueError):
     """Raised when workspace creation, policy, or quota validation fails."""
 
 
-class NetworkPolicy(str, Enum):
+class NetworkPolicy(StrEnum):
     """Network access policy for an isolated prototype workspace."""
 
     DENY_ALL = "deny_all"
@@ -79,11 +79,7 @@ class SecretStripper:
     def strip_env(env: dict[str, str] | None) -> dict[str, str]:
         if not env:
             return {}
-        return {
-            k: v
-            for k, v in env.items()
-            if not _SECRET_KEY_PATTERN.search(k)
-        }
+        return {k: v for k, v in env.items() if not _SECRET_KEY_PATTERN.search(k)}
 
     @staticmethod
     def strip_text(text: str) -> str:
@@ -103,7 +99,7 @@ class PrototypeWorkspace:
     network_policy: NetworkPolicy
     allowed_hosts: tuple[str, ...] = ()
     env: dict[str, str] = field(default_factory=dict)
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     cleaned_up: bool = False
 
 
@@ -151,9 +147,7 @@ class PrototypeWorkspaceManager:
 
         if self._base_dir is not None:
             self._base_dir.mkdir(parents=True, exist_ok=True)
-            root_path = Path(
-                tempfile.mkdtemp(prefix=f"{workspace_id}_", dir=str(self._base_dir))
-            )
+            root_path = Path(tempfile.mkdtemp(prefix=f"{workspace_id}_", dir=str(self._base_dir)))
         else:
             root_path = Path(tempfile.mkdtemp(prefix=f"{workspace_id}_"))
 

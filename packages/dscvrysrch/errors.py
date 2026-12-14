@@ -30,7 +30,7 @@ class DiscoveryServiceError(Exception):
 
     def __init__(
         self,
-        code: APIErrorCode,
+        code: APIErrorCode | str,
         message: str,
         *,
         status_code: int = status.HTTP_400_BAD_REQUEST,
@@ -38,7 +38,7 @@ class DiscoveryServiceError(Exception):
         details: dict[str, Any] | None = None,
     ) -> None:
         super().__init__(message)
-        self.code = code
+        self.code: APIErrorCode | str = code
         self.message = message
         self.status_code = status_code
         self.retryable = retryable
@@ -47,15 +47,22 @@ class DiscoveryServiceError(Exception):
 
 def _error_response(
     *,
-    code: APIErrorCode,
+    code: APIErrorCode | str,
     message: str,
     status_code: int,
     retryable: bool = False,
     details: dict[str, Any] | None = None,
 ) -> JSONResponse:
     trace_id = get_trace_id()
+    if isinstance(code, APIErrorCode):
+        resolved_code = code
+    else:
+        try:
+            resolved_code = APIErrorCode(code)
+        except ValueError:
+            resolved_code = _STATUS_TO_CODE.get(status_code, APIErrorCode.INVALID_REQUEST)
     envelope = APIError(
-        code=code,
+        code=resolved_code,
         message=message if len(message) >= 3 else f"Error: {message}",
         retryable=retryable,
         trace_id=trace_id,
@@ -96,8 +103,7 @@ def register_exception_handlers(app: FastAPI) -> None:
             message=message,
             status_code=exc.status_code,
             retryable=(
-                exc.status_code >= 500
-                or exc.status_code == status.HTTP_429_TOO_MANY_REQUESTS
+                exc.status_code >= 500 or exc.status_code == status.HTTP_429_TOO_MANY_REQUESTS
             ),
         )
 

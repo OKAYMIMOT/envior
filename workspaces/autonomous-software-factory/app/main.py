@@ -200,9 +200,7 @@ def create_app(
             ]
         elif req.use_synthetic_fallback:
             used_fallback = True
-            normalized = app.state.connectors.synthetic_signals(
-                req.source, tenant_id=req.tenant_id
-            )
+            normalized = app.state.connectors.synthetic_signals(req.source, tenant_id=req.tenant_id)
         else:
             raise HTTPException(
                 status_code=400,

@@ -82,8 +82,7 @@ def test_generate_opportunities_excludes_inferred_when_disabled() -> None:
     assert result.total_findings_evaluated == 2
     assert len(result.opportunities) == 2
     assert all(
-        opp.epistemic_status == FindingEpistemicStatus.OBSERVED_FACT
-        for opp in result.opportunities
+        opp.epistemic_status == FindingEpistemicStatus.OBSERVED_FACT for opp in result.opportunities
     )
 
 

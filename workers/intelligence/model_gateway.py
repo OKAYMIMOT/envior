@@ -35,7 +35,7 @@ def make_ollama_provider(
 ) -> Callable[[str], str]:
     """Create a local Ollama HTTP provider callable."""
     url = (base_url or os.environ.get("OLLAMA_HOST", "http://localhost:11434")).rstrip("/")
-    mdl = model or os.environ.get("ENVIOR_LOCAL_MODEL", "qwen2.5-coder:7b")
+    mdl = model or os.environ.get("ENVIOR_LOCAL_MODEL", "qwen4")
 
     def _call(prompt: str) -> str:
         body = json.dumps({"model": mdl, "prompt": prompt, "stream": False}).encode("utf-8")

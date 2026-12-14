@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import sqlite3
@@ -97,12 +98,10 @@ def init_db(db_path: str | Path = DEFAULT_DB_PATH) -> None:
                 """
             )
             for col in ("prev_hash", "entry_hash"):
-                try:
+                with contextlib.suppress(sqlite3.OperationalError):
                     conn.execute(
                         f"ALTER TABLE audit_ledger ADD COLUMN {col} TEXT NOT NULL DEFAULT '';"
                     )
-                except sqlite3.OperationalError:
-                    pass
             conn.commit()
         finally:
             conn.close()

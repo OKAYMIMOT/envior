@@ -6,9 +6,8 @@ provenance, consent verification, and representativeness assessment.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Optional
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
@@ -53,10 +52,10 @@ class FeedbackProvenance(BaseModel):
 
     reviewer_id: str = Field(..., min_length=1)
     role: ReviewerRole
-    organization: Optional[str] = None
-    expertise_domain: Optional[str] = None
+    organization: str | None = None
+    expertise_domain: str | None = None
     geographic_region: str = Field(..., min_length=1)
-    submitted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    submitted_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     source_channel: str = Field(default="direct_review", min_length=1)
 
 
@@ -68,18 +67,18 @@ class CommunityFeedbackEntry(BaseModel):
     target_type: FeedbackTargetType
     action: FeedbackAction
     summary: str = Field(..., min_length=1)
-    proposed_correction: Optional[str] = None
-    evidence_notes: Optional[str] = None
+    proposed_correction: str | None = None
+    evidence_notes: str | None = None
     provenance: FeedbackProvenance
     consent: ConsentRecord
     status: DomainReviewStatus = DomainReviewStatus.UNDER_REVIEW
-    resolution_note: Optional[str] = None
+    resolution_note: str | None = None
 
 
 class RepresentativenessAssessment(BaseModel):
     """Summary of feedback representativeness across roles and regions."""
 
-    target_id: Optional[str] = None
+    target_id: str | None = None
     sample_size: int = Field(..., ge=0)
     regions_covered: list[str] = Field(default_factory=list)
     roles_represented: list[ReviewerRole] = Field(default_factory=list)
@@ -100,10 +99,7 @@ class FeedbackReviewWorkflow:
             raise GovernanceViolationError(
                 f"Feedback '{entry.feedback_id}' rejected: consent has been revoked."
             )
-        if (
-            entry.consent.expires_at is not None
-            and entry.consent.expires_at <= datetime.now(timezone.utc)
-        ):
+        if entry.consent.expires_at is not None and entry.consent.expires_at <= datetime.now(UTC):
             raise GovernanceViolationError(
                 f"Feedback '{entry.feedback_id}' rejected: consent has expired."
             )
@@ -114,7 +110,7 @@ class FeedbackReviewWorkflow:
         self,
         feedback_id: str,
         new_status: DomainReviewStatus,
-        resolution_note: Optional[str] = None,
+        resolution_note: str | None = None,
     ) -> CommunityFeedbackEntry:
         """Update the review status of an existing feedback entry."""
         if feedback_id not in self._entries:
@@ -131,8 +127,8 @@ class FeedbackReviewWorkflow:
 
     def list_feedback(
         self,
-        target_id: Optional[str] = None,
-        status: Optional[DomainReviewStatus] = None,
+        target_id: str | None = None,
+        status: DomainReviewStatus | None = None,
     ) -> list[CommunityFeedbackEntry]:
         """List feedback entries, optionally filtered by target_id and status."""
         results = list(self._entries.values())
@@ -143,7 +139,7 @@ class FeedbackReviewWorkflow:
         return results
 
     def assess_representativeness(
-        self, target_id: Optional[str] = None
+        self, target_id: str | None = None
     ) -> RepresentativenessAssessment:
         """Document representativeness and known gaps for collected feedback."""
         entries = self.list_feedback(target_id=target_id)

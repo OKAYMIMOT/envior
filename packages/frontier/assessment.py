@@ -143,9 +143,7 @@ class ImpactOpportunityAssessor:
         by_dim: dict[RankingDimension, DimensionInput] = {
             item.dimension: item for item in dimension_inputs
         }
-        missing: list[RankingDimension] = [
-            dim for dim in RankingDimension if dim not in by_dim
-        ]
+        missing: list[RankingDimension] = [dim for dim in RankingDimension if dim not in by_dim]
 
         assessed: dict[RankingDimension, DimensionAssessment] = {}
         for dim in RankingDimension:
@@ -187,12 +185,8 @@ class ImpactOpportunityAssessor:
             norm_weights = {
                 d: round(profile.weights.get(d, 0.0) / norm, 4) for d in RankingDimension
             }
-            weighted = round(
-                sum(assessed[d].score * norm_weights[d] for d in RankingDimension), 4
-            )
-            contributions = {
-                d: assessed[d].score * norm_weights[d] for d in RankingDimension
-            }
+            weighted = round(sum(assessed[d].score * norm_weights[d] for d in RankingDimension), 4)
+            contributions = {d: assessed[d].score * norm_weights[d] for d in RankingDimension}
             dominant = max(contributions, key=lambda d: contributions[d])
             weakest = min(assessed, key=lambda d: assessed[d].score)
             scenarios.append(
@@ -209,9 +203,7 @@ class ImpactOpportunityAssessor:
         spread = round(max(scores) - min(scores), 4) if scores else 0.0
 
         high_uncertainty = [
-            d.value
-            for d, a in assessed.items()
-            if a.uncertainty_level == UncertaintyLevel.HIGH
+            d.value for d, a in assessed.items() if a.uncertainty_level == UncertaintyLevel.HIGH
         ]
         top_dim = max(assessed, key=lambda d: assessed[d].score)
         low_dim = min(assessed, key=lambda d: assessed[d].score)

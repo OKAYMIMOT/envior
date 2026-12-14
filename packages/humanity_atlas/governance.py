@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -13,7 +13,7 @@ class GovernanceViolationError(ValueError):
     """Raised when data or access violates the privacy threat model or governance rules."""
 
 
-class GeographicResolution(str, Enum):
+class GeographicResolution(StrEnum):
     """Supported aggregate geographic resolutions ordered from coarsest to finest."""
 
     COUNTRY = "country"
@@ -34,7 +34,7 @@ _RESOLUTION_RANK: dict[GeographicResolution, int] = {
 }
 
 
-class ConsentScope(str, Enum):
+class ConsentScope(StrEnum):
     """Authorized consent scopes for aggregate data usage."""
 
     PUBLIC_AGGREGATE = "public_aggregate"
@@ -43,7 +43,7 @@ class ConsentScope(str, Enum):
     RESTRICTED_INTERNAL = "restricted_internal"
 
 
-class SensitiveCategory(str, Enum):
+class SensitiveCategory(StrEnum):
     """Prohibited sensitive data categories."""
 
     PERSONAL_IDENTIFIER = "personal_identifier"
@@ -54,7 +54,7 @@ class SensitiveCategory(str, Enum):
     MINOR_RECORD = "minor_record"
 
 
-class DataAccessAction(str, Enum):
+class DataAccessAction(StrEnum):
     """Actions subject to governance access control."""
 
     READ_AGGREGATE = "read_aggregate"
@@ -118,10 +118,8 @@ class ConsentRecord(BaseModel):
         """Return True if consent is not revoked and not expired."""
         if self.revoked:
             return False
-        current = now or datetime.now(timezone.utc)
-        if self.expires_at is not None and current >= self.expires_at:
-            return False
-        return True
+        current = now or datetime.now(UTC)
+        return not (self.expires_at is not None and current >= self.expires_at)
 
 
 class ReidentificationControl(BaseModel):
@@ -142,12 +140,8 @@ class PrivacyThreatModel(BaseModel):
     version: str = Field(default="1.0.0", min_length=1)
     aggregation: AggregationPolicy = Field(default_factory=AggregationPolicy)
     retention: RetentionPolicy = Field(default_factory=RetentionPolicy)
-    reidentification: ReidentificationControl = Field(
-        default_factory=ReidentificationControl
-    )
-    prohibited_fields: set[str] = Field(
-        default_factory=lambda: set(DEFAULT_PROHIBITED_FIELDS)
-    )
+    reidentification: ReidentificationControl = Field(default_factory=ReidentificationControl)
+    prohibited_fields: set[str] = Field(default_factory=lambda: set(DEFAULT_PROHIBITED_FIELDS))
 
 
 class EthicalDataRecord(BaseModel):
@@ -181,7 +175,7 @@ class EthicalGovernanceEngine:
         Returns a (possibly suppressed) EthicalDataRecord if valid, or raises
         GovernanceViolationError on policy violation.
         """
-        current = now or datetime.now(timezone.utc)
+        current = now or datetime.now(UTC)
 
         # 1. Sensitive-data prohibitions
         lowered_prohibited = {f.lower() for f in self.threat_model.prohibited_fields}

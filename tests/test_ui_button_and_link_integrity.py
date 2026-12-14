@@ -63,7 +63,9 @@ def audit_html_buttons_and_links(client: TestClient, page_path: str = "/") -> di
         if onclick:
             m = re.match(r"([A-Za-z0-9_]+)\s*\(", onclick)
             if not m or m.group(1) not in defined_fns:
-                dead_buttons.append(f"button#{idx} onclick='{onclick}' references undefined JS function")
+                dead_buttons.append(
+                    f"button#{idx} onclick='{onclick}' references undefined JS function"
+                )
 
     broken_links: list[str] = []
     for idx, link in enumerate(parser.links):
@@ -105,7 +107,9 @@ def test_dscvrysrch_ui_every_button_and_link_is_live() -> None:
         assert report["buttons_checked"] >= 5, f"Expected interactive buttons on {page}"
         assert not report["dead_buttons"], f"Dead buttons found on {page}: {report['dead_buttons']}"
         assert not report["broken_links"], f"Broken links found on {page}: {report['broken_links']}"
-        assert not report["broken_endpoints"], f"Broken API endpoints on {page}: {report['broken_endpoints']}"
+        assert not report["broken_endpoints"], (
+            f"Broken API endpoints on {page}: {report['broken_endpoints']}"
+        )
 
 
 def test_all_ui_buttons_links_and_api_fetches_are_live() -> None:
@@ -116,4 +120,3 @@ def test_all_ui_buttons_links_and_api_fetches_are_live() -> None:
         client = TestClient(target_app)
         report = audit_html_buttons_and_links(client, "/")
         assert report["passed"], f"UI integrity gate failed: {report}"
-

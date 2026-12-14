@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Optional
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
@@ -14,7 +13,7 @@ from packages.humanity_atlas.review import CommunityFeedbackEntry, FeedbackActio
 from packages.humanity_atlas.taxonomy import ServiceCategory
 
 
-class BenchmarkGapClassification(str, Enum):
+class BenchmarkGapClassification(StrEnum):
     """Classification of a mapped gap claim against reference data."""
 
     TRUE_GAP = "true_gap"
@@ -40,7 +39,7 @@ class FalseGapFinding(BaseModel):
     region_id: str
     service_category: ServiceCategory
     classification: BenchmarkGapClassification
-    mapped_claim_id: Optional[str] = None
+    mapped_claim_id: str | None = None
     reference_source: str
     reason: str
 
@@ -72,7 +71,7 @@ class HumanityAtlasBenchmarkReport(BaseModel):
     benchmark_id: str
     geography_scope: str
     domain_scope: str
-    generated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     total_reference_regions: int = Field(ge=0)
     covered_reference_regions: int = Field(ge=0)
     coverage_recall: float = Field(ge=0.0, le=1.0)
@@ -88,9 +87,7 @@ class HumanityAtlasBenchmarkReport(BaseModel):
 class HumanityAtlasBenchmark:
     """Benchmarks mapped HUMANITY ATLAS coverage against reference datasets and expert review."""
 
-    def summarize_freshness(
-        self, statuses: list[SourceFreshnessStatus]
-    ) -> FreshnessSummary:
+    def summarize_freshness(self, statuses: list[SourceFreshnessStatus]) -> FreshnessSummary:
         """Aggregate source freshness counts and fresh ratio."""
         total = len(statuses)
         stale = sum(1 for s in statuses if s.is_stale)
@@ -113,7 +110,7 @@ class HumanityAtlasBenchmark:
         gap_claims: list[CoverageGapClaim],
         reference_records: list[ReferenceDatasetRecord],
         freshness_statuses: list[SourceFreshnessStatus],
-        expert_reviews: Optional[list[CommunityFeedbackEntry]] = None,
+        expert_reviews: list[CommunityFeedbackEntry] | None = None,
     ) -> HumanityAtlasBenchmarkReport:
         """Compare mapped coverage and gap claims with reference datasets and expert review."""
         reviews = expert_reviews or []
@@ -175,9 +172,7 @@ class HumanityAtlasBenchmark:
 
             # Detect missing or undercounted populations
             if ref.expected_service_count > 0 and mapped_count < ref.expected_service_count:
-                undercount_ratio = round(
-                    1.0 - (mapped_count / ref.expected_service_count), 4
-                )
+                undercount_ratio = round(1.0 - (mapped_count / ref.expected_service_count), 4)
                 if undercount_ratio >= 0.5 or mapped_count == 0:
                     missing_populations.append(
                         MissingPopulationFinding(
@@ -198,13 +193,9 @@ class HumanityAtlasBenchmark:
         total_refs = len(reference_records)
         coverage_recall = round(covered_count / total_refs, 4) if total_refs > 0 else 0.0
         false_gap_count = sum(
-            1
-            for fg in false_gaps
-            if fg.classification == BenchmarkGapClassification.FALSE_GAP
+            1 for fg in false_gaps if fg.classification == BenchmarkGapClassification.FALSE_GAP
         )
-        false_gap_rate = (
-            round(false_gap_count / len(gap_claims), 4) if gap_claims else 0.0
-        )
+        false_gap_rate = round(false_gap_count / len(gap_claims), 4) if gap_claims else 0.0
 
         # Expert review alignment: fraction of reviews that are confirmations or
         # disputes/corrections that correspond to a detected finding.

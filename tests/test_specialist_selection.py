@@ -80,9 +80,7 @@ def test_respects_max_cost_and_required_capabilities() -> None:
 
     assert result.selected is not None
     assert result.selected.specialist_id == "spec-evidence-lite"
-    pro_candidate = next(
-        c for c in result.candidates if c.specialist_id == "spec-evidence-pro"
-    )
+    pro_candidate = next(c for c in result.candidates if c.specialist_id == "spec-evidence-pro")
     assert pro_candidate.eligible is False
     assert any("max_cost" in reason for reason in pro_candidate.reasons)
 

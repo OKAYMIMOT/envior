@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import uuid
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any, TypeVar
-import uuid
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -59,14 +59,10 @@ def migrate_research_record(
     schema_version or target_version is not supported.
     """
     if target_version not in SUPPORTED_SCHEMA_VERSIONS:
-        raise UnknownSchemaVersionError(
-            f"Unsupported target schema_version {target_version!r}"
-        )
+        raise UnknownSchemaVersionError(f"Unsupported target schema_version {target_version!r}")
     raw_version = payload.get("schema_version", SCHEMA_VERSION)
     if not isinstance(raw_version, str) or raw_version not in SUPPORTED_SCHEMA_VERSIONS:
-        raise UnknownSchemaVersionError(
-            f"Unsupported source schema_version {raw_version!r}"
-        )
+        raise UnknownSchemaVersionError(f"Unsupported source schema_version {raw_version!r}")
     migrated = dict(payload)
     migrated["schema_version"] = target_version
     return model_cls.model_validate(migrated)

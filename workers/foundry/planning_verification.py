@@ -119,7 +119,9 @@ def verify_plan(
             if dep == sid:
                 add_issue("sequencing", f"Step '{sid}' depends on itself.", step_id=sid)
             elif dep not in steps_by_id:
-                add_issue("sequencing", f"Step '{sid}' depends on unknown step '{dep}'.", step_id=sid)
+                add_issue(
+                    "sequencing", f"Step '{sid}' depends on unknown step '{dep}'.", step_id=sid
+                )
 
     cycle = _detect_cycle(steps_by_id)
     if cycle:
@@ -137,7 +139,11 @@ def verify_plan(
             text = f"{step.get('title', '')} {step.get('description', '')}".lower()
             for forbidden in out_of_scope:
                 if forbidden and forbidden in text:
-                    add_issue("scope", f"Step '{sid}' references out-of-scope item '{forbidden}'.", step_id=sid)
+                    add_issue(
+                        "scope",
+                        f"Step '{sid}' references out-of-scope item '{forbidden}'.",
+                        step_id=sid,
+                    )
 
     # 4. Testability
     for sid, step in steps_by_id.items():
@@ -159,7 +165,9 @@ def verify_plan(
                 )
         hours = step.get("estimated_hours")
         if hours is not None and (not isinstance(hours, (int, float)) or hours <= 0):
-            add_issue("feasibility", f"Step '{sid}' has invalid estimated_hours={hours}.", step_id=sid)
+            add_issue(
+                "feasibility", f"Step '{sid}' has invalid estimated_hours={hours}.", step_id=sid
+            )
 
     failed_dims = {issue["dimension"] for issue in issues}
     checks = {

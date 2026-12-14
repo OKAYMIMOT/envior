@@ -47,3 +47,22 @@
 - **Compounding Catalog Memory:** Verified modules are automatically indexed back into ENVIOR's L3 Catalog (`catalog_memory.json` + `/api/v1/catalog/scan`).
 - **Transparent Benchmark Telemetry:** Overview dashboard tracks **ENVIOR vs. Single Agent & Subagents** (`4.8×` PR velocity at `$0.00` spend vs `~$68–$142` cloud token burn).
 - **Mandatory UI Button & Link Integrity Gate (Rule 001):** Every ENVIOR project must pass automated UI button, link, and `fetch()` endpoint integrity verification inside the POC Lab before approval—eliminating the recurring "dead button / unwired link" failure mode across all Antigravity-built products.
+
+## Update — 2026-12-13
+- **Unified Branding:** Standardized Envior's dashboard, favicon, and Windows Desktop shortcuts (`EnviorDash`, `EnviorControl`) on the sage-green (`#315c4b`) & warm-cream (`#f7f5f0`) emblem.
+- **164/164 Discovery Network Build:** Completed all 164 PRs at `$0.00` spend (`6,935,602` local Ollama tokens) with `APPROVED` POC Lab validation (`readiness_score: 99`, `0` critical/high findings, and Rule 001 UI Button & Link Integrity Gate passing).
+- **$0/mo Local Workstation Option:** Added `docker-compose.local.yml` and `docs/AWS_PAUSE_AND_DESTROY.md` for non-destructive AWS scale-to-zero.
+
+
+---
+
+## Update (2026-12-13 — Autonomous Discovery Loop, Autonomy Studio & Lead-Gen Pipeline)
+- **Continuous Autonomous Discovery & Q&A Loop (`scripts/continuous_discovery_loop.py`):** Runs continuously (`--interval 900`), ingests live signals via `run_deep_factory_research`, tracks `questions_found` / `answers_verified`, auto-generates `.md` PR specs in `project-inbox/prs/`, and exposes `GET /api/v1/discovery/loop/status` on DscvrySrch (`http://127.0.0.1:8088`).
+- **Product Viewer Auto-Popup (`apps/dashboard/src/App.tsx`, `origin/main` @ `6eda959`):** Automatically switches to Product Viewer and opens `preview_url` in a new browser window when a PR batch finishes.
+- **Autonomy Studio (`workspaces/lack-of-autonomy-in-social-media/app/main.py` @ `http://127.0.0.1:8091`):** Full Social Media Autonomy & Content Control app with REST APIs (`/api/v1/posts`, `/api/v1/rules`, `/api/v1/analytics`, `/api/v1/pipeline/run`, `/api/v1/pipeline/logs`), CORS, and live audit log (`autonomy_rate_pct: 100.0%` verified E2E).
+- **Lead Generation & Product Sales Pipeline:** Queued `project-inbox/roadmap/lead-gen-sales-pipeline_roadmap.md` and `project-inbox/prs/lead-gen-sales-pipeline_prs.md` for Envior autonomous build.
+- **Stitch CLI & MCP (`@google/stitch 0.14.1`):** Installed globally, `design` skills installed in `C:\Users\miles\.agents\skills`, and MCP server registered in `C:\Users\miles\.gemini\config\mcp_config.json`.
+- **Automatic Stitch Canvas & `DESIGN.md` Integration (All ENVIOR Projects):**
+  - Updated `scripts/envior_autonomous_runner.py` with `_sync_workspace_to_stitch(...)` and UI PR Builder prompt rules so every future ENVIOR build automatically generates/updates `<workspace>/DESIGN.md`, creates a Stitch Canvas project, uploads `DESIGN.md` + `screens/workbench.html`, and places the desktop screen node on the Canvas board.
+  - Backfilled all 6 existing ENVIOR workspaces (`autonomous-software-factory`, `lack-of-autonomy-in-social-media`, `lead-gen-sales-pipeline`, `pulsedesk`, `resource-recovery-and-workflow-e`, `vaultflow`) with `DESIGN.md` and live Stitch Canvas projects.
+  - Completed `autonomous-software-factory` (7/7 PRs, 41/41 pytest, POC Lab `APPROVED` readiness `99.0`, Rule 001 UI gate `PASSED`, preview at `http://localhost:8091`).

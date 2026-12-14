@@ -50,9 +50,7 @@ def _build_workflow(
         ),
     ]
     if include_exception:
-        states.append(
-            WorkflowState(state_id="s4", name="Rejected", kind=StateKind.EXCEPTION)
-        )
+        states.append(WorkflowState(state_id="s4", name="Rejected", kind=StateKind.EXCEPTION))
         transitions.append(
             WorkflowTransition(
                 transition_id="t3",

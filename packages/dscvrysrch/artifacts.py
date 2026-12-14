@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from fastapi import status
@@ -78,9 +78,7 @@ class ArtifactStore:
         if file_count > self.limits.max_file_count:
             raise DiscoveryServiceError(
                 code="ARTIFACT_FILE_COUNT_LIMIT_EXCEEDED",
-                message=(
-                    f"File count {file_count} exceeds limit of {self.limits.max_file_count}"
-                ),
+                message=(f"File count {file_count} exceeds limit of {self.limits.max_file_count}"),
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             )
         if processing_seconds > self.limits.max_processing_seconds:
@@ -111,7 +109,7 @@ class ArtifactStore:
             content_type=content_type,
             retrieval_metadata=dict(retrieval_metadata or {}),
             retention_policy=retention_policy or RetentionPolicy(),
-            created_at=datetime.now(timezone.utc),
+            created_at=datetime.now(UTC),
         )
         self._snapshots[snapshot_id] = snapshot
         versions.append(snapshot_id)
@@ -185,7 +183,7 @@ class ArtifactStore:
         updated = snapshot.model_copy(
             update={
                 "is_deleted": True,
-                "deleted_at": datetime.now(timezone.utc),
+                "deleted_at": datetime.now(UTC),
                 "deletion_reason": reason,
             }
         )

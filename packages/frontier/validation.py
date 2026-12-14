@@ -8,8 +8,32 @@ from pydantic import BaseModel, Field
 
 from packages.discovery_contracts.models import EvidenceItem
 
-_FREQUENCY_KEYWORDS = ("frequent", "frequency", "rate", "daily", "weekly", "monthly", "annual", "prevalence", "incidence", "%", "percent")
-_SEVERITY_KEYWORDS = ("severe", "severity", "critical", "fatal", "mortality", "cost", "loss", "harm", "impact", "outage", "failure")
+_FREQUENCY_KEYWORDS = (
+    "frequent",
+    "frequency",
+    "rate",
+    "daily",
+    "weekly",
+    "monthly",
+    "annual",
+    "prevalence",
+    "incidence",
+    "%",
+    "percent",
+)
+_SEVERITY_KEYWORDS = (
+    "severe",
+    "severity",
+    "critical",
+    "fatal",
+    "mortality",
+    "cost",
+    "loss",
+    "harm",
+    "impact",
+    "outage",
+    "failure",
+)
 
 
 class ValidationState(StrEnum):
@@ -100,7 +124,9 @@ class ProblemValidationEngine:
             ),
             confidence=min(1.0, 0.4 + 0.3 * len(evidence)) if existence_ok else 0.0,
             supporting_evidence_ids=evidence_ids if existence_ok else [],
-            gaps=[] if existence_ok else ["Problem existence cannot be established without sourced evidence."],
+            gaps=[]
+            if existence_ok
+            else ["Problem existence cannot be established without sourced evidence."],
         )
 
         # 2. Frequency
@@ -114,11 +140,17 @@ class ProblemValidationEngine:
             summary=(
                 problem.frequency_claim.strip()
                 if problem.frequency_claim and freq_ok
-                else ("Frequency indicators found in evidence." if freq_ok else "Frequency not established.")
+                else (
+                    "Frequency indicators found in evidence."
+                    if freq_ok
+                    else "Frequency not established."
+                )
             ),
             confidence=0.75 if freq_ok else 0.0,
             supporting_evidence_ids=evidence_ids if freq_ok else [],
-            gaps=[] if freq_ok else ["Frequency or incidence rate cannot be established from current evidence."],
+            gaps=[]
+            if freq_ok
+            else ["Frequency or incidence rate cannot be established from current evidence."],
         )
 
         # 3. Severity
@@ -132,11 +164,17 @@ class ProblemValidationEngine:
             summary=(
                 problem.severity_claim.strip()
                 if problem.severity_claim and sev_ok
-                else ("Severity indicators found in evidence." if sev_ok else "Severity not established.")
+                else (
+                    "Severity indicators found in evidence."
+                    if sev_ok
+                    else "Severity not established."
+                )
             ),
             confidence=0.75 if sev_ok else 0.0,
             supporting_evidence_ids=evidence_ids if sev_ok else [],
-            gaps=[] if sev_ok else ["Severity or harm magnitude cannot be established from current evidence."],
+            gaps=[]
+            if sev_ok
+            else ["Severity or harm magnitude cannot be established from current evidence."],
         )
 
         # 4. Affected groups

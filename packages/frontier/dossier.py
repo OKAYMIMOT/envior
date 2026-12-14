@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class ReviewStatus(str, Enum):
+class ReviewStatus(StrEnum):
     """Status of an independent human/domain-expert review."""
 
     PENDING = "pending"
@@ -56,7 +56,7 @@ class ExpertReviewRecord(BaseModel):
     corrections: list[str] = Field(default_factory=list)
     notes: str = Field(default="")
     evidence_refs: list[str] = Field(default_factory=list)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class ProblemDossier(BaseModel):
@@ -125,7 +125,7 @@ class DossierWorkflow:
 # ---------------------------------------------------------------------------
 
 
-class ValidationStatus(str, Enum):
+class ValidationStatus(StrEnum):
     """Validation status of a generated problem dossier."""
 
     PENDING = "pending"

@@ -69,9 +69,7 @@ def test_filters_unverified_or_low_maturity_capabilities() -> None:
 
     assert result["verified_pool_size"] == 1
     modular = result["alternatives"][0]
-    assert [c["name"] for c in modular["reuse_opportunities"]] == [
-        "stripe-python-api-subsystem"
-    ]
+    assert [c["name"] for c in modular["reuse_opportunities"]] == ["stripe-python-api-subsystem"]
 
 
 def test_uncovered_requirements_become_custom_components_and_risk() -> None:

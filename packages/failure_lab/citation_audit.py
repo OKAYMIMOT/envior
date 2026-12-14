@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 
 
-class CitationAuditStatus(str, Enum):
+class CitationAuditStatus(StrEnum):
     """Outcome of auditing a single claim's citation against registered sources."""
 
     VERIFIED = "verified"
@@ -94,9 +94,7 @@ class CitationAuditor:
                 claim_id=claim.claim_id,
                 status=CitationAuditStatus.LOCATOR_MISMATCH,
                 passed=False,
-                reasons=(
-                    f"Locator '{cit.locator}' not found in '{cit.source_id}'.",
-                ),
+                reasons=(f"Locator '{cit.locator}' not found in '{cit.source_id}'.",),
             )
 
         passage_lower = passage.lower()
@@ -105,9 +103,7 @@ class CitationAuditor:
                 claim_id=claim.claim_id,
                 status=CitationAuditStatus.CLAIM_UNSUPPORTED,
                 passed=False,
-                reasons=(
-                    f"Quoted text not found at '{cit.source_id}#{cit.locator}'.",
-                ),
+                reasons=(f"Quoted text not found at '{cit.source_id}#{cit.locator}'.",),
             )
 
         missing = [kw for kw in claim.required_keywords if kw.lower() not in passage_lower]

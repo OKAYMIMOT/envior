@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Dict, List, Optional
+from datetime import UTC, datetime
+from enum import StrEnum
 
 
-class ShutdownScope(str, Enum):
+class ShutdownScope(StrEnum):
     """Scope of an autonomous shutdown."""
 
     GLOBAL = "global"
@@ -42,19 +41,19 @@ class ShutdownRecord:
     reason: str
     triggered_by: str
     triggered_at: datetime
-    job_id: Optional[str] = None
+    job_id: str | None = None
     active: bool = True
-    cleared_by: Optional[str] = None
-    cleared_at: Optional[datetime] = None
+    cleared_by: str | None = None
+    cleared_at: datetime | None = None
 
 
 class ShutdownManager:
     """Server-side global and per-job kill switch manager."""
 
     def __init__(self) -> None:
-        self._global_shutdown: Optional[ShutdownRecord] = None
-        self._job_shutdowns: Dict[str, ShutdownRecord] = {}
-        self._history: List[ShutdownRecord] = []
+        self._global_shutdown: ShutdownRecord | None = None
+        self._job_shutdowns: dict[str, ShutdownRecord] = {}
+        self._history: list[ShutdownRecord] = []
 
     @staticmethod
     def _validate_actor(actor_id: str, actor_role: str) -> None:
@@ -76,7 +75,7 @@ class ShutdownManager:
             scope=ShutdownScope.GLOBAL,
             reason=reason.strip(),
             triggered_by=actor_id,
-            triggered_at=datetime.now(timezone.utc),
+            triggered_at=datetime.now(UTC),
             active=True,
         )
         self._global_shutdown = record
@@ -90,7 +89,7 @@ class ShutdownManager:
             raise ValueError("No active global shutdown to clear.")
         self._global_shutdown.active = False
         self._global_shutdown.cleared_by = actor_id
-        self._global_shutdown.cleared_at = datetime.now(timezone.utc)
+        self._global_shutdown.cleared_at = datetime.now(UTC)
         return self._global_shutdown
 
     def trigger_job_shutdown(
@@ -107,7 +106,7 @@ class ShutdownManager:
             job_id=job_id,
             reason=reason.strip(),
             triggered_by=actor_id,
-            triggered_at=datetime.now(timezone.utc),
+            triggered_at=datetime.now(UTC),
             active=True,
         )
         self._job_shutdowns[job_id] = record
@@ -122,7 +121,7 @@ class ShutdownManager:
             raise ValueError(f"No active shutdown for job '{job_id}'.")
         record.active = False
         record.cleared_by = actor_id
-        record.cleared_at = datetime.now(timezone.utc)
+        record.cleared_at = datetime.now(UTC)
         return record
 
     def is_global_shutdown_active(self) -> bool:
@@ -136,7 +135,7 @@ class ShutdownManager:
         record = self._job_shutdowns.get(job_id)
         return record is not None and record.active
 
-    def assert_can_execute(self, job_id: Optional[str] = None) -> None:
+    def assert_can_execute(self, job_id: str | None = None) -> None:
         """Enforce kill switches server-side before any autonomous step executes."""
         if self.is_global_shutdown_active():
             reason = self._global_shutdown.reason if self._global_shutdown else "global shutdown"
@@ -148,9 +147,9 @@ class ShutdownManager:
                     f"Execution blocked for job '{job_id}': {record.reason}"
                 )
 
-    def list_active_shutdowns(self) -> List[ShutdownRecord]:
+    def list_active_shutdowns(self) -> list[ShutdownRecord]:
         """Return all currently active global and per-job shutdown records."""
-        active: List[ShutdownRecord] = []
+        active: list[ShutdownRecord] = []
         if self._global_shutdown is not None and self._global_shutdown.active:
             active.append(self._global_shutdown)
         for record in self._job_shutdowns.values():
@@ -158,6 +157,6 @@ class ShutdownManager:
                 active.append(record)
         return active
 
-    def get_history(self) -> List[ShutdownRecord]:
+    def get_history(self) -> list[ShutdownRecord]:
         """Return full audit history of shutdown events."""
         return list(self._history)

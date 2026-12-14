@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import pytest
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
-import pytest
 
 from packages.discovery_contracts.api_contracts import APIErrorCode
 from packages.dscvrysrch.app import create_app
@@ -117,7 +117,9 @@ def test_schema_migration_hook() -> None:
         region: str = "global"
 
     registry = SchemaRegistry()
-    registry.register("SourceRecord", SourceV2, version="1.1.0", policy=CompatibilityPolicy.BACKWARD)
+    registry.register(
+        "SourceRecord", SourceV2, version="1.1.0", policy=CompatibilityPolicy.BACKWARD
+    )
     registry.register_migration(
         "SourceRecord",
         from_version="1.0.0",
@@ -135,7 +137,9 @@ def test_schema_migration_hook() -> None:
     assert migrated["region"] == "us-west"
 
     with pytest.raises(DiscoveryServiceError) as exc_mig:
-        registry.migrate_payload("SourceRecord", _canonical_examples()["SourceRecord"], "1.0.0", "2.0.0")
+        registry.migrate_payload(
+            "SourceRecord", _canonical_examples()["SourceRecord"], "1.0.0", "2.0.0"
+        )
     assert exc_mig.value.code == APIErrorCode.INVALID_REQUEST
 
 
@@ -145,7 +149,14 @@ def test_schema_registry_http_endpoints() -> None:
     resp_list = client.get("/api/v1/schemas")
     assert resp_list.status_code == 200
     names = {item["name"] for item in resp_list.json()["schemas"]}
-    assert {"SourceRecord", "EvidenceItem", "Claim", "ProblemCandidate", "Hypothesis", "ExperimentProtocol"} <= names
+    assert {
+        "SourceRecord",
+        "EvidenceItem",
+        "Claim",
+        "ProblemCandidate",
+        "Hypothesis",
+        "ExperimentProtocol",
+    } <= names
 
     resp_get = client.get("/api/v1/schemas/Claim")
     assert resp_get.status_code == 200

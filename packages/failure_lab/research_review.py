@@ -171,9 +171,8 @@ class IndependentResearchReviewer:
                 claim.claim_id,
                 "supported" if original_synthesis else "unknown",
             )
-            discrepancy = (
-                raw_status == "contradicted"
-                or (orig_status == "supported" and raw_status != "supported")
+            discrepancy = raw_status == "contradicted" or (
+                orig_status == "supported" and raw_status != "supported"
             )
 
             reevaluations.append(
@@ -251,8 +250,7 @@ class IndependentResearchReviewer:
         )
 
         if any(
-            r.discrepancy_detected or r.raw_evidence_status == "contradicted"
-            for r in reevaluations
+            r.discrepancy_detected or r.raw_evidence_status == "contradicted" for r in reevaluations
         ):
             overall_status = "discrepancy_found"
         elif any(r.raw_evidence_status == "insufficient_raw_evidence" for r in reevaluations):

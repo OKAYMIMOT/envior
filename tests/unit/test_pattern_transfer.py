@@ -12,10 +12,10 @@ from packages.pattern import (
     IncentiveType,
     MechanismRepresentation,
     ProcessStep,
-    TransferHypothesis,
-    TransferHypothesisGenerator,
     TransferabilityEvaluation,
     TransferabilityEvaluator,
+    TransferHypothesis,
+    TransferHypothesisGenerator,
 )
 
 
@@ -191,4 +191,3 @@ def test_transferability_evaluator_from_match() -> None:
     assert evaluation.source_mechanism_id == source.mechanism_id
     assert evaluation.target_mechanism_id == target.mechanism_id
     assert evaluation.automatic_transfer_claimed is False
-

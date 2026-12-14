@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
-from typing import Any, Sequence
+from typing import Any
 
 from workers.foundry.assembler import validate_identifier, validate_project_name
 from workers.foundry.backend_assembly import BackendAssemblyResult

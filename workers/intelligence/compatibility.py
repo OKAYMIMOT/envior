@@ -26,7 +26,9 @@ def evaluate_compatibility(
     source = capability.get("source") if isinstance(capability.get("source"), dict) else {}
     contract = capability.get("contract") if isinstance(capability.get("contract"), dict) else {}
 
-    license_name = str(capability.get("license") or source.get("license") or "unknown").strip().lower()
+    license_name = (
+        str(capability.get("license") or source.get("license") or "unknown").strip().lower()
+    )
     if license_name in RESTRICTED_LICENSES:
         return {
             "outcome": "blocked",

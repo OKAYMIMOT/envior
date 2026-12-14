@@ -24,7 +24,9 @@ def _valid_protocol_kwargs() -> dict:
         "baseline": "uncompressed-prompt-v1",
         "variables": [ProtocolVariable(name="compression_ratio", kind="independent", unit="ratio")],
         "measures": [ProtocolMeasure(name="accuracy", unit="fraction", aggregation="mean")],
-        "success_criteria": [SuccessCriterion(measure_name="accuracy", operator=">=", threshold=0.95)],
+        "success_criteria": [
+            SuccessCriterion(measure_name="accuracy", operator=">=", threshold=0.95)
+        ],
         "scope": "dscvrysrch-eval",
         "approval_metadata": {"approved_by": "lead-researcher", "approved": True},
     }

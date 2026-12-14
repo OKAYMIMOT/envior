@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Mapping, Sequence
+from enum import StrEnum
 
 
-class QualityRating(str, Enum):
+class QualityRating(StrEnum):
     """Overall or per-dimension evidence quality rating."""
 
     HIGH = "high"
@@ -16,7 +16,7 @@ class QualityRating(str, Enum):
     VERY_LOW = "very_low"
 
 
-class CausalCertainty(str, Enum):
+class CausalCertainty(StrEnum):
     """Conservative causal certainty level supported by the evidence."""
 
     ESTABLISHED = "established"
@@ -26,7 +26,7 @@ class CausalCertainty(str, Enum):
     INSUFFICIENT = "insufficient"
 
 
-class StudyDesign(str, Enum):
+class StudyDesign(StrEnum):
     """Supported study design categories."""
 
     RANDOMIZED_CONTROLLED_TRIAL = "randomized_controlled_trial"
@@ -41,7 +41,7 @@ class StudyDesign(str, Enum):
     UNKNOWN = "unknown"
 
 
-class AssessmentDimension(str, Enum):
+class AssessmentDimension(StrEnum):
     """Six core dimensions of methodology and evidence-quality assessment."""
 
     STUDY_DESIGN = "study_design"
@@ -316,7 +316,9 @@ def _assess_reproducibility(study: StudyMetadata) -> DimensionScore:
             dimension=AssessmentDimension.REPRODUCIBILITY,
             score=0.20,
             rating=QualityRating.VERY_LOW,
-            reasons=["No reproducibility artifacts (code, data, protocol, preregistration) provided."],
+            reasons=[
+                "No reproducibility artifacts (code, data, protocol, preregistration) provided."
+            ],
         )
     score = min(1.0, 0.35 + 0.20 * len(artifacts))
     return DimensionScore(
@@ -344,13 +346,19 @@ def _determine_causal_certainty(
         )
     elif overall_rating == QualityRating.HIGH and study.is_randomized and not study.bias_risks:
         certainty = CausalCertainty.ESTABLISHED
-        reasons.append("High-quality randomized design with no identified bias risks supports established causality.")
+        reasons.append(
+            "High-quality randomized design with no identified bias risks supports established causality."
+        )
     elif overall_rating in (QualityRating.HIGH, QualityRating.MODERATE):
         certainty = CausalCertainty.PROBABLE
-        reasons.append("Experimental/quasi-experimental design with moderate-to-high quality supports probable causality.")
+        reasons.append(
+            "Experimental/quasi-experimental design with moderate-to-high quality supports probable causality."
+        )
     else:
         certainty = CausalCertainty.PLAUSIBLE
-        reasons.append("Experimental design with low overall quality limits causal certainty to plausible.")
+        reasons.append(
+            "Experimental design with low overall quality limits causal certainty to plausible."
+        )
 
     overstated = study.claimed_causal and certainty in (
         CausalCertainty.CORRELATIONAL,
@@ -369,7 +377,11 @@ def assess_evidence_quality(
 ) -> QualityAssessment:
     """Assess methodology and evidence quality for a single study using a domain rubric."""
     rubric_map = rubrics if rubrics is not None else DEFAULT_DOMAIN_RUBRICS
-    rubric = rubric_map.get(study.domain) or rubric_map.get("general") or DEFAULT_DOMAIN_RUBRICS["general"]
+    rubric = (
+        rubric_map.get(study.domain)
+        or rubric_map.get("general")
+        or DEFAULT_DOMAIN_RUBRICS["general"]
+    )
 
     dim_scores: dict[AssessmentDimension, DimensionScore] = {
         AssessmentDimension.STUDY_DESIGN: _assess_study_design(study, rubric),
@@ -384,10 +396,10 @@ def assess_evidence_quality(
     if total_weight <= 0.0:
         overall_score = sum(ds.score for ds in dim_scores.values()) / len(dim_scores)
     else:
-        overall_score = sum(
-            dim_scores[dim].score * rubric.weights.get(dim, 0.0)
-            for dim in AssessmentDimension
-        ) / total_weight
+        overall_score = (
+            sum(dim_scores[dim].score * rubric.weights.get(dim, 0.0) for dim in AssessmentDimension)
+            / total_weight
+        )
     overall_score = round(overall_score, 4)
     overall_rating = _score_to_rating(overall_score)
 

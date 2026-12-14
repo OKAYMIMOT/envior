@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -14,7 +14,9 @@ from packages.dscvrysrch.knowledge_graph import EvidenceRef, KnowledgeGraphStore
 def test_knowledge_graph_traversal_returns_evidence_for_every_relationship() -> None:
     store = KnowledgeGraphStore()
     entity = store.upsert_node(node_type="entity", label="CRISPR-Cas9", canonical_key="crispr-cas9")
-    concept = store.upsert_node(node_type="concept", label="Gene Editing", canonical_key="gene-editing")
+    concept = store.upsert_node(
+        node_type="concept", label="Gene Editing", canonical_key="gene-editing"
+    )
     claim = store.upsert_node(
         node_type="claim",
         label="CRISPR-Cas9 enables targeted double-strand breaks",
@@ -30,7 +32,11 @@ def test_knowledge_graph_traversal_returns_evidence_for_every_relationship() -> 
         source_node_id=concept.node_id,
         target_node_id=claim.node_id,
         relationship_type="supports",
-        evidence=[EvidenceRef(evidence_id="ev_2", artifact_id="art_1", excerpt="Targeted DSBs...", confidence=0.9)],
+        evidence=[
+            EvidenceRef(
+                evidence_id="ev_2", artifact_id="art_1", excerpt="Targeted DSBs...", confidence=0.9
+            )
+        ],
     )
 
     result = store.traverse(entity.node_id, max_depth=2)
@@ -64,7 +70,7 @@ def test_knowledge_graph_requires_evidence_and_existing_nodes() -> None:
 
 def test_knowledge_graph_supersession_contradiction_and_temporal_validity() -> None:
     store = KnowledgeGraphStore()
-    t0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    t0 = datetime(2026, 1, 1, tzinfo=UTC)
     t1 = t0 + timedelta(days=10)
     t2 = t0 + timedelta(days=20)
 

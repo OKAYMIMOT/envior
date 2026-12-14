@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
-from typing import Any, Callable, Sequence
+from typing import Any
 
 from workers.foundry.assembler import validate_identifier, validate_project_name
 from workers.foundry.reuse_first_assembly import (
-    DEFAULT_L3_VERIFIED_CAPABILITIES,
     ReuseAssemblyResult,
     assemble_reuse_first,
 )
@@ -99,7 +99,9 @@ def _validate_adapter(adapter: IntegrationAdapterSpec) -> None:
             f"Adapter {adapter.name!r} has invalid fallback_mode {adapter.failure_policy.fallback_mode!r}"
         )
     if not adapter.approval_gated:
-        raise ValueError(f"Adapter {adapter.name!r} must be approval_gated for external side effects")
+        raise ValueError(
+            f"Adapter {adapter.name!r} must be approval_gated for external side effects"
+        )
     if not adapter.sandbox_tested:
         raise ValueError(f"Adapter {adapter.name!r} must be sandbox_tested before assembly")
 
@@ -138,7 +140,9 @@ def execute_adapter_in_sandbox(
     """Execute an integration adapter against a mock/sandbox transport with approval gating."""
     _validate_adapter(adapter)
     if not approved:
-        raise PermissionError(f"External side effect for adapter {adapter.name!r} requires approval")
+        raise PermissionError(
+            f"External side effect for adapter {adapter.name!r} requires approval"
+        )
 
     response = mock_transport(adapter, payload)
     return {

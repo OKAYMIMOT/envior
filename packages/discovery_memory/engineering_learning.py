@@ -6,9 +6,9 @@ and repair results, ensuring every lesson links to code revisions and test evide
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, Optional
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
 from uuid import uuid4
 
 from pydantic import BaseModel, Field
@@ -22,10 +22,10 @@ from packages.discovery_memory.models import (
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
-class EngineeringLessonKind(str, Enum):
+class EngineeringLessonKind(StrEnum):
     """Categories of extracted engineering lessons."""
 
     COMPATIBILITY_OUTCOME = "compatibility_outcome"
@@ -39,7 +39,7 @@ class CodeRevisionLink(BaseModel):
 
     repo: str = Field(..., min_length=1)
     commit_sha: str = Field(..., min_length=1)
-    branch: Optional[str] = None
+    branch: str | None = None
     file_paths: list[str] = Field(default_factory=list)
 
 
@@ -51,7 +51,7 @@ class TestEvidenceLink(BaseModel):
     passed: bool
     total_tests: int = Field(default=0, ge=0)
     failed_tests: int = Field(default=0, ge=0)
-    artifact_uri: Optional[str] = None
+    artifact_uri: str | None = None
 
 
 class EngineeringLessonRecord(BaseModel):
@@ -61,7 +61,7 @@ class EngineeringLessonRecord(BaseModel):
     kind: EngineeringLessonKind
     title: str = Field(..., min_length=1)
     summary: str = Field(..., min_length=1)
-    component: Optional[str] = None
+    component: str | None = None
     reusable: bool = True
     code_revisions: list[CodeRevisionLink] = Field(..., min_length=1)
     test_evidence: list[TestEvidenceLink] = Field(..., min_length=1)
@@ -216,9 +216,7 @@ class EngineeringLearningExtractor:
     def to_memory_entry(lesson: EngineeringLessonRecord, *, author: str) -> MemoryEntry:
         """Convert an EngineeringLessonRecord into a traceable MemoryEntry."""
         kind = (
-            MemoryEntryKind.ACCEPTED_FINDING
-            if lesson.reusable
-            else MemoryEntryKind.NEGATIVE_RESULT
+            MemoryEntryKind.ACCEPTED_FINDING if lesson.reusable else MemoryEntryKind.NEGATIVE_RESULT
         )
         return MemoryEntry(
             entry_id=lesson.lesson_id,

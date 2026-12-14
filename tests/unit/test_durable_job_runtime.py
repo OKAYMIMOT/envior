@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "apps" / "control-plane"))
 
-from app.db import Base  # noqa: E402
 from app.jobs_routes import (  # noqa: E402
     JobCreate,
     JobRecord,
@@ -20,6 +19,7 @@ from app.jobs_routes import (  # noqa: E402
 )
 from app.jobs_routes import router as jobs_router  # noqa: E402
 
+from app.db import Base  # noqa: E402
 from packages.common_models.rbac import Role  # noqa: E402
 from workers.jobs.sqs_worker import (  # noqa: E402
     poll_once,

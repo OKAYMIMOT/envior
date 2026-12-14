@@ -142,7 +142,9 @@ def evaluate_autonomous_challenge(
     data = fixture.input_data
     classification = str(data.get("data_classification", "public_synthetic"))
     if classification not in {"public", "synthetic", "public_synthetic"}:
-        raise ValueError(f"Unsupported data_classification '{classification}'; only public/synthetic allowed.")
+        raise ValueError(
+            f"Unsupported data_classification '{classification}'; only public/synthetic allowed."
+        )
 
     required = [str(c) for c in data.get("required_capabilities", [])]
     problem_statement = str(data.get("problem_statement", "")).strip()

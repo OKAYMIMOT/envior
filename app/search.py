@@ -75,9 +75,7 @@ class SemanticSearchService:
                 hits = self.qdrant_client.search(
                     collection_name=self.collection_name,
                     query_vector=vector,
-                    query_filter={
-                        "must": [{"key": "tenant_id", "match": {"value": tenant}}]
-                    },
+                    query_filter={"must": [{"key": "tenant_id", "match": {"value": tenant}}]},
                     limit=safe_limit,
                 )
                 results = [

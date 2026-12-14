@@ -251,6 +251,17 @@ class CommandOrchestrator:
             job, JobState.CANCELLED, "job.denied", actor=approver, payload={"reason": reason}
         )
 
+    def transition_job(
+        self,
+        job_id: str,
+        target_state: JobState,
+        *,
+        actor: str = "system",
+    ) -> OrchestratedJob:
+        """Transition a job to a target state via the state machine."""
+        job = self.get_job(job_id)
+        return self._transition(job, target_state, f"job.{target_state.value}", actor=actor)
+
     def claim_job(
         self,
         job_id: str,
@@ -289,9 +300,7 @@ class CommandOrchestrator:
         job.updated_at = _utcnow()
         return job
 
-    def complete_job(
-        self, job_id: str, output_refs: list[str] | None = None
-    ) -> OrchestratedJob:
+    def complete_job(self, job_id: str, output_refs: list[str] | None = None) -> OrchestratedJob:
         job = self.get_job(job_id)
         if output_refs:
             job.output_refs.extend(output_refs)
@@ -303,9 +312,7 @@ class CommandOrchestrator:
             payload={"output_refs": job.output_refs},
         )
 
-    def fail_job(
-        self, job_id: str, error: str, retryable: bool = False
-    ) -> OrchestratedJob:
+    def fail_job(self, job_id: str, error: str, retryable: bool = False) -> OrchestratedJob:
         job = self.get_job(job_id)
         job.last_error = redact_secrets(error)
         if retryable and job.attempt_count < job.max_attempts:
@@ -326,7 +333,12 @@ class CommandOrchestrator:
 
     def cancel_job(self, job_id: str, actor: str) -> OrchestratedJob:
         job = self.get_job(job_id)
-        if job.state in (JobState.CREATED, JobState.VALIDATING, JobState.AWAITING_APPROVAL, JobState.QUEUED):
+        if job.state in (
+            JobState.CREATED,
+            JobState.VALIDATING,
+            JobState.AWAITING_APPROVAL,
+            JobState.QUEUED,
+        ):
             return self._transition(job, JobState.CANCELLED, "job.cancelled", actor=actor)
         self._transition(job, JobState.CANCELLING, "job.cancelling", actor=actor)
         return self._transition(job, JobState.CANCELLED, "job.cancelled", actor=actor)
@@ -351,6 +363,8 @@ class CommandOrchestrator:
         interrupted: list[OrchestratedJob] = []
         for job in self._jobs.values():
             if job.state in (JobState.RUNNING, JobState.CANCELLING, JobState.PAUSED):
-                self._transition(job, JobState.INTERRUPTED, "job.interrupted_on_restart", actor="system")
+                self._transition(
+                    job, JobState.INTERRUPTED, "job.interrupted_on_restart", actor="system"
+                )
                 interrupted.append(job)
         return interrupted

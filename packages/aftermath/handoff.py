@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Iterable, Optional
+from enum import StrEnum
 
-from packages.aftermath.scenarios import ScenarioComparison, ScenarioDelta, ScenarioResult
+from packages.aftermath.scenarios import ScenarioComparison
 from packages.aftermath.sensitivity import SensitivityAnalysisReport, UncertaintyRange
 
 
-class ExternalTestType(str, Enum):
+class ExternalTestType(StrEnum):
     """Supported external empirical test types."""
 
     CONTROLLED_AB_TEST = "controlled_ab_test"
@@ -19,7 +19,7 @@ class ExternalTestType(str, Enum):
     OBSERVATIONAL_QUASI_EXPERIMENT = "observational_quasi_experiment"
 
 
-class FindingStatus(str, Enum):
+class FindingStatus(StrEnum):
     """Lifecycle status of a simulation result relative to real-world validity."""
 
     SIMULATION_ONLY = "simulation_only"
@@ -40,7 +40,7 @@ class MeasurableMetric:
     expected_delta: float
     baseline_value: float
     simulated_value: float
-    uncertainty_range: Optional[UncertaintyRange] = None
+    uncertainty_range: UncertaintyRange | None = None
 
     @property
     def direction(self) -> str:
@@ -99,7 +99,7 @@ class ExperimentHandoffEngine:
         comparison: ScenarioComparison,
         required_test_type: ExternalTestType = ExternalTestType.CONTROLLED_AB_TEST,
         min_abs_delta: float = 0.0,
-        sensitivity_report: Optional[SensitivityAnalysisReport] = None,
+        sensitivity_report: SensitivityAnalysisReport | None = None,
         extra_assumptions: Iterable[str] = (),
     ) -> ExperimentProposal:
         """Convert a scenario comparison into a measurable experiment proposal."""
@@ -130,13 +130,14 @@ class ExperimentHandoffEngine:
         success_criteria = {m.name: m.expected_delta for m in metrics}
 
         assumptions: list[str] = list(extra_assumptions)
-        for item in comparison.explicit_assumptions:
-            if item not in assumptions:
-                assumptions.append(item)
+        for assumption in comparison.explicit_assumptions:
+            assumption_text = str(assumption)
+            if assumption_text not in assumptions:
+                assumptions.append(assumption_text)
         if sensitivity_report is not None:
-            for item in sensitivity_report.dominant_assumptions:
-                if item not in assumptions:
-                    assumptions.append(item)
+            for dom_assumption in sensitivity_report.dominant_assumptions:
+                if dom_assumption not in assumptions:
+                    assumptions.append(dom_assumption)
 
         metric_summary = ", ".join(
             f"{m.name} ({m.direction} by {abs(m.expected_delta):.4g})" for m in metrics
@@ -162,7 +163,7 @@ class ExperimentHandoffEngine:
     def promote_to_finding(
         self,
         proposal: ExperimentProposal,
-        external_test: Optional[ExternalTestEvidence],
+        external_test: ExternalTestEvidence | None,
     ) -> RealWorldFinding:
         """Promote a proposal to a real-world finding only if an appropriate external test passes."""
         if external_test is None:
@@ -175,9 +176,7 @@ class ExperimentHandoffEngine:
                 f"required '{proposal.required_test_type.value}'."
             )
         if external_test.sample_size <= 0:
-            raise ExternalTestRequiredError(
-                "External test must have a positive sample_size."
-            )
+            raise ExternalTestRequiredError("External test must have a positive sample_size.")
         if not external_test.passed:
             raise ExternalTestRequiredError(
                 f"External test '{external_test.test_id}' did not pass; "
@@ -201,7 +200,7 @@ class ExperimentHandoffEngine:
 
     @staticmethod
     def _index_uncertainty(
-        sensitivity_report: Optional[SensitivityAnalysisReport],
+        sensitivity_report: SensitivityAnalysisReport | None,
     ) -> dict[str, UncertaintyRange]:
         if sensitivity_report is None:
             return {}

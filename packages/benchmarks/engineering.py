@@ -113,7 +113,9 @@ def evaluate_engineering_case(
     repo_analysis_score = _ratio_overlap(case.expected_components, prediction.detected_components)
     reuse_rate = _ratio_overlap(case.expected_reused_capabilities, prediction.reused_capabilities)
     planning_score = _ratio_overlap(case.expected_plan_steps, prediction.planned_steps)
-    assembly_score = _ratio_overlap(case.expected_assembled_subsystems, prediction.assembled_subsystems)
+    assembly_score = _ratio_overlap(
+        case.expected_assembled_subsystems, prediction.assembled_subsystems
+    )
 
     issues: list[str] = []
     inconclusive = False
@@ -202,7 +204,9 @@ class EngineeringBenchmarkRunner:
     ) -> BenchmarkRun:
         """Execute the engineering benchmark suite and return a reproducible BenchmarkRun."""
 
-        def _evaluator(fixture: BenchmarkFixture, _seed: int) -> tuple[dict[str, float], dict[str, Any]]:
+        def _evaluator(
+            fixture: BenchmarkFixture, _seed: int
+        ) -> tuple[dict[str, float], dict[str, Any]]:
             case = self._cases[fixture.fixture_id]
             pred = predictions.get(
                 fixture.fixture_id,

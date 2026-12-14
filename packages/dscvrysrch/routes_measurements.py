@@ -128,9 +128,7 @@ def build_measurements_router(store: MeasurementStore) -> APIRouter:
         experiment_id: str | None = None,
         metric_id: str | None = None,
     ) -> dict[str, Any]:
-        records = store.list_measurements(
-            experiment_id=experiment_id, metric_id=metric_id
-        )
+        records = store.list_measurements(experiment_id=experiment_id, metric_id=metric_id)
         return {"items": [r.to_dict() for r in records]}
 
     @router.post("/compare")

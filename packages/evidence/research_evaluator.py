@@ -120,9 +120,7 @@ class ResearchQualityEvaluator:
             "unsupported_assertions": self._score_unsupported_assertions(artifact),
         }
 
-        overall = _clamp(
-            sum(dimension_scores[dim] * self.weights[dim] for dim in dimension_scores)
-        )
+        overall = _clamp(sum(dimension_scores[dim] * self.weights[dim] for dim in dimension_scores))
 
         rejection_reasons: list[str] = []
         t = self.thresholds

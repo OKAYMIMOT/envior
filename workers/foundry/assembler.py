@@ -246,7 +246,7 @@ def _render_web_ui_html(
         if (has_flags or has_billing)
         else ""
     )
-    return f'''<!doctype html>
+    return f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -371,7 +371,7 @@ def _render_web_ui_html(
     loadFlags();
   </script>
 </body>
-</html>'''
+</html>"""
 
 
 def _render_fastapi_app(
@@ -468,8 +468,7 @@ def _render_fastapi_app(
         "    with sqlite3.connect(_DB_PATH) as conn:\n"
         '        cur = conn.execute("INSERT INTO items (payload) VALUES (?)", (json.dumps(payload),))\n'
         "        row_id = cur.lastrowid\n"
-        '    return {"id": row_id, **payload}\n'
-        + "".join(extra_routes)
+        '    return {"id": row_id, **payload}\n' + "".join(extra_routes)
     )
 
 
@@ -585,7 +584,9 @@ def assemble_workspace(
         encoding="utf-8",
     )
 
-    target_stack = manifest.get("target_stack") if isinstance(manifest.get("target_stack"), dict) else {}
+    target_stack = (
+        manifest.get("target_stack") if isinstance(manifest.get("target_stack"), dict) else {}
+    )
     if str(target_stack.get("frontend", "")).lower() in {"typescript", "react", "vite"}:
         fe_dir = workspace_dir / "frontend"
         (fe_dir / "src").mkdir(parents=True, exist_ok=True)
@@ -596,7 +597,11 @@ def assemble_workspace(
                     "private": True,
                     "version": "0.1.0",
                     "scripts": {"dev": "vite", "build": "vite build"},
-                    "dependencies": {"react": "^18.3.1", "react-dom": "^18.3.1", "zustand": "^5.0.0"},
+                    "dependencies": {
+                        "react": "^18.3.1",
+                        "react-dom": "^18.3.1",
+                        "zustand": "^5.0.0",
+                    },
                     "devDependencies": {"vite": "^5.4.0", "typescript": "^5.6.0"},
                 },
                 indent=2,

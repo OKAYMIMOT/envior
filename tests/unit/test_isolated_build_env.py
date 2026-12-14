@@ -79,11 +79,7 @@ def test_isolated_build_env_blocks_network_by_default(tmp_path: Path) -> None:
     env = IsolatedBuildEnvironment(
         BuildEnvironmentConfig(project_id="proj-net", source_workspace=proj)
     )
-    script = (
-        "import socket; "
-        "s = socket.socket(); "
-        "s.connect(('127.0.0.1', 80))"
-    )
+    script = "import socket; s = socket.socket(); s.connect(('127.0.0.1', 80))"
     result = env.run_step([sys.executable, "-c", script])
 
     assert not result.passed

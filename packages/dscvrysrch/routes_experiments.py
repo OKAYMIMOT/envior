@@ -76,7 +76,9 @@ def build_experiments_router(store: ExperimentRegistryStore) -> APIRouter:
     """Build FastAPI router for experiment protocols and experiment runs."""
     router = APIRouter(prefix="/api/v1", tags=["experiments"])
 
-    @router.post("/protocols", response_model=ExperimentProtocolRecord, status_code=status.HTTP_201_CREATED)
+    @router.post(
+        "/protocols", response_model=ExperimentProtocolRecord, status_code=status.HTTP_201_CREATED
+    )
     def register_protocol(req: RegisterProtocolRequest) -> ExperimentProtocolRecord:
         return store.register_protocol(
             tenant_id=req.tenant_id,
@@ -138,10 +140,14 @@ def build_experiments_router(store: ExperimentRegistryStore) -> APIRouter:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
     @router.get("/protocols", response_model=list[ExperimentProtocolRecord])
-    def list_protocols(tenant_id: str | None = Query(default=None)) -> list[ExperimentProtocolRecord]:
+    def list_protocols(
+        tenant_id: str | None = Query(default=None),
+    ) -> list[ExperimentProtocolRecord]:
         return store.list_protocols(tenant_id=tenant_id)
 
-    @router.post("/experiments", response_model=ExperimentRecord, status_code=status.HTTP_201_CREATED)
+    @router.post(
+        "/experiments", response_model=ExperimentRecord, status_code=status.HTTP_201_CREATED
+    )
     def create_experiment(req: CreateExperimentRequest) -> ExperimentRecord:
         try:
             return store.create_experiment(
@@ -167,7 +173,9 @@ def build_experiments_router(store: ExperimentRegistryStore) -> APIRouter:
         except ExperimentNotFoundError as exc:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
         except (ExperimentValidationError, InvalidExperimentTransitionError) as exc:
-            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+            ) from exc
 
     @router.post("/experiments/{experiment_id}/complete", response_model=ExperimentRecord)
     def complete_experiment(
@@ -184,7 +192,9 @@ def build_experiments_router(store: ExperimentRegistryStore) -> APIRouter:
         except ExperimentNotFoundError as exc:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
         except InvalidExperimentTransitionError as exc:
-            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+            ) from exc
 
     @router.get("/experiments/{experiment_id}", response_model=ExperimentRecord)
     def get_experiment(experiment_id: str) -> ExperimentRecord:

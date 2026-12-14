@@ -151,7 +151,8 @@ def _check_secrets(
 
     if env == Environment.PRODUCTION:
         weak = [
-            k for k, v in provided_secrets.items()
+            k
+            for k, v in provided_secrets.items()
             if str(v).strip().lower() in _PLACEHOLDER_SECRET_VALUES
         ]
         if weak:
@@ -439,11 +440,7 @@ def assess_deployment_readiness(
         if check.required_for_env and check.status == CheckStatus.FAILED:
             missing_categories.append(check.category.value)
 
-    ready = all(
-        check.status == CheckStatus.PASSED
-        for check in checks
-        if check.required_for_env
-    )
+    ready = all(check.status == CheckStatus.PASSED for check in checks if check.required_for_env)
 
     return DeploymentReadinessReport(
         environment=env,

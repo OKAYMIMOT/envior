@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 from uuid import uuid4
 
@@ -13,7 +13,7 @@ class RepairError(Exception):
     """Raised when a repair loop operation violates bounds or approval rules."""
 
 
-class RepairStatus(str, Enum):
+class RepairStatus(StrEnum):
     """Lifecycle status of a repair session or iteration."""
 
     PENDING = "pending"
@@ -24,7 +24,7 @@ class RepairStatus(str, Enum):
     EXHAUSTED = "exhausted"
 
 
-class ApprovalAction(str, Enum):
+class ApprovalAction(StrEnum):
     """High-risk actions that require explicit human approval."""
 
     BROAD_PERMISSIONS = "broad_permissions"
@@ -39,7 +39,7 @@ class RepairApproval:
     reason: str
     approved: bool = False
     approved_by: str | None = None
-    requested_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    requested_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     decided_at: datetime | None = None
 
 
@@ -56,7 +56,7 @@ class RepairIteration:
     failure_reason: str | None = None
     reproducible_seed: str | None = None
     workspace_snapshot_ref: str | None = None
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 @dataclass
@@ -70,8 +70,8 @@ class RepairSession:
     iterations: list[RepairIteration] = field(default_factory=list)
     status: RepairStatus = RepairStatus.PENDING
     approvals: dict[ApprovalAction, RepairApproval] = field(default_factory=dict)
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 class RepairLoopManager:
@@ -116,7 +116,7 @@ class RepairLoopManager:
         approval = RepairApproval(action=action, reason=reason, approved=False)
         session.approvals[action] = approval
         session.status = RepairStatus.APPROVAL_REQUIRED
-        session.updated_at = datetime.now(timezone.utc)
+        session.updated_at = datetime.now(UTC)
         return approval
 
     def grant_approval(
@@ -133,17 +133,17 @@ class RepairLoopManager:
             session.approvals[action] = approval
         approval.approved = True
         approval.approved_by = approved_by
-        approval.decided_at = datetime.now(timezone.utc)
+        approval.decided_at = datetime.now(UTC)
         if session.status == RepairStatus.APPROVAL_REQUIRED:
             session.status = RepairStatus.IN_PROGRESS
-        session.updated_at = datetime.now(timezone.utc)
+        session.updated_at = datetime.now(UTC)
         return approval
 
     def _check_approval(self, session: RepairSession, action: ApprovalAction) -> None:
         approval = session.approvals.get(action)
         if approval is None or not approval.approved:
             session.status = RepairStatus.APPROVAL_REQUIRED
-            session.updated_at = datetime.now(timezone.utc)
+            session.updated_at = datetime.now(UTC)
             raise RepairError(f"Approval required for {action.value} before proceeding.")
 
     def record_iteration(
@@ -167,7 +167,7 @@ class RepairLoopManager:
 
         if len(session.iterations) >= session.max_attempts:
             session.status = RepairStatus.EXHAUSTED
-            session.updated_at = datetime.now(timezone.utc)
+            session.updated_at = datetime.now(UTC)
             raise RepairError(
                 f"Repair session {session_id} exhausted max_attempts ({session.max_attempts})."
             )
@@ -204,7 +204,7 @@ class RepairLoopManager:
         else:
             session.status = RepairStatus.IN_PROGRESS
 
-        session.updated_at = datetime.now(timezone.utc)
+        session.updated_at = datetime.now(UTC)
         return iteration
 
     def list_failures(self, session_id: str) -> list[RepairIteration]:

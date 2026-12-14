@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 CONTRACT_SCHEMA_VERSION = "1.0.0"
 
 
-class DataClassification(str, Enum):
+class DataClassification(StrEnum):
     """Data sensitivity classification for an engineering request."""
 
     PUBLIC = "public"
@@ -18,7 +18,7 @@ class DataClassification(str, Enum):
     RESTRICTED = "restricted"
 
 
-class RequestStatus(str, Enum):
+class RequestStatus(StrEnum):
     """Validation outcome for an EngineeringRequest."""
 
     VALID = "valid"
@@ -106,18 +106,22 @@ class RequestValidationResult:
         return self.status == RequestStatus.VALID
 
 
-_DISALLOWED_TOOLS = frozenset({
-    "host_shell",
-    "docker_socket",
-    "cloud_admin",
-    "unrestricted_network",
-})
+_DISALLOWED_TOOLS = frozenset(
+    {
+        "host_shell",
+        "docker_socket",
+        "cloud_admin",
+        "unrestricted_network",
+    }
+)
 
-_UNSAFE_KEYWORDS = frozenset({
-    "bypass_approval",
-    "disable_sandbox",
-    "exfiltrate",
-})
+_UNSAFE_KEYWORDS = frozenset(
+    {
+        "bypass_approval",
+        "disable_sandbox",
+        "exfiltrate",
+    }
+)
 
 
 class EngineeringRequestValidator:
@@ -153,16 +157,22 @@ class EngineeringRequestValidator:
         if unsafe_tools:
             rejection_reasons.append(f"Disallowed tools requested: {', '.join(unsafe_tools)}.")
 
-        combined_text = " ".join([request.problem, *request.requirements, *request.constraints]).lower()
+        combined_text = " ".join(
+            [request.problem, *request.requirements, *request.constraints]
+        ).lower()
         found_unsafe = [kw for kw in _UNSAFE_KEYWORDS if kw in combined_text]
         if found_unsafe:
-            rejection_reasons.append(f"Unsafe directives detected: {', '.join(sorted(found_unsafe))}.")
+            rejection_reasons.append(
+                f"Unsafe directives detected: {', '.join(sorted(found_unsafe))}."
+            )
 
-        if request.data_classification in (DataClassification.CONFIDENTIAL, DataClassification.RESTRICTED):
-            if not request.approval.required or not request.approval.approver_roles:
-                rejection_reasons.append(
-                    f"{request.data_classification.value} data requires approval.required=True and approver_roles."
-                )
+        if request.data_classification in (
+            DataClassification.CONFIDENTIAL,
+            DataClassification.RESTRICTED,
+        ) and (not request.approval.required or not request.approval.approver_roles):
+            rejection_reasons.append(
+                f"{request.data_classification.value} data requires approval.required=True and approver_roles."
+            )
 
         if rejection_reasons:
             return RequestValidationResult(
@@ -171,7 +181,9 @@ class EngineeringRequestValidator:
             )
 
         if not request.problem or len(request.problem.strip()) < self._min_problem_length:
-            clarifications.append("Please provide a detailed problem description (at least 10 characters).")
+            clarifications.append(
+                "Please provide a detailed problem description (at least 10 characters)."
+            )
         if not request.requirements:
             clarifications.append("Please specify at least one engineering requirement.")
         if not request.acceptance_criteria:

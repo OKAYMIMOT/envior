@@ -2,20 +2,19 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Optional
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class EvidenceStatus(str, Enum):
+class EvidenceStatus(StrEnum):
     OBSERVED = "observed"
     INFERRED = "inferred"
     UNVERIFIED = "unverified"
 
 
-class TransferTestStatus(str, Enum):
+class TransferTestStatus(StrEnum):
     UNTESTED = "untested"
     IN_PROGRESS = "in_progress"
     PASSED = "passed"
@@ -31,7 +30,7 @@ class Mechanism(BaseModel):
     evidence_status: EvidenceStatus = EvidenceStatus.UNVERIFIED
     confidence_score: float = Field(default=0.0, ge=0.0, le=1.0)
     evidence_refs: list[str] = Field(default_factory=list)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class TransferAssumption(BaseModel):
@@ -75,10 +74,10 @@ class PatternExplorerService:
         self._mechanisms[mechanism.mechanism_id] = mechanism
         return mechanism
 
-    def get_mechanism(self, mechanism_id: str) -> Optional[Mechanism]:
+    def get_mechanism(self, mechanism_id: str) -> Mechanism | None:
         return self._mechanisms.get(mechanism_id)
 
-    def list_mechanisms(self, source_domain: Optional[str] = None) -> list[Mechanism]:
+    def list_mechanisms(self, source_domain: str | None = None) -> list[Mechanism]:
         items = list(self._mechanisms.values())
         if source_domain is not None:
             items = [m for m in items if m.source_domain == source_domain]
@@ -89,17 +88,19 @@ class PatternExplorerService:
             raise ValueError(f"Unknown mechanism_id: {match.mechanism_id}")
         has_passed_test = any(t.status == TransferTestStatus.PASSED for t in match.tests)
         if match.is_predictive and not has_passed_test:
-            raise ValueError("CrossDomainMatch cannot be marked predictive without a passed transfer test.")
+            raise ValueError(
+                "CrossDomainMatch cannot be marked predictive without a passed transfer test."
+            )
         self._matches[match.match_id] = match
         return match
 
-    def get_match(self, match_id: str) -> Optional[CrossDomainMatch]:
+    def get_match(self, match_id: str) -> CrossDomainMatch | None:
         return self._matches.get(match_id)
 
     def list_matches(
         self,
-        mechanism_id: Optional[str] = None,
-        target_domain: Optional[str] = None,
+        mechanism_id: str | None = None,
+        target_domain: str | None = None,
     ) -> list[CrossDomainMatch]:
         items = list(self._matches.values())
         if mechanism_id is not None:

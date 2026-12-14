@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from packages.dscvrysrch.sources import ProvenanceMetadata, SourceRegistry
 
@@ -19,7 +19,7 @@ def _make_provenance(checksum: str = "abc123") -> ProvenanceMetadata:
 
 def test_source_registry_tracks_pr12_metadata() -> None:
     registry = SourceRegistry()
-    published = datetime(2026, 1, 15, 12, 0, tzinfo=timezone.utc)
+    published = datetime(2026, 1, 15, 12, 0, tzinfo=UTC)
 
     record = registry.register_source(
         name="WHO Global Health Report",
@@ -76,7 +76,7 @@ def test_source_registry_identifies_duplicates_by_uri_and_hash() -> None:
 
 def test_source_metadata_survives_export_and_import() -> None:
     registry = SourceRegistry()
-    published = datetime(2026, 2, 1, 8, 30, tzinfo=timezone.utc)
+    published = datetime(2026, 2, 1, 8, 30, tzinfo=UTC)
     original = registry.register_source(
         name="Climate Dataset",
         connector_type="http",

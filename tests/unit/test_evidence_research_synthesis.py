@@ -73,7 +73,9 @@ def test_synthesize_research_preserves_contradictions_and_uncertainty() -> None:
         ),
     ]
 
-    report = synthesize_research(records, open_questions=["What payload size is the inflection point?"])
+    report = synthesize_research(
+        records, open_questions=["What payload size is the inflection point?"]
+    )
     assert len(report.contradictions) == 1
     assert report.sourced_facts[0].corroboration_status == CorroborationStatus.CONTRADICTED
     assert report.overall_uncertainty == 0.3

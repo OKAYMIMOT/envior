@@ -1,7 +1,7 @@
 """PR 4.1 tests: Chaos/Load Burst Verification (>= 40 Concurrent Requests)."""
 
-from concurrent.futures import ThreadPoolExecutor
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from fastapi.testclient import TestClient
 

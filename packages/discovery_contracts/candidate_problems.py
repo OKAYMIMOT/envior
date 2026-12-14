@@ -130,7 +130,9 @@ def identify_candidate_from_signals(
 
     top_terms = list(dict.fromkeys(t for s in signals for t in s.canonical_terms))[:4]
     resolved_title = title or (
-        f"Provisional issue: {', '.join(top_terms)}" if top_terms else "Provisional candidate problem"
+        f"Provisional issue: {', '.join(top_terms)}"
+        if top_terms
+        else "Provisional candidate problem"
     )
     description = (
         f"Provisional candidate identified from {len(signals)} signal(s) "

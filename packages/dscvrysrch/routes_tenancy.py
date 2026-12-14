@@ -43,7 +43,7 @@ class CreateInvestigationRequest(BaseModel):
 
 
 def get_tenancy_store(request: Request) -> IdentityTenancyStore:
-    return request.app.state.tenancy_store
+    return request.app.state.tenancy_store  # type: ignore[no-any-return]
 
 
 def _extract_bearer_token(request: Request) -> str | None:

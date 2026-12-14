@@ -43,7 +43,7 @@ class TransitionClaimRequest(BaseModel):
 
 
 def _get_store(request: Request) -> EvidenceLedgerStore:
-    return request.app.state.evidence_ledger_store
+    return request.app.state.evidence_ledger_store  # type: ignore[no-any-return]
 
 
 def build_evidence_router() -> APIRouter:
@@ -149,8 +149,6 @@ def build_evidence_router() -> APIRouter:
         request: Request,
         source_version: str | None = None,
     ) -> list[Claim]:
-        return _get_store(request).list_claims_for_source(
-            source_id, source_version=source_version
-        )
+        return _get_store(request).list_claims_for_source(source_id, source_version=source_version)
 
     return router

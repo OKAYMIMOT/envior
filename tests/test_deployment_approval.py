@@ -7,7 +7,6 @@ import pytest
 from packages.network_orchestration.approval_queue import (
     ActorType,
     ApprovalBypassError,
-    ApprovalPolicyError,
 )
 from packages.network_orchestration.deployment_approval import (
     DeploymentEnvironment,
@@ -117,9 +116,7 @@ def test_development_deployment_without_external_side_effect_runs_and_audits() -
     gate = DeploymentGate()
 
     assert (
-        gate.requires_approval(
-            DeploymentEnvironment.DEVELOPMENT, SideEffectType.DEPLOYMENT
-        )
+        gate.requires_approval(DeploymentEnvironment.DEVELOPMENT, SideEffectType.DEPLOYMENT)
         is False
     )
 

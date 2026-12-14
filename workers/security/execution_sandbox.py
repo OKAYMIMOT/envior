@@ -15,7 +15,7 @@ import subprocess
 import tempfile
 import time
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 from pathlib import Path
 
 from workers.testing.sandbox import (
@@ -40,7 +40,7 @@ _INJECTION_PATTERNS: tuple[re.Pattern[str], ...] = (
 _CONTROL_CHAR_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
 
 
-class ContentTrustLevel(str, Enum):
+class ContentTrustLevel(StrEnum):
     TRUSTED = "trusted"
     UNTRUSTED = "untrusted"
     QUARANTINED = "quarantined"
@@ -98,7 +98,10 @@ def isolate_untrusted_content(
 
     trust = (
         ContentTrustLevel.QUARANTINED
-        if (pol.quarantine_on_injection and any(f.startswith("injection_pattern:") for f in findings))
+        if (
+            pol.quarantine_on_injection
+            and any(f.startswith("injection_pattern:") for f in findings)
+        )
         else ContentTrustLevel.UNTRUSTED
     )
     return IsolatedContent(

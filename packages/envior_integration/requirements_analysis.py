@@ -2,23 +2,26 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from enum import Enum
 import re
-from typing import Any
+from dataclasses import dataclass, field
+from enum import StrEnum
 
 from packages.discovery_contracts.models import (
     EngineeringRequest as DiscoveryEngineeringRequest,
+)
+from packages.discovery_contracts.models import (
     EngineeringRequestStatus,
 )
 from packages.envior_integration.request_contract import (
     DataClassification,
-    EngineeringRequest as IntegrationEngineeringRequest,
     EngineeringRequestValidator,
+)
+from packages.envior_integration.request_contract import (
+    EngineeringRequest as IntegrationEngineeringRequest,
 )
 
 
-class RequirementPriority(str, Enum):
+class RequirementPriority(StrEnum):
     """Priority level for a structured requirement."""
 
     MUST = "must"
@@ -26,7 +29,7 @@ class RequirementPriority(str, Enum):
     COULD = "could"
 
 
-class ConstraintKind(str, Enum):
+class ConstraintKind(StrEnum):
     """Category of a structured constraint."""
 
     BUDGET = "budget"
@@ -37,7 +40,7 @@ class ConstraintKind(str, Enum):
     OPERATIONAL = "operational"
 
 
-class IssueSeverity(str, Enum):
+class IssueSeverity(StrEnum):
     """Severity of an ambiguity or conflict."""
 
     BLOCKING = "blocking"
@@ -140,7 +143,11 @@ _CONFLICT_PAIRS: tuple[tuple[str, str, str], ...] = (
     ("offline", "cloud", "Offline-only requirement conflicts with cloud dependency."),
     ("zero cost", "paid", "Zero-cost constraint conflicts with paid service requirement."),
     ("no network", "webhook", "No-network constraint conflicts with webhook requirement."),
-    ("stateless", "in-memory session", "Stateless constraint conflicts with in-memory session state."),
+    (
+        "stateless",
+        "in-memory session",
+        "Stateless constraint conflicts with in-memory session state.",
+    ),
     ("read-only", "write", "Read-only constraint conflicts with write operation."),
 )
 
@@ -286,7 +293,10 @@ class RequirementsAnalyzer:
 
         for clause in raw_clauses:
             lowered = clause.lower()
-            if any(tok in lowered for tok in ("must not", "cannot", "limit", "budget", "only", "constraint")):
+            if any(
+                tok in lowered
+                for tok in ("must not", "cannot", "limit", "budget", "only", "constraint")
+            ):
                 constraints.append(
                     StructuredConstraint(
                         constraint_id=f"CON-{len(constraints) + 1}",
@@ -335,7 +345,9 @@ class RequirementsAnalyzer:
 
         for req in requirements:
             lowered = req.description.lower()
-            matched_vague = [term for term in _VAGUE_TERMS if re.search(rf"\b{re.escape(term)}\b", lowered)]
+            matched_vague = [
+                term for term in _VAGUE_TERMS if re.search(rf"\b{re.escape(term)}\b", lowered)
+            ]
             if matched_vague and not req.measurable:
                 ambiguities.append(
                     AmbiguityItem(
@@ -354,7 +366,9 @@ class RequirementsAnalyzer:
 
         for idx, criterion in enumerate(acceptance_criteria, start=1):
             lowered = criterion.lower()
-            matched_vague = [term for term in _VAGUE_TERMS if re.search(rf"\b{re.escape(term)}\b", lowered)]
+            matched_vague = [
+                term for term in _VAGUE_TERMS if re.search(rf"\b{re.escape(term)}\b", lowered)
+            ]
             if matched_vague and not _is_measurable(criterion):
                 ambiguities.append(
                     AmbiguityItem(
@@ -380,9 +394,7 @@ class RequirementsAnalyzer:
         data_classification: DataClassification | None,
     ) -> list[ConflictItem]:
         conflicts: list[ConflictItem] = []
-        items: list[tuple[str, str]] = [
-            (r.req_id, r.description.lower()) for r in requirements
-        ] + [
+        items: list[tuple[str, str]] = [(r.req_id, r.description.lower()) for r in requirements] + [
             (c.constraint_id, c.description.lower()) for c in constraints
         ]
 

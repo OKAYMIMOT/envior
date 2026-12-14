@@ -66,9 +66,7 @@ class ProblemDossier:
         )
     )
     data_classification: DataClassification = DataClassification.INTERNAL
-    approval_requirement: ApprovalRequirement = field(
-        default_factory=ApprovalRequirement
-    )
+    approval_requirement: ApprovalRequirement = field(default_factory=ApprovalRequirement)
 
 
 @dataclass(frozen=True)
@@ -144,9 +142,9 @@ class EnviorIntegrationWorkflow:
                 service_id=self._adapter.identity.service_id,
                 tenant_id=self._adapter.identity.tenant_id,
                 action="workflow.started",
-                scope=PermissionScope.JOB_SUBMIT.value,
+                scope=PermissionScope.JOB_SUBMIT,
                 status="started",
-                detail=f"dossier_id={dossier.dossier_id}",
+                details={"dossier_id": dossier.dossier_id},
             )
         )
 
@@ -172,9 +170,7 @@ class EnviorIntegrationWorkflow:
         plan = self._planner.build_plan(
             request=request,
             catalog=self._catalog,
-            required_components=[
-                {"name": cap} for cap in dossier.requested_capabilities
-            ],
+            required_components=[{"name": cap} for cap in dossier.requested_capabilities],
         )
 
         # 3. Isolated prototype workspace
@@ -258,8 +254,7 @@ class EnviorIntegrationWorkflow:
                 diff_summary="Apply automated repair from failure evidence",
                 changed_files=["src/main.py"],
                 test_evidence={"job_id": retry_completed.job_id},
-                passed=experiment_run.engineering_status
-                == EngineeringStatus.TESTS_PASSED,
+                passed=experiment_run.engineering_status == EngineeringStatus.TESTS_PASSED,
             )
 
         # 7. Independent review
@@ -270,20 +265,15 @@ class EnviorIntegrationWorkflow:
         if not all_passed:
             findings.append("One or more execution jobs did not pass.")
         if experiment_run.research_validity != ResearchValidity.SUPPORTED:
-            findings.append(
-                f"Research validity is {experiment_run.research_validity.value}."
-            )
+            findings.append(f"Research validity is {experiment_run.research_validity.value}.")
         if not findings:
             findings.append("All build, test, scan, and benchmark checks passed.")
 
-        evidence_refs = tuple(
-            ref.artifact_id for j in jobs for ref in j.artifacts
-        )
+        evidence_refs = tuple(ref.artifact_id for j in jobs for ref in j.artifacts)
         review = IndependentReview(
             review_id=f"rev-{dossier.dossier_id}",
             reviewer_id=reviewer_id,
-            approved=all_passed
-            and experiment_run.research_validity == ResearchValidity.SUPPORTED,
+            approved=all_passed and experiment_run.research_validity == ResearchValidity.SUPPORTED,
             engineering_status=experiment_run.engineering_status,
             research_validity=experiment_run.research_validity,
             findings=tuple(findings),
@@ -295,9 +285,9 @@ class EnviorIntegrationWorkflow:
                 service_id=reviewer_id,
                 tenant_id=self._adapter.identity.tenant_id,
                 action="workflow.completed",
-                scope=PermissionScope.JOB_SUBMIT.value,
+                scope=PermissionScope.JOB_SUBMIT,
                 status="approved" if review.approved else "rejected",
-                detail=f"dossier_id={dossier.dossier_id}",
+                details={"dossier_id": dossier.dossier_id},
             )
         )
 

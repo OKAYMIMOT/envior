@@ -65,9 +65,7 @@ def build_document_router(store: DocumentIndexStore) -> APIRouter:
     def list_documents(
         project_id: str | None = Query(default=None),
         source_id: str | None = Query(default=None),
-        extraction_status: Annotated[
-            ExtractionStatus | None, Query(alias="status")
-        ] = None,
+        extraction_status: Annotated[ExtractionStatus | None, Query(alias="status")] = None,
     ) -> list[DocumentExtractionRecord]:
         return store.list_documents(
             project_id=project_id,

@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class LessonType(str, Enum):
+class LessonType(StrEnum):
     """Category of extracted research learning."""
 
     VERIFIED_LESSON = "verified_lesson"
@@ -16,7 +16,7 @@ class LessonType(str, Enum):
     FAILED_HYPOTHESIS = "failed_hypothesis"
 
 
-class ReviewStatus(str, Enum):
+class ReviewStatus(StrEnum):
     """Review status of an extracted research lesson."""
 
     PENDING = "pending"
@@ -44,7 +44,7 @@ class ResearchLesson(BaseModel):
     evidence: list[EvidenceRef] = Field(..., min_length=1)
     review_status: ReviewStatus = ReviewStatus.PENDING
     reviewer: str | None = None
-    extracted_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    extracted_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class ResearchLearningExtractor:

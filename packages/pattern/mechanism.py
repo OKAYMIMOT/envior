@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
-class ConstraintType(str, Enum):
+class ConstraintType(StrEnum):
     """Classification of a system constraint."""
 
     HARD = "hard"
@@ -20,14 +20,14 @@ class ConstraintType(str, Enum):
     INFORMATIONAL = "informational"
 
 
-class FeedbackPolarity(str, Enum):
+class FeedbackPolarity(StrEnum):
     """Polarity of a feedback loop in system dynamics."""
 
     REINFORCING = "reinforcing"
     BALANCING = "balancing"
 
 
-class IncentiveType(str, Enum):
+class IncentiveType(StrEnum):
     """Classification of actor incentives."""
 
     MONETARY = "monetary"
@@ -136,7 +136,7 @@ class MechanismRepresentation(BaseModel):
     boundary_conditions: list[str] = Field(default_factory=list)
     assumptions: list[str] = Field(default_factory=list)
     metadata: dict[str, Any] = Field(default_factory=dict)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     @field_validator("domain")
     @classmethod

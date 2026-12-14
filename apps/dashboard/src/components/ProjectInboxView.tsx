@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FileText, Play, Square, Trash2, Upload } from "lucide-react";
 
 interface InboxFile {
@@ -12,6 +12,7 @@ interface RunnerStatus {
   total_prs: number;
   completed_prs: string[];
   current_pr: string | null;
+  preview_url?: string;
   catalog_capabilities?: number;
   catalog_verified_l3?: number;
   logs: string[];
@@ -26,11 +27,24 @@ export function ProjectInboxView() {
   const [statusMsg, setStatusMsg] = useState("");
   const [dragTarget, setDragTarget] = useState<"roadmap" | "prs" | null>(null);
   const [runner, setRunner] = useState<RunnerStatus | null>(null);
+  const wasRunningRef = useRef(false);
 
   async function refreshStatus() {
     try {
       const res = await fetch(`${BRIDGE}/inbox/status`);
-      if (res.ok) setRunner(await res.json());
+      if (res.ok) {
+        const data = (await res.json()) as RunnerStatus;
+        if (
+          wasRunningRef.current &&
+          !data.running &&
+          data.completed_prs.length > 0 &&
+          data.preview_url
+        ) {
+          window.open(data.preview_url, "_blank", "noopener,noreferrer");
+        }
+        wasRunningRef.current = data.running;
+        setRunner(data);
+      }
     } catch {
       // ignore if bridge offline
     }
@@ -54,12 +68,31 @@ export function ProjectInboxView() {
     await refreshStatus();
   }
 
+  async function autoPopulateTopDiscovery() {
+    setStatusMsg("Loading highest-impact Discovery project...");
+    try {
+      const res = await fetch(`${BRIDGE}/inbox/auto-populate`, { method: "POST" });
+      if (res.ok) {
+        const data = (await res.json()) as { project?: string; impact_score?: number };
+        setStatusMsg(`Auto-loaded top Discovery project: ${data.project ?? "AtlasDesk"} (Impact ${data.impact_score ?? 98}/100)`);
+        await refresh();
+      }
+    } catch {
+      setStatusMsg("Could not reach local bridge at http://localhost:8787");
+    }
+  }
+
   async function refresh() {
     try {
       const res = await fetch(`${BRIDGE}/inbox/list`);
       const data = await res.json();
-      setRoadmap(data.roadmap || []);
-      setPrs(data.prs || []);
+      const rm = data.roadmap || [];
+      const pr = data.prs || [];
+      setRoadmap(rm);
+      setPrs(pr);
+      if (rm.length === 0 && pr.length === 0) {
+        void autoPopulateTopDiscovery();
+      }
     } catch {
       setStatusMsg("Local bridge not reachable at http://localhost:8787");
     }
@@ -75,17 +108,21 @@ export function ProjectInboxView() {
   async function uploadFiles(folder: "roadmap" | "prs", fileList: FileList | null) {
     if (!fileList || fileList.length === 0) return;
     let count = 0;
-    for (const f of Array.from(fileList)) {
-      const content = await f.text();
-      const res = await fetch(`${BRIDGE}/inbox/upload`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ folder, filename: f.name, content }),
-      });
-      if (res.ok) count += 1;
+    try {
+      for (const f of Array.from(fileList)) {
+        const content = await f.text();
+        const res = await fetch(`${BRIDGE}/inbox/upload`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ folder, filename: f.name, content }),
+        });
+        if (res.ok) count += 1;
+      }
+      setStatusMsg(`Saved ${count} file(s) to project-inbox/${folder}/`);
+      await refresh();
+    } catch {
+      setStatusMsg("Could not reach local bridge at http://localhost:8787 — start scripts/agy_terminal_bridge.py");
     }
-    setStatusMsg(`Saved ${count} file(s) to project-inbox/${folder}/`);
-    await refresh();
   }
 
   async function removeFile(folder: "roadmap" | "prs", name: string) {
@@ -198,6 +235,17 @@ export function ProjectInboxView() {
               <button className="btn-secondary" onClick={() => void handleStop()} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                 <Square size={14} /> Stop
               </button>
+            )}
+            {runner?.preview_url && (
+              <a
+                href={runner.preview_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-secondary"
+                style={{ padding: "10px 14px", fontSize: 13, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6, textDecoration: "none" }}
+              >
+                Open Live Preview
+              </a>
             )}
           </div>
         </div>

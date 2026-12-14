@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from enum import Enum
-from typing import Optional
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
@@ -12,7 +11,7 @@ from packages.humanity_atlas.governance import GeographicResolution
 from packages.humanity_atlas.taxonomy import MeasureUnit, ServiceCategory
 
 
-class AccessConstraintType(str, Enum):
+class AccessConstraintType(StrEnum):
     """Types of access constraints affecting service availability."""
 
     TRANSPORT = "transport"
@@ -25,7 +24,7 @@ class AccessConstraintType(str, Enum):
     OTHER = "other"
 
 
-class UncertaintyLevel(str, Enum):
+class UncertaintyLevel(StrEnum):
     """Uncertainty level for coverage and gap estimates."""
 
     LOW = "low"
@@ -65,7 +64,9 @@ class ServiceAvailabilityPoint(BaseModel):
     source_id: str
     access_constraints: list[AccessConstraint] = Field(default_factory=list)
     data_completeness: DataCompleteness = Field(
-        default_factory=lambda: DataCompleteness(completeness_ratio=1.0, uncertainty_level=UncertaintyLevel.LOW)
+        default_factory=lambda: DataCompleteness(
+            completeness_ratio=1.0, uncertainty_level=UncertaintyLevel.LOW
+        )
     )
 
 
@@ -104,7 +105,7 @@ class GeographicCoverageAnalyzer:
     def analyze_region(
         self,
         point: ServiceAvailabilityPoint,
-        coverage: Optional[GeographicCoverage] = None,
+        coverage: GeographicCoverage | None = None,
     ) -> CoverageGapClaim:
         """Compute a traceable coverage gap claim for a single region and service."""
         gap_magnitude = max(0.0, point.estimated_need - point.available_capacity)
@@ -148,7 +149,7 @@ class GeographicCoverageAnalyzer:
     def analyze_batch(
         self,
         points: list[ServiceAvailabilityPoint],
-        coverages: Optional[dict[str, GeographicCoverage]] = None,
+        coverages: dict[str, GeographicCoverage] | None = None,
     ) -> list[CoverageGapClaim]:
         """Analyze a batch of service availability points."""
         coverage_map = coverages or {}

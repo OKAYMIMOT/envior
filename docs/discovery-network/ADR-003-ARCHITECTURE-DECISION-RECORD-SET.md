@@ -65,6 +65,7 @@ Each domain package owns its state and exposes only explicit, versioned contract
   - `packages/discovery_contracts/governance.py`
   - `packages/discovery_contracts/benchmarks.py`
   - `packages/envior_integration/`
+  - `packages/command_orchestration/`
 
 ---
 

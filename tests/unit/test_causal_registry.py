@@ -16,7 +16,9 @@ from packages.pattern.library import ProvenanceLink
 
 
 def _prov(source_id: str = "study-001") -> ProvenanceLink:
-    return ProvenanceLink(source_id=source_id, source_type="paper", reference_uri="https://example.org/p1")
+    return ProvenanceLink(
+        source_id=source_id, source_type="paper", reference_uri="https://example.org/p1"
+    )
 
 
 def test_register_and_get_causal_model() -> None:

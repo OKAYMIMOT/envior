@@ -65,9 +65,7 @@ def validate_safe_path(base_dir: str | Path, target_path: str | Path) -> Path:
     try:
         resolved.relative_to(base)
     except ValueError as exc:
-        raise PathTraversalError(
-            f"Path '{target_path}' escapes base directory '{base}'"
-        ) from exc
+        raise PathTraversalError(f"Path '{target_path}' escapes base directory '{base}'") from exc
 
     return resolved
 

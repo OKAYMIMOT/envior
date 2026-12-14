@@ -6,7 +6,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from packages.pattern.transfer import TransferHypothesis, TransferabilityEvaluation
+from packages.pattern.transfer import TransferabilityEvaluation, TransferHypothesis
 
 
 class ExperimentVariable(BaseModel):

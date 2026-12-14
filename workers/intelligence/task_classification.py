@@ -123,7 +123,9 @@ class TaskClassifier:
                 best_score = score
                 best_cap = cap
 
-        estimated_tokens = context_tokens if context_tokens is not None else max(1, len(prompt) // 4)
+        estimated_tokens = (
+            context_tokens if context_tokens is not None else max(1, len(prompt) // 4)
+        )
         context_need = _classify_context(estimated_tokens)
         latency_need = _classify_latency(latency_sla_ms, task_type)
         reliability_need = _classify_reliability(reliability_critical, text)
@@ -168,9 +170,13 @@ class TaskClassifier:
                     task_type=str(item.get("task_type", "general")),
                     prompt=str(item.get("prompt", "")),
                     task_id=str(item["task_id"]) if item.get("task_id") is not None else None,
-                    context_tokens=int(item["context_tokens"]) if item.get("context_tokens") is not None else None,
+                    context_tokens=int(item["context_tokens"])
+                    if item.get("context_tokens") is not None
+                    else None,
                     has_images=bool(item.get("has_images", False)),
-                    latency_sla_ms=int(item["latency_sla_ms"]) if item.get("latency_sla_ms") is not None else None,
+                    latency_sla_ms=int(item["latency_sla_ms"])
+                    if item.get("latency_sla_ms") is not None
+                    else None,
                     reliability_critical=bool(item.get("reliability_critical", False)),
                 )
             )

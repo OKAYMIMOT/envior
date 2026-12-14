@@ -9,10 +9,10 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 
 
-class FailureCategory(str, Enum):
+class FailureCategory(StrEnum):
     """Classification of a build, test, or runtime failure."""
 
     SYNTAX_OR_IMPORT = "syntax_or_import"
@@ -183,9 +183,7 @@ class FailureDiagnoser:
                 supporting_evidence=[loc_str, error_message],
             )
         else:
-            candidates = self._build_candidates(
-                category, error_message, log_list, code_locations
-            )
+            candidates = self._build_candidates(category, error_message, log_list, code_locations)
 
         return DiagnosisReport(
             failure_id=failure_id,

@@ -76,9 +76,7 @@ def test_inspect_envior_progress_and_artifacts() -> None:
     assert snapshot.completion_pct == 100.0
     assert svc.inspect_progress("er-003") is snapshot
     assert len(svc.list_artifacts("er-003")) == 2
-    assert [a.artifact_id for a in svc.list_artifacts("er-003", verified_only=True)] == [
-        "art-1"
-    ]
+    assert [a.artifact_id for a in svc.list_artifacts("er-003", verified_only=True)] == ["art-1"]
 
 
 def test_summary_and_filtering() -> None:
@@ -90,9 +88,7 @@ def test_summary_and_filtering() -> None:
         "er-1",
         stage="execute",
         completion_pct=50.0,
-        artifacts=[
-            EnviorArtifact("a1", ArtifactKind.DIFF, "Patch", "patch.diff", verified=True)
-        ],
+        artifacts=[EnviorArtifact("a1", ArtifactKind.DIFF, "Patch", "patch.diff", verified=True)],
     )
 
     assert len(svc.list_requests(status=HandoffReviewStatus.APPROVED)) == 1

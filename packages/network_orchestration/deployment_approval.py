@@ -278,9 +278,7 @@ class DeploymentGate:
         )
         return result, audit
 
-    def get_audit_records(
-        self, deployment_id: str | None = None
-    ) -> list[DeploymentAuditRecord]:
+    def get_audit_records(self, deployment_id: str | None = None) -> list[DeploymentAuditRecord]:
         """Return immutable deployment audit records, optionally filtered by deployment_id."""
         if deployment_id is None:
             return list(self._audit_records)

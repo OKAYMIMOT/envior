@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import time
 import uuid
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any, Callable
+from collections.abc import Callable
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
@@ -18,7 +19,7 @@ from packages.envior_integration.request_contract import (
 )
 
 
-class PermissionScope(str, Enum):
+class PermissionScope(StrEnum):
     """Scoped permissions for Discovery Network -> ENVIOR integration."""
 
     HEALTH_READ = "health:read"
@@ -90,7 +91,7 @@ class AuditEvent(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     event_id: str = Field(default_factory=lambda: uuid.uuid4().hex)
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     service_id: str
     tenant_id: str
     action: str
@@ -211,7 +212,7 @@ class EnviorIntegrationAdapter:
                     details={"path": path},
                 )
             )
-            return self._idempotency_cache[idempotency_key]
+            return self._idempotency_cache[idempotency_key]  # type: ignore[no-any-return]
 
         headers = {
             **self._credentials.get_auth_header(),
@@ -239,7 +240,7 @@ class EnviorIntegrationAdapter:
                         response=response,
                     )
                 response.raise_for_status()
-                payload = response.json()
+                payload: dict[str, Any] = response.json()
                 if idempotency_key:
                     self._idempotency_cache[idempotency_key] = payload
                 self.audit_logger.record(
@@ -380,7 +381,7 @@ class EnviorIntegrationAdapter:
                 "reason": request.approval.reason,
             },
             "requester_id": request.requester_id,
-            "created_at": request.created_at or datetime.now(timezone.utc).isoformat(),
+            "created_at": request.created_at or datetime.now(UTC).isoformat(),
             "metadata": dict(request.metadata),
         }
         data = self._request_with_retries(

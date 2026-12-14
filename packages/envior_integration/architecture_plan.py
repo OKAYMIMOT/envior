@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
 import uuid
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from packages.envior_integration.request_contract import EngineeringRequest
 
 
-class ElementDisposition(str, Enum):
+class ElementDisposition(StrEnum):
     """How an architecture plan element is sourced."""
 
     REUSED = "reused"
@@ -72,9 +72,7 @@ class ArchitecturePlan:
     problem: str
     elements: tuple[PlanElement, ...]
     compatibility_findings: tuple[CompatibilityFinding, ...] = ()
-    created_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
 
     @property
     def reused_elements(self) -> tuple[PlanElement, ...]:
@@ -145,7 +143,8 @@ class ArchitecturePlanner:
 
         for comp in required_components:
             name = str(comp.get("name", "unnamed-component"))
-            tags = [str(t) for t in (comp.get("tags") or [])]
+            raw_tags = comp.get("tags")
+            tags = [str(t) for t in raw_tags] if isinstance(raw_tags, list | tuple | set) else []
             prefer_adapt = bool(comp.get("prefer_adapt", False))
 
             matches = catalog.search(tags=tags, min_maturity=min_maturity)
@@ -153,9 +152,7 @@ class ArchitecturePlanner:
                 chosen = matches[0]
                 selected_records.append(chosen)
                 disposition = (
-                    ElementDisposition.ADAPTED
-                    if prefer_adapt
-                    else ElementDisposition.REUSED
+                    ElementDisposition.ADAPTED if prefer_adapt else ElementDisposition.REUSED
                 )
                 evidence = (
                     f"catalog:{chosen.capability_id}",
@@ -204,9 +201,7 @@ class ArchitecturePlanner:
             compatibility_findings=tuple(findings),
         )
 
-    def _check_compatibility(
-        self, records: list[CapabilityRecord]
-    ) -> list[CompatibilityFinding]:
+    def _check_compatibility(self, records: list[CapabilityRecord]) -> list[CompatibilityFinding]:
         findings: list[CompatibilityFinding] = []
         for i, src in enumerate(records):
             for tgt in records[i + 1 :]:

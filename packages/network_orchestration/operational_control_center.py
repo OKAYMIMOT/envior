@@ -9,10 +9,10 @@ from __future__ import annotations
 
 import json
 import uuid
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any
 
 from pydantic import BaseModel, Field
 
@@ -22,18 +22,18 @@ from packages.network_orchestration.approval_queue import (
     ApprovalRequest,
 )
 from packages.network_orchestration.master_orchestrator import (
+    TERMINAL_STATES,
     MasterOrchestrator,
     OrchestratedRun,
     OrchestratorState,
-    TERMINAL_STATES,
 )
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
-class ControlAction(str, Enum):
+class ControlAction(StrEnum):
     """Supported operational control actions."""
 
     PAUSE = "pause"
@@ -44,7 +44,7 @@ class ControlAction(str, Enum):
     EMERGENCY_STOP = "emergency_stop"
 
 
-class ControlRole(str, Enum):
+class ControlRole(StrEnum):
     """Roles governing operational control permissions."""
 
     VIEWER = "viewer"
@@ -53,7 +53,7 @@ class ControlRole(str, Enum):
     ADMIN = "admin"
 
 
-ROLE_PERMISSIONS: Dict[ControlRole, Set[ControlAction]] = {
+ROLE_PERMISSIONS: dict[ControlRole, set[ControlAction]] = {
     ControlRole.VIEWER: set(),
     ControlRole.OPERATOR: {
         ControlAction.PAUSE,
@@ -89,8 +89,8 @@ class ControlAuditEntry(BaseModel):
     role: ControlRole
     target_id: str
     outcome: str  # "allowed" or "denied"
-    reason: Optional[str] = None
-    metadata: Dict[str, Any] = Field(default_factory=dict)
+    reason: str | None = None
+    metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class OperationalControlCenter:
@@ -99,16 +99,16 @@ class OperationalControlCenter:
     def __init__(
         self,
         orchestrator: MasterOrchestrator,
-        approval_queue: Optional[ApprovalQueue] = None,
-        actor_roles: Optional[Dict[str, ControlRole]] = None,
-        storage_path: Optional[Path] = None,
+        approval_queue: ApprovalQueue | None = None,
+        actor_roles: dict[str, ControlRole] | None = None,
+        storage_path: Path | None = None,
     ) -> None:
         self.orchestrator = orchestrator
         self.approval_queue = approval_queue or ApprovalQueue()
-        self.actor_roles: Dict[str, ControlRole] = dict(actor_roles or {})
+        self.actor_roles: dict[str, ControlRole] = dict(actor_roles or {})
         self.storage_path = storage_path
-        self._audit_log: List[ControlAuditEntry] = []
-        self._paused_from_state: Dict[str, OrchestratorState] = {}
+        self._audit_log: list[ControlAuditEntry] = []
+        self._paused_from_state: dict[str, OrchestratorState] = {}
         self.emergency_stopped: bool = False
 
         if self.storage_path and self.storage_path.exists():
@@ -127,7 +127,7 @@ class OperationalControlCenter:
         actor: str,
         action: ControlAction,
         target_id: str,
-        reason: Optional[str] = None,
+        reason: str | None = None,
     ) -> ControlRole:
         role = self.get_actor_role(actor)
         allowed = action in ROLE_PERMISSIONS.get(role, set())
@@ -152,8 +152,8 @@ class OperationalControlCenter:
         role: ControlRole,
         target_id: str,
         outcome: str,
-        reason: Optional[str] = None,
-        metadata: Optional[Dict[str, Any]] = None,
+        reason: str | None = None,
+        metadata: dict[str, Any] | None = None,
     ) -> ControlAuditEntry:
         entry = ControlAuditEntry(
             action=action,
@@ -172,7 +172,7 @@ class OperationalControlCenter:
         self,
         run_id: str,
         actor: str,
-        reason: Optional[str] = None,
+        reason: str | None = None,
     ) -> OrchestratedRun:
         """Pause an active orchestrated run."""
         role = self._authorize(actor, ControlAction.PAUSE, run_id, reason)
@@ -200,7 +200,7 @@ class OperationalControlCenter:
         self,
         run_id: str,
         actor: str,
-        reason: Optional[str] = None,
+        reason: str | None = None,
     ) -> OrchestratedRun:
         """Resume a paused orchestrated run."""
         role = self._authorize(actor, ControlAction.RESUME, run_id, reason)
@@ -229,7 +229,7 @@ class OperationalControlCenter:
         self,
         run_id: str,
         actor: str,
-        reason: Optional[str] = None,
+        reason: str | None = None,
     ) -> OrchestratedRun:
         """Cancel an orchestrated run."""
         role = self._authorize(actor, ControlAction.CANCEL, run_id, reason)
@@ -254,8 +254,8 @@ class OperationalControlCenter:
         self,
         request_id: str,
         actor: str,
-        reason: Optional[str] = None,
-        run_id: Optional[str] = None,
+        reason: str | None = None,
+        run_id: str | None = None,
     ) -> ApprovalRequest:
         """Approve a pending approval request and optionally advance its linked run."""
         role = self._authorize(actor, ControlAction.APPROVE, request_id, reason)
@@ -289,8 +289,8 @@ class OperationalControlCenter:
         self,
         request_id: str,
         actor: str,
-        reason: Optional[str] = None,
-        run_id: Optional[str] = None,
+        reason: str | None = None,
+        run_id: str | None = None,
     ) -> ApprovalRequest:
         """Reject a pending approval request and optionally cancel its linked run."""
         role = self._authorize(actor, ControlAction.REJECT, request_id, reason)
@@ -323,12 +323,12 @@ class OperationalControlCenter:
     def emergency_stop(
         self,
         actor: str,
-        reason: Optional[str] = None,
-    ) -> List[OrchestratedRun]:
+        reason: str | None = None,
+    ) -> list[OrchestratedRun]:
         """Immediately cancel all non-terminal orchestrated runs."""
         role = self._authorize(actor, ControlAction.EMERGENCY_STOP, "ALL_RUNS", reason)
         self.emergency_stopped = True
-        stopped_runs: List[OrchestratedRun] = []
+        stopped_runs: list[OrchestratedRun] = []
         stop_reason = reason or "Emergency stop triggered via OperationalControlCenter"
         for run in self.orchestrator.list_runs():
             if run.state not in TERMINAL_STATES:
@@ -353,10 +353,10 @@ class OperationalControlCenter:
 
     def get_audit_log(
         self,
-        target_id: Optional[str] = None,
-        actor: Optional[str] = None,
-        action: Optional[ControlAction] = None,
-    ) -> List[ControlAuditEntry]:
+        target_id: str | None = None,
+        actor: str | None = None,
+        action: ControlAction | None = None,
+    ) -> list[ControlAuditEntry]:
         """Query control audit entries with optional filters."""
         entries = self._audit_log
         if target_id is not None:

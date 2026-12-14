@@ -127,9 +127,7 @@ class SecurityTestRunner:
             by_category[item.category] = by_category.get(item.category, 0) + 1
 
         has_blocking = any(item.triage_status == "blocking" for item in triaged)
-        infra_failed = bool(
-            gate_result.missing_mandatory_scanners or gate_result.failed_scanners
-        )
+        infra_failed = bool(gate_result.missing_mandatory_scanners or gate_result.failed_scanners)
         release_blocked = has_blocking or infra_failed
 
         return SecurityTestReport(

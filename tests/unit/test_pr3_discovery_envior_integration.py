@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-import os
 import sys
+import types
 from pathlib import Path
 
 import httpx
@@ -32,15 +32,15 @@ from packages.envior_integration.request_contract import (
 
 # Ensure apps/control-plane is importable for actual FastAPI service boundary tests
 _CP_ROOT = str(Path(__file__).resolve().parents[2] / "apps" / "control-plane")
-import types
 
 _CP_APP_DIR = Path(__file__).resolve().parents[2] / "apps" / "control-plane" / "app"
 _cp_app = types.ModuleType("app")
 _cp_app.__path__ = [str(_CP_APP_DIR)]
 sys.modules["app"] = _cp_app
 
-from app import discovery_routes  # noqa: E402
 from app.discovery_routes import router as discovery_router  # noqa: E402
+
+from app import discovery_routes  # noqa: E402
 from packages.common_models.rbac import Role  # noqa: E402
 
 
@@ -70,8 +70,12 @@ def _build_test_app() -> FastAPI:
     app = FastAPI()
     app.include_router(discovery_router)
     _any_role = next(iter(Role))
-    app.dependency_overrides[discovery_routes.WriteRole.__metadata__[0].dependency] = lambda: _any_role
-    app.dependency_overrides[discovery_routes.ReadRole.__metadata__[0].dependency] = lambda: _any_role
+    app.dependency_overrides[discovery_routes.WriteRole.__metadata__[0].dependency] = lambda: (
+        _any_role
+    )
+    app.dependency_overrides[discovery_routes.ReadRole.__metadata__[0].dependency] = lambda: (
+        _any_role
+    )
     return app
 
 
@@ -104,7 +108,9 @@ def test_adapter_denies_missing_scope() -> None:
         adapter.submit_engineering_request(_make_valid_request())
 
 
-def test_round_trip_idempotency_persistence_and_tenant_isolation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_round_trip_idempotency_persistence_and_tenant_isolation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     db_file = tmp_path / "discovery_pr3.db"
     monkeypatch.setenv("ENVIOR_DISCOVERY_DB_PATH", str(db_file))
 
@@ -133,14 +139,18 @@ def test_round_trip_idempotency_persistence_and_tenant_isolation(tmp_path: Path,
     assert adapter.readiness_check()["status"] == "ready"
 
     req = _make_valid_request("req-roundtrip-1")
-    res1 = adapter.submit_engineering_request(req, idempotency_key="idem-1", correlation_id="corr-1")
+    res1 = adapter.submit_engineering_request(
+        req, idempotency_key="idem-1", correlation_id="corr-1"
+    )
     assert res1.request_id == "req-roundtrip-1"
     assert res1.project_id == "prj-001"
     assert res1.status == "queued"
     assert res1.correlation_id == "corr-1"
 
     # Duplicate submission with same idempotency key returns same job_id
-    res2 = adapter.submit_engineering_request(req, idempotency_key="idem-1", correlation_id="corr-1")
+    res2 = adapter.submit_engineering_request(
+        req, idempotency_key="idem-1", correlation_id="corr-1"
+    )
     assert res2.job_id == res1.job_id
 
     # Simulate process restart: new FastAPI app + new adapter pointing to same SQLite DB

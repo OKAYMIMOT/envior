@@ -7,8 +7,8 @@ running the same verification gates on both.
 
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Callable, Iterable, Mapping, Sequence
 
 VERIFIED_LIBRARY_CAPABILITIES: tuple[str, ...] = (
     "instructor-container-blueprint",

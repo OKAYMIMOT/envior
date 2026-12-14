@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 from uuid import uuid4
 
@@ -13,7 +13,7 @@ class ExecutionError(Exception):
     """Raised when job submission, state transition, or evidence retrieval fails."""
 
 
-class JobType(str, Enum):
+class JobType(StrEnum):
     """Supported execution job types in the POC Lab."""
 
     BUILD = "build"
@@ -22,7 +22,7 @@ class JobType(str, Enum):
     BENCHMARK = "benchmark"
 
 
-class JobStatus(str, Enum):
+class JobStatus(StrEnum):
     """Lifecycle states of an asynchronous execution job."""
 
     PENDING = "pending"
@@ -70,9 +70,7 @@ class RunProvenance:
             if not value or not value.strip()
         ]
         if missing:
-            raise ExecutionError(
-                f"Missing required provenance metadata: {', '.join(missing)}"
-            )
+            raise ExecutionError(f"Missing required provenance metadata: {', '.join(missing)}")
 
 
 @dataclass(frozen=True)
@@ -87,7 +85,7 @@ class RunEvidence:
     artifacts: list[ArtifactReference] = field(default_factory=list)
     logs: list[str] = field(default_factory=list)
     metrics: dict[str, Any] = field(default_factory=dict)
-    verified_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    verified_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 @dataclass
@@ -104,7 +102,7 @@ class ExecutionJob:
     artifacts: list[ArtifactReference] = field(default_factory=list)
     metrics: dict[str, Any] = field(default_factory=dict)
     error_message: str | None = None
-    created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = field(default_factory=lambda: datetime.now(UTC))
     started_at: datetime | None = None
     completed_at: datetime | None = None
 
@@ -148,11 +146,9 @@ class ExecutionJobManager:
         """Transition a pending job to running."""
         job = self.get_job(job_id)
         if job.status != JobStatus.PENDING:
-            raise ExecutionError(
-                f"Cannot start job '{job_id}' from status '{job.status.value}'"
-            )
+            raise ExecutionError(f"Cannot start job '{job_id}' from status '{job.status.value}'")
         job.status = JobStatus.RUNNING
-        job.started_at = datetime.now(timezone.utc)
+        job.started_at = datetime.now(UTC)
         job.logs.append(f"Started {job.job_type.value} job: {job.command}")
         return job
 
@@ -160,18 +156,14 @@ class ExecutionJobManager:
         """Append a log line to an active or pending job."""
         job = self.get_job(job_id)
         if job.status in TERMINAL_STATUSES:
-            raise ExecutionError(
-                f"Cannot append logs to completed job '{job_id}'"
-            )
+            raise ExecutionError(f"Cannot append logs to completed job '{job_id}'")
         job.logs.append(line)
 
     def record_artifact(self, job_id: str, artifact: ArtifactReference) -> None:
         """Attach an artifact reference to a job."""
         job = self.get_job(job_id)
         if job.status in TERMINAL_STATUSES:
-            raise ExecutionError(
-                f"Cannot attach artifacts to completed job '{job_id}'"
-            )
+            raise ExecutionError(f"Cannot attach artifacts to completed job '{job_id}'")
         job.artifacts.append(artifact)
 
     def complete_job(
@@ -184,11 +176,9 @@ class ExecutionJobManager:
         """Mark a running job as succeeded or failed."""
         job = self.get_job(job_id)
         if job.status != JobStatus.RUNNING:
-            raise ExecutionError(
-                f"Cannot complete job '{job_id}' from status '{job.status.value}'"
-            )
+            raise ExecutionError(f"Cannot complete job '{job_id}' from status '{job.status.value}'")
         job.status = JobStatus.SUCCEEDED if succeeded else JobStatus.FAILED
-        job.completed_at = datetime.now(timezone.utc)
+        job.completed_at = datetime.now(UTC)
         if metrics:
             job.metrics.update(metrics)
         if error_message:
@@ -200,11 +190,9 @@ class ExecutionJobManager:
         """Cancel a pending or running job."""
         job = self.get_job(job_id)
         if job.status in TERMINAL_STATUSES:
-            raise ExecutionError(
-                f"Cannot cancel job '{job_id}' from status '{job.status.value}'"
-            )
+            raise ExecutionError(f"Cannot cancel job '{job_id}' from status '{job.status.value}'")
         job.status = JobStatus.CANCELLED
-        job.completed_at = datetime.now(timezone.utc)
+        job.completed_at = datetime.now(UTC)
         job.error_message = reason
         job.logs.append(f"Cancelled job: {reason}")
         return job

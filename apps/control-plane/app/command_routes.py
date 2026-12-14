@@ -52,7 +52,9 @@ def list_commands(
     category: str | None = Query(default=None),
 ) -> list[dict[str, Any]]:
     """List all registered commands in the authoritative registry."""
-    return [c.model_dump(mode="json") for c in _orchestrator.registry.list_commands(category=category)]
+    return [
+        c.model_dump(mode="json") for c in _orchestrator.registry.list_commands(category=category)
+    ]
 
 
 @router.post("/execute", status_code=status.HTTP_201_CREATED)
@@ -134,6 +136,9 @@ def list_job_events(
     after_seq: int = Query(default=0, ge=0),
 ) -> list[dict[str, Any]]:
     try:
-        return [e.model_dump(mode="json") for e in _orchestrator.list_events(job_id, after_seq=after_seq)]
+        return [
+            e.model_dump(mode="json")
+            for e in _orchestrator.list_events(job_id, after_seq=after_seq)
+        ]
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict
+from typing import Any
 
 from packages.network_orchestration.investigation_loop import (
     STEP_ORDER,
@@ -26,9 +26,7 @@ def test_runs_all_six_steps_in_order_and_completes() -> None:
 
 
 def test_stops_on_budget_exhaustion() -> None:
-    def runner(
-        step: InvestigationStep, iteration: int, context: Dict[str, Any]
-    ) -> StepOutcome:
+    def runner(step: InvestigationStep, iteration: int, context: dict[str, Any]) -> StepOutcome:
         return StepOutcome(step=step, iteration=iteration, cost=4.0, uncertainty=0.1)
 
     loop = AutonomousInvestigationLoop(
@@ -44,9 +42,7 @@ def test_stops_on_budget_exhaustion() -> None:
 
 
 def test_stops_on_policy_violation() -> None:
-    def runner(
-        step: InvestigationStep, iteration: int, context: Dict[str, Any]
-    ) -> StepOutcome:
+    def runner(step: InvestigationStep, iteration: int, context: dict[str, Any]) -> StepOutcome:
         violation = "restricted_repo_access" if step == InvestigationStep.EVIDENCE else None
         return StepOutcome(
             step=step,
@@ -65,9 +61,7 @@ def test_stops_on_policy_violation() -> None:
 
 
 def test_stops_on_uncertainty_threshold() -> None:
-    def runner(
-        step: InvestigationStep, iteration: int, context: Dict[str, Any]
-    ) -> StepOutcome:
+    def runner(step: InvestigationStep, iteration: int, context: dict[str, Any]) -> StepOutcome:
         uncertainty = 0.9 if step == InvestigationStep.PATTERN else 0.2
         return StepOutcome(
             step=step,
@@ -89,9 +83,7 @@ def test_stops_on_uncertainty_threshold() -> None:
 
 
 def test_stops_on_human_decision() -> None:
-    def runner(
-        step: InvestigationStep, iteration: int, context: Dict[str, Any]
-    ) -> StepOutcome:
+    def runner(step: InvestigationStep, iteration: int, context: dict[str, Any]) -> StepOutcome:
         decision = "stop" if step == InvestigationStep.CONSEQUENCE else "continue"
         return StepOutcome(
             step=step,
@@ -110,9 +102,7 @@ def test_stops_on_human_decision() -> None:
 
 
 def test_propagates_findings_across_steps_and_completes_max_iterations() -> None:
-    def runner(
-        step: InvestigationStep, iteration: int, context: Dict[str, Any]
-    ) -> StepOutcome:
+    def runner(step: InvestigationStep, iteration: int, context: dict[str, Any]) -> StepOutcome:
         seen_count = context.get("seen_count", 0) + 1
         return StepOutcome(
             step=step,

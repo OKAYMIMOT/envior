@@ -25,7 +25,9 @@ def _build_registry() -> CapabilityRegistry:
                     capability="literature_search",
                     version="1.2.0",
                     input_schema={"required": ["query"]},
-                    output_schema={"properties": {"papers": {"type": "array"}, "score": {"type": "number"}}},
+                    output_schema={
+                        "properties": {"papers": {"type": "array"}, "score": {"type": "number"}}
+                    },
                     cost_estimate=0.05,
                     constraints={"region": "us-east", "gpu": False},
                 )
@@ -42,7 +44,9 @@ def _build_registry() -> CapabilityRegistry:
                     capability="literature_search",
                     version="2.0.0",
                     input_schema={"required": ["query", "domain"]},
-                    output_schema={"properties": {"papers": {"type": "array"}, "summary": {"type": "string"}}},
+                    output_schema={
+                        "properties": {"papers": {"type": "array"}, "summary": {"type": "string"}}
+                    },
                     cost_estimate=0.25,
                     constraints={"region": "us-east", "gpu": True},
                 )

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from pydantic import ValidationError
 import pytest
+from pydantic import ValidationError
 
 from packages.discovery_contracts.knowledge_graph import (
     EdgeProvenance,
@@ -57,9 +57,13 @@ def test_edge_requires_provenance_and_valid_endpoints() -> None:
 
 def test_deterministic_queries_and_neighbors() -> None:
     kg = KnowledgeGraph()
-    src = kg.add_node(GraphNode(id="n-src", kind=EntityKind.SOURCE, entity_id="s1", label="Paper A"))
+    src = kg.add_node(
+        GraphNode(id="n-src", kind=EntityKind.SOURCE, entity_id="s1", label="Paper A")
+    )
     clm = kg.add_node(GraphNode(id="n-clm", kind=EntityKind.CLAIM, entity_id="c1", label="Claim 1"))
-    prb = kg.add_node(GraphNode(id="n-prb", kind=EntityKind.PROBLEM, entity_id="p1", label="Problem 1"))
+    prb = kg.add_node(
+        GraphNode(id="n-prb", kind=EntityKind.PROBLEM, entity_id="p1", label="Problem 1")
+    )
     itv = kg.add_node(
         GraphNode(id="n-itv", kind=EntityKind.INTERVENTION, entity_id="i1", label="Intervention 1")
     )
@@ -103,6 +107,6 @@ def test_deterministic_queries_and_neighbors() -> None:
     # Neighbors
     assert [n.id for n in kg.neighbors(src.id, direction="outgoing")] == [clm.id]
     assert [n.id for n in kg.neighbors(clm.id, direction="incoming")] == [src.id]
-    assert [n.id for n in kg.neighbors(prb.id, direction="both", relation=RelationType.MITIGATES)] == [
-        itv.id
-    ]
+    assert [
+        n.id for n in kg.neighbors(prb.id, direction="both", relation=RelationType.MITIGATES)
+    ] == [itv.id]

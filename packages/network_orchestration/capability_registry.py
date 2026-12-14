@@ -8,7 +8,7 @@ declared contracts match.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from packages.network_orchestration.workflow_engine import SystemDescriptor
@@ -51,7 +51,7 @@ class SystemRegistration:
     version: str = "1.0.0"
     capabilities: list[CapabilityContract] = field(default_factory=list)
     metadata: dict[str, Any] = field(default_factory=dict)
-    registered_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    registered_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
     def to_descriptor(self) -> SystemDescriptor:
         """Convert to a workflow_engine SystemDescriptor."""
@@ -108,7 +108,9 @@ class CapabilityRegistry:
         if max_cost is not None and contract.cost_estimate > max_cost:
             return False
 
-        if min_version is not None and _parse_version(contract.version) < _parse_version(min_version):
+        if min_version is not None and _parse_version(contract.version) < _parse_version(
+            min_version
+        ):
             return False
 
         if input_payload is not None and contract.input_schema:

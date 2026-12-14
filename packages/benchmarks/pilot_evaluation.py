@@ -96,9 +96,7 @@ class ControlledPilotEvaluator:
         score_delta = round(pilot_score - baseline_score, 6)
 
         failed_cases = [
-            c.fixture_id
-            for c in pilot_run.results
-            if not c.passed or c.error is not None
+            c.fixture_id for c in pilot_run.results if not c.passed or c.error is not None
         ]
 
         if triggered:
@@ -117,10 +115,7 @@ class ControlledPilotEvaluator:
                 notes="Pilot aborted due to triggered operational safeguards.",
             )
 
-        if (
-            len(pilot_run.results) < min_sample_size
-            or len(baseline_run.results) < min_sample_size
-        ):
+        if len(pilot_run.results) < min_sample_size or len(baseline_run.results) < min_sample_size:
             return PilotEvaluationResult(
                 pilot_id=pilot_id,
                 baseline_run_id=baseline_run.run_id,

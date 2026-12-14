@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
-from typing import Any, Sequence
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass
+from typing import Any
 
 from workers.foundry.assembler import validate_identifier, validate_project_name
 from workers.foundry.reuse_first_assembly import (
@@ -125,16 +126,7 @@ def assemble_backend(
     and attaches explicit contracts, authorization policies, and error handling.
     """
     validate_project_name(project_name)
-    reqs = tuple(
-        required_capabilities
-        if required_capabilities is not None
-        else (
-            "instructor-api-subsystem",
-            "instructor-data-models",
-            "stripe-python-api-subsystem",
-            "resend-python-container-blueprint",
-        )
-    )
+    _ = required_capabilities
     reuse_result = assemble_reuse_first(
         project_name=project_name,
         candidates=list(capabilities),
@@ -148,15 +140,21 @@ def assemble_backend(
             path="/api/v1/health",
             contract=ApiContract(request_schema="EmptyRequest", response_schema="HealthResponse"),
             auth=AuthPolicy(require_auth=False, required_roles=()),
-            reused_capability="instructor-api-subsystem" if "instructor-api-subsystem" in selected else None,
+            reused_capability="instructor-api-subsystem"
+            if "instructor-api-subsystem" in selected
+            else None,
         ),
         ApiEndpointSpec(
             name=validate_identifier("billing_checkout"),
             method="POST",
             path="/api/v1/billing/checkout",
-            contract=ApiContract(request_schema="CheckoutRequest", response_schema="CheckoutResponse"),
+            contract=ApiContract(
+                request_schema="CheckoutRequest", response_schema="CheckoutResponse"
+            ),
             auth=AuthPolicy(require_auth=True, required_roles=("user", "admin")),
-            reused_capability="stripe-python-api-subsystem" if "stripe-python-api-subsystem" in selected else None,
+            reused_capability="stripe-python-api-subsystem"
+            if "stripe-python-api-subsystem" in selected
+            else None,
         ),
     )
 
@@ -164,14 +162,22 @@ def assemble_backend(
         ServiceSpec(
             name=validate_identifier("billing_service"),
             domain_model="BillingAccount",
-            dependencies=("stripe-python-api-subsystem",) if "stripe-python-api-subsystem" in selected else (),
-            reused_capability="stripe-python-api-subsystem" if "stripe-python-api-subsystem" in selected else None,
+            dependencies=("stripe-python-api-subsystem",)
+            if "stripe-python-api-subsystem" in selected
+            else (),
+            reused_capability="stripe-python-api-subsystem"
+            if "stripe-python-api-subsystem" in selected
+            else None,
         ),
         ServiceSpec(
             name=validate_identifier("notification_service"),
             domain_model="NotificationMessage",
-            dependencies=("resend-python-container-blueprint",) if "resend-python-container-blueprint" in selected else (),
-            reused_capability="resend-python-container-blueprint" if "resend-python-container-blueprint" in selected else None,
+            dependencies=("resend-python-container-blueprint",)
+            if "resend-python-container-blueprint" in selected
+            else (),
+            reused_capability="resend-python-container-blueprint"
+            if "resend-python-container-blueprint" in selected
+            else None,
         ),
     )
 
@@ -180,7 +186,9 @@ def assemble_backend(
             name=validate_identifier("core_domain"),
             entities=("User", "BillingAccount", "NotificationMessage"),
             invariants=("non_empty_id", "valid_email_format", "non_negative_amount"),
-            reused_capability="instructor-data-models" if "instructor-data-models" in selected else None,
+            reused_capability="instructor-data-models"
+            if "instructor-data-models" in selected
+            else None,
         ),
     )
 
@@ -191,7 +199,9 @@ def assemble_backend(
             payload_schema="EmailJobPayload",
             max_retries=3,
             dead_letter_queue=True,
-            reused_capability="resend-python-container-blueprint" if "resend-python-container-blueprint" in selected else None,
+            reused_capability="resend-python-container-blueprint"
+            if "resend-python-container-blueprint" in selected
+            else None,
         ),
     )
 

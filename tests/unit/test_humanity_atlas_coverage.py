@@ -52,7 +52,9 @@ def test_analyze_region_traces_measures_and_coverage_limits() -> None:
     assert claim.gap_magnitude == 30.0
     assert claim.gap_ratio == 0.6
     assert claim.severity == "critical"
-    assert any("unit=individuals_served" in m and "src-hrsa-2026" in m for m in claim.documented_measures)
+    assert any(
+        "unit=individuals_served" in m and "src-hrsa-2026" in m for m in claim.documented_measures
+    )
     assert any("Excludes informal mutual-aid clinics" in lim for lim in claim.coverage_limits)
     assert "mobile_clinic_hours" in claim.missing_data_summary
     assert claim.uncertainty_level == UncertaintyLevel.MODERATE

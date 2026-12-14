@@ -1,6 +1,7 @@
 """Unit tests for PR 21.7 — Audit integrity."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 import pytest
 
 from workers.security.audit_integrity import (
@@ -13,7 +14,7 @@ from workers.security.audit_integrity import (
 
 def test_record_captures_all_fields_and_chains_hashes() -> None:
     log = AuditLog()
-    ts = datetime(2026, 12, 13, 12, 0, 0, tzinfo=timezone.utc)
+    ts = datetime(2026, 12, 13, 12, 0, 0, tzinfo=UTC)
 
     r1 = log.record(
         actor="agent:builder",

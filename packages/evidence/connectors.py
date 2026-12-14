@@ -8,10 +8,11 @@ source provenance, and structured failure reporting.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import hashlib
 import json
-from typing import Any, Callable
+from collections.abc import Callable
+from datetime import UTC, datetime
+from typing import Any
 from urllib.parse import urlparse
 
 from pydantic import BaseModel, Field
@@ -70,11 +71,11 @@ class ConnectorRecord(BaseModel):
         return CandidateSource(
             source_id=self.record_id,
             title=self.title,
-            source_type=self.source_type,
-            published_year=self.published_year,
+            document_type=self.source_type,
+            publication_year=self.published_year,
             domain=self.domain,
-            abstract=self.abstract,
             metadata={
+                "abstract": self.abstract,
                 "connector": self.provenance.connector_name,
                 "source_url": self.provenance.source_url,
                 "license": self.provenance.license,
@@ -91,9 +92,7 @@ class ConnectorFailure(BaseModel):
     error_code: str
     message: str
     retryable: bool = False
-    timestamp: str = Field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
-    )
+    timestamp: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 class ConnectorResult(BaseModel):
@@ -179,13 +178,15 @@ class BaseConnector:
 
     def _normalize_item(self, item: dict[str, Any]) -> ConnectorRecord:
         raw_id = str(item.get("raw_id") or item.get("id") or "")
-        record_id = f"{self.name}:{raw_id}" if raw_id else f"{self.name}:{_compute_content_hash(item)[:12]}"
+        record_id = (
+            f"{self.name}:{raw_id}" if raw_id else f"{self.name}:{_compute_content_hash(item)[:12]}"
+        )
         source_url = str(item.get("source_url") or self.base_url)
         license_name = str(item.get("license") or self.default_license)
         provenance = SourceProvenance(
             connector_name=self.name,
             source_url=source_url,
-            fetched_at=datetime.now(timezone.utc).isoformat(),
+            fetched_at=datetime.now(UTC).isoformat(),
             license=license_name,
             terms_url=self.terms_url,
             raw_id=raw_id,

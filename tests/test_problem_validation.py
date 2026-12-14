@@ -28,12 +28,15 @@ def _make_record(
         title="Clinic scheduling delays",
         domain="healthcare",
         description="Patients experience multi-week delays in scheduling follow-up appointments.",
-        affected_groups=affected_groups if affected_groups is not None else ["outpatients", "clinic_staff"],
+        affected_groups=affected_groups
+        if affected_groups is not None
+        else ["outpatients", "clinic_staff"],
         evidence_ids=["ev-1", "ev-2"],
     )
     return CandidateProblemRecord(
         candidate=candidate,
-        signal_categories=categories or [SignalCategory.REPEATED_SIGNAL, SignalCategory.REPORTED_FRICTION],
+        signal_categories=categories
+        or [SignalCategory.REPEATED_SIGNAL, SignalCategory.REPORTED_FRICTION],
         evidence_links=evidence_links or ["src-1", "src-2", "sig-1"],
         uncertainty=uncertainty,
         confidence=confidence,

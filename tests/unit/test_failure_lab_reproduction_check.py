@@ -17,7 +17,10 @@ def test_reproduction_matched_runner_records_metadata() -> None:
         permitted=True,
         inputs={"scores": [0.8, 0.9, 1.0]},
         expected_output={"mean": 0.9, "count": 3},
-        runner=lambda inp: {"mean": sum(inp["scores"]) / len(inp["scores"]), "count": len(inp["scores"])},
+        runner=lambda inp: {
+            "mean": sum(inp["scores"]) / len(inp["scores"]),
+            "count": len(inp["scores"]),
+        },
     )
 
     record = checker.reproduce(spec, environment=env)

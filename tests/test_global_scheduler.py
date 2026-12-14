@@ -1,6 +1,6 @@
 """Unit tests for PR 17.7 — Global scheduler."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -16,7 +16,7 @@ from packages.network_orchestration.global_scheduler import (
 
 def test_priority_ordering():
     scheduler = GlobalScheduler(SchedulerConfig(max_global_concurrency=4))
-    now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    now = datetime(2026, 1, 1, tzinfo=UTC)
 
     scheduler.enqueue("j-low", "t1", "scan", priority=JobPriority.LOW, created_at=now)
     scheduler.enqueue("j-norm", "t1", "scan", priority=JobPriority.NORMAL, created_at=now)
@@ -32,7 +32,7 @@ def test_aging_prevents_starvation():
     scheduler = GlobalScheduler(
         SchedulerConfig(max_global_concurrency=2, aging_boost_per_second=1.0)
     )
-    t0 = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    t0 = datetime(2026, 1, 1, tzinfo=UTC)
     t_later = t0 + timedelta(seconds=60)
 
     # Low priority (weight 5) + 60s * 1.0 = 65 > High priority (weight 50)
@@ -48,7 +48,7 @@ def test_global_and_tenant_concurrency_limits():
     scheduler = GlobalScheduler(
         SchedulerConfig(max_global_concurrency=2, default_tenant_concurrency=1)
     )
-    now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    now = datetime(2026, 1, 1, tzinfo=UTC)
 
     scheduler.enqueue("t1-a", "t1", "build", priority=JobPriority.HIGH, created_at=now)
     scheduler.enqueue("t1-b", "t1", "build", priority=JobPriority.HIGH, created_at=now)
@@ -68,7 +68,7 @@ def test_global_and_tenant_concurrency_limits():
 def test_budget_aware_scheduling_and_reconciliation():
     scheduler = GlobalScheduler()
     scheduler.set_tenant_quota("t1", max_concurrency=2, budget_limit=10.0)
-    now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    now = datetime(2026, 1, 1, tzinfo=UTC)
 
     scheduler.enqueue("expensive", "t1", "train", estimated_cost=15.0, created_at=now)
     scheduler.enqueue("cheap", "t1", "lint", estimated_cost=4.0, created_at=now)
@@ -85,7 +85,7 @@ def test_budget_aware_scheduling_and_reconciliation():
 def test_interrupt_and_recover_with_checkpoint():
     scheduler = GlobalScheduler(SchedulerConfig(max_global_concurrency=2))
     scheduler.set_tenant_quota("t1", max_concurrency=2, budget_limit=20.0)
-    now = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    now = datetime(2026, 1, 1, tzinfo=UTC)
 
     scheduler.enqueue("j1", "t1", "ingest", estimated_cost=5.0, max_attempts=2, created_at=now)
     scheduler.dispatch_next(now=now)

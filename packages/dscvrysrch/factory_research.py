@@ -41,13 +41,15 @@ def _search_github(query: str) -> list[dict[str, str]]:
         )
         results = []
         for item in data.get("items", [])[:4]:
-            results.append({
-                "source": "GitHub",
-                "title": item.get("full_name", ""),
-                "detail": (item.get("description") or "No description")[:180],
-                "url": item.get("html_url", ""),
-                "metric": f"{item.get('stargazers_count', 0)} stars, {item.get('open_issues_count', 0)} open issues",
-            })
+            results.append(
+                {
+                    "source": "GitHub",
+                    "title": item.get("full_name", ""),
+                    "detail": (item.get("description") or "No description")[:180],
+                    "url": item.get("html_url", ""),
+                    "metric": f"{item.get('stargazers_count', 0)} stars, {item.get('open_issues_count', 0)} open issues",
+                }
+            )
         return results
     except Exception:
         return []
@@ -70,13 +72,15 @@ def _search_arxiv(query: str) -> list[dict[str, str]]:
             summary = re.sub(r"\s+", " ", (entry.findtext("a:summary", "", ns) or "")).strip()[:200]
             link = entry.findtext("a:id", "", ns) or ""
             if title:
-                results.append({
-                    "source": "arXiv",
-                    "title": title,
-                    "detail": summary,
-                    "url": link,
-                    "metric": "recent paper",
-                })
+                results.append(
+                    {
+                        "source": "arXiv",
+                        "title": title,
+                        "detail": summary,
+                        "url": link,
+                        "metric": "recent paper",
+                    }
+                )
         return results
     except Exception:
         return []
@@ -93,13 +97,16 @@ def _search_hn(query: str) -> list[dict[str, str]]:
         for hit in data.get("hits", [])[:4]:
             title = hit.get("title") or ""
             if title:
-                results.append({
-                    "source": "HackerNews",
-                    "title": title,
-                    "detail": f"{hit.get('points', 0)} points, {hit.get('num_comments', 0)} comments discussing practitioner pain points",
-                    "url": hit.get("url") or f"https://news.ycombinator.com/item?id={hit.get('objectID', '')}",
-                    "metric": f"{hit.get('num_comments', 0)} comments",
-                })
+                results.append(
+                    {
+                        "source": "HackerNews",
+                        "title": title,
+                        "detail": f"{hit.get('points', 0)} points, {hit.get('num_comments', 0)} comments discussing practitioner pain points",
+                        "url": hit.get("url")
+                        or f"https://news.ycombinator.com/item?id={hit.get('objectID', '')}",
+                        "metric": f"{hit.get('num_comments', 0)} comments",
+                    }
+                )
         return results
     except Exception:
         return []
@@ -117,7 +124,11 @@ def _fetch_envior_l3_capabilities() -> list[str]:
             headers={"Authorization": f"Bearer {cfg['token']}"},
             timeout=6,
         )
-        l3 = [c.get("name", "") for c in caps if c.get("maturity") in {"L3", "L4", "L5"} and c.get("name")]
+        l3 = [
+            c.get("name", "")
+            for c in caps
+            if c.get("maturity") in {"L3", "L4", "L5"} and c.get("name")
+        ]
         return l3[:10]
     except Exception:
         return []
@@ -161,8 +172,12 @@ def _generate_deep_plan_with_ollama(
     if not model:
         return None, None
 
-    signal_lines = "\n".join(f"- {s.get('title', '')} ({s.get('source', '')})" for s in live_signals[:12])
-    cap_lines = ", ".join(l3_caps[:15]) if l3_caps else "FastAPI, SQLite, Pydantic v2, RBAC, SecurityGate"
+    signal_lines = "\n".join(
+        f"- {s.get('title', '')} ({s.get('source', '')})" for s in live_signals[:12]
+    )
+    cap_lines = (
+        ", ".join(l3_caps[:15]) if l3_caps else "FastAPI, SQLite, Pydantic v2, RBAC, SecurityGate"
+    )
 
     roadmap_prompt = (
         f"You are a Principal Systems Architect designing a production-grade software platform for: {focus} (slug: {slug}).\n"
@@ -188,11 +203,16 @@ def _generate_deep_plan_with_ollama(
         (1, "Core Domain, Data Models, Storage & Tenancy"),
         (2, "Ingestion, Integrations & External Connectors"),
         (3, "Core Intelligence, Automation & Workflow Engine"),
-        (4, "Interactive Workbench UI, Google Stitch (@google/stitch) Design System & Tab-by-Tab Intelligent Redesign"),
+        (
+            4,
+            "Interactive Workbench UI, Google Stitch (@google/stitch) Design System & Tab-by-Tab Intelligent Redesign",
+        ),
         (5, "Security Hardening, Auth, Rate Limiting & Compliance"),
         (6, "Observability, Load/Chaos Testing, Deployment & GA Readiness"),
     ]
-    pr_sections: list[str] = [f"# {focus.title()} (`{slug}`) — Deep Dependency-Ordered PR Execution Plan\n"]
+    pr_sections: list[str] = [
+        f"# {focus.title()} (`{slug}`) — Deep Dependency-Ordered PR Execution Plan\n"
+    ]
     for phase_num, phase_title in phases:
         stitch_clause = ""
         if phase_num == 4:
@@ -292,7 +312,9 @@ def run_deep_factory_research(
         f"directly closing the tooling gap in {top_gh}, operationalizing '{top_ax[:70]}', and eliminating the practitioner bottlenecks surfaced on Hacker News."
     )
 
-    l3_list_str = ", ".join(l3_caps) if l3_caps else "auth-rbac, audit-log, health-telemetry, sandbox-runner"
+    l3_list_str = (
+        ", ".join(l3_caps) if l3_caps else "auth-rbac, audit-log, health-telemetry, sandbox-runner"
+    )
 
     chatgpt_prompt = (
         f"# ENVIOR DscvrySrch -> Deep Production Architecture & PR Specification Prompt\n\n"

@@ -126,8 +126,7 @@ def authorize(
             return AuthorizationDecision(
                 allowed=True,
                 reason=(
-                    f"Allowed via role '{matched_role.value}' "
-                    f"for project '{resource.project_id}'."
+                    f"Allowed via role '{matched_role.value}' for project '{resource.project_id}'."
                 ),
                 permission=permission,
                 matched_role=matched_role,

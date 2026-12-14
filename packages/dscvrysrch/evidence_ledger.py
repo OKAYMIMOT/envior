@@ -294,9 +294,7 @@ class EvidenceLedgerStore:
             "contradicting_count": sum(
                 1 for e in evidence_items if e.stance == EvidenceStance.CONTRADICTING
             ),
-            "neutral_count": sum(
-                1 for e in evidence_items if e.stance == EvidenceStance.NEUTRAL
-            ),
+            "neutral_count": sum(1 for e in evidence_items if e.stance == EvidenceStance.NEUTRAL),
             "evidence_items": [e.model_dump(mode="json") for e in evidence_items],
             "audit_history": [r.model_dump(mode="json") for r in claim.audit_history],
         }

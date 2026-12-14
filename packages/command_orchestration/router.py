@@ -110,7 +110,9 @@ def list_jobs() -> dict[str, Any]:
 @router.post("/api/v1/command-center/jobs/{job_id}/approve")
 def approve_job(job_id: str, req: JobControlRequest) -> dict[str, Any]:
     try:
-        job = _service.approve_job(job_id, approver=req.actor_id, approver_role=_parse_role(req.role), approved=True)
+        job = _service.approve_job(
+            job_id, approver=req.actor_id, approver_role=_parse_role(req.role), approved=True
+        )
     except KeyError as exc:
         raise HTTPException(status_code=404, detail=f"Job {job_id} not found") from exc
     except PermissionError as exc:

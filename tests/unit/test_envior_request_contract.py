@@ -75,7 +75,9 @@ def test_restricted_data_requires_approval() -> None:
 
     req_with_approval = _make_valid_request(
         data_classification=DataClassification.RESTRICTED,
-        approval=ApprovalRequirement(required=True, approver_roles=["security-lead"], reason="Restricted dataset"),
+        approval=ApprovalRequirement(
+            required=True, approver_roles=["security-lead"], reason="Restricted dataset"
+        ),
     )
     res_valid = validator.validate(req_with_approval)
     assert res_valid.status == RequestStatus.VALID

@@ -6,13 +6,13 @@ and explicitly accounting for regressions before any improvement claim is accept
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Sequence
+from datetime import UTC, datetime
+from enum import StrEnum
 
 
-class EvaluationVerdict(str, Enum):
+class EvaluationVerdict(StrEnum):
     """Outcome of comparing before- and after-memory benchmark performance."""
 
     IMPROVED = "improved"
@@ -89,7 +89,7 @@ class ImprovementClaim:
     unchanged_metrics: tuple[str, ...]
     evidence: BenchmarkEvidence
     regression_accounted: bool
-    evaluated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    evaluated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 class ContinuousImprovementEvaluator:

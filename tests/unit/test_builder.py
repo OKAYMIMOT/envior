@@ -14,9 +14,9 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "apps" / "control-plane"))
 
 import jsonschema  # noqa: E402
+
 from app import builder_routes  # noqa: E402
 from app.main import app  # noqa: E402
-
 from packages.manifest_schema.validator import validate_manifest  # noqa: E402
 from workers.provisioning.builder import (  # noqa: E402
     BuildError,

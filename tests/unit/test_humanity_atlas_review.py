@@ -1,6 +1,6 @@
 """Unit tests for PR 7.6 — Domain expert and community review."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
@@ -21,12 +21,12 @@ from packages.humanity_atlas.taxonomy import DomainReviewStatus
 
 
 def _make_consent(revoked: bool = False, expired: bool = False) -> ConsentRecord:
-    expires_at = datetime(2020, 1, 1, tzinfo=timezone.utc) if expired else None
+    expires_at = datetime(2020, 1, 1, tzinfo=UTC) if expired else None
     return ConsentRecord(
         consent_id="consent-1",
         scope=ConsentScope.COMMUNITY_REVIEW,
         granted_by="reviewer-1",
-        granted_at=datetime.now(timezone.utc),
+        granted_at=datetime.now(UTC),
         expires_at=expires_at,
         revoked=revoked,
     )

@@ -72,9 +72,7 @@ app.add_middleware(
 
 @app.exception_handler(HTTPException)
 async def http_exception_handler(_request: Request, exc: HTTPException) -> JSONResponse:
-    err = APIError(
-        detail=str(exc.detail), code="http_error", status_code=exc.status_code
-    )
+    err = APIError(detail=str(exc.detail), code="http_error", status_code=exc.status_code)
     return JSONResponse(status_code=exc.status_code, content=err.model_dump())
 
 
@@ -160,9 +158,7 @@ def create_discrepancy(payload: DiscrepancyCreate) -> DiscrepancyRecord:
     return record
 
 
-def _resolve_tenant_id(
-    tenant_id_query: str | None, tenant_id_header: str | None
-) -> str:
+def _resolve_tenant_id(tenant_id_query: str | None, tenant_id_header: str | None) -> str:
     tenant = (tenant_id_query or tenant_id_header or "").strip()
     if not tenant:
         raise HTTPException(
@@ -312,11 +308,7 @@ class BillingCheckoutRequest(BaseModel):
 
 
 def _unleash_mode() -> str:
-    return (
-        "unleash"
-        if (os.getenv("UNLEASH_URL") and os.getenv("UNLEASH_API_TOKEN"))
-        else "mock"
-    )
+    return "unleash" if (os.getenv("UNLEASH_URL") and os.getenv("UNLEASH_API_TOKEN")) else "mock"
 
 
 @app.get("/api/v1/flags")

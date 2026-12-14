@@ -102,12 +102,8 @@ def _labels_similar(left_name: str, right_name: str) -> bool:
 def _transition_profile(
     workflow: WorkflowModel, state_id: str
 ) -> tuple[set[TransitionKind], set[TransitionKind]]:
-    incoming = {
-        t.kind for t in workflow.transitions if t.to_state == state_id
-    }
-    outgoing = {
-        t.kind for t in workflow.transitions if t.from_state == state_id
-    }
+    incoming = {t.kind for t in workflow.transitions if t.to_state == state_id}
+    outgoing = {t.kind for t in workflow.transitions if t.from_state == state_id}
     return incoming, outgoing
 
 
@@ -120,14 +116,10 @@ def _check_structural_equivalence(
     reasons: list[str] = []
 
     if left_state.kind != right_state.kind:
-        reasons.append(
-            f"StateKind mismatch: {left_state.kind.value} vs {right_state.kind.value}"
-        )
+        reasons.append(f"StateKind mismatch: {left_state.kind.value} vs {right_state.kind.value}")
 
     if left_state.is_blocking != right_state.is_blocking:
-        reasons.append(
-            f"Blocking mismatch: {left_state.is_blocking} vs {right_state.is_blocking}"
-        )
+        reasons.append(f"Blocking mismatch: {left_state.is_blocking} vs {right_state.is_blocking}")
 
     left_in, left_out = _transition_profile(left_wf, left_state.state_id)
     right_in, right_out = _transition_profile(right_wf, right_state.state_id)
@@ -155,9 +147,7 @@ def _check_structural_equivalence(
             right_state.owner_id,
         )
         if _normalize_label(left_owner) != _normalize_label(right_owner):
-            reasons.append(
-                f"Owner role mismatch: {left_owner} vs {right_owner}"
-            )
+            reasons.append(f"Owner role mismatch: {left_owner} vs {right_owner}")
 
     return len(reasons) == 0, reasons
 
@@ -171,9 +161,7 @@ def _evaluate_context(
     compatible = True
 
     if left_ctx.organization != right_ctx.organization:
-        differences.append(
-            f"organization: {left_ctx.organization} vs {right_ctx.organization}"
-        )
+        differences.append(f"organization: {left_ctx.organization} vs {right_ctx.organization}")
         if scope.require_same_organization:
             compatible = False
 
@@ -183,9 +171,7 @@ def _evaluate_context(
             compatible = False
 
     if left_ctx.environment != right_ctx.environment:
-        differences.append(
-            f"environment: {left_ctx.environment} vs {right_ctx.environment}"
-        )
+        differences.append(f"environment: {left_ctx.environment} vs {right_ctx.environment}")
 
     if left_ctx.regulatory_regime != right_ctx.regulatory_regime:
         differences.append(
@@ -193,9 +179,7 @@ def _evaluate_context(
         )
 
     if left_ctx.scale_tier != right_ctx.scale_tier:
-        differences.append(
-            f"scale_tier: {left_ctx.scale_tier} vs {right_ctx.scale_tier}"
-        )
+        differences.append(f"scale_tier: {left_ctx.scale_tier} vs {right_ctx.scale_tier}")
 
     left_constraints = set(left_ctx.constraints)
     right_constraints = set(right_ctx.constraints)
@@ -267,12 +251,8 @@ def compare_workflows(
             )
             break
 
-    unmatched_left = [
-        s.state_id for s in left.workflow.states if s.state_id not in matched_left
-    ]
-    unmatched_right = [
-        s.state_id for s in right.workflow.states if s.state_id not in matched_right
-    ]
+    unmatched_left = [s.state_id for s in left.workflow.states if s.state_id not in matched_left]
+    unmatched_right = [s.state_id for s in right.workflow.states if s.state_id not in matched_right]
 
     total_states = max(len(left.workflow.states), len(right.workflow.states), 1)
     similarity_score = round(equivalent_count / total_states, 4)

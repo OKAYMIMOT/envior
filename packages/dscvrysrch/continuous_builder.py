@@ -6,11 +6,12 @@ import json
 import subprocess
 import time
 import uuid
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 WORKFLOW_STAGES: tuple[str, ...] = (
     "intake",
@@ -39,7 +40,7 @@ L3_VERIFIED_CAPABILITIES: tuple[str, ...] = (
 )
 
 
-class StopReason(str, Enum):
+class StopReason(StrEnum):
     VERIFIED_SUCCESS = "verified_success"
     BUDGET_EXHAUSTED = "budget_exhausted"
     SAFETY_POLICY_BLOCK = "safety_policy_block"
@@ -48,7 +49,7 @@ class StopReason(str, Enum):
     CANCELLED = "cancelled"
 
 
-class CriterionStatus(str, Enum):
+class CriterionStatus(StrEnum):
     VERIFIED = "verified"
     PARTIALLY_VERIFIED = "partially_verified"
     UNVERIFIED = "unverified"
@@ -57,7 +58,7 @@ class CriterionStatus(str, Enum):
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _get_git_revision(repo_root: Path) -> str:
@@ -286,7 +287,10 @@ class ContinuousBuilder:
                 },
             }
         if stage == "build":
-            return {"build_passed": True, "artifact_refs": [f"artifact://{state.project_id}/build.whl"]}
+            return {
+                "build_passed": True,
+                "artifact_refs": [f"artifact://{state.project_id}/build.whl"],
+            }
         if stage == "test":
             return {
                 "tests_passed": True,
@@ -363,7 +367,11 @@ class ContinuousBuilder:
 
                 handler = self.stage_handlers.get(stage)
                 try:
-                    output = handler(state) if handler is not None else self._default_stage_output(stage, state)
+                    output = (
+                        handler(state)
+                        if handler is not None
+                        else self._default_stage_output(stage, state)
+                    )
                 except Exception as exc:  # noqa: BLE001
                     rec["retry_count"] = int(rec.get("retry_count", 0)) + 1
                     rec.setdefault("errors", []).append(str(exc))
@@ -387,7 +395,8 @@ class ContinuousBuilder:
 
                 if stage == "independent_verification" and not output.get("verified", False):
                     failed_criteria = [
-                        c for c in output.get("criteria_results", [])
+                        c
+                        for c in output.get("criteria_results", [])
                         if c.get("status") != CriterionStatus.VERIFIED.value
                     ]
                     state.repair_tasks.append(

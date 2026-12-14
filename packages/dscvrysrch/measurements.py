@@ -11,24 +11,20 @@ import math
 import statistics
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from packages.dscvrysrch.errors import DiscoveryServiceError
 
-ALLOWED_AGGREGATION_RULES = frozenset(
-    {"mean", "median", "sum", "min", "max", "p95", "p99", "rate"}
-)
-ALLOWED_UNCERTAINTY_METHODS = frozenset(
-    {"ci95", "stddev", "iqr", "stderr", "none"}
-)
+ALLOWED_AGGREGATION_RULES = frozenset({"mean", "median", "sum", "min", "max", "p95", "p99", "rate"})
+ALLOWED_UNCERTAINTY_METHODS = frozenset({"ci95", "stddev", "iqr", "stderr", "none"})
 ALLOWED_TARGET_OPERATORS = frozenset(
     {"gt", "gte", "lt", "lte", "eq", "delta_pct_gte", "delta_pct_lte"}
 )
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _new_id(prefix: str) -> str:
@@ -256,9 +252,7 @@ class MeasurementStore:
         versions.append(metric)
         return metric
 
-    def get_metric(
-        self, metric_id: str, version: int | None = None
-    ) -> MetricDefinition:
+    def get_metric(self, metric_id: str, version: int | None = None) -> MetricDefinition:
         versions = self._metrics.get(metric_id)
         if not versions:
             raise DiscoveryServiceError(
@@ -376,9 +370,7 @@ class MeasurementStore:
             status_code=409,
         )
 
-    def get_success_criteria(
-        self, criteria_id: str, version: int | None = None
-    ) -> SuccessCriteria:
+    def get_success_criteria(self, criteria_id: str, version: int | None = None) -> SuccessCriteria:
         versions = self._criteria.get(criteria_id)
         if not versions:
             raise DiscoveryServiceError(
@@ -463,9 +455,7 @@ class MeasurementStore:
             results = [r for r in results if r.metric_id == metric_id]
         if dimensions:
             results = [
-                r
-                for r in results
-                if all(r.dimensions.get(k) == v for k, v in dimensions.items())
+                r for r in results if all(r.dimensions.get(k) == v for k, v in dimensions.items())
             ]
         return list(results)
 
@@ -499,9 +489,7 @@ class MeasurementStore:
             )
 
         abs_delta = record.aggregated_value - baseline.value
-        rel_delta_pct = (
-            (abs_delta / baseline.value) * 100.0 if baseline.value != 0 else None
-        )
+        rel_delta_pct = (abs_delta / baseline.value) * 100.0 if baseline.value != 0 else None
 
         criteria_met: bool | None = None
         if criteria_id is not None:

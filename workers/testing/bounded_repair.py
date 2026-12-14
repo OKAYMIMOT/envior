@@ -10,12 +10,12 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import StrEnum
 
 from workers.testing.failure_diagnosis import DiagnosisReport
 
 
-class RepairStopReason(str, Enum):
+class RepairStopReason(StrEnum):
     """Reason the bounded repair loop terminated."""
 
     RESOLVED = "resolved"

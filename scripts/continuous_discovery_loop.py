@@ -7,7 +7,7 @@ import json
 import signal
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +20,7 @@ PRS_DIR = REPO_ROOT / "project-inbox" / "prs"
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _load_status(status_path: Path = STATUS_FILE) -> dict[str, Any]:
@@ -74,10 +74,16 @@ def run_discovery_iteration(state: dict[str, Any]) -> dict[str, Any]:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run Envior continuous discovery Q&A loop.")
-    parser.add_argument("--interval", type=int, default=900, help="Seconds between iterations (default: 900).")
+    parser.add_argument(
+        "--interval", type=int, default=900, help="Seconds between iterations (default: 900)."
+    )
     parser.add_argument("--once", action="store_true", help="Run a single iteration and exit.")
-    parser.add_argument("--project-id", type=str, default=None, help="Target project ID for the builder.")
-    parser.add_argument("--project-goal", type=str, default=None, help="Target project goal for the builder.")
+    parser.add_argument(
+        "--project-id", type=str, default=None, help="Target project ID for the builder."
+    )
+    parser.add_argument(
+        "--project-goal", type=str, default=None, help="Target project goal for the builder."
+    )
     args = parser.parse_args(argv)
 
     stop_requested = False

@@ -208,9 +208,7 @@ class IndependentSpecificationReviewer:
             )
 
         # Check acceptance criteria coverage across matched artifacts
-        matched_text = " ".join(
-            a.content for a in artifacts if a.artifact_id in matched_ids
-        )
+        matched_text = " ".join(a.content for a in artifacts if a.artifact_id in matched_ids)
         matched_tokens = _tokenize(matched_text)
         unmet_criteria: list[str] = []
         for criterion in req.acceptance_criteria:

@@ -324,10 +324,7 @@ class IdentityTenancyStore:
         else:
             effective_scopes = principal.scopes
 
-        if (
-            required_scope not in effective_scopes
-            and AuthScope.ADMIN not in effective_scopes
-        ):
+        if required_scope not in effective_scopes and AuthScope.ADMIN not in effective_scopes:
             self.record_audit(
                 actor_id=principal.principal_id,
                 actor_type=principal.principal_type.value,
@@ -519,9 +516,7 @@ class IdentityTenancyStore:
             project_id=project_id,
             resource_type="investigation",
         )
-        return [
-            inv for inv in self._investigations.values() if inv.project_id == project_id
-        ]
+        return [inv for inv in self._investigations.values() if inv.project_id == project_id]
 
     def get_investigation(
         self,

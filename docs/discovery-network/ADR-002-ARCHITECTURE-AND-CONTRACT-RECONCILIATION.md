@@ -60,3 +60,4 @@ This ADR reconciles the **actual implemented codebase** with the roadmap target,
 - **Enforce boundary discipline:** Specialized systems must not import each other's internals; all cross-system contracts flow through `packages/discovery_contracts` and `packages/network_orchestration`.
 
 - `causal` (`packages/causal`): Causal modeling and attribution utilities for Discovery & Foundry verification.
+- `command_orchestration` (`packages/command_orchestration`): Unified command registry, job state machine, and orchestration router for dashboard, CLI, MCP, and local agents.

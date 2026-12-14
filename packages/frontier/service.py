@@ -9,7 +9,40 @@ from packages.discovery_contracts.models import (
     ProblemCandidate,
     ProblemStatus,
 )
+from packages.frontier.assessment import (
+    DimensionInput,
+    ImpactOpportunityAssessor,
+    OpportunityAssessmentResult,
+    WeightProfile,
+)
+from packages.frontier.contracts import (
+    DimensionScore,
+    FrontierInvestigationInput,
+    FrontierMethodologyContract,
+    ProblemDossier,
+    ResearchStage,
+    is_valid_candidate_problem,
+)
+from packages.frontier.dossier import (
+    DossierInput,
+    DossierWorkflow,
+    ExpertReviewRecord,
+)
+from packages.frontier.dossier import (
+    ProblemDossier as DetailedProblemDossier,
+)
+from packages.frontier.hypotheses import (
+    HypothesisGenerationInput,
+    HypothesisGenerationResult,
+    ResearchHypothesisGenerator,
+)
 from packages.frontier.intake import InvestigationIntakePlanner, InvestigationPlan
+from packages.frontier.prior_art import (
+    PriorArtInvestigationResult,
+    PriorArtInvestigator,
+    PriorArtRecord,
+    SolutionCategory,
+)
 from packages.frontier.signals import (
     ApprovedSourceRecord,
     ProblemSignalDiscoverer,
@@ -21,41 +54,10 @@ from packages.frontier.taxonomy import (
     ProblemClusteringResult,
     ProblemStatement,
 )
-from packages.frontier.assessment import (
-    DimensionInput,
-    ImpactOpportunityAssessor,
-    OpportunityAssessmentResult,
-    WeightProfile,
-)
-from packages.frontier.dossier import (
-    DossierInput,
-    DossierWorkflow,
-    ExpertReviewRecord,
-    ProblemDossier,
-)
-from packages.frontier.hypotheses import (
-    HypothesisGenerationInput,
-    HypothesisGenerationResult,
-    ResearchHypothesisGenerator,
-)
-from packages.frontier.prior_art import (
-    PriorArtInvestigationResult,
-    PriorArtInvestigator,
-    PriorArtRecord,
-    SolutionCategory,
-)
 from packages.frontier.validation import (
     ProblemValidationEngine,
     ProblemValidationInput,
     ProblemValidationResult,
-)
-from packages.frontier.contracts import (
-    DimensionScore,
-    FrontierInvestigationInput,
-    FrontierMethodologyContract,
-    ProblemDossier,
-    ResearchStage,
-    is_valid_candidate_problem,
 )
 
 
@@ -260,14 +262,14 @@ class FrontierService:
         """Generate falsifiable research questions, competing explanations, and hypotheses (PR 2.8)."""
         return self._hypothesis_generator.generate(item)
 
-    def build_dossier(self, data: DossierInput) -> ProblemDossier:
+    def build_dossier(self, data: DossierInput) -> DetailedProblemDossier:
         """Build a structured problem dossier with citations, gaps, and alternatives (PR 2.9)."""
         return self._dossier_workflow.build_dossier(data)
 
     def submit_dossier_review(
         self,
-        dossier: ProblemDossier,
+        dossier: DetailedProblemDossier,
         review: ExpertReviewRecord,
-    ) -> ProblemDossier:
+    ) -> DetailedProblemDossier:
         """Record an independent expert review without mutating AI claims (PR 2.9)."""
         return self._dossier_workflow.submit_review(dossier, review)

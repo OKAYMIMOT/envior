@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from enum import Enum
-from typing import Iterable
+from collections.abc import Iterable
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class EvidenceStance(str, Enum):
+class EvidenceStance(StrEnum):
     """Stance of a claim with respect to its topic."""
 
     SUPPORTS = "supports"
@@ -18,7 +18,7 @@ class EvidenceStance(str, Enum):
     INCONCLUSIVE = "inconclusive"
 
 
-class CorroborationStatus(str, Enum):
+class CorroborationStatus(StrEnum):
     """Synthesis classification distinguishing independent corroboration from repeated reporting."""
 
     INDEPENDENTLY_CORROBORATED = "independently_corroborated"

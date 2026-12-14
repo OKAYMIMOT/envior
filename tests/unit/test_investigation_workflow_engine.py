@@ -1,6 +1,6 @@
 """Unit tests for PR 10.1 — Investigation workflow engine."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -40,7 +40,9 @@ def test_workflow_graph_cycle_and_missing_dependency() -> None:
 def test_system_selection_by_requirements() -> None:
     systems = [
         SystemDescriptor(system_id="sys-a", capabilities=["literature", "synthesis"], priority=20),
-        SystemDescriptor(system_id="sys-b", capabilities=["literature", "simulation", "synthesis"], priority=10),
+        SystemDescriptor(
+            system_id="sys-b", capabilities=["literature", "simulation", "synthesis"], priority=10
+        ),
         SystemDescriptor(system_id="sys-c", capabilities=["engineering"], priority=5),
     ]
     selected = select_systems(["literature", "synthesis"], systems)
@@ -98,7 +100,7 @@ def test_cancellation_and_deadline() -> None:
         steps=[WorkflowStep(step_id="s1", name="S1")],
         deadline_seconds=10.0,
     )
-    future = datetime.now(timezone.utc) + timedelta(seconds=30)
+    future = datetime.now(UTC) + timedelta(seconds=30)
     timed_out = engine.run_workflow("wf-timeout", now=future)
     assert timed_out.status == WorkflowStatus.TIMED_OUT
     assert timed_out.steps["s1"].status == StepStatus.TIMED_OUT
@@ -124,7 +126,9 @@ def test_resume_after_restart_without_duplicate_side_effects(tmp_path: Path) -> 
         workflow_id="wf-resume",
         investigation_id="inv-4",
         steps=[
-            WorkflowStep(step_id="step-1", name="Step 1", requirements=["engineering"], max_retries=0),
+            WorkflowStep(
+                step_id="step-1", name="Step 1", requirements=["engineering"], max_retries=0
+            ),
             WorkflowStep(
                 step_id="step-2",
                 name="Step 2",

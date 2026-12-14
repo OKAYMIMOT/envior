@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class CausalConfidence(str, Enum):
+class CausalConfidence(StrEnum):
     """Strength of causal attribution for an observed outcome change."""
 
     OBSERVED_ONLY = "observed_only"
@@ -64,7 +64,7 @@ class OutcomeReport(BaseModel):
     causal_confidence: CausalConfidence
     confounders: list[Confounder] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class OutcomeMeasurer:

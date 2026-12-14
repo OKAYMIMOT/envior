@@ -45,9 +45,7 @@ def test_plan_task_job_output_decision_flow() -> None:
     svc.update_task_status("task-1", TaskStatus.IN_PROGRESS)
     assert svc._tasks["task-1"].status == TaskStatus.IN_PROGRESS
 
-    job = svc.record_job(
-        JobActivity(job_id="job-1", task_id="task-1", job_type="benchmark_ingest")
-    )
+    job = svc.record_job(JobActivity(job_id="job-1", task_id="task-1", job_type="benchmark_ingest"))
     assert job.status == JobStatus.QUEUED
     svc.update_job_status("job-1", JobStatus.RUNNING, progress=0.5, log_summary="Ingesting")
     assert job.started_at is not None
@@ -132,9 +130,7 @@ def test_control_cancel_stops_active_tasks_and_jobs() -> None:
             status=TaskStatus.COMPLETED,
         )
     )
-    svc.record_job(
-        JobActivity(job_id="j1", task_id="t1", job_type="sim", status=JobStatus.RUNNING)
-    )
+    svc.record_job(JobActivity(job_id="j1", task_id="t1", job_type="sim", status=JobStatus.RUNNING))
 
     svc.apply_control(
         WorkspaceControlEvent(

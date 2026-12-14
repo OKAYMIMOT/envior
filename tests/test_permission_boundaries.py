@@ -58,8 +58,12 @@ def test_resource_scope_enforcement() -> None:
         "agent-scoped",
         resource_scopes=("project:alpha/", "project:beta/"),
     )
-    assert check_capability(boundary, Capability.READ_REPO, resource="project:alpha/main.py") is True
-    assert check_capability(boundary, Capability.READ_REPO, resource="project:gamma/main.py") is False
+    assert (
+        check_capability(boundary, Capability.READ_REPO, resource="project:alpha/main.py") is True
+    )
+    assert (
+        check_capability(boundary, Capability.READ_REPO, resource="project:gamma/main.py") is False
+    )
     assert check_capability(boundary, Capability.READ_REPO) is True
 
 
@@ -67,7 +71,9 @@ def test_enforce_capability_raises_permission_boundary_error() -> None:
     boundary = default_boundary_for(ActorType.WORKER, "worker-9")
     enforce_capability(boundary, Capability.EXECUTE_SANDBOX)
 
-    with pytest.raises(PermissionBoundaryError, match="worker 'worker-9' lacks capability 'host:shell'"):
+    with pytest.raises(
+        PermissionBoundaryError, match="worker 'worker-9' lacks capability 'host:shell'"
+    ):
         enforce_capability(boundary, Capability.EXECUTE_HOST_SHELL)
 
     with pytest.raises(PermissionBoundaryError, match="on resource 'project:secret/key'"):

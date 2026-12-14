@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Optional
+from datetime import UTC, datetime
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
@@ -13,14 +12,14 @@ from packages.failure_lab.review_service import ReviewLifecycleState
 from packages.failure_lab.review_verdict import ReviewVerdict
 
 
-class ChallengeSeverity(str, Enum):
+class ChallengeSeverity(StrEnum):
     LOW = "low"
     MEDIUM = "medium"
     HIGH = "high"
     CRITICAL = "critical"
 
 
-class ChallengeStatus(str, Enum):
+class ChallengeStatus(StrEnum):
     OPEN = "open"
     UNDER_REVIEW = "under_review"
     RESOLVED = "resolved"
@@ -42,11 +41,11 @@ class IndependentReviewView(BaseModel):
     target_id: str
     reviewer_id: str
     lifecycle_state: ReviewLifecycleState = ReviewLifecycleState.PENDING
-    decision: Optional[ReviewVerdict] = None
+    decision: ReviewVerdict | None = None
     rationale: str = ""
     uncertainty_notes: str = ""
     evidence_refs: list[str] = Field(default_factory=list)
-    reviewed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    reviewed_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class ChallengeItem(BaseModel):
@@ -59,7 +58,7 @@ class ChallengeItem(BaseModel):
     counterexamples: list[CounterexampleView] = Field(default_factory=list)
     reviews: list[IndependentReviewView] = Field(default_factory=list)
     uncertainty_caveat: str = "Unverified until independent review and evidence check complete."
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class FailureLabSummary(BaseModel):
@@ -107,8 +106,8 @@ class FailureLabUIService:
 
     def list_challenges(
         self,
-        status: Optional[ChallengeStatus] = None,
-        severity: Optional[ChallengeSeverity] = None,
+        status: ChallengeStatus | None = None,
+        severity: ChallengeSeverity | None = None,
     ) -> list[ChallengeItem]:
         items = list(self._challenges.values())
         if status is not None:
@@ -151,7 +150,7 @@ class FailureLabUIService:
         decision: ReviewVerdict,
         rationale: str = "",
         uncertainty_notes: str = "",
-        evidence_refs: Optional[list[str]] = None,
+        evidence_refs: list[str] | None = None,
     ) -> IndependentReviewView:
         challenge = self.get_challenge(challenge_id)
         review = IndependentReviewView(
@@ -166,7 +165,11 @@ class FailureLabUIService:
         )
         challenge.reviews.append(review)
 
-        if decision in (ReviewVerdict.SUPPORTED, ReviewVerdict.SUPPORTED_WITH_LIMITS, ReviewVerdict.REJECTED):
+        if decision in (
+            ReviewVerdict.SUPPORTED,
+            ReviewVerdict.SUPPORTED_WITH_LIMITS,
+            ReviewVerdict.REJECTED,
+        ):
             challenge.status = ChallengeStatus.RESOLVED
         else:
             challenge.status = ChallengeStatus.UNDER_REVIEW
@@ -189,7 +192,10 @@ class FailureLabUIService:
                     approved += 1
                 elif r.decision == ReviewVerdict.REJECTED:
                     rejected += 1
-                elif r.decision in (ReviewVerdict.INCONCLUSIVE, ReviewVerdict.REQUIRES_MORE_EVIDENCE):
+                elif r.decision in (
+                    ReviewVerdict.INCONCLUSIVE,
+                    ReviewVerdict.REQUIRES_MORE_EVIDENCE,
+                ):
                     escalated += 1
 
         return FailureLabSummary(

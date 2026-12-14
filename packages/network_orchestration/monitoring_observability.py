@@ -327,9 +327,7 @@ class MonitoringRegistry:
         def _match(ev: Any) -> bool:
             if environment is not None and ev.environment != environment:
                 return False
-            if service is not None and ev.service != service:
-                return False
-            return True
+            return not (service is not None and ev.service != service)
 
         health_events = [e for e in self._health_events if _match(e)]
         error_events = [e for e in self._error_events if _match(e)]
@@ -349,22 +347,22 @@ class MonitoringRegistry:
             overall_health = HealthStatus.HEALTHY
 
         errors_by_severity: dict[str, int] = defaultdict(int)
-        for ev in error_events:
-            errors_by_severity[ev.severity.value] += 1
+        for err_ev in error_events:
+            errors_by_severity[err_ev.severity.value] += 1
 
         security_by_outcome: dict[str, int] = defaultdict(int)
-        for ev in security_events:
-            security_by_outcome[ev.outcome.value] += 1
+        for sec_ev in security_events:
+            security_by_outcome[sec_ev.outcome.value] += 1
 
         usage_by_resource: dict[str, float] = defaultdict(float)
-        for ev in usage_events:
-            usage_by_resource[ev.resource] += ev.units
+        for usage_ev in usage_events:
+            usage_by_resource[usage_ev.resource] += usage_ev.units
 
         cost_by_category: dict[str, float] = defaultdict(float)
         total_cost = 0.0
-        for ev in cost_events:
-            cost_by_category[ev.category] += ev.amount_usd
-            total_cost += ev.amount_usd
+        for cost_ev in cost_events:
+            cost_by_category[cost_ev.category] += cost_ev.amount_usd
+            total_cost += cost_ev.amount_usd
 
         active_alerts = [
             a

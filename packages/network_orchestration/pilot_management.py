@@ -14,7 +14,6 @@ from uuid import uuid4
 
 from packages.network_orchestration.approval_queue import (
     ActionCategory,
-    ActorType,
     ApprovalBypassError,
     ApprovalQueue,
     ApprovalRequest,

@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 from uuid import uuid4
 
@@ -21,7 +21,7 @@ class ExperimentIngestionError(Exception):
     """Raised when experiment result ingestion violates validity or provenance rules."""
 
 
-class EngineeringStatus(str, Enum):
+class EngineeringStatus(StrEnum):
     """Engineering execution outcome, kept strictly separate from research validity."""
 
     BUILD_SUCCEEDED = "build_succeeded"
@@ -36,7 +36,7 @@ class EngineeringStatus(str, Enum):
     INCOMPLETE = "incomplete"
 
 
-class ResearchValidity(str, Enum):
+class ResearchValidity(StrEnum):
     """Research validity of the proposed solution, independent of build success."""
 
     UNVALIDATED = "unvalidated"
@@ -55,7 +55,7 @@ class Measurement:
     value: float | int | str | bool
     unit: str = ""
     metric_type: str = "engineering"
-    recorded_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    recorded_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 @dataclass(frozen=True)
@@ -72,7 +72,7 @@ class ExperimentRun:
     provenance: RunProvenance
     artifacts: list[ArtifactReference] = field(default_factory=list)
     measurements: list[Measurement] = field(default_factory=list)
-    ingested_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    ingested_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 _ENGINEERING_STATUS_MAP: dict[tuple[JobType, JobStatus], EngineeringStatus] = {
@@ -100,9 +100,7 @@ class ExperimentResultIngestor:
         """Ingest RunEvidence into an ExperimentRun with separated engineering/research status."""
         evidence.provenance.validate()
 
-        engineering_status = self._resolve_engineering_status(
-            evidence.job_type, evidence.status
-        )
+        engineering_status = self._resolve_engineering_status(evidence.job_type, evidence.status)
         resolved_validity, resolved_rationale = self._resolve_research_validity(
             job_type=evidence.job_type,
             job_status=evidence.status,
@@ -131,9 +129,7 @@ class ExperimentResultIngestor:
         )
 
     @staticmethod
-    def _resolve_engineering_status(
-        job_type: JobType, job_status: JobStatus
-    ) -> EngineeringStatus:
+    def _resolve_engineering_status(job_type: JobType, job_status: JobStatus) -> EngineeringStatus:
         if job_status == JobStatus.CANCELLED:
             return EngineeringStatus.CANCELLED
         if job_status in (JobStatus.PENDING, JobStatus.RUNNING):
@@ -148,10 +144,7 @@ class ExperimentResultIngestor:
         requested_validity: ResearchValidity | None,
         requested_rationale: str | None,
     ) -> tuple[ResearchValidity, str]:
-        if (
-            job_type == JobType.BUILD
-            and requested_validity == ResearchValidity.SUPPORTED
-        ):
+        if job_type == JobType.BUILD and requested_validity == ResearchValidity.SUPPORTED:
             raise ExperimentIngestionError(
                 "A successful build cannot be promoted as proof that the proposed solution works."
             )

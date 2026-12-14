@@ -17,7 +17,7 @@ def _sample_evaluator(inputs: dict[str, float], choices: dict[str, str]) -> dict
     overhead = inputs.get("overhead", 10.0)
     regime = choices.get("growth_regime", "linear")
     if regime == "exponential":
-        throughput = (rate ** 2) * 100.0 - overhead
+        throughput = (rate**2) * 100.0 - overhead
     else:
         throughput = rate * 100.0 - overhead
     return {"throughput": throughput}

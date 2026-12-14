@@ -144,9 +144,7 @@ def generate_pr_roadmap(
     unique_reused: set[str] = set()
     prs_with_reuse = 0
     for idx, pr in enumerate(all_prs, start=1):
-        combined_text = " ".join(
-            [pr["title"], *pr["details"], *pr["acceptance_criteria"]]
-        )
+        combined_text = " ".join([pr["title"], *pr["details"], *pr["acceptance_criteria"]])
         matched = match_l3_capabilities(combined_text, cap_pool)
         reused_names = [c["name"] for c in matched]
         pr["reused_capabilities"] = reused_names
@@ -184,7 +182,6 @@ def render_roadmap_markdown(roadmap: dict[str, Any]) -> str:
     for pr in roadmap["prs"]:
         reused = ", ".join(pr["reused_capabilities"]) or "none"
         lines.append(
-            f"{pr['priority_order']}. **PR {pr['pr_id']}** — {pr['title']} "
-            f"(L3 reuse: {reused})"
+            f"{pr['priority_order']}. **PR {pr['pr_id']}** — {pr['title']} (L3 reuse: {reused})"
         )
     return "\n".join(lines) + "\n"

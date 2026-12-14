@@ -129,11 +129,7 @@ class SoftwareDNAExplorer:
         if min_maturity is None:
             return list(repo.capabilities)
         threshold = MATURITY_ORDER[min_maturity]
-        return [
-            cap
-            for cap in repo.capabilities
-            if MATURITY_ORDER[cap.maturity_level] >= threshold
-        ]
+        return [cap for cap in repo.capabilities if MATURITY_ORDER[cap.maturity_level] >= threshold]
 
     def compare_repositories(
         self,
@@ -159,14 +155,10 @@ class SoftwareDNAExplorer:
         right_stack = set(right.stack.languages) | set(right.stack.frameworks)
         union_stack = left_stack | right_stack
         stack_overlap = (
-            round(len(left_stack & right_stack) / len(union_stack), 4)
-            if union_stack
-            else 0.0
+            round(len(left_stack & right_stack) / len(union_stack), 4) if union_stack else 0.0
         )
 
-        maturity_delta = (
-            MATURITY_ORDER[left.maturity_level] - MATURITY_ORDER[right.maturity_level]
-        )
+        maturity_delta = MATURITY_ORDER[left.maturity_level] - MATURITY_ORDER[right.maturity_level]
 
         recommendations: list[str] = []
         verified_set = set(L3_VERIFIED_CAPABILITIES)

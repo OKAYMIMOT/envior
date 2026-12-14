@@ -19,6 +19,7 @@ if _CONTROL_PLANE_DIR not in sys.path:
     sys.path.insert(0, _CONTROL_PLANE_DIR)
 
 from app.catalog_routes import _CATALOG  # noqa: E402
+
 from app.main import app  # noqa: E402
 
 ADMIN_HEADERS = {"X-User-Role": "platform_admin"}

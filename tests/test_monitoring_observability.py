@@ -28,10 +28,14 @@ def test_dashboard_reflects_real_telemetry_across_all_categories() -> None:
     registry = MonitoringRegistry()
 
     registry.record_health(
-        HealthCheckEvent(service="api", environment="prod", status=HealthStatus.HEALTHY, latency_ms=12.5)
+        HealthCheckEvent(
+            service="api", environment="prod", status=HealthStatus.HEALTHY, latency_ms=12.5
+        )
     )
     registry.record_health(
-        HealthCheckEvent(service="worker", environment="prod", status=HealthStatus.DEGRADED, latency_ms=250.0)
+        HealthCheckEvent(
+            service="worker", environment="prod", status=HealthStatus.DEGRADED, latency_ms=250.0
+        )
     )
     registry.record_error(
         ErrorEvent(
@@ -173,11 +177,18 @@ def test_monitoring_api_router() -> None:
 
     res = client.post(
         "/api/v1/monitoring/cost",
-        json={"service": "gateway", "environment": "test", "category": "network", "amount_usd": 0.5},
+        json={
+            "service": "gateway",
+            "environment": "test",
+            "category": "network",
+            "amount_usd": 0.5,
+        },
     )
     assert res.status_code == 200
 
-    dash = client.get("/api/v1/monitoring/dashboard", params={"environment": "test", "service": "gateway"})
+    dash = client.get(
+        "/api/v1/monitoring/dashboard", params={"environment": "test", "service": "gateway"}
+    )
     assert dash.status_code == 200
     data = dash.json()
     assert data["overall_health"] == "healthy"
