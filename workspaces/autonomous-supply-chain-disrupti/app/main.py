@@ -5,7 +5,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from app.config import Settings, get_settings
@@ -30,6 +31,7 @@ from app.models import (
     WiredCapabilityItem,
 )
 from app.store import TenantStore
+from app.ui import build_ui_router
 
 
 class AnalyzeDiscrepanciesRequest(BaseModel):
@@ -75,6 +77,20 @@ def create_app(
         title=cfg.service_title,
         version=cfg.version,
     )
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @application.middleware("http")
+    async def add_private_network_header(request: Request, call_next: Any) -> Response:
+        response: Response = await call_next(request)
+        response.headers.setdefault("Access-Control-Allow-Private-Network", "true")
+        return response
+
     tenant_store = store or TenantStore(db_path=cfg.db_path)
     connector_registry = build_default_registry()
     engine = DiscrepancyEngine(store=tenant_store)
@@ -82,6 +98,8 @@ def create_app(
     application.state.store = tenant_store
     application.state.connector_registry = connector_registry
     application.state.engine = engine
+
+    application.include_router(build_ui_router())
 
     @application.get("/health", response_model=HealthResponse, tags=["system"])
     def health() -> HealthResponse:
