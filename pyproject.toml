@@ -18,6 +18,8 @@ dependencies = [
 
 [project.scripts]
 envior = "packages.envior_cli.cli:main"
+MDS = "packages.envior_cli.mds:main"
+mds = "packages.envior_cli.mds:main"
 
 [project.optional-dependencies]
 e2e = [
