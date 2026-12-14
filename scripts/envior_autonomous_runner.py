@@ -725,7 +725,9 @@ def main() -> None:
             )  # type: ignore[attr-defined]
             _write_status(state)
 
-            # Mandatory POC Lab Gate: UI Button & Link Integrity Verification
+            # Mandatory POC Lab Gate: UI Button & Link Integrity Verification (against built workspace!)
+            btn_env = dict(os.environ)
+            btn_env["ENVIOR_TARGET_WORKSPACE"] = str(workspace_path)
             btn_check = subprocess.run(
                 [
                     str(ROOT / ".venv" / "Scripts" / "pytest.exe"),
@@ -733,6 +735,7 @@ def main() -> None:
                     "-q",
                 ],
                 cwd=ROOT,
+                env=btn_env,
                 capture_output=True,
                 text=True,
                 timeout=120,

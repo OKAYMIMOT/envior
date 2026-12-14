@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
+import os
+import shutil
 import subprocess
+import threading
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -10,6 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 INBOX_ROOT = Path(r"C:\Users\miles\ENVIOR\project-inbox")
+WORKSPACES_ROOT = Path(r"C:\Users\miles\ENVIOR\workspaces")
 (INBOX_ROOT / "roadmap").mkdir(parents=True, exist_ok=True)
 (INBOX_ROOT / "prs").mkdir(parents=True, exist_ok=True)
 
@@ -208,6 +215,215 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+_PREVIEW_PROCS: dict[int, tuple[str, subprocess.Popen[str]]] = {}
+
+
+class PreviewEnsureRequest(BaseModel):
+    slug: str
+    port: int = 8091
+
+
+def _probe_local_http(port: int, timeout: float = 0.8) -> bool:
+    for path in ("/health", "/"):
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}{path}", timeout=timeout) as resp:
+                if resp.status < 500:
+                    return True
+        except Exception:
+            continue
+    return False
+
+
+def _resolve_workspace(slug: str) -> Path | None:
+    key = slug.strip().lower()
+    if not key or not WORKSPACES_ROOT.exists():
+        return None
+    direct = WORKSPACES_ROOT / key
+    if direct.is_dir():
+        return direct
+    for d in WORKSPACES_ROOT.iterdir():
+        if d.is_dir() and d.name.lower() == key:
+            return d
+    return None
+
+
+@app.delete("/projects/{slug}")
+def delete_project(slug: str) -> dict[str, object]:
+    """Stop any running preview for `slug` and delete its workspace and inbox specs."""
+    safe_slug = Path(slug.strip()).name
+    if not safe_slug or safe_slug in (".", ".."):
+        raise HTTPException(status_code=422, detail="Invalid project slug")
+
+    stopped_ports: list[int] = []
+    for port, (running_slug, proc) in list(_PREVIEW_PROCS.items()):
+        if running_slug.lower() == safe_slug.lower():
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+            _PREVIEW_PROCS.pop(port, None)
+            stopped_ports.append(port)
+
+    removed: list[str] = []
+    ws = _resolve_workspace(safe_slug)
+    if ws is not None and ws.is_dir():
+        shutil.rmtree(ws, ignore_errors=True)
+        removed.append(str(ws))
+
+    for folder in ("roadmap", "prs"):
+        spec_file = INBOX_ROOT / folder / f"{safe_slug}.md"
+        if spec_file.exists():
+            spec_file.unlink(missing_ok=True)
+            removed.append(str(spec_file))
+
+    return {
+        "status": "deleted",
+        "slug": safe_slug,
+        "stopped_ports": stopped_ports,
+        "removed": removed,
+    }
+
+
+@app.get("/catalog/capabilities")
+def list_ingested_capabilities() -> list[dict[str, object]]:
+    """Return all reusable capabilities extracted across knowledge/ingestion/*."""
+    import json
+
+    ing_root = Path(r"C:\Users\miles\ENVIOR\knowledge\ingestion")
+    items: list[dict[str, object]] = []
+    if not ing_root.is_dir():
+        return items
+
+    for repo_dir in sorted(ing_root.iterdir()):
+        if not repo_dir.is_dir():
+            continue
+        slug = repo_dir.name
+        snap_file = repo_dir / "snapshot.json"
+        snap: dict[str, object] = {}
+        if snap_file.exists():
+            try:
+                snap = json.loads(snap_file.read_text(encoding="utf-8"))
+            except Exception:
+                snap = {}
+
+        repo_url = str(snap.get("repo_url") or slug)
+        commit_sha = str(snap.get("commit_sha") or "local")[:12]
+        licenses = snap.get("licenses") or []
+        lic = str(licenses[0].get("spdx_id", "unknown")) if isinstance(licenses, list) and licenses and isinstance(licenses[0], dict) else "unknown"
+        quarantined = any(b in lic.upper() for b in ("AGPL", "GPL", "LGPL", "SSPL"))
+
+        caps_file = repo_dir / "capabilities.json"
+        if caps_file.exists():
+            try:
+                raw = json.loads(caps_file.read_text(encoding="utf-8"))
+                cap_list = raw.get("capabilities", []) if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
+                for idx, c in enumerate(cap_list):
+                    if not isinstance(c, dict):
+                        continue
+                    c_name = str(c.get("name") or c.get("id") or f"{slug}-cap-{idx}")
+                    c_id = str(c.get("id") or f"{slug}:{c_name}")
+                    c_level = str(c.get("level") or c.get("maturity") or "L3")
+                    c_summary = str(c.get("description") or c.get("summary") or f"Reusable capability from {slug}")
+                    items.append(
+                        {
+                            "id": c_id,
+                            "name": c_name,
+                            "level": c_level,
+                            "summary": c_summary,
+                            "maturity": c_level if c_level in ("L1", "L2", "L3") else "L3",
+                            "quarantined": quarantined,
+                            "source": {"repository": repo_url, "license": lic, "commit": commit_sha},
+                            "scorecard": {"overall_score": 90 if not quarantined else 50, "reuse_allowed": not quarantined},
+                        }
+                    )
+            except Exception:
+                pass
+    return items
+
+
+@app.get("/preview/status")
+def preview_status() -> dict[str, object]:
+    active: list[dict[str, object]] = []
+    for port, (slug, proc) in list(_PREVIEW_PROCS.items()):
+        alive = proc.poll() is None
+        active.append({"slug": slug, "port": port, "pid": proc.pid, "alive": alive})
+    return {"active": active}
+
+
+@app.post("/preview/ensure")
+def ensure_preview_server(body: PreviewEnsureRequest) -> dict[str, object]:
+    slug = body.slug.strip().lower()
+    port = int(body.port)
+    if port < 1024 or port > 65535:
+        raise HTTPException(status_code=422, detail="port must be between 1024 and 65535")
+
+    existing = _PREVIEW_PROCS.get(port)
+    if existing is not None:
+        existing_slug, existing_proc = existing
+        if existing_slug == slug and existing_proc.poll() is None and _probe_local_http(port):
+            return {
+                "status": "running",
+                "slug": slug,
+                "port": port,
+                "pid": existing_proc.pid,
+                "url": f"http://localhost:{port}",
+            }
+        # Different project on this port or dead process -> stop it cleanly
+        if existing_proc.poll() is None:
+            existing_proc.terminate()
+            try:
+                existing_proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                existing_proc.kill()
+        _PREVIEW_PROCS.pop(port, None)
+
+    ws = _resolve_workspace(slug)
+    if ws is None:
+        # If something else is already serving on this port (e.g. external app), allow it
+        if _probe_local_http(port):
+            return {"status": "external", "slug": slug, "port": port, "url": f"http://localhost:{port}"}
+        raise HTTPException(status_code=404, detail=f"Workspace not found for slug '{slug}'")
+
+    if (ws / "app" / "main.py").exists():
+        asgi_target = "app.main:app"
+    elif (ws / "main.py").exists():
+        asgi_target = "main:app"
+    else:
+        raise HTTPException(status_code=404, detail=f"No FastAPI entrypoint (app/main.py) in {ws}")
+
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(ws)
+    proc = subprocess.Popen(
+        [_PYTHON_EXE, "-m", "uvicorn", asgi_target, "--host", "127.0.0.1", "--port", str(port)],
+        cwd=str(ws),
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    _PREVIEW_PROCS[port] = (slug, proc)
+
+    deadline = time.monotonic() + 12.0
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            _PREVIEW_PROCS.pop(port, None)
+            raise HTTPException(status_code=500, detail=f"Preview server for '{slug}' exited immediately (rc={proc.returncode})")
+        if _probe_local_http(port):
+            return {
+                "status": "started",
+                "slug": slug,
+                "port": port,
+                "pid": proc.pid,
+                "url": f"http://localhost:{port}",
+            }
+        time.sleep(0.25)
+
+    raise HTTPException(status_code=504, detail=f"Timed out waiting for '{slug}' on port {port}")
+
+
 @app.post("/exec")
 def exec_command(body: ExecRequest) -> dict[str, object]:
     cmd = body.command.strip()
@@ -231,6 +447,29 @@ def exec_command(body: ExecRequest) -> dict[str, object]:
         "stdout": proc.stdout,
         "stderr": proc.stderr,
     }
+
+
+_DEFAULT_PRELOAD_PREVIEWS: list[tuple[str, int]] = [
+    ("vaultflow", 8089),
+    ("pulsedesk", 8090),
+    ("autonomous-supply-chain-disrupti", 8091),
+    ("atlasdesk-top-discovery", 8092),
+    ("autonomous-multi-repo-security-v", 8093),
+]
+
+
+def _preload_all_previews() -> None:
+    """Automatically boot all workspace preview servers on their assigned ports at startup."""
+    for slug, port in _DEFAULT_PRELOAD_PREVIEWS:
+        try:
+            ensure_preview_server(PreviewEnsureRequest(slug=slug, port=port))
+        except Exception:
+            continue
+
+
+@app.on_event("startup")
+def _startup_preload_previews() -> None:
+    threading.Thread(target=_preload_all_previews, daemon=True).start()
 
 
 if __name__ == "__main__":

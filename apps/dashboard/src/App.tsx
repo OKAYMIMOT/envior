@@ -666,22 +666,41 @@ export function App() {
                             <code style={{ fontSize: 11, color: "var(--text-muted)" }}>{p.slug}</code>
                           </div>
                           <p style={{ margin: "6px 0 0", fontSize: 12.5, color: "var(--text-secondary)", lineHeight: 1.5 }}>
-                            {p.description || "Isolated POC workload"}
+                            <strong style={{ color: "var(--text-primary)" }}>What it does:</strong>{" "}
+                            {p.description || "Isolated POC workload built by ENVIOR Software Foundry."}
                           </p>
                         </div>
-                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 10, borderTop: "1px solid var(--border-subtle)" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6, flexWrap: "wrap", paddingTop: 10, borderTop: "1px solid var(--border-subtle)" }}>
                           <span className="badge badge-emerald">
                             {pReady}/{pEnvs.length || 1} Sandboxes Ready
                           </span>
-                          <button
-                            className="btn btn-sm"
-                            onClick={() => {
-                              setActiveProjectId(p.id);
-                              setSection("environments");
-                            }}
-                          >
-                            Open Workspace →
-                          </button>
+                          <div style={{ display: "flex", gap: 6 }}>
+                            <button
+                              className="btn btn-sm"
+                              style={{ color: "#f87171", borderColor: "rgba(248,113,113,0.4)" }}
+                              onClick={async () => {
+                                if (!window.confirm(`Delete project "${p.name}" (${p.slug})?`)) return;
+                                try {
+                                  await fetch(`http://127.0.0.1:8787/projects/${encodeURIComponent(p.slug)}`, { method: "DELETE" });
+                                } catch {
+                                  // ignore if local bridge offline
+                                }
+                                setProjects((prev) => prev.filter((item) => item.id !== p.id));
+                              }}
+                              title={`Delete ${p.slug}`}
+                            >
+                              Delete
+                            </button>
+                            <button
+                              className="btn btn-sm"
+                              onClick={() => {
+                                setActiveProjectId(p.id);
+                                setSection("environments");
+                              }}
+                            >
+                              Open Workspace →
+                            </button>
+                          </div>
                         </div>
                       </div>
                     );

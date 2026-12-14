@@ -115,7 +115,12 @@ def resolve_commit_sha(repo_path: Path) -> str:
 
 def _file_sha256(path: Path) -> str:
     h = hashlib.sha256()
-    with path.open("rb") as fh:
+    target = path
+    if os.name == "nt":
+        raw = str(path.resolve())
+        if len(raw) >= 240 and not raw.startswith("\\\\?\\"):
+            target = Path("\\\\?\\" + raw)
+    with target.open("rb") as fh:
         for chunk in iter(lambda: fh.read(65536), b""):
             h.update(chunk)
     return h.hexdigest()

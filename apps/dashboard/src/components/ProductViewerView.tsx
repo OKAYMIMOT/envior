@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ExternalLink, Play, RefreshCw } from "lucide-react";
+import { ExternalLink, Play, RefreshCw, Trash2 } from "lucide-react";
 import type { Project } from "../api/client";
 
 const DEFAULT_PROJECT_URLS: Record<string, string> = {
@@ -26,13 +26,44 @@ interface ProductViewerProps {
   autoReloadKey?: number;
 }
 
+const BRIDGE_URL = "http://127.0.0.1:8787";
+
+function extractLocalPort(url: string): number | null {
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== "localhost" && parsed.hostname !== "127.0.0.1") return null;
+    if (parsed.port) return Number(parsed.port);
+    return parsed.protocol === "https:" ? 443 : 80;
+  } catch {
+    return null;
+  }
+}
+
+async function ensureLocalPreviewRunning(slug: string | undefined, targetBase: string): Promise<void> {
+  if (!slug) return;
+  const port = extractLocalPort(targetBase);
+  if (!port) return;
+  try {
+    await fetch(`${BRIDGE_URL}/preview/ensure`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug, port }),
+    });
+  } catch {
+    // Bridge offline or non-workspace app — fall through to direct fetch
+  }
+}
+
 export function ProductViewerView({ activeProject, projects = [], autoReloadKey = 0 }: ProductViewerProps) {
+  const [deletedSlugs, setDeletedSlugs] = useState<string[]>([]);
   const sortedProjects = useMemo(
     () =>
-      [...projects].sort(
-        (a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
-      ),
-    [projects]
+      [...projects]
+        .filter((p) => !deletedSlugs.includes((p.slug || "").toLowerCase()))
+        .sort(
+          (a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+        ),
+    [projects, deletedSlugs]
   );
 
   const [savedUrls, setSavedUrls] = useState<Record<string, string>>(() => loadSavedUrls());
@@ -56,11 +87,18 @@ export function ProductViewerView({ activeProject, projects = [], autoReloadKey 
   const [probeResult, setProbeResult] = useState<string>("");
   const [probing, setProbing] = useState(false);
 
-  async function renderIntoIframe(targetBase: string, path = "/") {
+  async function renderIntoIframe(targetBase: string, path = "/", slugOverride?: string) {
     const clean = targetBase.replace(/\/$/, "");
     const fullUrl = `${clean}${path}`;
     const isHttpsHost = typeof window !== "undefined" && window.location.protocol === "https:";
     const isHttpTarget = /^http:\/\//i.test(clean);
+    const effectiveSlug = slugOverride ?? selectedSlug;
+
+    if (isHttpTarget && effectiveSlug) {
+      setLoadingPreview(true);
+      setPreviewError("");
+      await ensureLocalPreviewRunning(effectiveSlug, clean);
+    }
 
     // Chrome/Edge block http:// iframes inside https:// pages (mixed content).
     // Fetch the HTML over CORS and render via srcDoc with a relative-URL fetch shim.
@@ -83,7 +121,7 @@ export function ProductViewerView({ activeProject, projects = [], autoReloadKey 
         setIframeSrcDoc(null);
         setIframeSrc("");
         setPreviewError(
-          `Could not load ${fullUrl}: ${err instanceof Error ? err.message : String(err)}. Make sure the local service is running.`
+          `Could not load ${fullUrl}: ${err instanceof Error ? err.message : String(err)}. Make sure the local bridge (localhost:8787) or local service is running.`
         );
       } finally {
         setLoadingPreview(false);
@@ -91,6 +129,7 @@ export function ProductViewerView({ activeProject, projects = [], autoReloadKey 
       return;
     }
 
+    setLoadingPreview(false);
     setPreviewError("");
     setIframeSrcDoc(null);
     setIframeSrc(`${fullUrl}?t=${Date.now()}`);
@@ -104,13 +143,13 @@ export function ProductViewerView({ activeProject, projects = [], autoReloadKey 
     const next = getUrlForSlug(targetSlug);
     setBaseUrl(next);
     setProbeResult("");
-    void renderIntoIframe(next, "/");
+    void renderIntoIframe(next, "/", targetSlug);
   }, [activeProject?.id, activeProject?.slug, sortedProjects.length]);
 
   useEffect(() => {
     if (!autoReloadKey) return;
     setProbeResult("");
-    void renderIntoIframe(baseUrl, "/");
+    void renderIntoIframe(baseUrl, "/", selectedSlug);
   }, [autoReloadKey]);
 
   function selectProjectTab(project: Project) {
@@ -118,7 +157,7 @@ export function ProductViewerView({ activeProject, projects = [], autoReloadKey 
     const next = getUrlForSlug(project.slug);
     setBaseUrl(next);
     setProbeResult("");
-    void renderIntoIframe(next, "/");
+    void renderIntoIframe(next, "/", project.slug);
   }
 
   function handleUrlChange(nextUrl: string) {
@@ -138,6 +177,7 @@ export function ProductViewerView({ activeProject, projects = [], autoReloadKey 
     setProbing(true);
     setProbeResult("");
     try {
+      await ensureLocalPreviewRunning(selectedSlug, baseUrl);
       const target = `${baseUrl.replace(/\/$/, "")}${path}`;
       const res = await fetch(target);
       const text = await res.text();
@@ -150,7 +190,36 @@ export function ProductViewerView({ activeProject, projects = [], autoReloadKey 
   }
 
   function loadPreview(path = "/") {
-    void renderIntoIframe(baseUrl, path);
+    void renderIntoIframe(baseUrl, path, selectedSlug);
+  }
+
+  async function handleDeleteProject() {
+    const slug = (selectedSlug || "").trim();
+    if (!slug) return;
+    if (!window.confirm(`Delete project "${slug}" (stops preview and removes workspace files)?`)) {
+      return;
+    }
+    try {
+      const res = await fetch(`${BRIDGE_URL}/projects/${encodeURIComponent(slug)}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        const msg = await res.text();
+        setProbeResult(`Delete failed (HTTP ${res.status}): ${msg}`);
+        return;
+      }
+      const nextDeleted = [...deletedSlugs, slug.toLowerCase()];
+      setDeletedSlugs(nextDeleted);
+      setIframeSrc("");
+      setIframeSrcDoc(null);
+      setProbeResult(`Deleted project "${slug}" cleanly.`);
+      const remaining = sortedProjects.filter((p) => (p.slug || "").toLowerCase() !== slug.toLowerCase());
+      if (remaining[0]) {
+        selectProjectTab(remaining[0]);
+      }
+    } catch (err) {
+      setProbeResult(`Could not delete "${slug}": ${err instanceof Error ? err.message : String(err)}`);
+    }
   }
 
   return (
@@ -235,6 +304,15 @@ export function ProductViewerView({ activeProject, projects = [], autoReloadKey 
           >
             <ExternalLink size={14} /> Open Window
           </a>
+          <button
+            type="button"
+            className="btn"
+            style={{ color: "#f87171", borderColor: "rgba(248,113,113,0.4)" }}
+            onClick={() => void handleDeleteProject()}
+            title={`Delete ${selectedSlug}`}
+          >
+            <Trash2 size={14} /> Delete Project
+          </button>
         </div>
 
         {probeResult && (

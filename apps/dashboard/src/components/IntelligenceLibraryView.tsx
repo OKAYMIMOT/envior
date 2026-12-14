@@ -18,8 +18,29 @@ export function IntelligenceLibraryView() {
   const [maturityFilter, setMaturityFilter] = useState("ALL");
 
   async function load() {
-    const res = await fetch("/api/v1/capabilities");
-    if (res.ok) setCaps(await res.json());
+    const merged: CapabilityItem[] = [];
+    const seen = new Set<string>();
+    const addItems = (list: CapabilityItem[]) => {
+      for (const item of list) {
+        const key = (item.id || item.name || "").toLowerCase();
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        merged.push(item);
+      }
+    };
+    try {
+      const res = await fetch("/api/v1/capabilities");
+      if (res.ok) addItems(await res.json());
+    } catch {
+      // ignore control plane offline
+    }
+    try {
+      const localRes = await fetch("http://127.0.0.1:8787/catalog/capabilities");
+      if (localRes.ok) addItems(await localRes.json());
+    } catch {
+      // ignore local bridge offline
+    }
+    setCaps(merged);
   }
 
   useEffect(() => {

@@ -31,8 +31,11 @@ def ingest_github_repo(
 ) -> dict[str, Any]:
     """Shallow-clone a GitHub repo with hooks disabled, analyze it, and emit all deliverables."""
     repo_url = f"https://github.com/{github_repo}"
-    tmp_base = Path(tempfile.mkdtemp(prefix=f"envior-ingest-{repo_slug}-"))
-    clone_dir = tmp_base / repo_slug
+    short_tmp = Path("C:/e") if sys.platform == "win32" else None
+    if short_tmp is not None:
+        short_tmp.mkdir(parents=True, exist_ok=True)
+    tmp_base = Path(tempfile.mkdtemp(prefix="i-", dir=str(short_tmp) if short_tmp else None))
+    clone_dir = tmp_base / "r"
     try:
         proc = subprocess.run(
             [
@@ -42,6 +45,8 @@ def ingest_github_repo(
                 "1",
                 "-c",
                 "core.hooksPath=/dev/null",
+                "-c",
+                "core.longpaths=true",
                 repo_url,
                 str(clone_dir),
             ],

@@ -57,8 +57,16 @@ def audit_html_buttons_and_links(client: TestClient, page_path: str = "/") -> di
     for idx, btn in enumerate(parser.buttons):
         onclick = btn.get("onclick", "").strip()
         btn_type = btn.get("type", "").strip().lower()
-        if not onclick and btn_type != "submit":
-            dead_buttons.append(f"button#{idx} missing onclick/submit: {btn}")
+        btn_id = btn.get("id", "").strip()
+        btn_cls = btn.get("class", "").strip()
+        wired_by_id = bool(btn_id and btn_id in full_js and "addEventListener" in full_js)
+        wired_by_cls = bool(
+            btn_cls
+            and any(f".{c}" in full_js for c in btn_cls.split() if c)
+            and "addEventListener" in full_js
+        )
+        if not onclick and btn_type != "submit" and not wired_by_id and not wired_by_cls:
+            dead_buttons.append(f"button#{idx} missing onclick/submit/addEventListener: {btn}")
             continue
         if onclick:
             m = re.match(r"([A-Za-z0-9_]+)\s*\(", onclick)
@@ -120,3 +128,45 @@ def test_all_ui_buttons_links_and_api_fetches_are_live() -> None:
         client = TestClient(target_app)
         report = audit_html_buttons_and_links(client, "/")
         assert report["passed"], f"UI integrity gate failed: {report}"
+
+
+def test_target_workspace_ui_every_button_and_link_is_live() -> None:
+    """When ENVIOR_TARGET_WORKSPACE is set, audit the built product's `/` UI, buttons, and CORS/PNA headers."""
+    import importlib
+    import os
+    import sys
+    from pathlib import Path
+
+    target_ws = os.environ.get("ENVIOR_TARGET_WORKSPACE", "").strip()
+    if not target_ws:
+        return
+
+    ws_path = Path(target_ws)
+    assert ws_path.is_dir(), f"ENVIOR_TARGET_WORKSPACE does not exist: {ws_path}"
+    ws_str = str(ws_path)
+    if ws_str not in sys.path:
+        sys.path.insert(0, ws_str)
+    for mod_name in list(sys.modules):
+        if mod_name == "app" or mod_name.startswith("app."):
+            mod_file = getattr(sys.modules[mod_name], "__file__", "") or ""
+            if ws_str.lower() not in mod_file.lower():
+                del sys.modules[mod_name]
+
+    main_mod = importlib.import_module("app.main")
+    ws_app = main_mod.create_app() if hasattr(main_mod, "create_app") else main_mod.app
+    client = TestClient(ws_app)
+
+    res = client.get("/")
+    assert res.status_code == 200, f"Built product `/` returned HTTP {res.status_code} (must serve UI at `/`)"
+    assert res.headers.get("access-control-allow-origin"), "Missing Access-Control-Allow-Origin header on `/`"
+    assert res.headers.get("access-control-allow-private-network") == "true", (
+        "Missing Access-Control-Allow-Private-Network: true header on `/`"
+    )
+
+    report = audit_html_buttons_and_links(client, "/")
+    assert report["buttons_checked"] >= 1, f"Expected interactive buttons on {ws_path.name} `/`"
+    assert not report["dead_buttons"], f"Dead buttons on {ws_path.name} `/`: {report['dead_buttons']}"
+    assert not report["broken_links"], f"Broken links on {ws_path.name} `/`: {report['broken_links']}"
+    assert not report["broken_endpoints"], (
+        f"Broken API endpoints on {ws_path.name} `/`: {report['broken_endpoints']}"
+    )
