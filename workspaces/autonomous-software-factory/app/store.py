@@ -118,6 +118,33 @@ class PersistentStore:
         with self._lock:
             self._conn.close()
 
+    def backup_to(self, dest_path: str | Path) -> Path:
+        """Create a consistent SQLite backup snapshot at dest_path."""
+        target = Path(dest_path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with self._lock:
+            self._conn.commit()
+            dest_conn = sqlite3.connect(str(target))
+            try:
+                self._conn.backup(dest_conn)
+                dest_conn.commit()
+            finally:
+                dest_conn.close()
+        return target
+
+    def restore_from(self, src_path: str | Path) -> None:
+        """Restore this store's database state from a SQLite backup snapshot."""
+        source = Path(src_path)
+        if not source.is_file():
+            raise FileNotFoundError(f"Backup file not found: {source}")
+        with self._lock:
+            src_conn = sqlite3.connect(str(source))
+            try:
+                src_conn.backup(self._conn)
+                self._conn.commit()
+            finally:
+                src_conn.close()
+
     # ------------------------------------------------------------------
     # Tenant-scoped CRUD
     # ------------------------------------------------------------------
