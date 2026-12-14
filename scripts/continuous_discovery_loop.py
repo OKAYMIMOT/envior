@@ -47,36 +47,23 @@ def _save_status(state: dict[str, Any], status_path: Path = STATUS_FILE) -> None
 
 
 def run_discovery_iteration(state: dict[str, Any]) -> dict[str, Any]:
-    """Execute one autonomous discovery -> question -> answer verification cycle."""
-    from packages.dscvrysrch.evidence_ledger import EvidenceLedgerStore
-    from packages.dscvrysrch.factory_research import run_deep_factory_research
-    from packages.dscvrysrch.registries import ProblemQuestionHypothesisStore
+    """Execute one project-aware continuous builder iteration."""
+    from packages.dscvrysrch.continuous_builder import ContinuousBuilder, ProjectStateStore
 
-    reg_store = ProblemQuestionHypothesisStore()
-    ev_store = EvidenceLedgerStore()
+    project_id = str(state.get("project_id") or "default-project")
+    project_goal = str(state.get("project_goal") or "Verify project health and open gaps")
+    approved = bool(state.get("approved", True))
 
-    problems = reg_store.list_problems() if hasattr(reg_store, "list_problems") else []
-    questions = reg_store.list_questions() if hasattr(reg_store, "list_questions") else []
-    evidence = ev_store.list_entries() if hasattr(ev_store, "list_entries") else []
-
-    research_summary = run_deep_factory_research(
-        "autonomous social media workflow bottlenecks and open research questions"
-    )
-    if isinstance(research_summary, dict) and research_summary.get("gaps"):
-        PRS_DIR.mkdir(parents=True, exist_ok=True)
-        pr_path = PRS_DIR / f"auto_gap_fix_iter_{int(state.get('iterations', 0)) + 1}.md"
-        if not pr_path.exists():
-            pr_path.write_text(
-                f"# PR: Auto-Discovered Gap Fix (Iteration {int(state.get('iterations', 0)) + 1})\n\n"
-                f"## Gaps Detected\n{json.dumps(research_summary['gaps'], indent=2)}\n",
-                encoding="utf-8",
-            )
-            state["prs_generated"] = int(state.get("prs_generated", 0)) + 1
+    store = ProjectStateStore(REPO_ROOT / "project-inbox" / "builder_state")
+    builder = ContinuousBuilder(state_store=store, repo_root=REPO_ROOT)
+    build_state = builder.run(project_id=project_id, project_goal=project_goal, approved=approved)
 
     state["iterations"] = int(state.get("iterations", 0)) + 1
     state["last_run_at"] = _utc_now()
-    state["questions_found"] = len(questions) + len(problems)
-    state["answers_verified"] = len(evidence)
+    state["project_id"] = build_state.project_id
+    state["run_id"] = build_state.run_id
+    state["current_stage"] = build_state.current_stage
+    state["stop_reason"] = build_state.stop_reason
     state["last_error"] = None
     return state
 
