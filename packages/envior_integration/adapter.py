@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+import json
+import sqlite3
 import time
 import uuid
 from collections.abc import Callable
 from datetime import UTC, datetime
 from enum import StrEnum
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -104,14 +107,51 @@ class AuditEvent(BaseModel):
 
 
 class AuditLogger:
-    """In-memory audit log collector with optional sink callback."""
+    """Audit log collector with optional sink callback and SQLite durability."""
 
-    def __init__(self, sink: Callable[[AuditEvent], None] | None = None) -> None:
+    def __init__(
+        self,
+        sink: Callable[[AuditEvent], None] | None = None,
+        db_path: str | Path | None = None,
+    ) -> None:
         self._events: list[AuditEvent] = []
         self._sink = sink
+        self._db_path = Path(db_path) if db_path is not None else None
+        if self._db_path is not None:
+            self._init_db()
+            self._load_db()
+
+    def _init_db(self) -> None:
+        assert self._db_path is not None
+        self._db_path.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(self._db_path) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS adapter_audit_events (
+                    seq INTEGER PRIMARY KEY AUTOINCREMENT,
+                    payload_json TEXT NOT NULL
+                )
+                """
+            )
+            conn.commit()
+
+    def _load_db(self) -> None:
+        assert self._db_path is not None
+        with sqlite3.connect(self._db_path) as conn:
+            rows = conn.execute(
+                "SELECT payload_json FROM adapter_audit_events ORDER BY seq ASC"
+            ).fetchall()
+        self._events = [AuditEvent.model_validate_json(row[0]) for row in rows]
 
     def record(self, event: AuditEvent) -> None:
         self._events.append(event)
+        if self._db_path is not None:
+            with sqlite3.connect(self._db_path) as conn:
+                conn.execute(
+                    "INSERT INTO adapter_audit_events (payload_json) VALUES (?)",
+                    (event.model_dump_json(),),
+                )
+                conn.commit()
         if self._sink is not None:
             self._sink(event)
 
@@ -153,16 +193,56 @@ class EnviorIntegrationAdapter:
         audit_logger: AuditLogger | None = None,
         http_client: httpx.Client | None = None,
         sleep_fn: Callable[[float], None] = time.sleep,
+        db_path: str | Path | None = None,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self.identity = identity
         self._credentials = credentials
         self.retry_policy = retry_policy or RetryPolicy()
-        self.audit_logger = audit_logger or AuditLogger()
+        self._db_path = Path(db_path) if db_path is not None else None
+        self.audit_logger = audit_logger or AuditLogger(db_path=self._db_path)
         self._sleep = sleep_fn
         self._idempotency_cache: dict[str, Any] = {}
+        if self._db_path is not None:
+            self._init_idempotency_db()
+            self._load_idempotency_db()
         self._owns_client = http_client is None
         self._client = http_client or httpx.Client(base_url=self.base_url, timeout=10.0)
+
+    def _init_idempotency_db(self) -> None:
+        assert self._db_path is not None
+        self._db_path.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(self._db_path) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS adapter_idempotency_cache (
+                    idempotency_key TEXT PRIMARY KEY,
+                    payload_json TEXT NOT NULL
+                )
+                """
+            )
+            conn.commit()
+
+    def _load_idempotency_db(self) -> None:
+        assert self._db_path is not None
+        with sqlite3.connect(self._db_path) as conn:
+            rows = conn.execute(
+                "SELECT idempotency_key, payload_json FROM adapter_idempotency_cache"
+            ).fetchall()
+        self._idempotency_cache = {key: json.loads(raw) for key, raw in rows}
+
+    def _save_idempotency_entry(self, key: str, payload: dict[str, Any]) -> None:
+        self._idempotency_cache[key] = payload
+        if self._db_path is not None:
+            with sqlite3.connect(self._db_path) as conn:
+                conn.execute(
+                    """
+                    INSERT OR REPLACE INTO adapter_idempotency_cache (idempotency_key, payload_json)
+                    VALUES (?, ?)
+                    """,
+                    (key, json.dumps(payload)),
+                )
+                conn.commit()
 
     def close(self) -> None:
         if self._owns_client:
@@ -242,7 +322,7 @@ class EnviorIntegrationAdapter:
                 response.raise_for_status()
                 payload: dict[str, Any] = response.json()
                 if idempotency_key:
-                    self._idempotency_cache[idempotency_key] = payload
+                    self._save_idempotency_entry(idempotency_key, payload)
                 self.audit_logger.record(
                     AuditEvent(
                         service_id=self.identity.service_id,

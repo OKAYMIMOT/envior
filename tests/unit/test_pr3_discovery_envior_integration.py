@@ -209,3 +209,53 @@ def test_adapter_retries_transient_503() -> None:
     res = adapter.liveness_check()
     assert res["status"] == "live"
     assert attempts["count"] == 2
+
+
+def test_adapter_sqlite_persistence_survives_restart_and_correlates_discovery(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """PR 3: Adapter audit log and idempotency cache survive restart via SQLite."""
+    db_file = tmp_path / "adapter_state.db"
+    cp_db = tmp_path / "cp_discovery.db"
+    monkeypatch.setenv("ENVIOR_DISCOVERY_DB_PATH", str(cp_db))
+
+    cp_app = _build_test_app()
+    test_client = TestClient(cp_app)
+
+    identity = ServiceIdentity(
+        service_id="discovery-svc",
+        tenant_id="tenant-pr3",
+        allowed_scopes=frozenset(
+            {
+                PermissionScope.HEALTH_READ,
+                PermissionScope.JOB_SUBMIT,
+                PermissionScope.JOB_READ,
+            }
+        ),
+    )
+
+    req = _make_valid_request("req-persist-e2e-1")
+
+    adapter1 = EnviorIntegrationAdapter(
+        base_url="http://testserver",
+        identity=identity,
+        credentials=CredentialProvider("secret-token"),
+        http_client=test_client,  # type: ignore[arg-type]
+        db_path=db_file,
+    )
+    first_res = adapter1.submit_engineering_request(req, idempotency_key="idem-persist-e2e-1")
+    assert first_res.request_id == "req-persist-e2e-1"
+    assert len(adapter1.audit_logger.events) >= 1
+
+    # Simulate process restart: brand-new adapter reading from the same SQLite db_path
+    adapter2 = EnviorIntegrationAdapter(
+        base_url="http://testserver",
+        identity=identity,
+        credentials=CredentialProvider("secret-token"),
+        http_client=test_client,  # type: ignore[arg-type]
+        db_path=db_file,
+    )
+    second_res = adapter2.submit_engineering_request(req, idempotency_key="idem-persist-e2e-1")
+    assert second_res.request_id == first_res.request_id
+    assert any(ev.status == "idempotent_hit" for ev in adapter2.audit_logger.events)
+    assert len(adapter2.audit_logger.events) >= 2
