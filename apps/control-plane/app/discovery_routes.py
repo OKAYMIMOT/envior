@@ -3,12 +3,16 @@ evidence, investigations, graph queries, and memory."""
 
 from __future__ import annotations
 
+import json
+import os
+import sqlite3
 import uuid
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Annotated, Any
 
 from app.auth import require_permission
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from packages.common_models.rbac import Permission, Role
@@ -433,3 +437,177 @@ def get_memory_entry(entry_id: str, _role: ReadRole) -> dict[str, Any]:
             f"Memory entry {entry_id!r} not found.",
         )
     return record
+
+
+# ---------------------------------------------------------------------------
+# PR 3.0: Durable Engineering Intake, Results & Health Separation
+# ---------------------------------------------------------------------------
+
+
+def _get_discovery_db_path() -> Path:
+    raw = os.environ.get("ENVIOR_DISCOVERY_DB_PATH", "data/discovery_integration.db")
+    path = Path(raw)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+def _db_connect() -> sqlite3.Connection:
+    conn = sqlite3.connect(_get_discovery_db_path())
+    conn.row_factory = sqlite3.Row
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS engineering_requests (
+            request_id TEXT PRIMARY KEY,
+            tenant_id TEXT NOT NULL,
+            idempotency_key TEXT,
+            correlation_id TEXT NOT NULL,
+            payload_json TEXT NOT NULL,
+            result_json TEXT NOT NULL,
+            created_at TEXT NOT NULL
+        )
+        """
+    )
+    conn.commit()
+    return conn
+
+
+class EngineeringRequestIntakePayload(BaseModel):
+    schema_version: str = Field(default="1.0.0", min_length=1)
+    request_id: str = Field(..., min_length=1, max_length=128)
+    correlation_id: str = Field(default="", max_length=128)
+    investigation_id: str = Field(default="", max_length=128)
+    problem_id: str = Field(default="", max_length=128)
+    project_id: str | None = Field(default=None, max_length=128)
+    problem: str = Field(..., min_length=10)
+    requirements: list[str] = Field(..., min_length=1)
+    constraints: list[str] = Field(default_factory=list)
+    acceptance_criteria: list[str] = Field(..., min_length=1)
+    evidence_references: list[str] = Field(default_factory=list)
+    confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    risk_class: str = Field(default="standard", min_length=1, max_length=32)
+    data_classification: str = Field(default="internal", min_length=1, max_length=32)
+    allowed_tools: list[str] = Field(..., min_length=1)
+    budget: dict[str, Any] = Field(default_factory=dict)
+    approval: dict[str, Any] = Field(default_factory=dict)
+    requester_id: str = Field(default="", max_length=128)
+    created_at: str = Field(default="")
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+
+@router.get("/health/live", summary="Discovery API liveness probe")
+def discovery_health_live() -> dict[str, str]:
+    """Liveness check: process is up."""
+    return {"status": "live", "service": "envior-discovery-api"}
+
+
+@router.get("/health/ready", summary="Discovery API readiness probe")
+def discovery_health_ready() -> dict[str, Any]:
+    """Readiness check: durable persistence is reachable."""
+    try:
+        with _db_connect() as conn:
+            conn.execute("SELECT 1").fetchone()
+        return {"status": "ready", "persistence": "ok"}
+    except sqlite3.Error as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={"code": "SERVICE_UNAVAILABLE", "message": f"Persistence unavailable: {exc}"},
+        ) from exc
+
+
+@router.post(
+    "/engineering-requests",
+    status_code=status.HTTP_201_CREATED,
+    summary="Submit a Discovery engineering request to ENVIOR",
+)
+def submit_engineering_request(
+    payload: EngineeringRequestIntakePayload,
+    _role: WriteRole,
+    x_tenant_id: str = Header(default="default", alias="X-Tenant-Id"),
+    x_correlation_id: str = Header(default="", alias="X-Correlation-Id"),
+    idempotency_key: str | None = Header(default=None, alias="Idempotency-Key"),
+) -> dict[str, Any]:
+    corr_id = x_correlation_id or payload.correlation_id or _new_id("corr")
+    idem_key = idempotency_key or f"req_{payload.request_id}"
+    with _db_connect() as conn:
+        existing = conn.execute(
+            "SELECT result_json, tenant_id FROM engineering_requests WHERE request_id = ? OR (idempotency_key = ? AND tenant_id = ?)",
+            (payload.request_id, idem_key, x_tenant_id),
+        ).fetchone()
+        if existing is not None:
+            if existing["tenant_id"] != x_tenant_id:
+                raise _api_error(
+                    status.HTTP_403_FORBIDDEN,
+                    APIErrorCode.FORBIDDEN,
+                    "Cross-tenant access to engineering request is forbidden.",
+                )
+            return json.loads(existing["result_json"])
+
+        project_id = payload.project_id or _new_id("prj")
+        job_id = _new_id("job")
+        now_iso = _utcnow().isoformat()
+        result = {
+            "schema_version": payload.schema_version,
+            "request_id": payload.request_id,
+            "correlation_id": corr_id,
+            "project_id": project_id,
+            "job_id": job_id,
+            "status": "queued",
+            "source_revision": None,
+            "plan_references": [],
+            "build_test_references": [],
+            "artifacts": [],
+            "security_references": [],
+            "verification_results": {},
+            "errors": [],
+            "warnings": [],
+            "retryable": False,
+            "completed_at": None,
+        }
+        conn.execute(
+            """
+            INSERT INTO engineering_requests (
+                request_id, tenant_id, idempotency_key, correlation_id,
+                payload_json, result_json, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                payload.request_id,
+                x_tenant_id,
+                idem_key,
+                corr_id,
+                json.dumps(payload.model_dump()),
+                json.dumps(result),
+                now_iso,
+            ),
+        )
+        conn.commit()
+    return result
+
+
+@router.get(
+    "/engineering-requests/{request_id}",
+    summary="Get durable engineering result for a Discovery request",
+)
+def get_engineering_request_result(
+    request_id: str,
+    _role: ReadRole,
+    x_tenant_id: str = Header(default="default", alias="X-Tenant-Id"),
+) -> dict[str, Any]:
+    with _db_connect() as conn:
+        row = conn.execute(
+            "SELECT result_json, tenant_id FROM engineering_requests WHERE request_id = ?",
+            (request_id,),
+        ).fetchone()
+    if row is None:
+        raise _api_error(
+            status.HTTP_404_NOT_FOUND,
+            APIErrorCode.NOT_FOUND,
+            f"Engineering request {request_id!r} not found.",
+        )
+    if row["tenant_id"] != x_tenant_id:
+        raise _api_error(
+            status.HTTP_403_FORBIDDEN,
+            APIErrorCode.FORBIDDEN,
+            "Cross-tenant access to engineering request is forbidden.",
+        )
+    return json.loads(row["result_json"])

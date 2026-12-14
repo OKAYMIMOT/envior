@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+CONTRACT_SCHEMA_VERSION = "1.0.0"
+
 
 class DataClassification(str, Enum):
     """Data sensitivity classification for an engineering request."""
@@ -57,6 +59,37 @@ class EngineeringRequest:
     approval: ApprovalRequirement = field(default_factory=ApprovalRequirement)
     requester_id: str = ""
     metadata: dict[str, Any] = field(default_factory=dict)
+    schema_version: str = CONTRACT_SCHEMA_VERSION
+    correlation_id: str = ""
+    investigation_id: str = ""
+    problem_id: str = ""
+    project_id: str | None = None
+    evidence_references: list[str] = field(default_factory=list)
+    confidence: float | None = None
+    risk_class: str = "standard"
+    created_at: str = ""
+
+
+@dataclass
+class EngineeringResult:
+    """Durable engineering result returned by ENVIOR for a Discovery request."""
+
+    request_id: str
+    project_id: str
+    job_id: str
+    status: str
+    schema_version: str = CONTRACT_SCHEMA_VERSION
+    correlation_id: str = ""
+    source_revision: str | None = None
+    plan_references: list[str] = field(default_factory=list)
+    build_test_references: list[str] = field(default_factory=list)
+    artifacts: list[str] = field(default_factory=list)
+    security_references: list[str] = field(default_factory=list)
+    verification_results: dict[str, Any] = field(default_factory=dict)
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    retryable: bool = False
+    completed_at: str | None = None
 
 
 @dataclass

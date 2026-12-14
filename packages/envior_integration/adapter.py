@@ -11,6 +11,12 @@ from typing import Any, Callable
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
 
+from packages.envior_integration.request_contract import (
+    EngineeringRequest,
+    EngineeringRequestValidator,
+    EngineeringResult,
+)
+
 
 class PermissionScope(str, Enum):
     """Scoped permissions for Discovery Network -> ENVIOR integration."""
@@ -90,6 +96,7 @@ class AuditEvent(BaseModel):
     action: str
     scope: PermissionScope
     idempotency_key: str | None = None
+    correlation_id: str | None = None
     status: str
     attempt: int = 1
     details: dict[str, Any] = Field(default_factory=dict)
@@ -184,9 +191,11 @@ class EnviorIntegrationAdapter:
         action: str,
         scope: PermissionScope,
         idempotency_key: str | None = None,
+        correlation_id: str | None = None,
         params: dict[str, Any] | None = None,
         json_body: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
+        corr_id = correlation_id or f"corr_{uuid.uuid4().hex[:12]}"
         self._authorize(action=action, scope=scope, idempotency_key=idempotency_key)
 
         if idempotency_key and idempotency_key in self._idempotency_cache:
@@ -197,6 +206,7 @@ class EnviorIntegrationAdapter:
                     action=action,
                     scope=scope,
                     idempotency_key=idempotency_key,
+                    correlation_id=corr_id,
                     status="idempotent_hit",
                     details={"path": path},
                 )
@@ -207,6 +217,7 @@ class EnviorIntegrationAdapter:
             **self._credentials.get_auth_header(),
             "X-Service-Id": self.identity.service_id,
             "X-Tenant-Id": self.identity.tenant_id,
+            "X-Correlation-Id": corr_id,
         }
         if idempotency_key:
             headers["Idempotency-Key"] = idempotency_key
@@ -306,4 +317,128 @@ class EnviorIntegrationAdapter:
             available_capabilities=available,
             missing_capabilities=missing,
             all_satisfied=len(missing) == 0,
+        )
+
+    def liveness_check(self, correlation_id: str | None = None) -> dict[str, Any]:
+        """Check ENVIOR Discovery API liveness."""
+        return self._request_with_retries(
+            method="GET",
+            path="/api/v1/discovery/health/live",
+            action="liveness_check",
+            scope=PermissionScope.HEALTH_READ,
+            correlation_id=correlation_id,
+        )
+
+    def readiness_check(self, correlation_id: str | None = None) -> dict[str, Any]:
+        """Check ENVIOR Discovery API readiness and persistence health."""
+        return self._request_with_retries(
+            method="GET",
+            path="/api/v1/discovery/health/ready",
+            action="readiness_check",
+            scope=PermissionScope.HEALTH_READ,
+            correlation_id=correlation_id,
+        )
+
+    def submit_engineering_request(
+        self,
+        request: EngineeringRequest,
+        idempotency_key: str | None = None,
+        correlation_id: str | None = None,
+    ) -> EngineeringResult:
+        """Validate and submit an EngineeringRequest to ENVIOR Control Plane."""
+        validation = EngineeringRequestValidator().validate(request)
+        if not validation.is_accepted:
+            raise EnviorIntegrationError(
+                f"Invalid EngineeringRequest ({validation.status.value}): {'; '.join(validation.reasons or validation.clarification_questions)}"
+            )
+        corr_id = correlation_id or request.correlation_id or f"corr_{uuid.uuid4().hex[:12]}"
+        idem_key = idempotency_key or f"req_{request.request_id}"
+        payload = {
+            "schema_version": request.schema_version,
+            "request_id": request.request_id,
+            "correlation_id": corr_id,
+            "investigation_id": request.investigation_id,
+            "problem_id": request.problem_id,
+            "project_id": request.project_id,
+            "problem": request.problem,
+            "requirements": list(request.requirements),
+            "constraints": list(request.constraints),
+            "acceptance_criteria": list(request.acceptance_criteria),
+            "evidence_references": list(request.evidence_references),
+            "confidence": request.confidence,
+            "risk_class": request.risk_class,
+            "data_classification": request.data_classification.value,
+            "allowed_tools": list(request.allowed_tools),
+            "budget": {
+                "max_cost_usd": request.budget.max_cost_usd,
+                "max_duration_seconds": request.budget.max_duration_seconds,
+                "max_tokens": request.budget.max_tokens,
+            },
+            "approval": {
+                "required": request.approval.required,
+                "approver_roles": list(request.approval.approver_roles),
+                "reason": request.approval.reason,
+            },
+            "requester_id": request.requester_id,
+            "created_at": request.created_at or datetime.now(timezone.utc).isoformat(),
+            "metadata": dict(request.metadata),
+        }
+        data = self._request_with_retries(
+            method="POST",
+            path="/api/v1/discovery/engineering-requests",
+            action="submit_engineering_request",
+            scope=PermissionScope.JOB_SUBMIT,
+            idempotency_key=idem_key,
+            correlation_id=corr_id,
+            json_body=payload,
+        )
+        return EngineeringResult(
+            schema_version=data.get("schema_version", request.schema_version),
+            request_id=data["request_id"],
+            correlation_id=data.get("correlation_id", corr_id),
+            project_id=data["project_id"],
+            job_id=data["job_id"],
+            status=data["status"],
+            source_revision=data.get("source_revision"),
+            plan_references=list(data.get("plan_references", [])),
+            build_test_references=list(data.get("build_test_references", [])),
+            artifacts=list(data.get("artifacts", [])),
+            security_references=list(data.get("security_references", [])),
+            verification_results=dict(data.get("verification_results", {})),
+            errors=list(data.get("errors", [])),
+            warnings=list(data.get("warnings", [])),
+            retryable=bool(data.get("retryable", False)),
+            completed_at=data.get("completed_at"),
+        )
+
+    def get_engineering_result(
+        self,
+        request_id: str,
+        correlation_id: str | None = None,
+    ) -> EngineeringResult:
+        """Retrieve durable engineering result for a submitted request."""
+        data = self._request_with_retries(
+            method="GET",
+            path=f"/api/v1/discovery/engineering-requests/{request_id}",
+            action="get_engineering_result",
+            scope=PermissionScope.JOB_READ,
+            correlation_id=correlation_id,
+        )
+        return EngineeringResult(
+            schema_version=data.get("schema_version", "1.0.0"),
+            request_id=data["request_id"],
+            correlation_id=data.get("correlation_id", ""),
+            project_id=data["project_id"],
+            job_id=data["job_id"],
+            status=data["status"],
+            source_revision=data.get("source_revision"),
+            plan_references=list(data.get("plan_references", [])),
+            build_test_references=list(data.get("build_test_references", [])),
+            artifacts=list(data.get("artifacts", [])),
+            security_references=list(data.get("security_references", [])),
+            verification_results=dict(data.get("verification_results", {})),
+            errors=list(data.get("errors", [])),
+            warnings=list(data.get("warnings", [])),
+            retryable=bool(data.get("retryable", False)),
+            completed_at=data.get("completed_at"),
         )

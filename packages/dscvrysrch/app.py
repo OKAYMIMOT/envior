@@ -234,10 +234,18 @@ def create_app(
             pending_reviews=len(rev.get("items", [])) if isinstance(rev, dict) else 0,
         )
 
+    def _resolve_project_inbox_dir() -> Path:
+        """Resolve the authoritative project-inbox directory consistently."""
+        override = os.environ.get("ENVIOR_PROJECT_INBOX_DIR")
+        if override and override.strip():
+            return Path(override).expanduser().resolve()
+        return Path(__file__).resolve().parents[2] / "project-inbox"
+
+
     @router.post("/factory/launch-envior")
     def factory_launch_envior(payload: FactoryLaunchRequest) -> dict[str, Any]:
         """Write roadmap.md and prs.md into ENVIOR project-inbox and optionally trigger autonomous build."""
-        inbox_root = Path(r"C:\Users\miles\ENVIOR\project-inbox")
+        inbox_root = _resolve_project_inbox_dir()
         roadmap_dir = inbox_root / "roadmap"
         prs_dir = inbox_root / "prs"
         roadmap_dir.mkdir(parents=True, exist_ok=True)
@@ -384,7 +392,7 @@ def create_app(
     @service.get(f"/api/{cfg.api_version}/discovery/loop/status")
     def discovery_loop_status() -> dict[str, Any]:
         """Return the latest status of the continuous discovery Q&A loop."""
-        status_path = Path("project-inbox") / "discovery_loop_status.json"
+        status_path = _resolve_project_inbox_dir() / "discovery_loop_status.json"
         if status_path.exists():
             try:
                 return json.loads(status_path.read_text(encoding="utf-8"))
