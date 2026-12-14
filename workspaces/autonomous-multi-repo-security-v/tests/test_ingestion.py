@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+from app.connectors import ConnectorRegistry, normalize_severity
+from app.store import TenantStore
 from fastapi.testclient import TestClient
 
-from app.connectors import ConnectorRegistry, normalize_severity
 from app.main import create_app
 from app.models import SeverityLevel
-from app.store import TenantStore
 
 
 def test_normalize_severity_mappings() -> None:
