@@ -18,6 +18,7 @@ from app.discovery_routes import router as discovery_router
 from app.fde_routes import router as fde_router
 from app.foundry_routes import router as foundry_router
 from app.intelligence_routes import router as intelligence_router
+from app.command_routes import router as command_router
 from app.jobs_routes import router as jobs_router
 from app.lab_routes import router as lab_router
 from app.memory_routes import router as memory_router
@@ -330,6 +331,7 @@ app.include_router(catalog_router)
 app.include_router(fde_router)
 app.include_router(foundry_router)
 app.include_router(intelligence_router)
+app.include_router(command_router)
 app.include_router(jobs_router)
 app.include_router(memory_router)
 app.include_router(discovery_router)
