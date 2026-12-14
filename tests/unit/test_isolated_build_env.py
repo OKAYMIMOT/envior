@@ -12,7 +12,7 @@ from workers.testing.build_env import (
     IsolatedBuildEnvironment,
     create_disposable_build_workspace,
 )
-from workers.testing.sandbox import SandboxIsolationError
+from workers.testing.sandbox import SandboxIsolationError, _map_command_for_docker
 
 
 def test_build_env_requires_non_empty_project_id(tmp_path: Path) -> None:
@@ -106,3 +106,13 @@ def test_isolated_build_env_run_steps_stops_on_failure(tmp_path: Path) -> None:
     assert report.cleaned_up is True
     assert len(report.results) == 2
     assert report.to_dict()["project_id"] == "proj-steps"
+
+
+def test_map_command_for_docker_handles_linux_and_windows_interpreters() -> None:
+    assert _map_command_for_docker(
+        ["/opt/hostedtoolcache/Python/3.11.18/x64/bin/python", "-c", "print(1)"]
+    ) == ["python", "-c", "print(1)"]
+    assert _map_command_for_docker(
+        [r"C:\Users\miles\ENVIOR\.venv\Scripts\python.exe", "-m", "pytest"]
+    ) == ["python", "-m", "pytest"]
+    assert _map_command_for_docker(["pytest", "-q"]) == ["pytest", "-q"]

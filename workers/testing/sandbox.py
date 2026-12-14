@@ -223,6 +223,22 @@ class DisposableWorkspace:
         self.cleaned_up = self._base_dir is None or not self._base_dir.exists()
 
 
+def _map_command_for_docker(command: list[str]) -> list[str]:
+    """Map host Python interpreter paths to the container's ``python`` binary."""
+    if not command:
+        return []
+    mapped = list(command)
+    first = mapped[0]
+    basename = Path(first.replace("\\", "/")).name.lower()
+    if (
+        first == sys.executable
+        or basename in {"python", "python3", "python.exe", "python3.exe"}
+        or basename.startswith("python3.")
+    ):
+        mapped[0] = "python"
+    return mapped
+
+
 def _docker_available() -> bool:
     if shutil.which("docker") is None:
         return False
@@ -309,7 +325,7 @@ class IsolatedSandboxRunner:
                 if not self.policy.allow_network:
                     exec_cmd.extend(["--network", "none"])
                 exec_cmd.append(self.policy.docker_image)
-                exec_cmd.extend(command)
+                exec_cmd.extend(_map_command_for_docker(command))
                 exec_env: dict[str, str] | None = None
                 exec_cwd: str | None = None
             else:
