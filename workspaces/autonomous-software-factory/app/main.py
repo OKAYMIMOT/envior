@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.config import Settings, get_settings
@@ -12,6 +13,7 @@ from app.connectors import ConnectorRegistry, ingest_signals
 from app.engine import DiscrepancyEngine
 from app.models import DiscrepancyStatus, Severity, Signal, WiredCapability
 from app.store import PersistentStore
+from app.ui import create_ui_router
 
 
 class AnalyzeDiscrepanciesRequest(BaseModel):
@@ -68,6 +70,24 @@ def create_app(
     app.state.store = store if store is not None else PersistentStore(cfg.db_path)
     app.state.connectors = connectors if connectors is not None else ConnectorRegistry()
     app.state.engine = DiscrepancyEngine(app.state.store)
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+        allow_private_network=True,
+        expose_headers=["*"],
+    )
+
+    @app.middleware("http")
+    async def add_private_network_header(request: Request, call_next: Any) -> Any:
+        response = await call_next(request)
+        response.headers["Access-Control-Allow-Private-Network"] = "true"
+        return response
+
+    app.include_router(create_ui_router(cfg))
 
     @app.get("/health")
     def health() -> dict[str, str]:
