@@ -805,6 +805,9 @@ def main() -> None:
             f"[STITCH CANVAS] Prepared DESIGN.md (sync skipped: {stitch_result.get('reason')})."
         )  # type: ignore[attr-defined]
 
+    # Auto-publish & reload live preview so every completed build is immediately testable
+    _publish_and_reload_live(workspace_path, project_slug, assigned_port, state)
+
     state["current_pr"] = None
     state["running"] = False
     state["finished_at"] = datetime.now(UTC).isoformat()
@@ -816,6 +819,59 @@ def main() -> None:
     )  # type: ignore[attr-defined]
     _write_status(state)
     (INBOX / "build_report.json").write_text(json.dumps(state, indent=2), encoding="utf-8")
+
+
+def _publish_and_reload_live(
+    workspace_path: Path, project_slug: str, assigned_port: int, state: dict[str, object]
+) -> None:
+    """Rebuild dashboard + push on self-upgrade, and reload the live preview via local bridge."""
+    if workspace_path == ROOT:
+        dash_dir = ROOT / "apps" / "dashboard"
+        if (dash_dir / "package.json").exists():
+            try:
+                build = subprocess.run(
+                    ["npm", "run", "build"],
+                    cwd=str(dash_dir),
+                    shell=True,
+                    capture_output=True,
+                    text=True,
+                    timeout=180,
+                    check=False,
+                )
+                state["logs"].append(
+                    f"[AUTO-PUBLISH] Dashboard build {'PASSED' if build.returncode == 0 else f'FAILED (rc={build.returncode})'}."
+                )  # type: ignore[attr-defined]
+            except Exception as exc:
+                state["logs"].append(f"[AUTO-PUBLISH WARN] Dashboard build error: {exc}")  # type: ignore[attr-defined]
+        try:
+            push = subprocess.run(
+                ["git", "push", "origin", "main"],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                timeout=60,
+                check=False,
+            )
+            state["logs"].append(
+                f"[AUTO-DEPLOY] git push origin main {'SUCCEEDED (CD triggered)' if push.returncode == 0 else f'skipped (rc={push.returncode})'}."
+            )  # type: ignore[attr-defined]
+        except Exception as exc:
+            state["logs"].append(f"[AUTO-DEPLOY WARN] git push error: {exc}")  # type: ignore[attr-defined]
+
+    try:
+        req = urllib.request.Request(
+            "http://127.0.0.1:8787/preview/ensure",
+            data=json.dumps({"slug": project_slug, "port": assigned_port}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            if resp.status < 400:
+                state["logs"].append(
+                    f"[AUTO-RELOAD] Live preview refreshed at http://localhost:{assigned_port} via local bridge."
+                )  # type: ignore[attr-defined]
+    except Exception:
+        pass
 
 
 def _sync_workspace_to_stitch(
