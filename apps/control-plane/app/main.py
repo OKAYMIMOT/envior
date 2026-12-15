@@ -51,6 +51,7 @@ from app.fde_routes import router as fde_router
 from app.foundry_home_routes import router as foundry_home_router
 from app.foundry_routes import router as foundry_router
 from app.galaxy_explorer_routes import router as galaxy_explorer_router
+from app.hardware_scheduler_routes import router as hardware_scheduler_router
 from app.home_portfolio_workspace_routes import (
     router as home_portfolio_workspace_router,
 )
@@ -509,6 +510,7 @@ app.include_router(model_tool_cost_router)
 app.include_router(evolution_control_plane_router)
 app.include_router(migration_completion_router)
 app.include_router(qwen_model_registry_router)
+app.include_router(hardware_scheduler_router)
 app.include_router(local_model_benchmark_router)
 app.include_router(model_session_manager_router)
 _CORS_ORIGINS = [
