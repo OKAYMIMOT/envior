@@ -50,10 +50,11 @@ import {
   type TestRun,
   type ValidationReport,
 } from "./api/client";
-import { Cpu, GitCommit, Globe, Inbox, Library, Monitor, Rocket } from "lucide-react";
+import { Cpu, Database, GitCommit, Globe, Inbox, Library, Monitor, Rocket } from "lucide-react";
 import { AgentObservatoryView } from "./components/AgentObservatoryView";
 import { ModelObservatoryView } from "./components/ModelObservatoryView";
 import { PreserveBeforeReplacingView } from "./components/PreserveBeforeReplacingView";
+import { ModularMonolithView } from "./components/ModularMonolithView";
 import { ResourceNetworkView } from "./components/ResourceNetworkView";
 import { ProductionCertificationView } from "./components/ProductionCertificationView";
 import { MovingOnLifecycleView } from "./components/MovingOnLifecycleView";
@@ -62,7 +63,9 @@ import { StabilizationCenterView } from "./components/StabilizationCenterView";
 import { RepoTruthView } from "./components/RepoTruthView";
 import { EvidenceOverOptimismView } from "./components/EvidenceOverOptimismView";
 import { IntelligenceCommandCenterView } from "./components/IntelligenceCommandCenterView";
+import { DatabaseChangesView } from "./components/DatabaseChangesView";
 import { SecurityCorrectnessView } from "./components/SecurityCorrectnessView";
+import { TenantOwnershipView } from "./components/TenantOwnershipView";
 import { AssemblyFloorView } from "./components/AssemblyFloorView";
 import { AssistantDrawer } from "./components/AssistantDrawer";
 import { BentoOverview } from "./components/BentoOverview";
@@ -117,9 +120,12 @@ type Section =
   | "repo-truth"
   | "intelligence-ux"
   | "security-correctness"
+  | "database-changes"
+  | "tenant-ownership"
   | "resource-network"
   | "production-certification"
   | "preserve-before-replacing"
+  | "modular-monolith"
   | "evidence-over-optimism";
 
 const NEXT_STATE: Record<string, string> = {
@@ -155,12 +161,15 @@ const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; ico
   { id: "resource-network", num: "14", label: "Resource Network", group: "Workspace", icon: Globe },
   { id: "production-certification", num: "15", label: "Production Certification", group: "Workspace", icon: CheckCircle2 },
   { id: "preserve-before-replacing", num: "15", label: "Preserve Before Replacing", group: "Workspace", icon: Shield },
+  { id: "modular-monolith", num: "16", label: "Modular Monolith", group: "Observatory & Evolution", icon: Box },
   { id: "movingon-lifecycle", num: "14", label: "MovingOn Lifecycle", group: "Workspace", icon: Box },
   { id: "platform-architecture", num: "14", label: "Platform Architecture", group: "Observatory & Evolution", icon: Server },
   { id: "evolution-timeline", num: "13", label: "Evolution Timeline", group: "Observatory & Evolution", icon: GitCommit },
   { id: "simulations", num: "14", label: "Simulations", group: "Observatory & Evolution", icon: Zap },
   { id: "security", num: "15", label: "Security", group: "Observatory & Evolution", icon: Shield },
   { id: "security-correctness", num: "15b", label: "Security Correctness", group: "Observatory & Evolution", icon: Shield },
+  { id: "tenant-ownership", num: "15c", label: "Tenant Ownership", group: "Observatory & Evolution", icon: Shield },
+  { id: "database-changes", num: "15d", label: "Database Changes", group: "Observatory & Evolution", icon: Database },
   { id: "observability", num: "16", label: "Observability", group: "Observatory & Evolution", icon: Activity },
   { id: "settings", num: "17", label: "Settings & Team", group: "Observatory & Evolution", icon: Settings },
 ];
@@ -178,6 +187,8 @@ const MODE_VISIBLE_SECTIONS: Record<ExperienceMode, Section[]> = {
     "evidence-over-optimism",
     "intelligence-ux",
     "security-correctness",
+    "database-changes",
+    "tenant-ownership",
     "previews",
     "product-viewer",
     "project-inbox",
@@ -187,6 +198,7 @@ const MODE_VISIBLE_SECTIONS: Record<ExperienceMode, Section[]> = {
     "resource-network",
     "production-certification",
     "preserve-before-replacing",
+    "modular-monolith",
   ],
   expert: NAV_ITEMS.map((item) => item.id),
 };
@@ -1296,6 +1308,7 @@ export function App() {
           {section === "resource-network" && <ResourceNetworkView />}
           {section === "production-certification" && <ProductionCertificationView />}
           {section === "preserve-before-replacing" && <PreserveBeforeReplacingView />}
+          {section === "modular-monolith" && <ModularMonolithView />}
           {section === "movingon-lifecycle" && <MovingOnLifecycleView />}
           {section === "platform-architecture" && <PlatformArchitectureView />}
           {section === "stabilization-center" && <StabilizationCenterView />}
@@ -1303,6 +1316,8 @@ export function App() {
           {section === "evidence-over-optimism" && <EvidenceOverOptimismView />}
           {section === "intelligence-ux" && <IntelligenceCommandCenterView />}
           {section === "security-correctness" && <SecurityCorrectnessView />}
+          {section === "tenant-ownership" && <TenantOwnershipView />}
+          {section === "database-changes" && <DatabaseChangesView />}
         </main>
 
         <ContextInspectorPanel

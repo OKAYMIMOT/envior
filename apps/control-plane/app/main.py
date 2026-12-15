@@ -140,7 +140,9 @@ from app.schemas import (
     TemplateCreate,
     TemplateRead,
 )
+from app.database_changes_routes import router as database_changes_router
 from app.security_correctness_routes import router as security_correctness_router
+from app.tenant_ownership_routes import router as tenant_ownership_router
 from app.security_reliability_ops_routes import (
     router as security_reliability_ops_router,
 )
@@ -181,6 +183,7 @@ from app.ux_ia_routes import router as ux_ia_router
 from app.ux_modes_routes import router as ux_modes_router
 from app.ux_preview_routes import router as ux_preview_router
 from app.repo_truth_routes import router as repo_truth_router
+from app.integration_design_routes import router as integration_design_router
 from app.verification_center_routes import router as verification_center_router
 from app.workflow_durability_routes import router as workflow_durability_router
 from app.workshop_routes import router as workshop_router
@@ -579,7 +582,9 @@ app.include_router(independent_evaluation_router)
 app.include_router(evidence_over_optimism_router)
 app.include_router(evidence_routing_learning_router)
 app.include_router(specialist_tool_security_router)
+app.include_router(database_changes_router)
 app.include_router(security_correctness_router)
+app.include_router(tenant_ownership_router)
 app.include_router(security_reliability_ops_router)
 app.include_router(e2e_acceptance_router)
 app.include_router(platform_architecture_router)
@@ -587,6 +592,7 @@ app.include_router(stabilization_governance_router)
 app.include_router(intelligence_ux_router)
 app.include_router(repo_truth_router)
 app.include_router(production_certification_router)
+app.include_router(integration_design_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(

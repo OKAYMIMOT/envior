@@ -942,3 +942,25 @@ Mounted in `apps/dashboard/src/App.tsx` under `Build & Verify` (`evidence-over-o
 - **KPI Strip**: 4-column summary cards for Total Evidence Records, Verified / Ready (`emerald-400`), Optimism Downgrades (`amber-400`), and Open Unverified Gaps (`rose-400`).
 - **Two-Column Governance Workspace**: Left panel lists the 5 canonical anti-optimism rules (`unit_test_vs_e2e`, `configured_vs_delivered`, `backup_script_vs_restore`, `export_vs_immutable_replication`, `ui_control_vs_action`) with required proof and max unverified status; right panel provides an interactive claim evaluation & evidence recording form.
 - **Evidence Ledger**: Full-width list showing claimed vs effective status badges, exact `what_was_tested`, `where_it_ran`, missing required proofs, and explicit `unverified_gaps`.
+
+## Modular Monolith First Governance View (PR 1.12)
+
+The Modular Monolith First Governance view (`#/modular-monolith`, `apps/dashboard/src/components/ModularMonolithView.tsx`, backed by `/api/v1/modular-monolith/*`) surfaces internal module boundaries, single-source-of-truth security/tenant enforcement, live boundary audits, and the microservice split gate evaluator.
+
+- **Tokens**: Uses canonical Stitch semantic CSS custom properties (`--bg-surface`, `--bg-elevated`, `--bg-canvas`, `--border-subtle`, `--border-strong`, `--text-primary`, `--text-secondary`, `--text-muted`, `--accent`, `--emerald`, `--amber`, `--rose`).
+- **Layout**:
+  1. **Governance Header Card**: Policy summary and primary "Run Boundary Audit" action button (`--accent`).
+  2. **Four-Card KPI Strip**: Registered Modules, Authoritative Security & Tenant Module (`platform_core`), Compliance Score (`0–100`), and Boundary Violations count.
+  3. **Internal Module Boundaries Grid**: Responsive card grid (`repeat(auto-fit, minmax(260px, 1fr))`) displaying each registered module's ID, description, and allowed dependency list.
+  4. **Latest Boundary Audit & Microservice Split Gate Evaluator**: Live violation list with severity badges and interactive form evaluating whether a proposed service extraction is justified (`keep_monolith` vs `justified_extraction`).
+
+
+## PR 1.13 — Tenant Ownership & Forced RLS Enforcement (`15c Tenant Ownership`)
+
+- **Route & Component**: `apps/dashboard/src/components/TenantOwnershipView.tsx` mounted in `apps/dashboard/src/App.tsx` under `Observatory & Evolution` (`section === "tenant-ownership"`), backed by `/api/v1/tenant-ownership/*`.
+- **Layout & Tokens**: Uses the standard ENVIOR light/dark slate surface system (`border-slate-200` / `dark:border-slate-800`, `rounded-xl` cards), indigo primary action (`bg-indigo-600`), emerald compliant badges (`text-emerald-600` / `bg-emerald-100`), and red non-compliant/alert states (`text-red-700` / `bg-red-100`).
+- **Key Regions**:
+  1. **Header Bar**: PR 1.13 badge, title, Refresh button, and `Run Cross-Tenant Isolation Suite` CTA.
+  2. **4-Card KPI Strip**: Forced RLS Coverage %, Runtime DB Role (`NOBYPASSRLS · Restricted`), Organizations & Owned Records count, and Cross-Tenant Denials ratio.
+  3. **Cross-Tenant Isolation Verification Panel**: Live pass/fail results for allowed same-tenant access, denied cross-tenant read/write/delete, revoked membership denial, and RLS bypass denial.
+  4. **PostgreSQL Forced RLS Table Policies Matrix**: Monospace table listing every tenant-owned table, `organization_id` column, `RLS Enabled`, `RLS Forced`, and compliance badge.
