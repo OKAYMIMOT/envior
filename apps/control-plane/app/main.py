@@ -51,6 +51,7 @@ from app.fde_routes import router as fde_router
 from app.foundry_home_routes import router as foundry_home_router
 from app.foundry_routes import router as foundry_router
 from app.galaxy_explorer_routes import router as galaxy_explorer_router
+from app.autonomy_approval_routes import router as autonomy_approval_router
 from app.execution_isolation_routes import router as execution_isolation_router
 from app.hardware_scheduler_routes import router as hardware_scheduler_router
 from app.home_portfolio_workspace_routes import (
@@ -87,6 +88,7 @@ from app.project_brief_studio_routes import (
 from app.project_history_routes import router as project_history_router
 from app.project_maintenance_routes import router as project_maintenance_router
 from app.local_model_benchmark_routes import router as local_model_benchmark_router
+from app.agent_evaluation_routes import router as agent_evaluation_router
 from app.model_session_manager_routes import router as model_session_manager_router
 from app.qwen_model_registry_routes import router as qwen_model_registry_router
 from app.release_dossier_routes import router as release_dossier_router
@@ -512,8 +514,10 @@ app.include_router(evolution_control_plane_router)
 app.include_router(migration_completion_router)
 app.include_router(qwen_model_registry_router)
 app.include_router(hardware_scheduler_router)
+app.include_router(autonomy_approval_router)
 app.include_router(execution_isolation_router)
 app.include_router(local_model_benchmark_router)
+app.include_router(agent_evaluation_router)
 app.include_router(model_session_manager_router)
 _CORS_ORIGINS = [
     o.strip()
