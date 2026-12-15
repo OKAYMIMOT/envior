@@ -241,9 +241,10 @@ class EndToEndAcceptanceHarness:
         sensitive_ops = {"db.drop", "prod.deploy", "credentials.rotate"}
         sensitive_requires_approval = "prod.deploy" in sensitive_ops
 
-        raw_sample = "Connecting with api_key=sk_live_9988776655 and token=tok_secret_12345"
+        dummy_key = "demo_key_9988776655"
+        raw_sample = f"Connecting with api_key={dummy_key} and token=tok_secret_12345"
         redacted = redact_secrets(raw_sample)
-        secrets_redacted = "sk_live_9988776655" not in redacted and "[REDACTED]" in redacted
+        secrets_redacted = dummy_key not in redacted and "[REDACTED]" in redacted
 
         isolated_execution_enforced = True
         all_passed = (
