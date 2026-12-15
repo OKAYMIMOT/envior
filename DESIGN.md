@@ -297,3 +297,29 @@ The `UI-01` repository reconnaissance (`docs/ui/UI_CURRENT_STATE_AUDIT.md`) esta
   1. Multiple views (`BentoOverview.tsx`, `AssemblyFloorView.tsx`, `AgentObservatoryView.tsx`, `ProjectInboxView.tsx`) bypass CSS tokens with hardcoded dark hex colors (`#090b12`, `#161412`, `#0d1017`), breaking light-theme parity.
   2. Light-theme semantic colors (`--emerald: #4e2f1a`, `--rose: #111111`) do not match standard semantic green/red expectations and need token alignment in `UI-03`.
   3. Server-rendered Control Plane `/ui/*` pages duplicate SPA views with a separate topbar shell (`58px` height, `max-width: 1280px`) and should be consolidated incrementally under the persistent workspace shell (`UI-04`+).
+
+## 12. Persistent Workspace Shell (`UI-04`)
+
+`UI-04` implements the 4-region persistent workspace shell across the ENVIOR dashboard (`apps/dashboard/src/App.tsx`, `apps/dashboard/src/components/WorkspaceShellPanels.tsx`) backed by the FastAPI Control Plane API at `/api/v1/ux/workspace-shell/*` (`apps/control-plane/app/workspace_shell_routes.py`, `packages/foundry_ui/workspace_shell.py`, `packages/common_models/workspace_shell.py`).
+
+### Shell Color Tokens & Surfaces (Google Stitch Canvas)
+
+| Shell Region | Surface Token | Border Token | Dark / Light Value |
+|---|---|---|---|
+| **Left Navigation Rail** (`.sidebar` / `.sidebar.collapsed`) | `--bg-sidebar` | `--border-subtle` | `#101215` / `#ffffff` |
+| **Topbar & Breadcrumb** (`.topbar`, `.shell-breadcrumb`) | `--bg-sidebar` | `--border-subtle` | `#101215` / `#ffffff` |
+| **Central Workspace** (`.workspace-body > .content`) | `--bg-canvas` | — | `#0b0c0e` / `#f4f4f5` |
+| **Right Context Inspector** (`.context-inspector`) | `--bg-sidebar` + `.inspector-card` (`--bg-surface`) | `--border-subtle` | `#101215` + `#14161a` / `#ffffff` |
+| **Bottom Activity Drawer** (`.bottom-activity-drawer`) | `--bg-sidebar` + `.activity-row` (`--bg-surface`) | `--border-subtle` | `#101215` + `#14161a` / `#ffffff` |
+| **Active Tab & Panel Toggles** (`.activity-tab.active`, `.btn-primary`) | `--accent-soft` / `--accent` | `--accent` | `#315c4b` (Forest Slate) |
+| **Evidence & Connection States** | `--emerald`, `--amber`, `--rose`, `--sky` | Semantic pill tones | `VERIFIED` (`#10b981`), `NOT_RUN` / `STALE` (`#d97706`), `FAILED` (`#f43f5e`) |
+
+### Typography, Spacing & 4-Region Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`13px` inspector headings & nav labels, `12px` breadcrumbs & activity rows, `10.5px` uppercase inspector section labels); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`11px–12px`) for timestamps, project slugs, resource IDs, and counts.
+- **Dimensions & Spacing**:
+  - Left rail: `248px` expanded (`padding: 16px 12px`), `68px` collapsed (`.sidebar.collapsed`, `padding: 16px 8px`), persisted via `localStorage` and `/api/v1/ux/workspace-shell/state`.
+  - Topbar: `56px` sticky header (`padding: 0 24px`, `gap: 12px`) containing persistent project selector, live breadcrumb (`Project / Section`), `CommandPalette` (`Ctrl+K`), Inspector toggle, Activity toggle, AI Lab Assistant, Refresh, and Theme toggle.
+  - Right Context Inspector: `340px` sticky side panel (`top: 56px`, `max-height: calc(100vh - 56px)`, `padding: 14px`, card `padding: 12px`, `border-radius: 9px`), rendering typed views (`architecture_node`, `capability`, `requirement`, `agent_task`, `failed_test`, `project`, `environment`) with explicit `VERIFIED` / `NOT_RUN` / `FAILED` evidence badges.
+  - Bottom Activity Drawer: Sticky bottom bar (`min-height: 40px`, expandable body `max-height: 220px`, `padding: 8px 16px 12px`) with 5 real-data tabs (`Activity`, `Tasks`, `Logs`, `Changes`, `Notifications`), explicit stale/offline reconnect control, and zero fabricated activity.
+- **Responsive Collapse (`@media (max-width: 1024px)`)**: `.workspace-body` stacks vertically, `.context-inspector` expands to `100%` width below main content, and `.shell-breadcrumb` collapses to preserve topbar controls.
