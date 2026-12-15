@@ -11,12 +11,14 @@ from typing import Annotated
 
 from app.adapter_synthesis_routes import router as adapter_synthesis_router
 from app.agent_contracts_routes import router as agent_contracts_router
+from app.agent_evaluation_routes import router as agent_evaluation_router
 from app.agent_lifecycle_routes import router as agent_lifecycle_router
 from app.agent_observatory_routes import router as agent_observatory_router
 from app.agent_task_detail_routes import router as agent_task_detail_router
 from app.architecture_routes import router as architecture_router
 from app.architecture_sandbox_routes import router as architecture_sandbox_router
 from app.auth import require_permission
+from app.autonomy_approval_routes import router as autonomy_approval_router
 from app.browser_verification_routes import router as browser_verification_router
 from app.builder_routes import router as builder_router
 from app.capability_explorer_routes import router as capability_explorer_router
@@ -25,6 +27,7 @@ from app.catalog_memory_bridge_routes import router as catalog_memory_bridge_rou
 from app.catalog_routes import router as catalog_router
 from app.claim_graph_routes import router as claim_graph_router
 from app.command_routes import router as command_router
+from app.context_assembly_engine_routes import router as context_assembly_engine_router
 from app.context_pack_routes import router as context_pack_router
 from app.continuous_research_routes import router as continuous_research_router
 from app.cost_performance_telemetry_routes import (
@@ -45,14 +48,13 @@ from app.engineering_memory_ui_routes import router as engineering_memory_ui_rou
 from app.evolution_control_plane_routes import (
     router as evolution_control_plane_router,
 )
+from app.execution_isolation_routes import router as execution_isolation_router
 from app.factory_routes import router as factory_router
 from app.fault_injection_routes import router as fault_injection_router
 from app.fde_routes import router as fde_router
 from app.foundry_home_routes import router as foundry_home_router
 from app.foundry_routes import router as foundry_router
 from app.galaxy_explorer_routes import router as galaxy_explorer_router
-from app.autonomy_approval_routes import router as autonomy_approval_router
-from app.execution_isolation_routes import router as execution_isolation_router
 from app.hardware_scheduler_routes import router as hardware_scheduler_router
 from app.home_portfolio_workspace_routes import (
     router as home_portfolio_workspace_router,
@@ -60,6 +62,7 @@ from app.home_portfolio_workspace_routes import (
 from app.intelligence_environment_routes import (
     router as intelligence_environment_router,
 )
+from app.intelligence_observatory_routes import router as intelligence_observatory_router
 from app.intelligence_routes import router as intelligence_router
 from app.jobs_routes import router as jobs_router
 from app.knowledge_graph_routes import router as knowledge_graph_router
@@ -67,12 +70,12 @@ from app.lab_routes import router as lab_router
 from app.learning_flywheel_routes import (
     router as learning_flywheel_router,
 )
+from app.local_model_benchmark_routes import router as local_model_benchmark_router
 from app.memory_routes import router as memory_router
 from app.migration_completion_routes import router as migration_completion_router
+from app.model_session_manager_routes import router as model_session_manager_router
 from app.model_tool_cost_routes import router as model_tool_cost_router
 from app.observatory_routes import router as observatory_router
-from app.intelligence_observatory_routes import router as intelligence_observatory_router
-from app.unified_observability_routes import router as unified_observability_router
 from app.operational_slo_dr_routes import router as operational_slo_dr_router
 from app.opportunity_validation_routes import router as opportunity_validation_router
 from app.pattern_library_routes import router as pattern_library_router
@@ -89,9 +92,6 @@ from app.project_brief_studio_routes import (
 )
 from app.project_history_routes import router as project_history_router
 from app.project_maintenance_routes import router as project_maintenance_router
-from app.local_model_benchmark_routes import router as local_model_benchmark_router
-from app.agent_evaluation_routes import router as agent_evaluation_router
-from app.model_session_manager_routes import router as model_session_manager_router
 from app.qwen_model_registry_routes import router as qwen_model_registry_router
 from app.release_dossier_routes import router as release_dossier_router
 from app.repository_explorer_routes import (
@@ -131,7 +131,9 @@ from app.supply_chain_intelligence_routes import (
     router as supply_chain_intelligence_router,
 )
 from app.tenant_governance_routes import router as tenant_governance_router
+from app.tool_broker_routes import router as tool_broker_router
 from app.ui_hardening_routes import router as ui_hardening_router
+from app.unified_observability_routes import router as unified_observability_router
 from app.ux_accessibility_benchmark_routes import (
     router as ux_accessibility_benchmark_router,
 )
@@ -523,6 +525,8 @@ app.include_router(execution_isolation_router)
 app.include_router(local_model_benchmark_router)
 app.include_router(agent_evaluation_router)
 app.include_router(model_session_manager_router)
+app.include_router(context_assembly_engine_router)
+app.include_router(tool_broker_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(
