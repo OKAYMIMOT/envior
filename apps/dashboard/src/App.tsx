@@ -110,24 +110,26 @@ const NEXT_STATE: Record<string, string> = {
   HEALTH_CHECK: "READY",
 };
 
-const NAV_ITEMS: { id: Section; num: string; label: string; icon: typeof LayoutDashboard }[] = [
-  { id: "overview", num: "01", label: "Overview", icon: LayoutDashboard },
-  { id: "projects", num: "02", label: "Projects", icon: FolderKanban },
-  { id: "environments", num: "03", label: "Environments", icon: Server },
-  { id: "tests", num: "04", label: "Verification Center", icon: FlaskConical },
-  { id: "simulations", num: "05", label: "Simulations", icon: Zap },
-  { id: "security", num: "06", label: "Security", icon: Shield },
-  { id: "observability", num: "07", label: "Observability", icon: Activity },
-  { id: "reports", num: "08", label: "Reports & Evidence", icon: FileText },
-  { id: "settings", num: "09", label: "Settings & Team", icon: Settings },
-  { id: "previews", num: "10", label: "Previews", icon: Rocket },
-  { id: "product-viewer", num: "11", label: "Product Viewer", icon: Monitor },
-  { id: "project-inbox", num: "12", label: "Project Inbox", icon: Inbox },
-  { id: "software-galaxy", num: "13", label: "Software Galaxy", icon: Globe },
-  { id: "intelligence-library", num: "14", label: "Intelligence Library", icon: Library },
-  { id: "assembly-floor", num: "15", label: "Assembly Floor", icon: Cpu },
-  { id: "evolution-timeline", num: "16", label: "Evolution Timeline", icon: GitCommit },
-  { id: "agent-observatory", num: "17", label: "Agent Observatory", icon: Bot },
+type NavGroup = "Workspace" | "Build & Verify" | "Intelligence" | "Observatory & Evolution";
+
+const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; icon: typeof LayoutDashboard }[] = [
+  { id: "overview", num: "01", label: "Home Portfolio", group: "Workspace", icon: LayoutDashboard },
+  { id: "projects", num: "02", label: "Projects", group: "Workspace", icon: FolderKanban },
+  { id: "project-inbox", num: "03", label: "Project Inbox", group: "Workspace", icon: Inbox },
+  { id: "product-viewer", num: "04", label: "Product Viewer", group: "Workspace", icon: Monitor },
+  { id: "environments", num: "05", label: "Project Studio", group: "Build & Verify", icon: Server },
+  { id: "tests", num: "06", label: "Verification Center", group: "Build & Verify", icon: FlaskConical },
+  { id: "previews", num: "07", label: "Previews", group: "Build & Verify", icon: Rocket },
+  { id: "reports", num: "08", label: "Reports & Evidence", group: "Build & Verify", icon: FileText },
+  { id: "intelligence-library", num: "09", label: "Intelligence Library", group: "Intelligence", icon: Library },
+  { id: "software-galaxy", num: "10", label: "Software Galaxy", group: "Intelligence", icon: Globe },
+  { id: "assembly-floor", num: "11", label: "Assembly Floor", group: "Intelligence", icon: Cpu },
+  { id: "agent-observatory", num: "12", label: "Agent Observatory", group: "Observatory & Evolution", icon: Bot },
+  { id: "evolution-timeline", num: "13", label: "Evolution Timeline", group: "Observatory & Evolution", icon: GitCommit },
+  { id: "simulations", num: "14", label: "Simulations", group: "Observatory & Evolution", icon: Zap },
+  { id: "security", num: "15", label: "Security", group: "Observatory & Evolution", icon: Shield },
+  { id: "observability", num: "16", label: "Observability", group: "Observatory & Evolution", icon: Activity },
+  { id: "settings", num: "17", label: "Settings & Team", group: "Observatory & Evolution", icon: Settings },
 ];
 
 const MODE_VISIBLE_SECTIONS: Record<ExperienceMode, Section[]> = {
@@ -608,28 +610,35 @@ export function App() {
                 </button>
               ))}
             </div>
-            <div className="nav-section-label">Operations</div>
           </>
         )}
-        {visibleNavItems.map((item) => {
-          const Icon = item.icon;
+        {(["Workspace", "Build & Verify", "Intelligence", "Observatory & Evolution"] as NavGroup[]).map((group) => {
+          const groupItems = visibleNavItems.filter((item) => item.group === group);
+          if (groupItems.length === 0) return null;
           return (
-            <button
-              key={item.id}
-              type="button"
-              className={`nav-item ${section === item.id ? "active" : ""}`}
-              onClick={() => {
-                setSection(item.id);
-                persistShellPatch({ active_section: item.id });
-              }}
-              title={item.label}
-            >
-              <span style={{ display: "flex", alignItems: "center", gap: 9 }}>
-                <Icon size={15} />
-                {!leftRailCollapsed && item.label}
-              </span>
-              {!leftRailCollapsed && <span className="nav-num">{item.num}</span>}
-            </button>
+            <div key={group} style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 8 }}>
+              {!leftRailCollapsed && <div className="nav-section-label">{group}</div>}
+              {groupItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`nav-item ${section === item.id ? "active" : ""}`}
+                    onClick={() => {
+                      setSection(item.id);
+                      persistShellPatch({ active_section: item.id });
+                    }}
+                    title={item.label}
+                  >
+                    <span style={{ display: "flex", alignItems: "center", gap: 9 }}>
+                      <Icon size={15} />
+                      {!leftRailCollapsed && item.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           );
         })}
 
