@@ -33,13 +33,41 @@ from workers.testing.evidence_contract_verifier import (
 )
 
 
+class CanonicalVerificationStatus(StrEnum):
+    """Canonical six-state verification status (UI-12 Master Spec Section 7.6).
+
+    Never collapse NOT_RUN, BLOCKED, WAIVED, or STALE into PASS.
+    """
+
+    PASS = "PASS"
+    FAIL = "FAIL"
+    NOT_RUN = "NOT_RUN"
+    BLOCKED = "BLOCKED"
+    WAIVED = "WAIVED"
+    STALE = "STALE"
+
+
 class VerificationGateState(StrEnum):
-    """Explicit four-state verification status displayed in the Verification Center."""
+    """Explicit six-state verification status displayed in the Verification Center."""
 
     PASSED = "passed"
     FAILED = "failed"
     NOT_RUN = "not_run"
+    BLOCKED = "blocked"
     WAIVED = "waived"
+    STALE = "stale"
+
+    def to_canonical(self) -> CanonicalVerificationStatus:
+        """Map internal snake_case gate state to canonical Section 7.6 status."""
+        mapping = {
+            VerificationGateState.PASSED: CanonicalVerificationStatus.PASS,
+            VerificationGateState.FAILED: CanonicalVerificationStatus.FAIL,
+            VerificationGateState.NOT_RUN: CanonicalVerificationStatus.NOT_RUN,
+            VerificationGateState.BLOCKED: CanonicalVerificationStatus.BLOCKED,
+            VerificationGateState.WAIVED: CanonicalVerificationStatus.WAIVED,
+            VerificationGateState.STALE: CanonicalVerificationStatus.STALE,
+        }
+        return mapping[self]
 
 
 class EvidenceArtifactKind(StrEnum):
@@ -166,6 +194,83 @@ class RequirementMatrixRow(BaseModel):
     rationale: str = Field(min_length=1)
 
 
+class BuildEnvironmentIdentity(BaseModel):
+    """Environment and commit/build identity for reproducible verification (UI-12)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    commit_sha: str = Field(default="unknown", min_length=1)
+    build_id: str = Field(default="unknown", min_length=1)
+    environment_name: str = Field(default="sandbox", min_length=1)
+    environment_kind: str = Field(default="isolated-poc-lab", min_length=1)
+    branch: str = Field(default="main", min_length=1)
+    config_hash: str = ""
+
+
+class ReproducibilityInfo(BaseModel):
+    """Reproducibility contract for an independent verification gate (UI-12)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    command: str = Field(default="", max_length=1000)
+    working_dir: str = "."
+    tool_name: str = ""
+    tool_version: str = ""
+    agent_actor: str = "independent-verifier"
+    artifact_sha256: str = ""
+    deterministic_seed: str | None = None
+
+
+class EvidenceContractSpec(BaseModel):
+    """Per-gate evidence contract; a basic health check never implies other gates passed."""
+
+    model_config = ConfigDict(frozen=True)
+
+    gate_id: str = Field(min_length=1)
+    scope_description: str = Field(min_length=1)
+    required_artifact_kinds: list[EvidenceArtifactKind] = Field(default_factory=list)
+    independent_of_gates: list[str] = Field(default_factory=list)
+
+
+class VerificationWaiverRecord(BaseModel):
+    """Transparent waiver/approval record with rationale and expiry (UI-12)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    waiver_id: str = Field(min_length=1)
+    scope_type: str = Field(min_length=1)
+    target_id: str = Field(min_length=1)
+    approved_by: str = Field(min_length=1)
+    reason: str = Field(min_length=1)
+    approved_at: str = ""
+    expires_at: str = ""
+    review_condition: str = ""
+    is_active: bool = True
+
+
+class WaiverCreateRequest(BaseModel):
+    """Request payload for recording an explicit waiver on a Verification Center session."""
+
+    model_config = ConfigDict(frozen=True)
+
+    target_id: str = Field(min_length=1)
+    scope_type: str = Field(default="gate", pattern="^(gate|requirement|risk)$")
+    approved_by: str = Field(min_length=1)
+    reason: str = Field(min_length=5)
+    expires_at: datetime | None = None
+    review_condition: str = ""
+
+
+class InvalidateEvidenceRequest(BaseModel):
+    """Request payload for marking session evidence STALE against a new commit/build."""
+
+    model_config = ConfigDict(frozen=True)
+
+    new_commit_sha: str = Field(min_length=4)
+    new_build_id: str = Field(default="", max_length=128)
+    reason: str = Field(default="Source commit or build configuration changed after verification.")
+
+
 class GateSummaryRow(BaseModel):
     """Independent verifier gate summary row with evidence links and provenance."""
 
@@ -173,28 +278,45 @@ class GateSummaryRow(BaseModel):
 
     gate_id: str = Field(min_length=1)
     state: VerificationGateState
+    canonical_status: CanonicalVerificationStatus = CanonicalVerificationStatus.NOT_RUN
     raw_verifier_status: GateStatus
     mandatory: bool = True
     waivable: bool = False
     waiver_id: str | None = None
+    blocked_reason: str = ""
+    stale_reason: str = ""
+    evidence_commit_sha: str = ""
+    evidence_build_id: str = ""
+    agent_actor: str = "independent-verifier"
     evidence_summary: str = Field(min_length=1)
     artifact_ids: list[str] = Field(default_factory=list)
     artifact_hash: str = ""
     tool_name: str = ""
     tool_version: str = ""
     timestamp: str = ""
+    reproducibility: ReproducibilityInfo | None = None
+    evidence_contract: EvidenceContractSpec | None = None
     from_independent_verifier: bool = True
+
+    @model_validator(mode="after")
+    def _sync_canonical_status(self) -> GateSummaryRow:
+        expected = self.state.to_canonical()
+        if self.canonical_status != expected:
+            object.__setattr__(self, "canonical_status", expected)
+        return self
 
 
 class GateStateCounts(BaseModel):
-    """Explicit counts across all four verification states."""
+    """Explicit counts across all six canonical verification states."""
 
     model_config = ConfigDict(frozen=True)
 
     passed: int = Field(default=0, ge=0)
     failed: int = Field(default=0, ge=0)
     not_run: int = Field(default=0, ge=0)
+    blocked: int = Field(default=0, ge=0)
     waived: int = Field(default=0, ge=0)
+    stale: int = Field(default=0, ge=0)
     total: int = Field(default=0, ge=0)
 
 
@@ -251,10 +373,16 @@ class VerificationCenterInput(BaseModel):
     artifact_previews: dict[str, str] = Field(default_factory=dict)
     builder_claims: list[BuilderClaim] = Field(default_factory=list)
     remediation_base_url: str = Field(default="/api/v1/verification-center/remediation")
+    environment_identity: BuildEnvironmentIdentity | None = None
+    gate_commit_shas: dict[str, str] = Field(default_factory=dict)
+    blocked_gates: dict[str, str] = Field(default_factory=dict)
+    gate_reproducibility: dict[str, ReproducibilityInfo] = Field(default_factory=dict)
+    gate_contracts: dict[str, EvidenceContractSpec] = Field(default_factory=dict)
+    is_simulated: bool = False
 
 
 class VerificationCenterSnapshot(BaseModel):
-    """Complete P6-07 Verification Center view backed by independent verifier records."""
+    """Complete Verification Center view backed by independent verifier records (P6-07 + UI-12)."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -265,6 +393,8 @@ class VerificationCenterSnapshot(BaseModel):
     source_dossier_id: str | None = None
     backed_by_independent_verifier: bool = True
     untrusted_builder_claims_ignored: int = Field(default=0, ge=0)
+    is_simulated: bool = False
+    environment_identity: BuildEnvironmentIdentity | None = None
     gate_counts: GateStateCounts
     requirement_counts: GateStateCounts
     matrix_gate_ids: list[str] = Field(default_factory=list)
@@ -273,6 +403,11 @@ class VerificationCenterSnapshot(BaseModel):
     evidence_items: list[EvidenceViewerItem] = Field(default_factory=list)
     evidence_by_kind: dict[str, int] = Field(default_factory=dict)
     defects: list[VerificationDefect] = Field(default_factory=list)
+    waiver_records: list[VerificationWaiverRecord] = Field(default_factory=list)
+    unresolved_risks: list[str] = Field(default_factory=list)
+    not_run_checks: list[str] = Field(default_factory=list)
+    blocked_checks: list[str] = Field(default_factory=list)
+    stale_checks: list[str] = Field(default_factory=list)
     readiness: ReleaseReadinessExplanation
     reused_l3_capabilities: dict[str, dict[str, str]] = Field(default_factory=dict)
 
@@ -291,15 +426,20 @@ class EvidenceViewerDetail(BaseModel):
 
 
 __all__ = [
+    "BuildEnvironmentIdentity",
+    "CanonicalVerificationStatus",
     "DefectSeverity",
     "EvidenceArtifactKind",
+    "EvidenceContractSpec",
     "EvidenceViewerDetail",
     "EvidenceViewerItem",
     "GateArtifact",
     "GateStateCounts",
     "GateSummaryRow",
+    "InvalidateEvidenceRequest",
     "QualityHeadlineState",
     "ReleaseReadinessExplanation",
+    "ReproducibilityInfo",
     "RequirementGateCell",
     "RequirementMatrixRow",
     "RiskSeverity",
@@ -308,4 +448,6 @@ __all__ = [
     "VerificationDefect",
     "VerificationDefectInput",
     "VerificationGateState",
+    "VerificationWaiverRecord",
+    "WaiverCreateRequest",
 ]

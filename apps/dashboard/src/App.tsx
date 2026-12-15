@@ -72,6 +72,7 @@ import {
   TestRunsView,
 } from "./components/SecondaryViews";
 import { EnvironmentTopology } from "./components/TopologyView";
+import { VerificationCenterView } from "./components/VerificationCenterView";
 import { BottomActivityDrawer, ContextInspectorPanel } from "./components/WorkspaceShellPanels";
 import { getProjectIconDataUrl, updateBrowserTabIdentity } from "./utils/favicon";
 
@@ -108,7 +109,7 @@ const NAV_ITEMS: { id: Section; num: string; label: string; icon: typeof LayoutD
   { id: "overview", num: "01", label: "Overview", icon: LayoutDashboard },
   { id: "projects", num: "02", label: "Projects", icon: FolderKanban },
   { id: "environments", num: "03", label: "Environments", icon: Server },
-  { id: "tests", num: "04", label: "Test Runs", icon: FlaskConical },
+  { id: "tests", num: "04", label: "Verification Center", icon: FlaskConical },
   { id: "simulations", num: "05", label: "Simulations", icon: Zap },
   { id: "security", num: "06", label: "Security", icon: Shield },
   { id: "observability", num: "07", label: "Observability", icon: Activity },
@@ -214,6 +215,7 @@ export function App() {
 
   const [activeProjectId, setActiveProjectId] = useState<string>("");
   const [projectsSubTab, setProjectsSubTab] = useState<"registry" | "brief-studio">("brief-studio");
+  const [verificationSubTab, setVerificationSubTab] = useState<"center" | "test-runs">("center");
   const [experienceMode, setExperienceMode] = useState<ExperienceMode>("builder");
   const [selectedTopoEnvId, setSelectedTopoEnvId] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -1082,14 +1084,43 @@ export function App() {
           )}
 
           {section === "tests" && (
-            <TestRunsView
-              environments={scopedEnvs}
-              projects={projects}
-              testRuns={scopedTests}
-              onRefresh={loadAll}
-              onNotify={notify}
-              onError={setError}
-            />
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <button
+                  type="button"
+                  className={`btn btn-sm ${verificationSubTab === "center" ? "btn-primary" : ""}`}
+                  onClick={() => setVerificationSubTab("center")}
+                >
+                  Verification Center
+                </button>
+                <button
+                  type="button"
+                  className={`btn btn-sm ${verificationSubTab === "test-runs" ? "btn-primary" : ""}`}
+                  onClick={() => setVerificationSubTab("test-runs")}
+                >
+                  Test Runs ({scopedTests.length})
+                </button>
+              </div>
+              {verificationSubTab === "center" ? (
+                <VerificationCenterView
+                  projectId={activeProjectId || projects[0]?.id || "default-project"}
+                  projectName={
+                    projects.find((p) => p.id === (activeProjectId || projects[0]?.id))?.name
+                  }
+                  onNotify={notify}
+                  onError={setError}
+                />
+              ) : (
+                <TestRunsView
+                  environments={scopedEnvs}
+                  projects={projects}
+                  testRuns={scopedTests}
+                  onRefresh={loadAll}
+                  onNotify={notify}
+                  onError={setError}
+                />
+              )}
+            </div>
           )}
 
           {section === "simulations" && (

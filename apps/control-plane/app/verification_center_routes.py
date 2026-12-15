@@ -10,11 +10,14 @@ from fastapi.responses import HTMLResponse
 from packages.common_models.verification_center import (
     DefectSeverity,
     EvidenceArtifactKind,
+    InvalidateEvidenceRequest,
     VerificationCenterInput,
+    WaiverCreateRequest,
 )
 from packages.foundry_ui.verification_center import (
     L3_VERIFIED_CAPABILITIES,
     VerificationCenterRegistry,
+    build_project_baseline_snapshot,
     render_verification_center_html,
 )
 
@@ -167,12 +170,64 @@ def get_release_readiness_explanation(session_id: str) -> dict[str, Any]:
     return snapshot.readiness.model_dump(mode="json")
 
 
+@router.post("/api/v1/verification-center/sessions/{session_id}/waivers")
+def record_verification_waiver(
+    session_id: str,
+    payload: WaiverCreateRequest,
+) -> dict[str, Any]:
+    """Record an explicit, time-bound waiver with rationale and server-enforced policy checks."""
+    try:
+        snapshot = get_verification_center_registry().record_waiver(session_id, payload)
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)) from exc
+    return snapshot.model_dump(mode="json")
+
+
+@router.post("/api/v1/verification-center/sessions/{session_id}/invalidate")
+def invalidate_verification_evidence(
+    session_id: str,
+    payload: InvalidateEvidenceRequest,
+) -> dict[str, Any]:
+    """Mark prior session evidence STALE against a new commit/build identity."""
+    try:
+        snapshot = get_verification_center_registry().invalidate_session(session_id, payload)
+    except KeyError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    return snapshot.model_dump(mode="json")
+
+
+@router.get("/api/v1/projects/{project_id}/verification-center")
+def get_project_verification_center(project_id: str) -> dict[str, Any]:
+    """Return the canonical UI-12 Verification Center snapshot for a project.
+
+    If no independent verifier session has been recorded yet, returns an honest NOT_RUN
+    baseline snapshot (never collapsing NOT_RUN into PASS).
+    """
+    registry = get_verification_center_registry()
+    snapshot = registry.get_latest_for_project(project_id)
+    if snapshot is None:
+        snapshot = build_project_baseline_snapshot(project_id)
+    return snapshot.model_dump(mode="json")
+
+
 @router.get("/ui/verification-center", response_class=HTMLResponse)
 def verification_center_ui(session_id: str | None = Query(default=None)) -> HTMLResponse:
-    """Serve the P6-07 Verification Center HTML UI."""
+    """Serve the Verification Center HTML UI."""
     registry = get_verification_center_registry()
     snapshot = registry.get_session(session_id) if session_id else None
     if snapshot is None:
         all_sessions = registry.list_sessions()
         snapshot = all_sessions[0] if all_sessions else None
+    return HTMLResponse(content=render_verification_center_html(snapshot))
+
+
+@router.get("/ui/projects/{project_id}/verification", response_class=HTMLResponse)
+def project_verification_center_ui(project_id: str) -> HTMLResponse:
+    """Serve the canonical UI-12 project-scoped Verification Center HTML view."""
+    registry = get_verification_center_registry()
+    snapshot = registry.get_latest_for_project(project_id)
+    if snapshot is None:
+        snapshot = build_project_baseline_snapshot(project_id)
     return HTMLResponse(content=render_verification_center_html(snapshot))
