@@ -46,6 +46,9 @@ from app.digital_twin_routes import router as digital_twin_router
 from app.discovery_integration_routes import router as discovery_integration_router
 from app.discovery_routes import router as discovery_router
 from app.discovery_workbench_routes import router as discovery_workbench_router
+from app.donation_inventory_rules_routes import (
+    router as donation_inventory_rules_router,
+)
 from app.e2e_acceptance_routes import router as e2e_acceptance_router
 from app.engineering_benchmark_routes import router as engineering_benchmark_router
 from app.engineering_memory_ui_routes import router as engineering_memory_ui_router
@@ -580,6 +583,7 @@ app.include_router(tool_broker_router)
 app.include_router(agent_specialist_binding_router)
 app.include_router(independent_evaluation_router)
 app.include_router(evidence_over_optimism_router)
+app.include_router(donation_inventory_rules_router)
 app.include_router(evidence_routing_learning_router)
 app.include_router(specialist_tool_security_router)
 app.include_router(database_changes_router)

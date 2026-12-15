@@ -964,3 +964,20 @@ The Modular Monolith First Governance view (`#/modular-monolith`, `apps/dashboar
   2. **4-Card KPI Strip**: Forced RLS Coverage %, Runtime DB Role (`NOBYPASSRLS · Restricted`), Organizations & Owned Records count, and Cross-Tenant Denials ratio.
   3. **Cross-Tenant Isolation Verification Panel**: Live pass/fail results for allowed same-tenant access, denied cross-tenant read/write/delete, revoked membership denial, and RLS bypass denial.
   4. **PostgreSQL Forced RLS Table Policies Matrix**: Monospace table listing every tenant-owned table, `organization_id` column, `RLS Enabled`, `RLS Forced`, and compliance badge.
+
+
+## PR 1.15 — Integration Design View (`IntegrationDesignView.tsx`)
+- **Surface:** Dashboard section `integration-design` (`NAV_ITEMS` under `Build & Verify`) wired to `/api/v1/integration-design/*`.
+- **Tokens:** Follows Envior warm-obsidian palette (`#11100f` canvas, `#1b1917` cards, `#2e2925` borders, `#b07d56` primary copper accent, `#f7f5f2` primary text, `#9c948b` muted text).
+- **Workflows:** Live KPI telemetry (Processed, Duplicates Ignored, Reordered, Dead-Letter Queue, Boundary Isolation), interactive HMAC-SHA256 signed event dispatch with failure simulation, one-click DLQ manual reconciliation (`Replay` / `Mark Resolved`), and MovingOn ↔ Harborlight credential & data-store isolation verification.
+
+
+---
+
+## PR 1.14 — Database Changes Governance View (`DatabaseChangesView.tsx`)
+
+- **Route / Nav ID:** `database-changes` (Observatory & Evolution group, item `15d`, `Database` icon)
+- **Layout:** Responsive header + 4-card KPI grid (Versioned Migrations, Forced RLS Tenant Tables, Runtime DB Role, Runtime DDL Guard) followed by three structured operational panels:
+  1. **Controlled Versioned Migrations Table** — displays monotonic version, rollback safety, PostgreSQL vs SQLite verification status, warnings, and one-click `Mark Postgres Verified` action.
+  2. **Table Constraints & Forced RLS Inventory** — displays tenant ownership (`organization_id`), forced RLS status, FK/index/check constraint counts, and compliance violations.
+  3. **Runtime DDL Guard Scanner** — interactive form backed by `POST /api/v1/database-changes/scan-runtime-ddl` to verify zero runtime DDL in request handlers.

@@ -92,6 +92,7 @@ import {
 } from "./components/SecondaryViews";
 import { EnvironmentTopology } from "./components/TopologyView";
 import { VerificationCenterView } from "./components/VerificationCenterView";
+import { IntegrationDesignView } from "./components/IntegrationDesignView";
 import { BottomActivityDrawer, ContextInspectorPanel } from "./components/WorkspaceShellPanels";
 import { getProjectIconDataUrl, updateBrowserTabIdentity } from "./utils/favicon";
 
@@ -126,7 +127,8 @@ type Section =
   | "production-certification"
   | "preserve-before-replacing"
   | "modular-monolith"
-  | "evidence-over-optimism";
+  | "evidence-over-optimism"
+  | "integration-design";
 
 const NEXT_STATE: Record<string, string> = {
   REQUESTED: "VALIDATING",
@@ -163,6 +165,7 @@ const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; ico
   { id: "preserve-before-replacing", num: "15", label: "Preserve Before Replacing", group: "Workspace", icon: Shield },
   { id: "modular-monolith", num: "16", label: "Modular Monolith", group: "Observatory & Evolution", icon: Box },
   { id: "movingon-lifecycle", num: "14", label: "MovingOn Lifecycle", group: "Workspace", icon: Box },
+  { id: "integration-design", num: "16", label: "Integration Design", group: "Build & Verify", icon: Shield },
   { id: "platform-architecture", num: "14", label: "Platform Architecture", group: "Observatory & Evolution", icon: Server },
   { id: "evolution-timeline", num: "13", label: "Evolution Timeline", group: "Observatory & Evolution", icon: GitCommit },
   { id: "simulations", num: "14", label: "Simulations", group: "Observatory & Evolution", icon: Zap },
@@ -1316,6 +1319,7 @@ export function App() {
           {section === "evidence-over-optimism" && <EvidenceOverOptimismView />}
           {section === "intelligence-ux" && <IntelligenceCommandCenterView />}
           {section === "security-correctness" && <SecurityCorrectnessView />}
+          {section === "integration-design" && <IntegrationDesignView />}
           {section === "tenant-ownership" && <TenantOwnershipView />}
           {section === "database-changes" && <DatabaseChangesView />}
         </main>
