@@ -823,3 +823,45 @@ Every status pill pairs an accessible icon + uppercase monospace label + semanti
   1. **Zero Premature Retirement (Spec §18)**: All 23 legacy routes initialize with `parity_status=not_run`; transitioning to `feature_flagged_retirement` or `retired` is blocked (`HTTP 409`) until `parity_status=passed` with non-empty `parity_evidence_ref`.
   2. **Reversible Cutover & Deep-Link Compatibility**: Every route carries a per-route Unleash feature flag (`envior.ui.route.<route_id>.canonical`), deep-link resolution preserves query parameters, and submitting `rolled_back` restores retired/flagged routes to `active_legacy`/`redirect_with_compat`.
   3. **Server-Enforced RBAC & WCAG 2.2 AA**: Route retirement and final release sign-off require `platform:administer` (`HTTP 403` otherwise); UI provides semantic landmarks, skip-link, `aria-live="polite"`, `@media (prefers-reduced-motion: reduce)`, responsive `@media (max-width: 768px)`, icon+text pills, and HTML-escaped dynamic fields.
+
+
+
+## 24. Intelligence Observatory UI Integration (`PR IA-22`)
+
+`PR IA-22` integrates ENVIOR's intelligence operations into the existing Stitch-ready WCAG 2.2 AA dark-first UI at `/api/v1/ux/intelligence-observatory/ui`, backed by authoritative FastAPI Control Plane endpoints at `/api/v1/ux/intelligence-observatory/*` (`apps/control-plane/app/intelligence_observatory_routes.py`, `packages/foundry_ui/intelligence_observatory.py`, `packages/common_models/intelligence_observatory.py`) and reusing all 8 L3-verified ENVIOR capabilities.
+
+### Required Views (12 Integrated Operations Surfaces)
+
+1. **Model Registry** (`model_registry`) — `qwen_model_registry`
+2. **Model Performance** (`model_performance`) — `local_model_benchmark`
+3. **Agent Registry** (`agent_registry`) — `agent_contracts`
+4. **Agent Activity** (`agent_activity`) — `agent_observatory`
+5. **Subagent Execution** (`subagent_execution`) — `subagent_delegation`
+6. **Workflow Timeline** (`workflow_timeline`) — `workflow_durability` + `agent_observatory`
+7. **Hardware Monitor** (`hardware_monitor`) — `hardware_scheduler`
+8. **Model Routing** (`model_routing`) — `adaptive_router`
+9. **Memory Explorer** (`memory_explorer`) — `engineering_memory`
+10. **Evaluation Center** (`evaluation_center`) — `agent_evaluation`
+11. **Approval Queue** (`approval_queue`) — `autonomy_approval` + `agent_observatory`
+12. **Runtime Health** (`runtime_health`) — `intelligence_environment` + `hardware_scheduler`
+
+### Color Tokens & Data Truthfulness States (Google Stitch Canvas)
+
+| Surface / State | Token | Dark Value | Usage |
+|---|---|---|---|
+| **Canvas & Cards** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` | Page backdrop, KPI summary cards, active view panel, task/model assignment table, L3 capability provenance strip |
+| **Header & Elevated Controls** | `--bg-sidebar` / `--bg-elevated` | `#101215` / `#22262e` | Sticky ENVIOR navigation header, callout banners, operator control buttons (`Pause`, `Cancel`), L3 capability chips |
+| **Borders & Focus Ring** | `--border-subtle` / `--border-strong` / `--sky` | `#262a32` / `#363c48` / `#06b6d4` | Table/card hairlines, `LOADING` badge/callout, and `2px solid #06b6d4` `:focus-visible` ring |
+| **Active Tab & Skip Link** | `--accent` / `--accent-hover` | `#315c4b` / `#3d725d` | Active Observatory view tab and skip-to-main-content link |
+| **Verified Live Telemetry** | `--emerald` | `#10b981` | `✓ VERIFIED` state pill when live backend records are fresh |
+| **Stale Telemetry** | `--amber` | `#d97706` | `⚠ STALE` state pill and stale warning callout (`4px solid #d97706`) |
+| **Backend Error / Cancel Action** | `--rose` | `#f43f5e` | `✗ ERROR` state pill, error alert callout (`4px solid #f43f5e`), and destructive `Cancel` control button |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`16px` topbar brand, `14px` body, `13px` nav links, `12.5px` tabs & tables, `11px` uppercase KPI labels, table headers, and state pills); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`22px` KPI counters; `12px` task IDs, model IDs, source service slugs, and L3 capability chips).
+- **Spacing & Radii**: Topbar `min-height: 58px` (`padding: 12px 24px`), centered container `max-width: 1280px` (`padding: 24px`, `gap: 18px`), 5-card KPI strip (`repeat(auto-fit, minmax(175px, 1fr))`, `gap: 12px`), wrapping 12-view tabbar (`gap: 8px`), cards `padding: 18px` / `border-radius: 12px`, callouts `padding: 14px 16px` / `border-radius: 8px`, state pills `padding: 2px 8px` / `border-radius: 999px`.
+- **Truthfulness & Operator Control Guarantees**:
+  1. **Zero Mock Telemetry**: Every view reports explicit `loading`, `empty`, `error`, `stale`, or `verified` state with `mock_telemetry_present: false`.
+  2. **Task & Model Inspection + Controls**: Operators inspect task-to-agent-and-model bindings and pause/cancel eligible work via `POST /api/v1/ux/intelligence-observatory/tasks/{task_id}/control`.
+  3. **Approval Controls**: Pending approvals can be approved or rejected via `POST /api/v1/ux/intelligence-observatory/approvals/{approval_id}/decide` with server-enforced RBAC.
