@@ -41,6 +41,9 @@ from app.discovery_routes import router as discovery_router
 from app.discovery_workbench_routes import router as discovery_workbench_router
 from app.engineering_benchmark_routes import router as engineering_benchmark_router
 from app.engineering_memory_ui_routes import router as engineering_memory_ui_router
+from app.evolution_control_plane_routes import (
+    router as evolution_control_plane_router,
+)
 from app.factory_routes import router as factory_router
 from app.fault_injection_routes import router as fault_injection_router
 from app.fde_routes import router as fde_router
@@ -61,6 +64,8 @@ from app.learning_flywheel_routes import (
     router as learning_flywheel_router,
 )
 from app.memory_routes import router as memory_router
+from app.migration_completion_routes import router as migration_completion_router
+from app.model_tool_cost_routes import router as model_tool_cost_router
 from app.observatory_routes import router as observatory_router
 from app.operational_slo_dr_routes import router as operational_slo_dr_router
 from app.opportunity_validation_routes import router as opportunity_validation_router
@@ -115,6 +120,7 @@ from app.supply_chain_intelligence_routes import (
     router as supply_chain_intelligence_router,
 )
 from app.tenant_governance_routes import router as tenant_governance_router
+from app.ui_hardening_routes import router as ui_hardening_router
 from app.ux_accessibility_benchmark_routes import (
     router as ux_accessibility_benchmark_router,
 )
@@ -491,6 +497,10 @@ app.include_router(engineering_memory_ui_router)
 app.include_router(agent_task_detail_router)
 app.include_router(discovery_workbench_router)
 app.include_router(observatory_router)
+app.include_router(ui_hardening_router)
+app.include_router(model_tool_cost_router)
+app.include_router(evolution_control_plane_router)
+app.include_router(migration_completion_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(

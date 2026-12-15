@@ -715,3 +715,111 @@ Every status pill pairs an accessible icon + uppercase monospace label + semanti
   1. **Observable Action/Evidence Trail (No Private CoT)**: Sets `private_chain_of_thought_exposed=false` and renders only observable decisions, tool invocations, artifacts, validation checks, and interventions — with automatic secret redaction on inputs, notes, and evidence.
   2. **Centralized Intervention Queue (All 8 Categories)**: Supports `architecture_approval`, `destructive_or_external_action`, `credential_or_integration_setup`, `budget_threshold_override`, `risk_waiver`, `deployment_approval`, `sensitive_data_access`, and `requirement_ambiguity` with explicit impact, reason, evidence, options, consequences, requester, automatic expiry enforcement, and immutable audit trail.
   3. **Strict Server-Side RBAC**: Resolving an intervention verifies the caller's `Role` against `item.required_permission` via `has_permission(...)`; unauthorized attempts are rejected with `HTTP 403` and logged as `unauthorized_attempt` in the item's audit trail. All untrusted fields are HTML-escaped before rendering.
+
+## 19. Model, Tool & Cost Inspection (`UI-21`)
+
+`UI-21` delivers the **Model, Tool & Cost Inspection** surface inside Observatory (Stitch-ready server-rendered route `/api/v1/ux/model-tool-cost/ui` backed by authoritative FastAPI Control Plane routes at `/api/v1/ux/model-tool-cost/*` in `apps/control-plane/app/model_tool_cost_routes.py`, `packages/foundry_ui/model_tool_cost.py`, and `packages/common_models/model_tool_cost.py`), reusing all 8 L3-verified ENVIOR capabilities plus `workers/intelligence/model_registry.py`, `workers/intelligence/model_routing.py`, `workers/intelligence/cost_performance_telemetry.py`, `packages/foundry_ui/agent_observatory.py`, and `packages/common_models/rbac.py`.
+
+### Color Tokens & Operational Semantics (Google Stitch Canvas)
+
+| Surface / Semantic State | Token | Dark Value | Usage |
+|---|---|---|---|
+| **Inspection Canvas & Panels** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` | Page backdrop, sticky topbar, 8-card KPI strip, model/tool tables, and governance cards |
+| **Nested Rows & Neutral Pills** | `--bg-elevated` / `--border-subtle` / `--border-strong` | `#22262e` / `#262a32` / `#363c48` | Fallback rows, budget alert cards, credential status pills, and caller role badge |
+| **Primary Brand Accent** | `--accent` / `--accent-hover` | `#315c4b` / `#3d725d` | Primary interactive highlights and policy-compliant active controls |
+| **Allowed / Healthy / Redaction Active** | `--emerald` | `#10b981` | `Redaction Active · 0 Secrets Exposed` badge, `allowed · available` models, `info` budgets, zero-failure telemetry |
+| **Fallback / Warning Threshold** | `--amber` | `#d97706` | `fallback` event pills and `warning` budget threshold alerts (`>= 80%`) |
+| **Restricted / Failure / Budget Exceeded** | `--rose` | `#f43f5e` | `restricted / unavailable` models, failure telemetry pills, and `critical` budget overrun alerts (`>= 100%`) |
+| **Local Locality / Scope / L3 Capabilities** | `--sky` | `#06b6d4` | `local` model badges, active project scope pill, `Real Telemetry · fabricated=false` badge, and L3 capability tags |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`15px` topbar brand & panel headings, `14px` base copy, `12.5px` tables & muted descriptions, `11px` uppercase KPI labels, table headers, and status pills); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`12px` for provider/model IDs, context limits, USD/1K pricing, latency avg/p95, token totals, cache hit rates, and credential status; `20px` for KPI counters).
+- **Spacing & Radii**: Sticky topbar `min-height: 58px` (`padding: 10px 24px`), centered container `max-width: 1280px` (`padding: 24px`, vertical `gap: 18px`), 8-card KPI grid (`repeat(auto-fit, minmax(160px, 1fr))`, `gap: 12px`), split governance/alert grids (`repeat(auto-fit, minmax(340px, 1fr))`, `gap: 16px`), cards `padding: 18px` / `border-radius: 12px`, nested alert/fallback rows `padding: 10px 12px` / `border-radius: 8px`, pills `padding: 2px 10px` / `border-radius: 999px`.
+- **Policy, Redaction & Truthfulness Guarantees**:
+  1. **Zero Secret Exposure**: API keys and credentials are never returned; provider credentials report only `configured (redacted)` or `not_configured`, and all invocation summaries/errors/fallback reasons pass through dual secret redaction (`redact_secrets` + `redact_sensitive_text`).
+  2. **Strict Model Policy & Server-Side RBAC**: Model selection (`PUT /api/v1/ux/model-tool-cost/selection`) enforces both `has_permission(...)` (`HTTP 403` for unauthorized roles) and `validate_remote_model(...)` (`HTTP 422` for disallowed remote models outside `gemini-neon-low`, `gemini-hydrogen-low`, or registered local Ollama models).
+  3. **Measured-Only Telemetry**: Sets `fabricated_telemetry=false` and renders explicit `Not measured yet` states when zero invocations are recorded; HTML-escapes every dynamic field.
+
+
+
+## 20. Cross-Workflow E2E, Accessibility, Responsive, Visual & Performance Hardening (`UI-23`)
+
+`UI-23` delivers the **Hardening Control Center** (Stitch-ready WCAG 2.2 AA route `/api/v1/ux/hardening/ui` backed by authoritative FastAPI Control Plane endpoints at `/api/v1/ux/hardening/*` in `apps/control-plane/app/ui_hardening_routes.py`, `packages/foundry_ui/ui_hardening.py`, and `packages/common_models/ui_hardening.py`), reusing `audit_html_surface` and `evaluate_contrast_pairs` (`packages/foundry_ui/ux_accessibility_benchmark.py`), canonical UI-03 design tokens (`packages/foundry_ui/ux_design_tokens.py`), RBAC (`apps/control-plane/app/auth.py`), and all 8 L3-verified ENVIOR capabilities.
+
+### Color Tokens & Hardening Status Semantics (Google Stitch Canvas)
+
+| Surface / State | Token | Dark Value | Usage |
+|---|---|---|---|
+| **Hardening Canvas & Cards** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` | Control-center backdrop, KPI cards, E2E workflow matrix, surface audit table, and L3 capability provenance panel |
+| **Topbar & Elevated Badges** | `--bg-sidebar` / `--bg-elevated` | `#101215` / `#22262e` | Sticky banner header, section nav links, status pills, and capability chips |
+| **Borders & Focus Ring** | `--border-subtle` / `--border-strong` / `--sky` | `#262a32` / `#363c48` / `#06b6d4` | Hairline card/table dividers, pill borders, and `2px solid #06b6d4` `:focus-visible` keyboard focus outline |
+| **Primary Nav Hover & Skip Link** | `--accent` / `--accent-hover` | `#315c4b` / `#3d725d` | Keyboard skip-to-main-content link and active navigation hover state |
+| **Pass / Release Ready** | `--emerald` | `#10b981` | `✓ PASS` status pills and release-ready callout (`3px solid #10b981` left border) |
+| **Warn / Degraded Budget** | `--amber` | `#d97706` | `⚠ WARN` status pills for partial token alignment |
+| **Fail / Blocked / Gate Blocker** | `--rose` | `#f43f5e` | `✗ FAIL` / `⊘ BLOCKED` pills and Section 17.3 gate blocker callout (`3px solid #f43f5e` left border) |
+
+### Typography, Spacing, Responsive Breakpoints & Hardening Guarantees
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`18px` header title, `15px` section headings, `14px` body, `12.5px` table & nav links, `11px` uppercase KPI labels, table headers, and status pills); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`20px` KPI counters; `12px` workflow IDs `WF-01..WF-15`, route paths, render latencies, payload byte budgets, and L3 capability slugs).
+- **Spacing & Radii**: Header `min-height: 58px` (`padding: 12px 24px`), centered main shell `max-width: 1280px` (`padding: 24px`, vertical `gap: 18px`), KPI strip (`repeat(auto-fit, minmax(170px, 1fr))`, `gap: 12px`), cards `padding: 18px` / `border-radius: 12px`, nav buttons & capability chips `border-radius: 8px`, status pills `padding: 2px 10px` / `border-radius: 999px`.
+- **Responsive Breakpoints (Section 11.4)**: Tested across **Wide Desktop (`1440x900`)**, **Standard Laptop (`1280x800`)**, **Tablet (`768x1024`)**, and **Mobile (`390x844`)** with fluid `auto-fit` grids, horizontal-scroll-safe `.table-wrap` containers, and `@media (max-width: 768px)` / `@media (max-width: 480px)` collapses.
+- **Truthfulness & WCAG 2.2 AA Guarantees**:
+  1. **No False Completion (Section 17.3)**: All 15 mandatory E2E workflows initialize as `not_run`; `not_run` is never counted as `pass`, and the release gate fails closed until every required workflow and surface audit passes.
+  2. **WCAG 2.2 AA & Reduced Motion (Section 15)**: Semantic landmarks (`<header>`, `<nav>`, `<main>`), skip-link, `:focus-visible`, `@media (prefers-reduced-motion: reduce)`, `aria-live="polite"` gate announcements, icon+text status pills (never color alone), and HTML-escaped dynamic evidence.
+  3. **Measurable Performance Budgets (Section 17.4)**: Enforces configurable render latency (`<= 250 ms`) and HTML payload size (`<= 180 KB`) budgets on every audited ENVIOR route.
+
+
+## 22. Evolution — Engineering Control Plane (`UI-22`)
+
+`UI-22` delivers ENVIOR's controlled self-improvement interface — **Evolution: Engineering Control Plane** (Stitch-ready dark/light server-rendered route `/api/v1/ux/evolution/ui` backed by authoritative FastAPI Control Plane routes at `/api/v1/ux/evolution/*` in `apps/control-plane/app/evolution_control_plane_routes.py`, `packages/foundry_ui/evolution_control_plane.py`, and `packages/common_models/evolution_control_plane.py`), reusing P8-01..P8-04 self-improvement registries, P7-01 `EngineeringTaskBenchmarkRegistry`, server-side RBAC (`packages/common_models/rbac.py`), and all 8 L3-verified ENVIOR capabilities.
+
+### Color Tokens & Operational Semantics (Google Stitch Canvas)
+
+| Surface / State | Token | Dark / Light Value | Usage |
+|---|---|---|---|
+| **Control Plane Canvas & Panels** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` (dark), `#f4f4f5` / `#ffffff` (light) | Page canvas, topbar, sub-view tabbar, KPI cards, and section panels (`10.1`–`10.4`) |
+| **Domain & Proposal Cards** | `--bg-elevated` / `--border-subtle` / `--border-strong` | `#22262e` / `#262a32` / `#363c48` (dark), `#e4e4e7` / `#e5e5e5` / `#d4d4d8` (light) | 11 monitored domain cards, lifecycle stage chips, proposal cards, and rollback boxes |
+| **Active Control Plane Tab** | `--accent` / `--accent-hover` | `#315c4b` / `#3d725d` | Active tab (`Monitored Domains`, `Improvement Loop`, `Evaluation Dashboard`, `Safe Self-Modification`) |
+| **Healthy / Approved / Released / Enforced** | `--emerald` | `#10b981` | `Healthy` domain badge, `approve`/`release`/`monitor` stage pills, and `Safe Self-Modification Enforced` header pill |
+| **Degraded / Proposed / Pending** | `--amber` | `#d97706` | `Degraded` domain badge and `observe`/`diagnose`/`propose` stage pills |
+| **Critical / Rolled Back / Failed Evidence** | `--rose` | `#f43f5e` | `Critical` domain badge and `rolled_back`/`failed_evidence`/`rejected` stage pills |
+| **Experiment / Evaluate / Separation Notice** | `--sky` / `--focus-ring` | `#06b6d4` | `experiment`/`evaluate` stage pills, model-vs-product separation notice (`3px solid #06b6d4` left border), and `:focus-visible` ring |
+| **Not Instrumented (Zero Fabrication)** | `--text-secondary` / `--border-strong` | `#a1a8b3` / `#363c48` | Explicit `Not instrumented` badge for domains without real telemetry |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`16px` topbar brand & panel headings, `14px` card headings & body, `13px` descriptions, `12.5px` tabs/tables/banners, `11px` uppercase KPI labels, table headers, and pills); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`22px` KPI counters; `12px` proposal IDs/versions, branch names, dataset versions, pass-rate deltas, cost/latency metrics, and L3 capability slugs).
+- **Spacing & Radii**: Topbar `min-height: 58px` (`padding: 10px 24px`), tabbar (`padding: 10px 24px`, `gap: 8px`), centered container `max-width: 1280px` (`padding: 24px`, vertical `gap: 18px`), 5-card KPI strip (`repeat(auto-fit, minmax(175px, 1fr))`, `gap: 12px`), domain grid (`repeat(auto-fit, minmax(260px, 1fr))`, `gap: 12px`), evaluation split grid (`repeat(auto-fit, minmax(360px, 1fr))`, `gap: 16px`), panels `padding: 18px` / `border-radius: 12px`, nested domain & proposal cards `padding: 14px` / `border-radius: 10px`, callouts `border-radius: 6px`, status pills `padding: 2px 10px` / `border-radius: 999px`.
+- **Safe Self-Modification & Truthfulness Guarantees (Spec §10.1–10.4)**:
+  1. **Zero Fabricated Telemetry**: All 11 monitored domains default to `Not instrumented` (`score=null`, `sample_count=0`) until real telemetry with provenance is recorded.
+  2. **Immutable Approval Policy & Isolated Experiments**: Proposals targeting protected branches (`main`, `master`, `prod`, `release/*`), protected auth/policy files, production config/data, or attempting to disable safety checks are blocked server-side (`HTTP 403`) and counted in `blocked_policy_mutation_attempts`.
+  3. **Verification, Human Approval, Rollback & Evidence-Gated Learning**: Promotion requires isolated execution + passing tests + independent verification + server-side RBAC (`env:deploy`) + rollback plan; failed experiments become immutable `FailedExperimentEvidence` records; learning claims are rejected (`HTTP 409`) unless a recorded evaluation proves a positive pass-rate delta.
+  4. **Strict Evaluation Separation**: Model benchmarks (`model_benchmark`) and engineering product-quality runs (`engineering_product_quality`) are stored and rendered in separate tables with an explicit truthfulness banner.
+
+
+
+## 23. Migration Completion, Legacy Route Disposition & Release Sign-Off (`UI-24`)
+
+`UI-24` delivers the **Migration Completion, Legacy Route Disposition & Release Sign-Off** control surface (Stitch-ready WCAG 2.2 AA dark-first route `/api/v1/ux/migration-completion/ui` backed by authoritative FastAPI Control Plane endpoints at `/api/v1/ux/migration-completion/*` in `apps/control-plane/app/migration_completion_routes.py`, `packages/foundry_ui/migration_completion.py`, and `packages/common_models/migration_completion.py`), reusing `UXInformationArchitectureRegistry` (`packages/foundry_ui/ux_information_architecture.py`), server-side RBAC (`packages/common_models/rbac.py`, `apps/control-plane/app/auth.py`), and all 8 L3-verified ENVIOR capabilities.
+
+### Color Tokens & Migration Gate Semantics (Google Stitch Canvas)
+
+| Surface / State | Token | Dark Value | Usage |
+|---|---|---|---|
+| **Migration Canvas & Cards** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` | Page backdrop, KPI cards, Legacy Route Disposition table, DoD checklist, Capability Matrix, L3 provenance grid |
+| **Header & Elevated Controls** | `--bg-sidebar` / `--bg-elevated` | `#101215` / `#22262e` | Sticky topbar, section nav pills, gate callout surface, and L3 capability chips |
+| **Borders & Keyboard Focus Ring** | `--border-subtle` / `--border-strong` / `--sky` | `#262a32` / `#363c48` / `#06b6d4` | Hairline table/card dividers, disposition pills, and `2px solid #06b6d4` `:focus-visible` outline |
+| **Primary Hover & Skip Link** | `--accent` / `--accent-hover` | `#315c4b` / `#3d725d` | Skip-to-main-content link and active section navigation hover state |
+| **Parity Passed / Eligible / Functional** | `--emerald` | `#10b981` | `✓ PASSED` parity/DoD pills, `✓ FUNCTIONAL` matrix pills, and eligible sign-off callout (`4px solid #10b981` left border) |
+| **Not Run / Partial / Simulated** | `--amber` | `#d97706` | `⚠ NOT_RUN` parity/DoD pills and `⚠ PARTIAL` capability matrix badges |
+| **Failed / Blocked Sign-Off Gate** | `--rose` | `#f43f5e` | `✗ FAILED` pills and fail-closed sign-off blocker callout (`4px solid #f43f5e` left border) |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`16px` topbar brand, `15px` section headings, `14px` body copy, `12.5px` table & nav copy, `11px` uppercase KPI labels, table headers, and status pills); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`22px` KPI counters; `12px` legacy/canonical routes, Unleash feature flag keys `envior.ui.route.<route_id>.canonical`, DoD IDs `DOD-01..DOD-15`, evidence refs, and L3 capability slugs).
+- **Spacing & Radii**: Sticky topbar `min-height: 58px` (`padding: 12px 24px`), section nav (`padding: 10px 24px`, `gap: 8px`), centered container `max-width: 1280px` (`padding: 24px`, vertical `gap: 18px`), 4-card KPI grid (`repeat(auto-fit, minmax(175px, 1fr))`, `gap: 12px`), L3 provenance grid (`repeat(auto-fit, minmax(260px, 1fr))`, `gap: 10px`), cards `padding: 18px` / `border-radius: 12px`, gate callout `padding: 14px 16px` / `border-radius: 10px`, capability chips & nav buttons `border-radius: 8px`, status pills `padding: 2px 10px` / `border-radius: 999px`.
+- **Fail-Closed Parity, Reversibility & WCAG 2.2 AA Guarantees**:
+  1. **Zero Premature Retirement (Spec §18)**: All 23 legacy routes initialize with `parity_status=not_run`; transitioning to `feature_flagged_retirement` or `retired` is blocked (`HTTP 409`) until `parity_status=passed` with non-empty `parity_evidence_ref`.
+  2. **Reversible Cutover & Deep-Link Compatibility**: Every route carries a per-route Unleash feature flag (`envior.ui.route.<route_id>.canonical`), deep-link resolution preserves query parameters, and submitting `rolled_back` restores retired/flagged routes to `active_legacy`/`redirect_with_compat`.
+  3. **Server-Enforced RBAC & WCAG 2.2 AA**: Route retirement and final release sign-off require `platform:administer` (`HTTP 403` otherwise); UI provides semantic landmarks, skip-link, `aria-live="polite"`, `@media (prefers-reduced-motion: reduce)`, responsive `@media (max-width: 768px)`, icon+text pills, and HTML-escaped dynamic fields.
