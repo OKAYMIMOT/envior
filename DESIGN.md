@@ -323,3 +323,79 @@ The `UI-01` repository reconnaissance (`docs/ui/UI_CURRENT_STATE_AUDIT.md`) esta
   - Right Context Inspector: `340px` sticky side panel (`top: 56px`, `max-height: calc(100vh - 56px)`, `padding: 14px`, card `padding: 12px`, `border-radius: 9px`), rendering typed views (`architecture_node`, `capability`, `requirement`, `agent_task`, `failed_test`, `project`, `environment`) with explicit `VERIFIED` / `NOT_RUN` / `FAILED` evidence badges.
   - Bottom Activity Drawer: Sticky bottom bar (`min-height: 40px`, expandable body `max-height: 220px`, `padding: 8px 16px 12px`) with 5 real-data tabs (`Activity`, `Tasks`, `Logs`, `Changes`, `Notifications`), explicit stale/offline reconnect control, and zero fabricated activity.
 - **Responsive Collapse (`@media (max-width: 1024px)`)**: `.workspace-body` stacks vertically, `.context-inspector` expands to `100%` width below main content, and `.shell-breadcrumb` collapses to preserve topbar controls.
+
+## 13. Project Brief Studio (`UI-07`)
+
+`UI-07` replaces blank technical project creation with a guided, progressive **Project Brief Studio** (`apps/dashboard/src/components/ProjectBriefStudioView.tsx`, integrated inside `#/projects`) backed by the FastAPI Control Plane API at `/api/v1/ux/brief-studio/*` (`apps/control-plane/app/project_brief_studio_routes.py`, `packages/foundry_ui/project_brief_studio.py`, `packages/common_models/project_brief_studio.py`).
+
+### Color Tokens & Semantic States (Google Stitch Canvas)
+
+| Surface / State | Token | Dark Value | Light Value | Usage |
+|---|---|---|---|---|
+| **Studio Canvas & Cards** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` | `#f4f4f5` / `#ffffff` | Studio backdrop, brief form cards, diagnostics & requirements panels |
+| **Nested Rows & Inputs** | `--bg-elevated` | `#22262e` | `#e4e4e7` | Diagnostic items, inferred assumptions, requirement rows, version snapshots |
+| **Borders** | `--border-subtle` / `--border-strong` | `#262a32` / `#363c48` | `#e5e5e5` / `#d4d4d8` | Card & row boundaries, focused textarea outlines |
+| **Primary Action CTA** | `--accent` / `--accent-hover` | `#315c4b` / `#3d725d` | `#315c4b` / `#3d725d` | New Brief Draft, Extract Requirements, Accept, unlocked lifecycle actions |
+| **Saved / Accepted / Verified** | `--emerald` | `#10b981` | `#4e2f1a` | Draft `Saved · vN` pill, accepted assumptions/requirements, verified evidence |
+| **Proposed / Inferred / Warning** | `--amber` | `#d97706` | `#8b5a2b` | Saving/unsaved draft status, `proposed` requirements, `inferred` assumptions, warning diagnostics |
+| **Blocking / Rejected / Error** | `--rose` | `#f43f5e` | `#111111` | Blocking contradictions, rejected items, failed auto-save |
+| **Info / Metadata Accent** | `--sky` | `#06b6d4` | `#524d47` | Informational diagnostics and provenance hints |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`18px` studio heading, `13.5px` card headers, `12px–12.5px` form guidance & diagnostic copy); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`11px`) for requirement IDs (`req-...`), draft version tags (`v1`, `v2`), and ISO save timestamps.
+- **Spacing & Radii**: Vertical stack `gap: 18px`; two-column workspace grid (`.grid-2`, `gap: 16px`, inner column `gap: 14px`); cards `padding: 18px 20px` / `border-radius: 10px`; nested diagnostic/assumption/requirement rows `padding: 8px 10px` / `border-radius: 8px`; version history rows `padding: 6px 8px` / `border-radius: 6px`; status badges `border-radius: 999px`.
+- **Layout Structure**:
+  1. **Studio Header**: Title, visible auto-save draft status pill (`Saved · vN` / `Saving draft...` / `Unsaved changes` / `Save error`), and Draft Version History toggle.
+  2. **Guided Brief Creation & Switcher Card**: Required-core-only intake (`title` + `problem_and_outcome`) plus quick-switch pills for existing briefs.
+  3. **Prerequisite-Gated Action Bar**: `Research`, `Create Blueprint`, and `Start Build` controls enabled strictly when backend prerequisite and contradiction checks pass (disabled with explicit blocking rationale otherwise).
+  4. **Two-Column Workspace**: Left column houses Progressive Brief Inputs (Required Core + collapsible Optional Enrichment), Free-Form Intake -> Proposed Requirements extractor, and Editable Project Summary; right column houses Diagnostics (Ambiguities, Contradictions, Missing Constraints, Risks), Inferred Assumptions review (`Accept`/`Reject`), and Structured Requirements with strict evidence-gated `verified` status.
+
+## 13. Home / Portfolio (`UI-05`) & Project Workspace Shell (`UI-06`)
+
+`UI-05` and `UI-06` deliver the canonical Home / Portfolio overview and the 8-tab Project Workspace Shell (`apps/dashboard/src/components/HomePortfolioWorkspace.tsx`, `apps/control-plane/app/home_portfolio_workspace_routes.py`, `packages/foundry_ui/home_portfolio_workspace.py`, `packages/common_models/home_portfolio_workspace.py`).
+
+### Color Tokens & Evidence Status Pills (Google Stitch Canvas)
+
+| Surface / Element | Token | Dark / Light Value | Usage |
+|---|---|---|---|
+| **Portfolio & Workspace Cards** | `--bg-surface` / `--border-subtle` | `#14161a` / `#ffffff` | KPI summary tiles, project portfolio cards, workspace shell header |
+| **Next-Action Callout & Inactive Tabs** | `--bg-elevated` | `#22262e` / `#e4e4e7` | Deterministic recommended action banner, inactive workspace tab pills |
+| **Active Workspace Tab & Primary CTA** | `--accent` | `#315c4b` (Forest Slate) | Active tab indicator (`Overview`..`Settings`), `Open Workspace` CTA |
+| **Verification `PASS` Badge** | `--emerald` | `#10b981` | Only when `passed > 0`, `failed == 0`, `not_run == 0`, `unverified == 0` |
+| **Verification `NOT_RUN` / `PARTIAL` Badge** | `--amber` | `#d97706` | Unrun or partially verified checks (`NOT_RUN` is never reported as `PASS`) |
+| **Verification `FAIL` & Blocker Alerts** | `--rose` | `#f43f5e` | Failed verification gates, open blockers, error banners |
+| **Active Runs Counter** | `--sky` | `#06b6d4` | Live queued/running work count from canonical project events |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`18px` section headings, `16px` active project title, `14px` card titles, `12px` metadata & tabs); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`12px` version strings & progress formulas, `22px` KPI counters).
+- **Spacing & Radii**:
+  - Portfolio KPI strip: `repeat(auto-fit, minmax(160px, 1fr))`, `gap: 12px`, tile `padding: 14px`, `border-radius: 10px`.
+  - Project portfolio grid: `repeat(auto-fit, minmax(280px, 1fr))`, `gap: 14px`, card `padding: 16px`, `border-radius: 12px`.
+  - Project Workspace Shell header: `padding: 16px`, `border-radius: 12px`, vertical `gap: 12px`, wrapping 8-tab navigation bar (`Overview`, `Requirements`, `Blueprint`, `Workshop`, `Preview`, `Verification`, `History`, `Settings`) with `gap: 6px`, tab pill `padding: 6px 12px`, `border-radius: 8px`.
+- **Truthfulness Guarantees**: Progress percentage is `null` (`unreported`) whenever `total_units == 0` and always displays `formula_explanation`; `has_simulated_data` is `false`; switching tabs via `PATCH /api/v1/ux/projects/{project_id}/workspace-shell/tab` syncs `active_project_id` into the persistent `UI-04` Workspace Shell.
+
+
+## 13. Requirements & Traceability Workspace (`UI-08`)
+
+`UI-08` delivers the searchable/filterable Requirements & Traceability workspace (`apps/dashboard/src/components/RequirementsTraceabilityView.tsx`) backed by authoritative Control Plane routes at `/api/v1/ux/requirements/*` (`apps/control-plane/app/requirements_traceability_routes.py`, `packages/foundry_ui/requirements_traceability.py`, `packages/common_models/requirements_traceability.py`).
+
+### Color Tokens & Evidence Status Mapping (Google Stitch Canvas)
+
+| Surface / Element | Token | Dark / Light Value | Usage |
+|---|---|---|---|
+| **Workspace Cards & Matrix Table** | `--bg-surface` | `#14161a` / `#ffffff` | KPI summary strip, requirement rows, detail inspector, traceability matrix |
+| **Selected Requirement & Impact Callout** | `--bg-elevated` + `--accent` border | `#22262e` / `#e4e4e7` + `#315c4b` | Active requirement selection, verification blocker panel, change-impact report |
+| **Hairline Dividers & Controls** | `--border-subtle` | `#262a32` / `#e5e5e5` | Row outlines, toolbar controls, table cells |
+| **Verified (Evidence-Backed)** | `--emerald` (`StatusBadge` `verified`) | `#10b981` | Only shown when acceptance criteria pass and independent evidence is linked |
+| **Unverified / Implemented** | `--amber` (`StatusBadge` `unverified`) | `#d97706` | Code generated without passing evidence — never promoted to `verified` |
+| **Blocked / Failed Criteria** | `--rose` (`StatusBadge` `blocked` / `failed`) | `#f43f5e` | Explicit blocker reason banner and failing acceptance criteria |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`14px` requirement titles weight `600`, `12px` rationale, acceptance criteria, and change history); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`12px`) for stable requirement IDs, revision numbers, blueprint/code/test/evidence references, and traceability counts.
+- **Layout & Spacing**:
+  - Vertical workspace stack (`gap: 16px`), 5-card responsive KPI summary strip (`minmax(150px, 1fr)`, `gap: 12px`).
+  - Filter & view-mode toolbar (`gap: 10px`) with full-text search, category/status selects, `Unverified only` and `Blocked only` toggles, and segmented view switch (`Requirements & Inspector` vs `Traceability Matrix`).
+  - Two-column master-detail split (`minmax(320px, 1.2fr) minmax(320px, 1fr)`, `gap: 16px`, row `padding: 12px`, `border-radius: 8px`) pairing the filterable requirement list with the detail inspector (rationale, verification readiness blockers, acceptance criteria, traceability chain, deterministic Change-Impact analyzer, and revision change history).

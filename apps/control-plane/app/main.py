@@ -43,6 +43,9 @@ from app.fde_routes import router as fde_router
 from app.foundry_home_routes import router as foundry_home_router
 from app.foundry_routes import router as foundry_router
 from app.galaxy_explorer_routes import router as galaxy_explorer_router
+from app.home_portfolio_workspace_routes import (
+    router as home_portfolio_workspace_router,
+)
 from app.intelligence_routes import router as intelligence_router
 from app.jobs_routes import router as jobs_router
 from app.knowledge_graph_routes import router as knowledge_graph_router
@@ -62,8 +65,14 @@ from app.portfolio_capability_transfer_routes import (
 from app.product_pattern_intelligence_routes import (
     router as product_pattern_intelligence_router,
 )
+from app.project_brief_studio_routes import (
+    router as project_brief_studio_router,
+)
 from app.project_maintenance_routes import router as project_maintenance_router
 from app.release_dossier_routes import router as release_dossier_router
+from app.requirements_traceability_routes import (
+    router as requirements_traceability_router,
+)
 from app.research_quality_routes import router as research_quality_router
 from app.runtime_isolation_routes import router as runtime_isolation_router
 from app.schemas import (
@@ -97,6 +106,7 @@ from app.tenant_governance_routes import router as tenant_governance_router
 from app.ux_accessibility_benchmark_routes import (
     router as ux_accessibility_benchmark_router,
 )
+from app.ux_blueprint_routes import router as ux_blueprint_router
 from app.ux_design_tokens_routes import router as ux_design_tokens_router
 from app.ux_ia_routes import router as ux_ia_router
 from app.ux_modes_routes import router as ux_modes_router
@@ -422,9 +432,13 @@ app.include_router(research_quality_router)
 app.include_router(opportunity_validation_router)
 app.include_router(ux_ia_router)
 app.include_router(ux_design_tokens_router)
+app.include_router(ux_blueprint_router)
 app.include_router(galaxy_explorer_router)
 app.include_router(ux_modes_router)
+app.include_router(requirements_traceability_router)
 app.include_router(workspace_shell_router)
+app.include_router(home_portfolio_workspace_router)
+app.include_router(project_brief_studio_router)
 app.include_router(foundry_home_router)
 app.include_router(agent_observatory_router)
 app.include_router(architecture_sandbox_router)
