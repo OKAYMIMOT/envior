@@ -86,11 +86,13 @@ from app.migration_completion_routes import router as migration_completion_route
 from app.model_observatory_routes import router as model_observatory_router
 from app.model_session_manager_routes import router as model_session_manager_router
 from app.model_tool_cost_routes import router as model_tool_cost_router
+from app.movingon_donation_routes import router as movingon_donation_router
 from app.observatory_routes import router as observatory_router
 from app.operational_slo_dr_routes import router as operational_slo_dr_router
 from app.opportunity_validation_routes import router as opportunity_validation_router
 from app.pattern_library_routes import router as pattern_library_router
 from app.performance_verification_routes import router as performance_verification_router
+from app.platform_architecture_routes import router as platform_architecture_router
 from app.plugin_contracts_routes import router as plugin_contracts_router
 from app.portfolio_capability_transfer_routes import (
     router as portfolio_capability_transfer_router,
@@ -113,6 +115,7 @@ from app.requirements_traceability_routes import (
     router as requirements_traceability_router,
 )
 from app.research_quality_routes import router as research_quality_router
+from app.resource_network_routes import router as resource_network_router
 from app.runtime_isolation_routes import router as runtime_isolation_router
 from app.schemas import (
     AuditEventRead,
@@ -125,6 +128,9 @@ from app.schemas import (
     ProjectRead,
     TemplateCreate,
     TemplateRead,
+)
+from app.security_reliability_ops_routes import (
+    router as security_reliability_ops_router,
 )
 from app.self_dev_workspace_routes import (
     router as self_dev_workspace_router,
@@ -140,6 +146,9 @@ from app.self_improvement_signal_routes import (
 )
 from app.specialist_tool_security_routes import (
     router as specialist_tool_security_router,
+)
+from app.stabilization_governance_routes import (
+    router as stabilization_governance_router,
 )
 from app.subagent_coordination_routes import router as subagent_coordination_router
 from app.subagent_delegation_routes import router as subagent_delegation_router
@@ -544,6 +553,8 @@ app.include_router(execution_isolation_router)
 app.include_router(local_model_benchmark_router)
 app.include_router(agent_evaluation_router)
 app.include_router(model_observatory_router)
+app.include_router(movingon_donation_router)
+app.include_router(resource_network_router)
 app.include_router(model_session_manager_router)
 app.include_router(context_assembly_engine_router)
 app.include_router(task_context_engineering_router)
@@ -552,7 +563,10 @@ app.include_router(agent_specialist_binding_router)
 app.include_router(independent_evaluation_router)
 app.include_router(evidence_routing_learning_router)
 app.include_router(specialist_tool_security_router)
+app.include_router(security_reliability_ops_router)
 app.include_router(e2e_acceptance_router)
+app.include_router(platform_architecture_router)
+app.include_router(stabilization_governance_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(
