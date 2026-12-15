@@ -83,6 +83,7 @@ from app.project_brief_studio_routes import (
 )
 from app.project_history_routes import router as project_history_router
 from app.project_maintenance_routes import router as project_maintenance_router
+from app.qwen_model_registry_routes import router as qwen_model_registry_router
 from app.release_dossier_routes import router as release_dossier_router
 from app.repository_explorer_routes import (
     router as repository_explorer_router,
@@ -116,6 +117,7 @@ from app.self_improvement_release_gate_routes import (
 from app.self_improvement_signal_routes import (
     router as self_improvement_signal_router,
 )
+from app.subagent_delegation_routes import router as subagent_delegation_router
 from app.supply_chain_intelligence_routes import (
     router as supply_chain_intelligence_router,
 )
@@ -470,6 +472,7 @@ app.include_router(ux_accessibility_benchmark_router)
 app.include_router(verification_center_router)
 app.include_router(engineering_benchmark_router)
 app.include_router(agent_contracts_router)
+app.include_router(subagent_delegation_router)
 app.include_router(context_pack_router)
 app.include_router(self_improvement_signal_router)
 app.include_router(self_improvement_release_gate_router)
@@ -501,6 +504,7 @@ app.include_router(ui_hardening_router)
 app.include_router(model_tool_cost_router)
 app.include_router(evolution_control_plane_router)
 app.include_router(migration_completion_router)
+app.include_router(qwen_model_registry_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(
