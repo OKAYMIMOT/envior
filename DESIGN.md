@@ -906,3 +906,24 @@ The Resource Network workspace (`apps/dashboard/src/components/ResourceNetworkVi
 - **Role-Aware Workspaces (PR 32):** Accessible `role="tablist"` switcher for `admin`, `operations_staff`, `volunteer`, and `external_partner`, filtering actionable queues, overdue indicators, and pending AI approvals by role.
 - **AI Intelligence Workbench (PR 31):** Live interactive controls for Donation Classification and Staff Policy Q&A backed by `/api/v1/intelligence-ux/*`, displaying model provenance, confidence, and mandatory Human-in-the-Loop approval actions (`Approve` / `Reject`).
 - **Accessibility & Browser Compatibility (PR 34):** WCAG 2.1 AA semantics (`aria-label`, `role="tablist"`, `aria-selected`, `aria-live="polite"`, `role="alert"`), visible `focus-visible:ring-2` keyboard focus rings, responsive 1/2/4-column grids, and explicit form labels.
+
+
+### PR 1.8 — Repository Truth Engine (`RepoTruthView`)
+- **Route / Section:** `repo-truth` under **Build & Verify** (`08c Repository Truth`)
+- **Component:** `apps/dashboard/src/components/RepoTruthView.tsx`
+- **API Backing:** `/api/v1/repo-truth/report`, `/api/v1/repo-truth/snapshot`, `/api/v1/repo-truth/audit-feature`, `/api/v1/repo-truth/evidence`, `/api/v1/repo-truth/verify-claim`
+- **Layout:** 5-column KPI strip (Branch/HEAD, Working Tree status, Python/Tests, Migrations/CI, Dashboard Views) + 2-column split panel (interactive Feature Truth Auditor + Recent Authoritative Commits feed).
+
+## PR 1.9 — Preserve Before Replacing (`preserve-before-replacing`)
+
+- **Route / Section**: `#/preserve-before-replacing` (`apps/dashboard/src/components/PreserveBeforeReplacingView.tsx`), wired into `apps/dashboard/src/App.tsx` under Workspace nav (`15 Preserve Before Replacing`).
+- **Backend Endpoints**: `/api/v1/preservation/summary`, `/api/v1/preservation/evaluate`, `/api/v1/preservation/evaluations`, `/api/v1/preservation/compatibility-layers`, `/api/v1/preservation/compatibility-layers/{layer_id}/retire`.
+- **Layout & Tokens**: Uses ENVIOR surface tokens (`--surface` / `#1b1917`, `--border` / `#2e2925`, accent `#b07d56`) with a 4-card KPI grid (Pass Rate, Total Evaluations, Active Compat Layers, Blocked Rewrite Risks), interactive Refactor / Migration Proposal Evaluator form, Compatibility Layers & Migrations list with verified retirement, and Recent Preservation Evaluations audit list.
+
+
+## Production Certification Center (`production-certification`, PR 1.7)
+
+The Production Certification Center (`apps/dashboard/src/components/ProductionCertificationView.tsx`, backed by `/api/v1/production-certification/*`) surfaces Phase 7 production readiness gates (PR 35–PR 39) with accountable human sign-off governance:
+
+- **Status Tokens**: `AUTHORIZED` (`emerald-100` / `emerald-800`), `READY_FOR_SIGNOFF` (`amber-100` / `amber-800`), `PENDING` (`neutral-100` / `neutral-800`).
+- **Layout**: Header bar with live authorization status pill + 5-column gate summary strip (PR 35 Integration, PR 36 Scale, PR 37 Security, PR 38 Recovery, PR 39 Sign-Off) + 2-column action cards for Integration/Scale runs + 2-column Security Remediation & Deployment Verification panels + 5-role Accountable Human Sign-Off matrix.

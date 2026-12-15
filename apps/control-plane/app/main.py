@@ -136,6 +136,7 @@ from app.schemas import (
     TemplateCreate,
     TemplateRead,
 )
+from app.security_correctness_routes import router as security_correctness_router
 from app.security_reliability_ops_routes import (
     router as security_reliability_ops_router,
 )
@@ -572,6 +573,7 @@ app.include_router(agent_specialist_binding_router)
 app.include_router(independent_evaluation_router)
 app.include_router(evidence_routing_learning_router)
 app.include_router(specialist_tool_security_router)
+app.include_router(security_correctness_router)
 app.include_router(security_reliability_ops_router)
 app.include_router(e2e_acceptance_router)
 app.include_router(platform_architecture_router)

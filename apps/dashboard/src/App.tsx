@@ -53,11 +53,15 @@ import {
 import { Cpu, GitCommit, Globe, Inbox, Library, Monitor, Rocket } from "lucide-react";
 import { AgentObservatoryView } from "./components/AgentObservatoryView";
 import { ModelObservatoryView } from "./components/ModelObservatoryView";
+import { PreserveBeforeReplacingView } from "./components/PreserveBeforeReplacingView";
 import { ResourceNetworkView } from "./components/ResourceNetworkView";
+import { ProductionCertificationView } from "./components/ProductionCertificationView";
 import { MovingOnLifecycleView } from "./components/MovingOnLifecycleView";
 import { PlatformArchitectureView } from "./components/PlatformArchitectureView";
 import { StabilizationCenterView } from "./components/StabilizationCenterView";
+import { RepoTruthView } from "./components/RepoTruthView";
 import { IntelligenceCommandCenterView } from "./components/IntelligenceCommandCenterView";
+import { SecurityCorrectnessView } from "./components/SecurityCorrectnessView";
 import { AssemblyFloorView } from "./components/AssemblyFloorView";
 import { AssistantDrawer } from "./components/AssistantDrawer";
 import { BentoOverview } from "./components/BentoOverview";
@@ -109,8 +113,12 @@ type Section =
   | "movingon-lifecycle"
   | "platform-architecture"
   | "stabilization-center"
+  | "repo-truth"
   | "intelligence-ux"
-  | "resource-network";
+  | "security-correctness"
+  | "resource-network"
+  | "production-certification"
+  | "preserve-before-replacing";
 
 const NEXT_STATE: Record<string, string> = {
   REQUESTED: "VALIDATING",
@@ -134,6 +142,7 @@ const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; ico
   { id: "previews", num: "07", label: "Previews", group: "Build & Verify", icon: Rocket },
   { id: "reports", num: "08", label: "Reports & Evidence", group: "Build & Verify", icon: FileText },
   { id: "stabilization-center", num: "08b", label: "Stabilization Gate", group: "Build & Verify", icon: CheckCircle2 },
+  { id: "repo-truth", num: "08c", label: "Repository Truth", group: "Build & Verify", icon: Shield },
   { id: "intelligence-ux", num: "08c", label: "Intelligence & UX", group: "Build & Verify", icon: Bot },
   { id: "intelligence-library", num: "09", label: "Intelligence Library", group: "Intelligence", icon: Library },
   { id: "software-galaxy", num: "10", label: "Software Galaxy", group: "Intelligence", icon: Globe },
@@ -141,11 +150,14 @@ const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; ico
   { id: "agent-observatory", num: "12", label: "Agent Observatory", group: "Observatory & Evolution", icon: Bot },
   { id: "model-observatory", num: "13", label: "Model Observatory", group: "Observatory & Evolution", icon: Cpu },
   { id: "resource-network", num: "14", label: "Resource Network", group: "Workspace", icon: Globe },
+  { id: "production-certification", num: "15", label: "Production Certification", group: "Workspace", icon: CheckCircle2 },
+  { id: "preserve-before-replacing", num: "15", label: "Preserve Before Replacing", group: "Workspace", icon: Shield },
   { id: "movingon-lifecycle", num: "14", label: "MovingOn Lifecycle", group: "Workspace", icon: Box },
   { id: "platform-architecture", num: "14", label: "Platform Architecture", group: "Observatory & Evolution", icon: Server },
   { id: "evolution-timeline", num: "13", label: "Evolution Timeline", group: "Observatory & Evolution", icon: GitCommit },
   { id: "simulations", num: "14", label: "Simulations", group: "Observatory & Evolution", icon: Zap },
   { id: "security", num: "15", label: "Security", group: "Observatory & Evolution", icon: Shield },
+  { id: "security-correctness", num: "15b", label: "Security Correctness", group: "Observatory & Evolution", icon: Shield },
   { id: "observability", num: "16", label: "Observability", group: "Observatory & Evolution", icon: Activity },
   { id: "settings", num: "17", label: "Settings & Team", group: "Observatory & Evolution", icon: Settings },
 ];
@@ -159,7 +171,9 @@ const MODE_VISIBLE_SECTIONS: Record<ExperienceMode, Section[]> = {
     "tests",
     "reports",
     "stabilization-center",
+    "repo-truth",
     "intelligence-ux",
+    "security-correctness",
     "previews",
     "product-viewer",
     "project-inbox",
@@ -167,6 +181,8 @@ const MODE_VISIBLE_SECTIONS: Record<ExperienceMode, Section[]> = {
     "intelligence-library",
     "assembly-floor",
     "resource-network",
+    "production-certification",
+    "preserve-before-replacing",
   ],
   expert: NAV_ITEMS.map((item) => item.id),
 };
@@ -1274,10 +1290,14 @@ export function App() {
           {section === "agent-observatory" && <AgentObservatoryView />}
           {section === "model-observatory" && <ModelObservatoryView />}
           {section === "resource-network" && <ResourceNetworkView />}
+          {section === "production-certification" && <ProductionCertificationView />}
+          {section === "preserve-before-replacing" && <PreserveBeforeReplacingView />}
           {section === "movingon-lifecycle" && <MovingOnLifecycleView />}
           {section === "platform-architecture" && <PlatformArchitectureView />}
           {section === "stabilization-center" && <StabilizationCenterView />}
+          {section === "repo-truth" && <RepoTruthView />}
           {section === "intelligence-ux" && <IntelligenceCommandCenterView />}
+          {section === "security-correctness" && <SecurityCorrectnessView />}
         </main>
 
         <ContextInspectorPanel
