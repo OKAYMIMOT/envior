@@ -113,6 +113,7 @@ from app.ux_modes_routes import router as ux_modes_router
 from app.verification_center_routes import router as verification_center_router
 from app.workflow_durability_routes import router as workflow_durability_router
 from app.workspace_shell_routes import router as workspace_shell_router
+from app.workshop_routes import router as workshop_router
 from fastapi import (
     BackgroundTasks,
     Depends,
@@ -437,6 +438,7 @@ app.include_router(galaxy_explorer_router)
 app.include_router(ux_modes_router)
 app.include_router(requirements_traceability_router)
 app.include_router(workspace_shell_router)
+app.include_router(workshop_router)
 app.include_router(home_portfolio_workspace_router)
 app.include_router(project_brief_studio_router)
 app.include_router(foundry_home_router)

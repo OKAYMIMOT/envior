@@ -399,3 +399,54 @@ The `UI-01` repository reconnaissance (`docs/ui/UI_CURRENT_STATE_AUDIT.md`) esta
   - Vertical workspace stack (`gap: 16px`), 5-card responsive KPI summary strip (`minmax(150px, 1fr)`, `gap: 12px`).
   - Filter & view-mode toolbar (`gap: 10px`) with full-text search, category/status selects, `Unverified only` and `Blocked only` toggles, and segmented view switch (`Requirements & Inspector` vs `Traceability Matrix`).
   - Two-column master-detail split (`minmax(320px, 1.2fr) minmax(320px, 1fr)`, `gap: 16px`, row `padding: 12px`, `border-radius: 8px`) pairing the filterable requirement list with the detail inspector (rationale, verification readiness blockers, acceptance criteria, traceability chain, deterministic Change-Impact analyzer, and revision change history).
+
+## 14. Workshop (`UI-10`)
+
+`UI-10` delivers the implementation coordination **Workshop** backed by authoritative Control Plane routes at `/api/v1/ux/workshop/*` (`apps/control-plane/app/workshop_routes.py`, `packages/foundry_ui/workshop.py`, `packages/common_models/workshop.py`), with a Stitch-ready server-rendered view at `/api/v1/ux/workshop/projects/{project_id}/ui`.
+
+### Color Tokens & Distinct Execution Statuses (Google Stitch Canvas)
+
+| Surface / Execution State | Token | Dark Value | Usage |
+|---|---|---|---|
+| **Workshop Canvas & Cards** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` | Workshop shell backdrop, task cards, approval queue, and build/test run panels |
+| **Nested Rows & Status Pills** | `--bg-elevated` / `--border-subtle` | `#22262e` / `#262a32` | Approval queue rows, build/test run records, pill containers |
+| **Primary Brand Accent** | `--accent` | `#315c4b` | Active mode highlights and primary execution actions |
+| **`queued`** | `--sky` | `#06b6d4` | Ready or dependency-waiting task in the dependency-ordered board |
+| **`running` / `completed`** | `--emerald` | `#10b981` | Active backend run (`is_backend_active=true`) or completed task |
+| **`waiting_for_approval` / `paused`** | `--amber` | `#d97706` | Tasks awaiting human approval decision or explicitly paused |
+| **`failed`** | `--rose` | `#f43f5e` | Failed execution or rejected approval with recorded blocker rationale |
+| **`cancelled`** | `--text-muted` | `#6b7280` | Explicitly cancelled task with cleared backend run binding |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` for task titles, descriptions, agent roles, and approval headers; Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`12px`) for task/requirement IDs, dependency chains, affected file paths, supported control names, build/test commands, and USD budget telemetry.
+- **Spacing & Radii**: Outer canvas `padding: 24px`, centered shell `max-width: 1280px` (`gap: 16px`), responsive auto-fit grid (`repeat(auto-fit, minmax(320px, 1fr))`, `gap: 16px`), cards `padding: 18px` / `border-radius: 12px`, nested queue/run rows `padding: 10px 12px` / `border-radius: 8px`, status pills `padding: 2px 10px` / `border-radius: 999px`.
+- **Layout & Truthfulness Guarantees**:
+  1. **Workshop Header**: Project identity, active experience mode (`guided` / `builder` / `expert`), truthful active-agent count (only counts agents whose backend run is actually `running`), and budget spend/limit meter (`OVER BUDGET` flagged explicitly).
+  2. **Dependency-Ordered Task Board**: Topologically ordered tasks showing distinct status pills (text + color, never color-only), agent role/model/active indicator, upstream dependencies, affected files/diff availability, and only legally supported backend controls (`start`, `pause`, `resume`, `cancel`, `rerun`).
+  3. **Human Approval Queue & Build/Test Runs**: Two-column bottom grid pairing explicit approve/reject decisions with recorded build/test runs (`NOT_RUN` is never collapsed into `PASS`).
+
+
+## 14. Interactive Architecture Blueprint (`UI-09`)
+
+`UI-09` delivers the interactive, evidence-backed Project Blueprint workspace (`apps/dashboard/src/components/BlueprintView.tsx` and server-rendered `/api/v1/ux/blueprint/{project_id}/ui`) backed by FastAPI Control Plane routes at `/api/v1/ux/blueprint/*` (`apps/control-plane/app/ux_blueprint_routes.py`, `packages/foundry_ui/ux_blueprint.py`, `packages/common_models/ux_blueprint.py`), reusing all 8 L3-verified ENVIOR capabilities with pinned provenance.
+
+### Color Tokens & Overlay Semantics (Google Stitch Canvas)
+
+| Surface / Overlay State | Token | Dark / Light Value | Usage |
+|---|---|---|---|
+| **Blueprint Stage & Minimap** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` (dark), `#f4f4f5` / `#ffffff` (light) | Interactive SVG graph canvas, minimap inset (`136x84px`), accessible table |
+| **Node Cards & Inspector Rows** | `--bg-surface` / `--bg-elevated` | `#14161a` / `#22262e` (dark), `#ffffff` / `#e4e4e7` (light) | Typed architecture nodes (`190x76px`, `rx: 10px`) and contextual inspector key-value cards |
+| **Active View Mode & Subsystem Pill** | `--accent` | `#315c4b` (Forest Slate) | Active Graph/Table toggle, expanded subsystem outline, primary action CTA |
+| **Selected Node & Dependency Edge** | `--sky` | `#06b6d4` | Focused node stroke (`2.2px`), highlighted upstream/downstream connecting edges |
+| **Verified / Reused L3 Provenance** | `--emerald` | `#10b981` | `PASS` verification badge, pinned L3 capability provenance, connected dependency nodes |
+| **Not Run / Warning / Uncovered** | `--amber` | `#d97706` | `NOT_RUN`, `STALE`, `WAIVED`, unmapped requirements, sensitive data-flow edges |
+| **Critical Security / Failed / Blocked** | `--rose` | `#f43f5e` | `FAIL`, `BLOCKED`, `confidential-secrets` / `pci-sensitive` security boundary alerts |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`16px` Blueprint header, `14px` inspector title, `11.5px–12.5px` node labels and table cells); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`11px–12px`) for stable node/edge IDs, revision tags (`rev N`), pinned commits/versions, protocols, and exported Mermaid/C4/JSON payloads.
+- **Spacing & Layout**:
+  - Top toolbar (`padding: 14px 24px`, `gap: 10px`) with full-text search, 4 overlay selectors (`security_boundary`, `requirement_coverage`, `capability_provenance`, `risk_verification`), Graph vs Accessible Table mode toggle, Zoom/Pan/Fit controls, and Mermaid/C4/JSON export triggers.
+  - Subsystem expand/collapse pill bar (`gap: 8px`) grouping nodes across all 10 architecture domains without discarding underlying state.
+  - Two-column master-inspector layout (`minmax(0, 1fr) 340px`, `gap: 16px`, collapsing to 1 column at `<= 980px`) pairing the interactive SVG graph (with pan/zoom/fit and corner minimap) or full-parity Accessible Table against the right Contextual Inspector (rendering unknown metadata explicitly as `unknown`).

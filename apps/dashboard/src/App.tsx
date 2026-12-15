@@ -60,6 +60,7 @@ import { EvolutionTimelineView } from "./components/EvolutionTimelineView";
 import { IntelligenceLibraryView } from "./components/IntelligenceLibraryView";
 import { PreviewsView } from "./components/PreviewsView";
 import { ProductViewerView } from "./components/ProductViewerView";
+import { ProjectBriefStudioView } from "./components/ProjectBriefStudioView";
 import { ProjectInboxView } from "./components/ProjectInboxView";
 import { SoftwareGalaxyView } from "./components/SoftwareGalaxyView";
 import {
@@ -212,6 +213,7 @@ export function App() {
   const [reports, setReports] = useState<ValidationReport[]>([]);
 
   const [activeProjectId, setActiveProjectId] = useState<string>("");
+  const [projectsSubTab, setProjectsSubTab] = useState<"registry" | "brief-studio">("brief-studio");
   const [experienceMode, setExperienceMode] = useState<ExperienceMode>("builder");
   const [selectedTopoEnvId, setSelectedTopoEnvId] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -835,17 +837,43 @@ export function App() {
                     Every application gets an isolated workspace with its own environments, tests, security findings, and reports.
                   </p>
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                  <Search size={14} color="var(--text-muted)" />
-                  <input
-                    className="input"
-                    placeholder="Filter projects..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                  />
+                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <button
+                    className={`btn btn-sm ${projectsSubTab === "brief-studio" ? "btn-primary" : ""}`}
+                    onClick={() => setProjectsSubTab("brief-studio")}
+                  >
+                    Project Brief Studio
+                  </button>
+                  <button
+                    className={`btn btn-sm ${projectsSubTab === "registry" ? "btn-primary" : ""}`}
+                    onClick={() => setProjectsSubTab("registry")}
+                  >
+                    Workload Registry ({projects.length})
+                  </button>
+                  {projectsSubTab === "registry" && (
+                    <>
+                      <Search size={14} color="var(--text-muted)" />
+                      <input
+                        className="input"
+                        placeholder="Filter projects..."
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                      />
+                    </>
+                  )}
                 </div>
               </div>
 
+              {projectsSubTab === "brief-studio" && (
+                <ProjectBriefStudioView
+                  activeProjectId={activeProjectId}
+                  onNotify={notify}
+                  onError={setError}
+                />
+              )}
+
+              {projectsSubTab === "registry" && (
+              <>
               <div className="card">
                 <strong style={{ fontSize: 13, display: "block", marginBottom: 10 }}>Register New Project</strong>
                 <form onSubmit={handleCreateProject} style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -916,6 +944,8 @@ export function App() {
                     );
                   })}
               </div>
+              </>
+              )}
             </div>
           )}
 

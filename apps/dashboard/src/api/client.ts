@@ -470,3 +470,199 @@ export const updateWorkspaceShellState = (
       body: JSON.stringify(patch),
     }
   );
+
+// UI-07 — Project Brief Studio types & API helpers
+export type BriefRequirementCategory =
+  | "functional"
+  | "non_functional"
+  | "security"
+  | "data"
+  | "ux"
+  | "integration"
+  | "operational"
+  | "constraint";
+
+export type BriefRequirementStatus =
+  | "proposed"
+  | "accepted"
+  | "in_progress"
+  | "implemented"
+  | "verified"
+  | "blocked"
+  | "waived"
+  | "rejected";
+
+export type AssumptionStatus = "inferred" | "accepted" | "edited" | "rejected";
+export type BriefActionKind = "research" | "create_blueprint" | "start_build";
+
+export interface BriefAttachment {
+  id: string;
+  label: string;
+  uri: string;
+  kind: string;
+}
+
+export interface BriefInputs {
+  problem_and_outcome: string;
+  intended_users: string;
+  core_workflows: string[];
+  required_features: string[];
+  explicit_exclusions: string[];
+  existing_systems: string[];
+  technology_constraints: string[];
+  security_compliance: string;
+  scale_performance: string;
+  budget_and_hosting: string;
+  milestones: string[];
+  success_criteria: string[];
+  attachments: BriefAttachment[];
+  freeform_notes: string;
+}
+
+export interface BriefRequirement {
+  id: string;
+  description: string;
+  rationale: string;
+  category: BriefRequirementCategory;
+  priority: "must" | "should" | "could" | "wont";
+  source: "user_input" | "extracted_freeform" | "inferred" | "attachment";
+  acceptance_criteria: string[];
+  dependencies: string[];
+  status: BriefRequirementStatus;
+  evidence_links: string[];
+  owner_agent: string | null;
+  change_history: { timestamp: string; actor: string; summary: string }[];
+}
+
+export interface InferredAssumption {
+  id: string;
+  statement: string;
+  rationale: string;
+  impact_area: string;
+  status: AssumptionStatus;
+  updated_at: string;
+}
+
+export interface BriefDiagnostic {
+  id: string;
+  kind: "ambiguity" | "contradiction" | "missing_constraint" | "risk";
+  severity: "info" | "warning" | "blocking";
+  field_ref: string;
+  message: string;
+  suggestion: string;
+}
+
+export interface BriefActionReadiness {
+  action: BriefActionKind;
+  label: string;
+  ready: boolean;
+  missing_prerequisites: string[];
+  blocking_diagnostics: string[];
+}
+
+export interface BriefVersionSnapshot {
+  version: number;
+  saved_at: string;
+  change_summary: string;
+  inputs: BriefInputs;
+  project_summary: string;
+}
+
+export interface ProjectBrief {
+  id: string;
+  project_id: string | null;
+  title: string;
+  version: number;
+  save_status: "saved" | "saving" | "unsaved" | "error";
+  inputs: BriefInputs;
+  project_summary: string;
+  summary_user_edited: boolean;
+  requirements: BriefRequirement[];
+  assumptions: InferredAssumption[];
+  diagnostics: BriefDiagnostic[];
+  action_readiness: BriefActionReadiness[];
+  triggered_actions: string[];
+  versions: BriefVersionSnapshot[];
+  created_at: string;
+  updated_at: string;
+}
+
+export const fetchProjectBriefs = (projectId?: string) =>
+  req<{ count: number; items: ProjectBrief[] }>(
+    projectId
+      ? `/api/v1/ux/brief-studio/briefs?project_id=${encodeURIComponent(projectId)}`
+      : "/api/v1/ux/brief-studio/briefs",
+    { headers: ADMIN_HEADERS }
+  );
+
+export const createProjectBrief = (payload: {
+  title: string;
+  project_id?: string | null;
+  inputs?: Partial<BriefInputs>;
+  project_summary?: string;
+}) =>
+  req<ProjectBrief>("/api/v1/ux/brief-studio/briefs", {
+    method: "POST",
+    headers: ADMIN_HEADERS,
+    body: JSON.stringify(payload),
+  });
+
+export const updateProjectBrief = (
+  briefId: string,
+  payload: {
+    title?: string;
+    inputs?: BriefInputs;
+    project_summary?: string;
+    change_summary?: string;
+  }
+) =>
+  req<ProjectBrief>(`/api/v1/ux/brief-studio/briefs/${encodeURIComponent(briefId)}`, {
+    method: "PATCH",
+    headers: ADMIN_HEADERS,
+    body: JSON.stringify(payload),
+  });
+
+export const extractBriefRequirements = (briefId: string, freeformText: string) =>
+  req<ProjectBrief>(`/api/v1/ux/brief-studio/briefs/${encodeURIComponent(briefId)}/extract`, {
+    method: "POST",
+    headers: ADMIN_HEADERS,
+    body: JSON.stringify({ freeform_text: freeformText }),
+  });
+
+export const reviewBriefAssumption = (
+  briefId: string,
+  assumptionId: string,
+  action: Exclude<AssumptionStatus, "inferred">,
+  editedStatement?: string
+) =>
+  req<ProjectBrief>(
+    `/api/v1/ux/brief-studio/briefs/${encodeURIComponent(briefId)}/assumptions/${encodeURIComponent(assumptionId)}`,
+    {
+      method: "POST",
+      headers: ADMIN_HEADERS,
+      body: JSON.stringify({ action, edited_statement: editedStatement }),
+    }
+  );
+
+export const updateBriefRequirement = (
+  briefId: string,
+  reqId: string,
+  patch: Partial<BriefRequirement>
+) =>
+  req<BriefRequirement>(
+    `/api/v1/ux/brief-studio/briefs/${encodeURIComponent(briefId)}/requirements/${encodeURIComponent(reqId)}`,
+    {
+      method: "PATCH",
+      headers: ADMIN_HEADERS,
+      body: JSON.stringify(patch),
+    }
+  );
+
+export const triggerBriefAction = (briefId: string, action: BriefActionKind) =>
+  req<{ brief_id: string; action: string; status: string; triggered_at: string; version: number }>(
+    `/api/v1/ux/brief-studio/briefs/${encodeURIComponent(briefId)}/actions/${encodeURIComponent(action)}`,
+    {
+      method: "POST",
+      headers: ADMIN_HEADERS,
+    }
+  );
