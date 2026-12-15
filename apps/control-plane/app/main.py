@@ -71,6 +71,8 @@ from app.memory_routes import router as memory_router
 from app.migration_completion_routes import router as migration_completion_router
 from app.model_tool_cost_routes import router as model_tool_cost_router
 from app.observatory_routes import router as observatory_router
+from app.intelligence_observatory_routes import router as intelligence_observatory_router
+from app.unified_observability_routes import router as unified_observability_router
 from app.operational_slo_dr_routes import router as operational_slo_dr_router
 from app.opportunity_validation_routes import router as opportunity_validation_router
 from app.pattern_library_routes import router as pattern_library_router
@@ -508,6 +510,8 @@ app.include_router(engineering_memory_ui_router)
 app.include_router(agent_task_detail_router)
 app.include_router(discovery_workbench_router)
 app.include_router(observatory_router)
+app.include_router(intelligence_observatory_router)
+app.include_router(unified_observability_router)
 app.include_router(ui_hardening_router)
 app.include_router(model_tool_cost_router)
 app.include_router(evolution_control_plane_router)
