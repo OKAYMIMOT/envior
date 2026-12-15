@@ -1082,3 +1082,95 @@ export const unloadIdleLocalModels = () =>
     "/api/v1/model-observatory/sessions/unload-idle",
     { method: "POST" }
   );
+
+// ── PR 1.4: MovingOn Integration & Donation Lifecycle ────────────────────────
+
+export interface MovingOnHealth {
+  status: string;
+  active_credentials: number;
+  outbox_total: number;
+  inbox_total: number;
+  inbox_dead_letters: number;
+  donations_total: number;
+  pickups_total: number;
+  inspections_total: number;
+  inventory_records_total: number;
+  timestamp: string;
+}
+
+export interface MovingOnDonationItem {
+  item_id: string;
+  description: string;
+  category: string;
+  quantity_declared: number;
+  condition: string;
+  estimated_market_value: number;
+  review_status: string;
+  quantity_received: number;
+  quantity_accepted: number;
+  quantity_damaged: number;
+  quantity_missing: number;
+  quantity_rejected: number;
+  converted_to_inventory: boolean;
+}
+
+export interface MovingOnDonation {
+  donation_id: string;
+  org_id: string;
+  donor_name: string;
+  source: string;
+  destination: string;
+  status: string;
+  items: MovingOnDonationItem[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface MovingOnInventoryRecord {
+  inventory_id: string;
+  org_id: string;
+  source_donation_id: string;
+  source_item_id: string;
+  description: string;
+  category: string;
+  quantity_available: number;
+  condition: string;
+  converted_by: string;
+  converted_at: string;
+}
+
+export const fetchMovingOnHealth = () =>
+  req<MovingOnHealth>("/api/v1/harborlight/movingon/health");
+
+export const createMovingOnCredential = (org_id: string, label = "MovingOn Primary") =>
+  req<Record<string, unknown>>("/api/v1/harborlight/movingon/gateway/credentials", {
+    method: "POST",
+    body: JSON.stringify({ org_id, label }),
+  });
+
+export const createMovingOnOutboxEvent = (payload: {
+  estate_ref: string;
+  donation_ref: string;
+  destination_org_id: string;
+  payload: Record<string, unknown>;
+}) =>
+  req<Record<string, unknown>>("/api/v1/harborlight/movingon/outbox/events", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+
+export const dispatchMovingOnOutboxEvent = (eventId: string) =>
+  req<Record<string, unknown>>(
+    `/api/v1/harborlight/movingon/outbox/events/${encodeURIComponent(eventId)}/dispatch`,
+    { method: "POST" }
+  );
+
+export const fetchMovingOnDonations = (orgId: string) =>
+  req<{ org_id: string; donations: MovingOnDonation[]; count: number }>(
+    `/api/v1/harborlight/movingon/donations?org_id=${encodeURIComponent(orgId)}`
+  );
+
+export const fetchMovingOnInventory = (orgId: string) =>
+  req<{ org_id: string; inventory: MovingOnInventoryRecord[]; count: number }>(
+    `/api/v1/harborlight/movingon/inventory?org_id=${encodeURIComponent(orgId)}`
+  );

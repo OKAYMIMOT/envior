@@ -53,6 +53,10 @@ import {
 import { Cpu, GitCommit, Globe, Inbox, Library, Monitor, Rocket } from "lucide-react";
 import { AgentObservatoryView } from "./components/AgentObservatoryView";
 import { ModelObservatoryView } from "./components/ModelObservatoryView";
+import { ResourceNetworkView } from "./components/ResourceNetworkView";
+import { MovingOnLifecycleView } from "./components/MovingOnLifecycleView";
+import { PlatformArchitectureView } from "./components/PlatformArchitectureView";
+import { StabilizationCenterView } from "./components/StabilizationCenterView";
 import { AssemblyFloorView } from "./components/AssemblyFloorView";
 import { AssistantDrawer } from "./components/AssistantDrawer";
 import { BentoOverview } from "./components/BentoOverview";
@@ -100,7 +104,11 @@ type Section =
   | "assembly-floor"
   | "evolution-timeline"
   | "agent-observatory"
-  | "model-observatory";
+  | "model-observatory"
+  | "movingon-lifecycle"
+  | "platform-architecture"
+  | "stabilization-center"
+  | "resource-network";
 
 const NEXT_STATE: Record<string, string> = {
   REQUESTED: "VALIDATING",
@@ -123,11 +131,15 @@ const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; ico
   { id: "tests", num: "06", label: "Verification Center", group: "Build & Verify", icon: FlaskConical },
   { id: "previews", num: "07", label: "Previews", group: "Build & Verify", icon: Rocket },
   { id: "reports", num: "08", label: "Reports & Evidence", group: "Build & Verify", icon: FileText },
+  { id: "stabilization-center", num: "08b", label: "Stabilization Gate", group: "Build & Verify", icon: CheckCircle2 },
   { id: "intelligence-library", num: "09", label: "Intelligence Library", group: "Intelligence", icon: Library },
   { id: "software-galaxy", num: "10", label: "Software Galaxy", group: "Intelligence", icon: Globe },
   { id: "assembly-floor", num: "11", label: "Assembly Floor", group: "Intelligence", icon: Cpu },
   { id: "agent-observatory", num: "12", label: "Agent Observatory", group: "Observatory & Evolution", icon: Bot },
   { id: "model-observatory", num: "13", label: "Model Observatory", group: "Observatory & Evolution", icon: Cpu },
+  { id: "resource-network", num: "14", label: "Resource Network", group: "Workspace", icon: Globe },
+  { id: "movingon-lifecycle", num: "14", label: "MovingOn Lifecycle", group: "Workspace", icon: Box },
+  { id: "platform-architecture", num: "14", label: "Platform Architecture", group: "Observatory & Evolution", icon: Server },
   { id: "evolution-timeline", num: "13", label: "Evolution Timeline", group: "Observatory & Evolution", icon: GitCommit },
   { id: "simulations", num: "14", label: "Simulations", group: "Observatory & Evolution", icon: Zap },
   { id: "security", num: "15", label: "Security", group: "Observatory & Evolution", icon: Shield },
@@ -143,12 +155,14 @@ const MODE_VISIBLE_SECTIONS: Record<ExperienceMode, Section[]> = {
     "environments",
     "tests",
     "reports",
+    "stabilization-center",
     "previews",
     "product-viewer",
     "project-inbox",
     "software-galaxy",
     "intelligence-library",
     "assembly-floor",
+    "resource-network",
   ],
   expert: NAV_ITEMS.map((item) => item.id),
 };
@@ -1255,6 +1269,10 @@ export function App() {
           {section === "evolution-timeline" && <EvolutionTimelineView events={auditEvents} />}
           {section === "agent-observatory" && <AgentObservatoryView />}
           {section === "model-observatory" && <ModelObservatoryView />}
+          {section === "resource-network" && <ResourceNetworkView />}
+          {section === "movingon-lifecycle" && <MovingOnLifecycleView />}
+          {section === "platform-architecture" && <PlatformArchitectureView />}
+          {section === "stabilization-center" && <StabilizationCenterView />}
         </main>
 
         <ContextInspectorPanel

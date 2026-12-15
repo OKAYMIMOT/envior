@@ -866,3 +866,35 @@ Every status pill pairs an accessible icon + uppercase monospace label + semanti
   1. **Zero Mock Telemetry**: Every view reports explicit `loading`, `empty`, `error`, `stale`, or `verified` state with `mock_telemetry_present: false`.
   2. **Task & Model Inspection + Controls**: Operators inspect task-to-agent-and-model bindings and pause/cancel eligible work via `POST /api/v1/ux/intelligence-observatory/tasks/{task_id}/control`.
   3. **Approval Controls**: Pending approvals can be approved or rejected via `POST /api/v1/ux/intelligence-observatory/approvals/{approval_id}/decide` with server-enforced RBAC.
+
+
+## Stabilization Gate — Phase 1 Evidence Governance (PR 1.1)
+
+- **Route / Nav Entry**: `stabilization-center` (`Stabilization Gate` under `Build & Verify` in `apps/dashboard/src/App.tsx`).
+- **Component**: `apps/dashboard/src/components/StabilizationCenterView.tsx` consuming `GET /api/v1/stabilization/snapshot`.
+- **Layout & Tokens**: Uses ENVIOR surface tokens (`--surface`, `--border`), 4-card KPI grid (`Phase 1 Exit Gate`, `Silent-Skip Violations`, `Open Critical Defects`, `Schema Violations`), explicit blocker banner when `exit_gate.ready === false`, and dual responsive panels for CI Check Suites and Repository Truth Inventory.
+
+
+## PR 1.3 — Reusable Platform Architecture (`PlatformArchitectureView`)
+
+- **Route / Nav**: `platform-architecture` (`Platform Architecture`, Observatory & Evolution group in `apps/dashboard/src/App.tsx`).
+- **Live API**: Backed by `/api/v1/platform-architecture/snapshot` and `/api/v1/platform-architecture/organizations` (mounted in `apps/control-plane/app/main.py`).
+- **Tokens & Layout**: Uses ENVIOR canonical `--bg-surface`, `--border-subtle`, `--text-secondary`, `--text-muted`, `.panel` (`16px` padding), `.pill`, and `.btn-primary` / `.btn-secondary` controls.
+- **Capabilities Surfaced**: Zero-fork organization provisioning, global user/membership counters, versioned organization configuration status, and registered module dependency/permission cards.
+
+
+## MovingOn Integration & Donation Lifecycle (`movingon-lifecycle`, PR 1.4)
+- **Route / Nav**: Workspace -> `MovingOn Lifecycle` (`apps/dashboard/src/components/MovingOnLifecycleView.tsx`)
+- **API Endpoints**: `/api/v1/harborlight/movingon/health`, `/gateway/credentials`, `/outbox/events`, `/inbox/events`, `/donations`, `/pickups`, `/inspections`, `/inventory`
+- **Layout**: Header with org-scoped filter and signed test event CTA, 6-card KPI health grid (`170px` min-width), Donation Intake & Lifecycle list, and Converted Inventory Lineage panel.
+
+
+## Resource Distribution & Nonprofit Network (`#/resource-network`, PR 1.5 — Phase 5)
+
+The Resource Network workspace (`apps/dashboard/src/components/ResourceNetworkView.tsx`, backed by `/api/v1/resource-network/*`) provides Harborlight Phase 5 resource distribution and cross-organization nonprofit operations inside the ENVIOR dashboard:
+
+- **Tokens**: Uses canonical CSS variables (`--surface-elevated`, `--border-subtle`, `--text-primary`, `--text-secondary`, `--accent-primary`) with semantic approval green (`#16a34a` / `#22c55e`) and error red (`#ef4444`).
+- **Layout**:
+  1. **Header & Refresh**: Title, Phase 5 subtitle, and live Refresh button.
+  2. **Four-Card Impact & Valuation KPI Strip**: Available/Distributed inventory (lots + tracked assets), Estimated Market Value vs Recorded Contribution Value (explicitly separated from actual financial transactions), Partner Orgs Supported & Households Served, and Delivery Efficiency %.
+  3. **Four Operational Tabs**: `Inventory & Assets` (PR 26), `Resource Matching` (PR 27, with explainable recommendations and explicit human-approval action), `Partner Network` (PR 28, active agreements and cross-org transfers), and `Logistics & Delivery` (PR 29, driver assignments, windows, and PoD).
