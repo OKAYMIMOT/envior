@@ -74,6 +74,7 @@ from app.intelligence_environment_routes import (
 )
 from app.intelligence_observatory_routes import router as intelligence_observatory_router
 from app.intelligence_routes import router as intelligence_router
+from app.intelligence_ux_routes import router as intelligence_ux_router
 from app.jobs_routes import router as jobs_router
 from app.knowledge_graph_routes import router as knowledge_graph_router
 from app.lab_routes import router as lab_router
@@ -567,6 +568,7 @@ app.include_router(security_reliability_ops_router)
 app.include_router(e2e_acceptance_router)
 app.include_router(platform_architecture_router)
 app.include_router(stabilization_governance_router)
+app.include_router(intelligence_ux_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(
