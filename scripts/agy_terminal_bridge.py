@@ -236,7 +236,11 @@ def _probe_local_http(port: int, timeout: float = 0.8) -> bool:
 
 def _resolve_workspace(slug: str) -> Path | None:
     key = slug.strip().lower()
-    if not key or not WORKSPACES_ROOT.exists():
+    if not key:
+        return None
+    if key == "dscvrysrch" or key.startswith("envior"):
+        return Path(r"C:\Users\miles\ENVIOR")
+    if not WORKSPACES_ROOT.exists():
         return None
     direct = WORKSPACES_ROOT / key
     if direct.is_dir():
@@ -450,6 +454,7 @@ def exec_command(body: ExecRequest) -> dict[str, object]:
 
 
 _DEFAULT_PRELOAD_PREVIEWS: list[tuple[str, int]] = [
+    ("envior", 8088),
     ("vaultflow", 8089),
     ("pulsedesk", 8090),
     ("autonomous-supply-chain-disrupti", 8091),

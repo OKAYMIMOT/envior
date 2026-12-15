@@ -717,11 +717,19 @@ export function App() {
           )}
 
           {section === "overview" && (
-            <BentoOverview
-              projects={projects}
-              environments={environments}
-              onNavigate={(target) => setSection(target)}
-            />
+            <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+              <HomePortfolioPanel
+                onSelectProject={(projectId) => {
+                  setActiveProjectId(projectId);
+                  setSection("environments");
+                }}
+              />
+              <BentoOverview
+                projects={projects}
+                environments={environments}
+                onNavigate={(target) => setSection(target)}
+              />
+            </div>
           )}
           {false && section === "overview" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
