@@ -90,6 +90,7 @@ from app.migration_completion_routes import router as migration_completion_route
 from app.model_observatory_routes import router as model_observatory_router
 from app.model_session_manager_routes import router as model_session_manager_router
 from app.model_tool_cost_routes import router as model_tool_cost_router
+from app.modular_monolith_routes import router as modular_monolith_router
 from app.movingon_donation_routes import router as movingon_donation_router
 from app.observatory_routes import router as observatory_router
 from app.operational_slo_dr_routes import router as operational_slo_dr_router
@@ -566,6 +567,7 @@ app.include_router(local_model_benchmark_router)
 app.include_router(agent_evaluation_router)
 app.include_router(model_observatory_router)
 app.include_router(movingon_donation_router)
+app.include_router(modular_monolith_router)
 app.include_router(preserve_before_replacing_router)
 app.include_router(resource_network_router)
 app.include_router(model_session_manager_router)

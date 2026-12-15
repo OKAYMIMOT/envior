@@ -934,3 +934,11 @@ The Production Certification Center (`apps/dashboard/src/components/ProductionCe
 - **Component:** `apps/dashboard/src/components/SecurityCorrectnessView.tsx`
 - **API Backing:** `/api/v1/security-correctness/*` (`summary`, `invariants/verify`, `grants`, `tenant-access/evaluate`, `secrets/register`, `logs/scrub`, `audit`)
 - **UI Patterns:** KPI posture cards, non-weakening invariant status pills (RLS, Auth, MFA, CSRF, RBAC), interactive log/bearer-token scrubber, cross-organization isolation probe, and redacted audit trail list.
+
+
+## Evidence Over Optimism View (`EvidenceOverOptimismView.tsx`, PR 1.11)
+
+Mounted in `apps/dashboard/src/App.tsx` under `Build & Verify` (`evidence-over-optimism`, backed by `/api/v1/evidence-over-optimism/*`):
+- **KPI Strip**: 4-column summary cards for Total Evidence Records, Verified / Ready (`emerald-400`), Optimism Downgrades (`amber-400`), and Open Unverified Gaps (`rose-400`).
+- **Two-Column Governance Workspace**: Left panel lists the 5 canonical anti-optimism rules (`unit_test_vs_e2e`, `configured_vs_delivered`, `backup_script_vs_restore`, `export_vs_immutable_replication`, `ui_control_vs_action`) with required proof and max unverified status; right panel provides an interactive claim evaluation & evidence recording form.
+- **Evidence Ledger**: Full-width list showing claimed vs effective status badges, exact `what_was_tested`, `where_it_ran`, missing required proofs, and explicit `unverified_gaps`.

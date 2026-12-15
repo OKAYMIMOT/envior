@@ -60,6 +60,7 @@ import { MovingOnLifecycleView } from "./components/MovingOnLifecycleView";
 import { PlatformArchitectureView } from "./components/PlatformArchitectureView";
 import { StabilizationCenterView } from "./components/StabilizationCenterView";
 import { RepoTruthView } from "./components/RepoTruthView";
+import { EvidenceOverOptimismView } from "./components/EvidenceOverOptimismView";
 import { IntelligenceCommandCenterView } from "./components/IntelligenceCommandCenterView";
 import { SecurityCorrectnessView } from "./components/SecurityCorrectnessView";
 import { AssemblyFloorView } from "./components/AssemblyFloorView";
@@ -118,7 +119,8 @@ type Section =
   | "security-correctness"
   | "resource-network"
   | "production-certification"
-  | "preserve-before-replacing";
+  | "preserve-before-replacing"
+  | "evidence-over-optimism";
 
 const NEXT_STATE: Record<string, string> = {
   REQUESTED: "VALIDATING",
@@ -143,6 +145,7 @@ const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; ico
   { id: "reports", num: "08", label: "Reports & Evidence", group: "Build & Verify", icon: FileText },
   { id: "stabilization-center", num: "08b", label: "Stabilization Gate", group: "Build & Verify", icon: CheckCircle2 },
   { id: "repo-truth", num: "08c", label: "Repository Truth", group: "Build & Verify", icon: Shield },
+  { id: "evidence-over-optimism", num: "08d", label: "Evidence Over Optimism", group: "Build & Verify", icon: CheckCircle2 },
   { id: "intelligence-ux", num: "08c", label: "Intelligence & UX", group: "Build & Verify", icon: Bot },
   { id: "intelligence-library", num: "09", label: "Intelligence Library", group: "Intelligence", icon: Library },
   { id: "software-galaxy", num: "10", label: "Software Galaxy", group: "Intelligence", icon: Globe },
@@ -172,6 +175,7 @@ const MODE_VISIBLE_SECTIONS: Record<ExperienceMode, Section[]> = {
     "reports",
     "stabilization-center",
     "repo-truth",
+    "evidence-over-optimism",
     "intelligence-ux",
     "security-correctness",
     "previews",
@@ -1296,6 +1300,7 @@ export function App() {
           {section === "platform-architecture" && <PlatformArchitectureView />}
           {section === "stabilization-center" && <StabilizationCenterView />}
           {section === "repo-truth" && <RepoTruthView />}
+          {section === "evidence-over-optimism" && <EvidenceOverOptimismView />}
           {section === "intelligence-ux" && <IntelligenceCommandCenterView />}
           {section === "security-correctness" && <SecurityCorrectnessView />}
         </main>
