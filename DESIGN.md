@@ -450,3 +450,81 @@ The `UI-01` repository reconnaissance (`docs/ui/UI_CURRENT_STATE_AUDIT.md`) esta
   - Top toolbar (`padding: 14px 24px`, `gap: 10px`) with full-text search, 4 overlay selectors (`security_boundary`, `requirement_coverage`, `capability_provenance`, `risk_verification`), Graph vs Accessible Table mode toggle, Zoom/Pan/Fit controls, and Mermaid/C4/JSON export triggers.
   - Subsystem expand/collapse pill bar (`gap: 8px`) grouping nodes across all 10 architecture domains without discarding underlying state.
   - Two-column master-inspector layout (`minmax(0, 1fr) 340px`, `gap: 16px`, collapsing to 1 column at `<= 980px`) pairing the interactive SVG graph (with pan/zoom/fit and corner minimap) or full-parity Accessible Table against the right Contextual Inspector (rendering unknown metadata explicitly as `unknown`).
+
+
+## 15. Project History (`UI-13`)
+
+`UI-13` delivers the chronological, filterable Project History workspace (`apps/dashboard/src/components/ProjectHistoryView.tsx` and server-rendered `/api/v1/ux/history/projects/{project_id}/ui`) backed by FastAPI Control Plane routes at `/api/v1/ux/history/*` (`apps/control-plane/app/project_history_routes.py`, `packages/foundry_ui/project_history.py`, `packages/common_models/project_history.py`), reusing `ProjectStateStore`, `ProjectEvolutionTimelineService`, and all 8 L3-verified ENVIOR capabilities.
+
+### Color Tokens & Category Semantics (Google Stitch Canvas)
+
+| Surface / State | Token | Dark / Light Value | Usage |
+|---|---|---|---|
+| **History Canvas & Timeline Cards** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` (dark), `#f4f4f5` / `#ffffff` (light) | Outer history backdrop, filter toolbar, chronological event cards, rollback preview card |
+| **Filter Chips, Version & Evidence Badges** | `--bg-elevated` / `--border-subtle` | `#22262e` / `#262a32` (dark), `#e4e4e7` / `#e5e5e5` (light) | Category toggle pills, `vN` version chips, evidence tags, expanded inspector panel |
+| **Active Category Filter & Blueprint Pill** | `--accent` | `#315c4b` (Forest Slate) | Active category filter pill fill (`#ffffff` label) and primary blueprint revision accent |
+| **Verified Chain / Capability / PASS Evidence** | `--emerald` | `#10b981` | `Hash Chain Verified` badge, `capability_selection`, `verification_test`, and `PASS` evidence tags |
+| **Object Links / Brief / Agent / Learning** | `--sky` | `#06b6d4` | Clickable linked object routes (`route_hash`), selected event outline, brief/agent/learning accents |
+| **Deployments, Approvals & Rollback Preview** | `--amber` | `#d97706` | `deployment_rollback`, `approval_decision`, `NOT_RUN`/`WAIVED`/`STALE` evidence, rollback preview border |
+| **Unverified Chain / Failed or Blocked Evidence** | `--rose` | `#f43f5e` | `Chain Unverified` alert, API errors, and `FAIL`/`BLOCKED` evidence badges |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`16px`–`18px` view header, `14px` event title, `12.5px` summaries and filter controls, `11px`–`11.5px` category pills); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`11px`–`12px`) for `project_id`, `vN` version tags, ISO-8601 timestamps, `event_id`, evidence source references, and SHA-256 `provenance_hash` / `prev_provenance_hash` chain values.
+- **Spacing & Radii**: Outer canvas `padding: 24px`, max width `1200px`, vertical stack `gap: 16px` (timeline list `gap: 10px`), header and event cards `padding: 14px 18px` / `border-radius: 12px`, filter inputs and inspector drawers `border-radius: 8px`, status and category pills `border-radius: 999px`.
+- **Layout & Truthfulness Guarantees**:
+  1. **History Header Bar**: Project identity, active experience mode (`guided` / `builder` / `expert`), filtered/total event counters, latest version (`vN`), SHA-256 `Hash Chain Verified` indicator, chronological sort toggle (`desc`/`asc`), and explicit Refresh trigger.
+  2. **Multi-Facet Filter Toolbar**: Full-text search across titles, summaries, actors, object IDs, and evidence refs; actor and version selectors; reversible-checkpoint toggle; and 9 toggleable Section 7.7 category pills with live per-category counts.
+  3. **Chronological Event Stream & Truthful Rollback Preview**: Every card links to its target object (`HistoryObjectLink`), preserves actor, timestamp, project version, and source evidence (`HistoryEvidenceRef`), expands into an inline provenance inspector, and offers a read-only rollback impact preview requiring explicit human approval without mutating state.
+
+## 15. Project Preview (`UI-11`)
+
+`UI-11` delivers the truthful **Project Preview** surface (`apps/dashboard/src/components/ProjectPreviewWorkspace.tsx` and Stitch-ready server-rendered route `/api/v1/ux/preview/projects/{project_id}/ui`) backed by authoritative Control Plane routes at `/api/v1/ux/preview/*` (`apps/control-plane/app/ux_preview_routes.py`, `packages/foundry_ui/ux_preview.py`, `packages/common_models/ux_preview.py`), reusing all 8 L3-verified ENVIOR capabilities.
+
+### Color Tokens & Truthful Runtime States (Google Stitch Canvas)
+
+| Surface / State | Token | Dark / Light Value | Usage |
+|---|---|---|---|
+| **Preview Canvas & Cards** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` (dark), `#f4f4f5` / `#ffffff` (light) | Preview workspace backdrop, metadata strip, viewport frame container, runtime error panel |
+| **Metadata Tiles & Viewport Frame** | `--bg-elevated` / `--border-subtle` | `#22262e` / `#262a32` (dark), `#e4e4e7` / `#e5e5e5` (light) | Environment/build/auth/data-safety tiles, viewport frame chrome, unavailable dashed placeholder |
+| **Active Viewport Preset** | `--accent` | `#315c4b` (Forest Slate) | Active Desktop / Tablet / Mobile viewport selector pill |
+| **Connected / Healthy / Synthetic Guard** | `--emerald` | `#10b981` | Live `connected` badge, `healthy` runtime status, `synthetic` data protection badge |
+| **Simulated / Degraded / Warning Banner** | `--amber` | `#d97706` | Explicit warning banner (`rgba(217, 119, 6, 0.14)` fill + `1px solid #d97706` border) when preview is `simulated`, `degraded`, or `unavailable` |
+| **Unavailable / Unhealthy / Runtime Errors** | `--rose` | `#f43f5e` | `unavailable` / `unhealthy` badges and runtime error severity prefixes |
+| **Connecting / Probe Activity** | `--sky` | `#06b6d4` | `connecting` transition indicator |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`16px–18px` header, `13px` warning banner and metadata values, `11px` uppercase tile labels); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`12px`) for preview URLs, build/version identifiers, last successful build IDs, viewport dimensions (`1440x900`, `768x1024`, `390x844`), and runtime error sources.
+- **Spacing & Radii**: Outer canvas `padding: 24px`, centered shell `max-width: 1280px` (`gap: 16px`), metadata grid (`repeat(auto-fit, minmax(220px, 1fr))`, `gap: 12px`), cards `padding: 18px` / `border-radius: 12px`, nested metadata & error rows `padding: 10px 12px` / `border-radius: 8px`, status badges `padding: 2px 10px` / `border-radius: 999px`.
+- **Truthfulness & Sensitive-Data Guarantees**:
+  1. **No Fake Live Product**: A sandboxed `<iframe>` is rendered ONLY when `is_live_iframe_eligible=true` (valid `http(s)://` URL, `simulated=false`, and `connected`/`degraded`). Simulated and unavailable previews render an explicit notice stage and warning banner instead.
+  2. **Synthetic Data by Default**: Preview defaults to `data_mode="synthetic"` with `sensitive_data_guard_active=true`. Switching to `staging` or `production` is blocked server-side (`HTTP 403`) unless explicit authorization (`authorized_for_real_data=true`, `actor`, and `authorization_ticket`) is provided.
+  3. **Sanitized Auth Context & Supported Actions Only**: Raw bearer tokens/API keys are rejected (`HTTP 400`); unsupported `refresh`/`restart` controls are disabled with explicit explanatory tooltips and return `HTTP 409` if invoked directly.
+
+
+## 16. Intelligence Environment (`UI-14`)
+
+`UI-14` delivers the connected **Intelligence Environment** workspace unifying Repository Explorer (`UI-15`), Capability Explorer (`UI-16`), Engineering Memory (`UI-17`), Discovery Workbench (`UI-18`), and Shared Provenance (`Section 8.5`), backed by authoritative FastAPI Control Plane routes at `/api/v1/ux/intelligence/*` (`apps/control-plane/app/intelligence_environment_routes.py`, `packages/foundry_ui/intelligence_environment.py`, `packages/common_models/intelligence_environment.py`) and Stitch-ready server-rendered HTML at `/api/v1/ux/intelligence/ui`, reusing all 8 L3-verified ENVIOR capabilities.
+
+### Color Tokens & Truthful Intelligence States (Google Stitch Canvas)
+
+| Surface / Semantic State | Token | Dark Value | Usage |
+|---|---|---|---|
+| **Canvas & Panels** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` | Intelligence shell backdrop, topbar, KPI cards, catalog panels, maturity evidence table |
+| **Nested Rows & Tabs** | `--bg-elevated` / `--border-subtle` | `#22262e` / `#262a32` | Inactive tab buttons, catalog item rows, neutral badges |
+| **Active Tab & Mode Pill** | `--accent` / `--accent-hover` | `#315c4b` / `#3d725d` | Active sub-environment tab (`aria-current="page"`), experience mode pill, skip-link |
+| **Analyzed / L3+ Verified / Live** | `--emerald` | `#10b981` | `ANALYZED` repository badge, `L3–L5` evidence-backed capability badge, `LIVE` discovery research |
+| **Discovered / L0–L2 / Simulated** | `--amber` | `#d97706` | `DISCOVERED` (not yet analyzed) repo, `L0–L2` capability, explicit `SIMULATED` discovery research |
+| **Quarantined / Contradicted / Stale** | `--rose` | `#f43f5e` | `QUARANTINED` capability, `CONTRADICTED` or `STALE` engineering memory |
+| **Verified Memory & Focus Ring** | `--sky` / `--focus-ring` | `#06b6d4` | `VERIFIED` engineering memory pill and `3px solid #06b6d4` (`outline-offset: 2px`) keyboard focus ring |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`20px` page title, `15px` catalog panel headers, `13px` row copy, `11px` uppercase KPI labels and badges); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`12px`) for project IDs, pinned commit SHAs, maturity evidence counts, confidence scores, and required evidence gates.
+- **Spacing & Radii**: Topbar `min-height: 58px` (`padding: 10px 24px`), tab bar (`padding: 12px 24px`, `gap: 8px`, `min-height: 44px` accessible tab targets), main container `max-width: 1280px` (`padding: 24px`, `gap: 18px`), KPI strip (`repeat(auto-fit, minmax(180px, 1fr))`, `gap: 12px`), 4-panel connected catalog grid (`repeat(auto-fit, minmax(300px, 1fr))`, `gap: 16px`, collapsing to 1 column at `<= 768px`), cards `padding: 18px` / `border-radius: 12px`, nested item rows `padding: 10px 12px` / `border-radius: 8px`, status pills `padding: 3px 10px` / `border-radius: 999px`.
+- **Truthfulness & Provenance Guarantees**:
+  1. **Analyzed vs Discovered Separation**: Repository cards and KPIs explicitly distinguish `ANALYZED` repositories from `DISCOVERED` ones.
+  2. **Evidence-Backed Maturity (`L0`–`L5`)**: Documented maturity table lists required evidence per level (`score_alone_sufficient=false`); claiming `L3+` without `maturity_evidence` is rejected (`HTTP 400`).
+  3. **Memory Uncertainty & Simulated Discovery Separation**: Memory items with contradictions automatically surface `CONTRADICTED` state; `SIMULATED` discovery research is explicitly labeled and filterable (`include_simulated=false`).
+  4. **Project Context & Shared Provenance**: Preserves `active_project_id` and `experience_mode` across all tabs, attaches non-quarantined capabilities to Blueprint nodes with immutable provenance, and escapes all untrusted strings in HTML output.
