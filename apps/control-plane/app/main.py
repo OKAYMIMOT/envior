@@ -84,6 +84,8 @@ from app.project_brief_studio_routes import (
 )
 from app.project_history_routes import router as project_history_router
 from app.project_maintenance_routes import router as project_maintenance_router
+from app.local_model_benchmark_routes import router as local_model_benchmark_router
+from app.model_session_manager_routes import router as model_session_manager_router
 from app.qwen_model_registry_routes import router as qwen_model_registry_router
 from app.release_dossier_routes import router as release_dossier_router
 from app.repository_explorer_routes import (
@@ -507,6 +509,8 @@ app.include_router(model_tool_cost_router)
 app.include_router(evolution_control_plane_router)
 app.include_router(migration_completion_router)
 app.include_router(qwen_model_registry_router)
+app.include_router(local_model_benchmark_router)
+app.include_router(model_session_manager_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(
