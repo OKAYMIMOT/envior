@@ -11,6 +11,7 @@ from packages.common_models.hardware_scheduler import (
     HardwareSnapshot,
     HardwareThresholds,
     LoadedModelRecord,
+    ResourceHeadroomConfig,
     ScheduleDecision,
     ScheduledInferenceRequest,
     SchedulerPerformanceTelemetry,
@@ -96,6 +97,33 @@ def list_loaded_models() -> list[LoadedModelRecord]:
 def unload_idle_models(reason: str = "manual_reclaim") -> UnloadResult:
     """Safely unload idle models without interrupting active requests."""
     return get_default_hardware_scheduler().unload_idle_models(reason=reason)
+
+
+class MeasuredMemoryPayload(BaseModel):
+    """Payload for recording measured model memory usage in GB."""
+
+    measured_gb: float = Field(gt=0.0)
+
+
+@router.get("/headroom", response_model=ResourceHeadroomConfig)
+def get_headroom() -> ResourceHeadroomConfig:
+    """Return active OS/app/VRAM resource headroom configuration."""
+    return get_default_hardware_scheduler().thresholds.headroom
+
+
+@router.put("/headroom", response_model=ResourceHeadroomConfig)
+def update_headroom(payload: ResourceHeadroomConfig) -> ResourceHeadroomConfig:
+    """Update configurable OS/app/VRAM resource headroom."""
+    return get_default_hardware_scheduler().update_headroom(payload)
+
+
+@router.post("/models/{model_id}/measured-memory")
+def record_measured_memory(model_id: str, payload: MeasuredMemoryPayload) -> dict[str, Any]:
+    """Record measured memory footprint (GB) for a local model."""
+    recorded = get_default_hardware_scheduler().record_measured_memory(
+        model_id, payload.measured_gb
+    )
+    return {"model_id": model_id, "measured_gb": recorded}
 
 
 @router.post("/models/{model_id}/unload", response_model=UnloadResult)

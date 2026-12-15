@@ -33,6 +33,7 @@ from packages.common_models.hardware_scheduler import (
     LoadedModelRecord,
     MemoryEstimate,
     MemoryPressureLevel,
+    ResourceHeadroomConfig,
     ScheduleDecision,
     ScheduleDecisionStatus,
     ScheduledInferenceRequest,
@@ -280,8 +281,11 @@ class HardwareAwareResourceScheduler:
         self._unload_callback = unload_callback
 
         self._loaded_models: dict[str, LoadedModelRecord] = {}
+        self._loading_models: set[str] = set()
+        self._measured_memory_gb: dict[str, float] = {}
+        self._active_sessions: dict[str, set[str]] = {}
         self._queue: list[ScheduledInferenceRequest] = []
-        self._active_requests: dict[str, tuple[str, ExecutionBackend]] = {}
+        self._active_requests: dict[str, tuple[str, ExecutionBackend, str, str | None]] = {}
         self._telemetry_history: list[InferenceTelemetryRecord] = []
 
         self._total_dispatched = 0
@@ -302,12 +306,60 @@ class HardwareAwareResourceScheduler:
             self._thresholds = thresholds
             return self._thresholds
 
+    def update_headroom(self, headroom: ResourceHeadroomConfig) -> ResourceHeadroomConfig:
+        """Update configurable OS/app/VRAM resource headroom."""
+        with self._lock:
+            self._thresholds = self._thresholds.model_copy(update={"headroom": headroom})
+            return self._thresholds.headroom
+
+    def effective_ram_headroom_gb(self) -> float:
+        """Return effective RAM reserve combining min_available_ram_gb and OS/app headroom."""
+        return max(
+            self._thresholds.min_available_ram_gb,
+            self._thresholds.headroom.total_ram_headroom_gb,
+        )
+
+    def record_measured_memory(self, model_id: str, measured_gb: float) -> float:
+        """Record actual measured memory usage in GB for a model."""
+        if measured_gb <= 0.0:
+            raise ValueError("measured_gb must be positive.")
+        with self._lock:
+            rounded = round(measured_gb, 3)
+            self._measured_memory_gb[model_id] = rounded
+            if model_id in self._loaded_models:
+                self._loaded_models[model_id].estimated_memory_gb = rounded
+            return rounded
+
+    def begin_model_load(self, model_id: str) -> bool:
+        """Acquire an in-flight load slot to prevent unsafe concurrent model loading."""
+        with self._lock:
+            if model_id in self._loading_models:
+                return True
+            if len(self._loading_models) >= self._thresholds.max_concurrent_model_loads:
+                return False
+            self._loading_models.add(model_id)
+            return True
+
+    def finish_model_load(
+        self,
+        model_id: str,
+        *,
+        measured_memory_gb: float | None = None,
+    ) -> None:
+        """Release an in-flight model load slot and optionally record measured memory."""
+        with self._lock:
+            self._loading_models.discard(model_id)
+            if measured_memory_gb is not None and measured_memory_gb > 0.0:
+                self.record_measured_memory(model_id, measured_memory_gb)
+
     def register_model_memory_estimate(self, model_id: str, estimate: MemoryEstimate) -> None:
         with self._lock:
             self._model_estimates[model_id] = estimate
 
     def estimate_model_memory_gb(self, model_id: str, context_tokens: int = 8192) -> float:
-        """Estimate RAM/VRAM footprint in GB for a model at a given context size."""
+        """Estimate RAM/VRAM footprint in GB, preferring measured memory when available."""
+        if model_id in self._measured_memory_gb:
+            return self._measured_memory_gb[model_id]
         estimate = self._model_estimates.get(model_id, _FALLBACK_MEMORY_ESTIMATE)
         return estimate.estimate_total_ram_gb(context_tokens)
 
@@ -369,11 +421,12 @@ class HardwareAwareResourceScheduler:
         snapshot: HardwareSnapshot,
         additional_gb: float,
     ) -> bool:
-        """Check whether loading additional_gb respects configured memory limits."""
+        """Check whether loading additional_gb respects configured memory limits and headroom."""
         projected_avail = snapshot.available_ram_gb - additional_gb
         projected_used_ratio = (snapshot.used_ram_gb + additional_gb) / snapshot.total_ram_gb
+        required_headroom = self.effective_ram_headroom_gb()
         return (
-            projected_avail >= self._thresholds.min_available_ram_gb
+            projected_avail >= required_headroom
             and projected_used_ratio <= self._thresholds.max_memory_utilization_ratio
         )
 
@@ -496,6 +549,25 @@ class HardwareAwareResourceScheduler:
 
             already_loaded = request.model_id in self._loaded_models
             if not already_loaded:
+                # Prevent unsafe concurrent model loading
+                if (
+                    request.model_id not in self._loading_models
+                    and len(self._loading_models) >= self._thresholds.max_concurrent_model_loads
+                ):
+                    return self._queue_or_reject(
+                        request=request,
+                        estimated_gb=estimated_gb,
+                        effective_concurrency=effective_concurrency,
+                        pressure=snapshot.memory_pressure,
+                        unloaded_models=unloaded_models,
+                        reason=(
+                            "Unsafe concurrent model loading prevented "
+                            f"(loading={sorted(self._loading_models)}, "
+                            f"limit={self._thresholds.max_concurrent_model_loads}); "
+                            "request queued."
+                        ),
+                    )
+
                 # Check loaded-model cap: safely unload idle models if needed
                 if len(self._loaded_models) >= self._thresholds.max_loaded_models:
                     unload_res = self.unload_idle_models(
@@ -552,10 +624,25 @@ class HardwareAwareResourceScheduler:
                 )
 
             # Dispatch onto loaded model
+            device_name = (
+                snapshot.accelerator.name
+                if backend in (ExecutionBackend.GPU, ExecutionBackend.HYBRID)
+                else "CPU"
+            )
+            session_reused = already_loaded or (
+                request.session_id is not None and request.session_id in self._active_sessions
+            )
             model_rec = self._loaded_models[request.model_id]
             model_rec.active_request_ids.append(request.request_id)
             model_rec.last_used_at = datetime.now(UTC)
-            self._active_requests[request.request_id] = (request.model_id, backend)
+            self._active_requests[request.request_id] = (
+                request.model_id,
+                backend,
+                device_name,
+                request.session_id,
+            )
+            if request.session_id is not None:
+                self._active_sessions.setdefault(request.session_id, set()).add(request.request_id)
             self._total_dispatched += 1
 
             if backend == ExecutionBackend.GPU:
@@ -572,6 +659,8 @@ class HardwareAwareResourceScheduler:
                 model_id=request.model_id,
                 status=ScheduleDecisionStatus.DISPATCHED,
                 execution_backend=backend,
+                device_name=device_name,
+                session_reused=session_reused,
                 cpu_fallback_used=cpu_fallback_used,
                 cpu_fallback_reason=fallback_reason,
                 estimated_memory_gb=estimated_gb,
@@ -630,7 +719,11 @@ class HardwareAwareResourceScheduler:
             entry = self._active_requests.pop(request_id, None)
             if entry is None:
                 return None
-            model_id, backend = entry
+            model_id, backend, device_name, session_id = entry
+            if session_id is not None and session_id in self._active_sessions:
+                self._active_sessions[session_id].discard(request_id)
+                if not self._active_sessions[session_id]:
+                    self._active_sessions.pop(session_id, None)
             model_rec = self._loaded_models.get(model_id)
             if model_rec is not None:
                 if request_id in model_rec.active_request_ids:
@@ -648,6 +741,7 @@ class HardwareAwareResourceScheduler:
                 request_id=request_id,
                 model_id=model_id,
                 execution_backend=backend,
+                device_name=device_name,
                 success=success,
                 latency_ms=latency_ms,
                 load_time_ms=load_time_ms,
@@ -707,8 +801,11 @@ class HardwareAwareResourceScheduler:
             return SchedulerPerformanceTelemetry(
                 hardware=snapshot,
                 effective_max_concurrency=effective_concurrency,
-                active_sessions=len(self._loaded_models),
+                active_sessions=max(len(self._active_sessions), len(self._loaded_models)),
                 loaded_models=list(self._loaded_models.keys()),
+                loading_models=sorted(self._loading_models),
+                reserved_ram_headroom_gb=self.effective_ram_headroom_gb(),
+                measured_memory_models=dict(self._measured_memory_gb),
                 active_requests=len(self._active_requests),
                 queue_depth=len(self._queue),
                 max_queue_size=self._thresholds.max_queue_size,

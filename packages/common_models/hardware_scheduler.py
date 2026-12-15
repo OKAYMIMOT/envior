@@ -34,6 +34,7 @@ __all__ = [
     "ScheduleDecisionStatus",
     "AcceleratorInfo",
     "HardwareSnapshot",
+    "ResourceHeadroomConfig",
     "HardwareThresholds",
     "LoadedModelRecord",
     "ScheduledInferenceRequest",
@@ -96,6 +97,19 @@ class HardwareSnapshot(BaseModel):
     recorded_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
+class ResourceHeadroomConfig(BaseModel):
+    """Configurable memory headroom reserved for OS, host apps, and accelerator safety."""
+
+    os_reserve_ram_gb: float = Field(default=2.0, ge=0.0)
+    app_reserve_ram_gb: float = Field(default=1.0, ge=0.0)
+    vram_headroom_gb: float = Field(default=0.5, ge=0.0)
+
+    @property
+    def total_ram_headroom_gb(self) -> float:
+        """Total RAM reserved for OS and host applications."""
+        return round(self.os_reserve_ram_gb + self.app_reserve_ram_gb, 3)
+
+
 class HardwareThresholds(BaseModel):
     """Configurable hardware resource thresholds and scheduling limits."""
 
@@ -104,7 +118,9 @@ class HardwareThresholds(BaseModel):
     high_memory_ratio: float = Field(default=0.82, gt=0.0, lt=1.0)
     critical_memory_ratio: float = Field(default=0.90, gt=0.0, lt=1.0)
     min_available_ram_gb: float = Field(default=2.0, ge=0.0)
+    headroom: ResourceHeadroomConfig = Field(default_factory=ResourceHeadroomConfig)
     max_loaded_models: int = Field(default=1, ge=1)
+    max_concurrent_model_loads: int = Field(default=1, ge=1)
     max_concurrent_requests: int = Field(default=2, ge=1)
     max_queue_size: int = Field(default=64, ge=1)
     allow_cpu_fallback: bool = True
@@ -145,6 +161,7 @@ class ScheduledInferenceRequest(BaseModel):
     request_id: str
     agent_id: str
     model_id: str
+    session_id: str | None = None
     priority: RequestPriority = RequestPriority.NORMAL
     context_tokens: int = Field(default=8192, gt=0)
     estimated_memory_gb: float | None = Field(default=None, gt=0.0)
@@ -160,6 +177,8 @@ class ScheduleDecision(BaseModel):
     model_id: str
     status: ScheduleDecisionStatus
     execution_backend: ExecutionBackend | None = None
+    device_name: str = "CPU"
+    session_reused: bool = False
     cpu_fallback_used: bool = False
     cpu_fallback_reason: str | None = None
     queue_position: int | None = None
@@ -186,6 +205,7 @@ class InferenceTelemetryRecord(BaseModel):
     request_id: str
     model_id: str
     execution_backend: ExecutionBackend
+    device_name: str = "CPU"
     success: bool = True
     latency_ms: float = Field(default=0.0, ge=0.0)
     load_time_ms: float = Field(default=0.0, ge=0.0)
@@ -202,6 +222,9 @@ class SchedulerPerformanceTelemetry(BaseModel):
     effective_max_concurrency: int = Field(ge=0)
     active_sessions: int = Field(ge=0)
     loaded_models: list[str] = Field(default_factory=list)
+    loading_models: list[str] = Field(default_factory=list)
+    reserved_ram_headroom_gb: float = Field(default=0.0, ge=0.0)
+    measured_memory_models: dict[str, float] = Field(default_factory=dict)
     active_requests: int = Field(ge=0)
     queue_depth: int = Field(ge=0)
     max_queue_size: int = Field(ge=1)
