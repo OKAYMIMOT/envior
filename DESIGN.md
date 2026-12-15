@@ -927,3 +927,10 @@ The Production Certification Center (`apps/dashboard/src/components/ProductionCe
 
 - **Status Tokens**: `AUTHORIZED` (`emerald-100` / `emerald-800`), `READY_FOR_SIGNOFF` (`amber-100` / `amber-800`), `PENDING` (`neutral-100` / `neutral-800`).
 - **Layout**: Header bar with live authorization status pill + 5-column gate summary strip (PR 35 Integration, PR 36 Scale, PR 37 Security, PR 38 Recovery, PR 39 Sign-Off) + 2-column action cards for Integration/Scale runs + 2-column Security Remediation & Deployment Verification panels + 5-role Accountable Human Sign-Off matrix.
+
+
+## PR 1.10 — Security Correctness Gate (`SecurityCorrectnessView`)
+- **Route / Nav ID:** `security-correctness` (`15b` under *Observatory & Evolution*)
+- **Component:** `apps/dashboard/src/components/SecurityCorrectnessView.tsx`
+- **API Backing:** `/api/v1/security-correctness/*` (`summary`, `invariants/verify`, `grants`, `tenant-access/evaluate`, `secrets/register`, `logs/scrub`, `audit`)
+- **UI Patterns:** KPI posture cards, non-weakening invariant status pills (RLS, Auth, MFA, CSRF, RBAC), interactive log/bearer-token scrubber, cross-organization isolation probe, and redacted audit trail list.
