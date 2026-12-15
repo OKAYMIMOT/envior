@@ -23,3 +23,19 @@ Canonical root changelog reconciling all recent milestones on `main` (`https://g
 - **Phase 5 (`0d5554d`, `a267749`)**: Built 14-gate `IndependentProductVerifier` and `ProductCompletionPublisher` (`Load Built` preview payload + 9-question `PRODUCT_COMPLETION_REPORT.md`).
 - **Phase 6 (`f6461dc`, `40908ca`)**: Built separated `PersistentLearningFlywheel` (with evidence+security promotion gate) and `PortfolioEvolutionEngine`.
 - **Phase 7 (`cfc8673`, `55d2502`, `dcc5740`, `13fe66e`)**: Built `UnifiedCommandCenterView`, `ProductionControlPlane` (model allowlist, budgets, human approval gates, SHA-256 backup/restore, rollback), live Playwright 17-view Chromium audit (`0` uncaught page errors), 16-step 2-project acceptance pilot (`test_pr17_full_system_acceptance_pilot.py`), and `docs/RELEASE_SIGNOFF_PR0_PR17.md`.
+
+
+## 2026-12-15 — Specialized Local Qwen System (`LM-01`–`LM-15`), Runner Intelligence, UI/UX Library & Harborlight Upgrade
+
+- **Autonomous Runner Intelligence (`975773f`, `7b71be2`)**:
+  - Upgraded `scripts/envior_autonomous_runner.py` with full `LM-XX`/`UI-XX`/`P0-XX`/`PR X.Y` PR extraction (removing the 12-PR truncation cap), phase-ordered execution (`Phase 0 -> 5`), smart target detection (`self_upgrade` vs `workspace_project`), existing external repo detection (`C:\Users\miles\<slug>` with explicit protection for `filmbrain` and `movingon`), mandatory live-wiring instructions, and git-commit verification (rejecting zero-diff no-ops).
+- **Specialized Local Qwen Model System (`LM-01`–`LM-15`, `2811163`..`dc57b25`)**:
+  - Completed Phases 3–5 (`LM-08` Agent-to-Specialist Binding, `LM-09` Task-Specific Context Engineering, `LM-10` Dynamic Subagent Coordination, `LM-11` Independent Evaluation, `LM-12` Evidence-Based Routing & Learning, `LM-13` Tool Permissions & Isolation, `LM-14` Model Observatory UI + snapshot API, `LM-15` E2E Acceptance Hardening) at `$0.00` local inference cost.
+- **Local Model Fleet Optimization (`8abb07d`)**:
+  - Replaced slow `qwen4:latest` with `qwen3:8b` (`5.2 GB`) as ENVIOR's default local orchestrator; deleted `qwen4:latest`. Subagents run on `qwen2.5-coder:14b` (`9.0 GB`).
+- **Cloud CD Unblocked (`bf22399`)**:
+  - Fixed Trivy false-positive (`CRITICAL: Stripe`) in `workers/intelligence/e2e_acceptance_hardening.py`; `CD - Build & Push to ECR` (`49619173209`) succeeded.
+- **Intelligence Library UI/UX Assets (`fab28cf`, `209385b`)**:
+  - Saved all 24 ENVIOR UI/UX capabilities (`UI-01`–`UI-24`) as `L3` reusable assets in `knowledge/ingestion/envior-uiux-system/capabilities.json` (`242` total local L3 capabilities) and synced `DESIGN.md` across all 12 created `workspaces/*` projects.
+- **Harborlight Existing-Repo Upgrade (`89c1b2d`)**:
+  - Removed obsolete `C:\Users\miles\harborlight-nonprofit-ops`, ran all 17 Harborlight roadmap PRs + Phase Stitcher + POC Lab (`APPROVED`, readiness `99.0`) + Stitch Canvas sync directly in `C:\Users\miles\harborlight`, and pushed to `OKAYMIMOT/harborlight`.
