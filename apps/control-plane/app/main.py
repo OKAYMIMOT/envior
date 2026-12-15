@@ -11,6 +11,7 @@ from typing import Annotated
 
 from app.adapter_synthesis_routes import router as adapter_synthesis_router
 from app.agent_contracts_routes import router as agent_contracts_router
+from app.agent_lifecycle_routes import router as agent_lifecycle_router
 from app.agent_observatory_routes import router as agent_observatory_router
 from app.agent_task_detail_routes import router as agent_task_detail_router
 from app.architecture_routes import router as architecture_router
@@ -472,6 +473,7 @@ app.include_router(ux_accessibility_benchmark_router)
 app.include_router(verification_center_router)
 app.include_router(engineering_benchmark_router)
 app.include_router(agent_contracts_router)
+app.include_router(agent_lifecycle_router)
 app.include_router(subagent_delegation_router)
 app.include_router(context_pack_router)
 app.include_router(self_improvement_signal_router)
