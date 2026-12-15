@@ -9,7 +9,7 @@ Defines typed request, trace, result, and summary models that unify:
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -22,7 +22,7 @@ from packages.common_models.task_model_routing import (
 )
 
 
-class PrivacyClassification(str, Enum):
+class PrivacyClassification(StrEnum):
     """Data sensitivity level used to gate optional remote escalation."""
 
     PUBLIC = "public"
@@ -31,7 +31,7 @@ class PrivacyClassification(str, Enum):
     RESTRICTED = "restricted"
 
 
-class ExecutionOutcomeStatus(str, Enum):
+class ExecutionOutcomeStatus(StrEnum):
     """Lifecycle outcome of an efficient model execution request."""
 
     COMPLETED = "completed"
