@@ -243,3 +243,57 @@ Server-rendered Cost & Performance Telemetry Dashboard (`/ui/cost-telemetry`, ba
   2. **Six-Card KPI Strip**: Total Spend, Cost per Verified Outcome, Estimate vs Actual Variance, P95 Latency, Retries, and Average Quality / Rework Rate.
   3. **Category & Budget Split Grid**: Left panel breaks down spend, share, average latency, and retries across all 6 cost categories; right panel shows active per-project/per-task/global budget policies, utilization, and overrun actions.
   4. **Project & Workflow Attribution Table**: Full-width attribution matrix per project and workflow showing events, actual spend, verified outcomes, cost per verified outcome, and P95 latency.
+
+## 11. Canonical Design Tokens & Shared Component Foundation (UI-03)
+
+ENVIOR consolidates all semantic CSS custom properties into `apps/dashboard/src/styles/tokens.css` (imported by `apps/dashboard/src/index.css`) backed by the authoritative FastAPI Control Plane contract at `/api/v1/ux/design-tokens` (`packages/foundry_ui/ux_design_tokens.py`).
+
+### Semantic Token Categories (Google Stitch Canvas)
+
+| Category | Tokens | Dark / Light Treatment |
+|---|---|---|
+| **Surfaces** | `--bg-canvas`, `--bg-sidebar`, `--bg-surface`, `--bg-surface-hover`, `--bg-elevated` | `#0b0c0e`→`#22262e` (dark) / `#f4f4f5`→`#e4e4e7` (light) |
+| **Text** | `--text-primary`, `--text-secondary`, `--text-muted` | `#f1f3f5`, `#a1a8b3`, `#6b7280` (dark) / `#0d0d0d`, `#52525b`, `#71717a` (light) |
+| **Borders & Accent** | `--border-subtle`, `--border-strong`, `--accent`, `--accent-hover`, `--accent-soft`, `--accent-border` | Primary Forest Slate `#315c4b` (`#3d725d` hover) |
+| **Semantic Status** | `--status-success`, `--status-warning`, `--status-danger`, `--status-info`, `--status-neutral` (+ `-soft`) | High-contrast accessible foregrounds + translucent fills |
+| **Evidence States** | `--evidence-verified`, `--evidence-unverified`, `--evidence-stale`, `--evidence-simulated`, `--evidence-blocked`, `--evidence-failed` | Dedicated visual tokens; `simulated` uses isolated purple `#a855f7` / `#7e22ce` |
+| **Focus Ring** | `--focus-ring` (`#06b6d4` / `#0369a1`), `--focus-ring-width` (`2px`), `--focus-ring-offset` (`2px`) | Applied globally via `:focus-visible` (WCAG 2.2 AA) |
+| **Spacing Rhythm** | `--space-1` (`4px`) through `--space-8` (`32px`) | 4px base grid (`24px` canvas, `16px` grid gap, `20px` card) |
+| **Typography** | `--font-sans` (`Inter`), `--font-mono` (`JetBrains Mono`), `--text-xs` (`11px`) through `--text-xl` (`24px`), `--leading-tight/normal/relaxed` | Operational workstation hierarchy |
+| **Radius & Elevation** | `--radius-sm` (`6px`) to `--radius-pill` (`999px`); `--shadow-sm`, `--shadow-md`, `--shadow-lg` | Consistent panel & overlay depth |
+| **Motion & Layering** | `--duration-fast` (`120ms`), `--duration-normal` (`200ms`), `--duration-slow` (`320ms`), `--ease-standard`; `--z-base` (`0`) to `--z-tooltip` (`70`) | Global `@media (prefers-reduced-motion: reduce)` override |
+
+### Canonical Status Language (Never Color-Only)
+
+Every status badge (`apps/dashboard/src/components/ui/StatusBadge.tsx`) pairs an explicit text label with an icon and `role="status"`: `Verified`, `Unverified`, `Simulated`, `Stale`, `In progress`, `Waiting for approval`, `Blocked`, `Failed`, `Not run`, `Unknown`.
+
+### Shared Foundation Primitives & Responsive Breakpoints
+
+- **Primitives**: `StatusBadge` and `StatePanel` (`loading`, `empty`, `error`, `stale`, `permission` with correlation ID and recovery action) exported from `apps/dashboard/src/components/ui/index.ts`.
+- **Breakpoints**: `mobile` (`0–767px`), `tablet` (`768–1023px`), `laptop` (`1024–1439px`), `wide_desktop` (`1440px+`).
+- **Full Documentation**: See [docs/ui/UI_DESIGN_SYSTEM.md](docs/ui/UI_DESIGN_SYSTEM.md).
+
+## 11. Target Information Architecture & Route Map (`UI-02`)
+
+`UI-02` establishes the authoritative 5-destination navigation hierarchy and non-breaking route map (`/api/v1/ux/information-architecture/route-map`, documented in `docs/ui/UI_INFORMATION_ARCHITECTURE.md`) mapping all 17 SPA hash routes and 6 server-rendered `/ui` routes for Google Stitch Canvas alignment:
+
+- **Five Primary Destinations**: `Home` (`#/overview`, `/ui/foundry-home`), `Build` (`#/projects`, `#/assembly-floor`, `#/tests`, `#/reports`, `#/previews`, `/ui/verification-center`), `Intelligence` (`#/software-galaxy`, `#/intelligence-library`), `Observatory` (`#/agent-observatory`, `/ui/agent-observatory`, `/ui/cost-telemetry`), and `Evolution` (`#/evolution-timeline`, `/api/v1/ux/accessibility-benchmark/ui`).
+- **Non-Competing Utility Rail**: `Settings & Team` (`#/settings`), account, and help reside in a bottom-anchored utility rail separated by `1px solid var(--border-subtle)` rather than competing with the 5 primary destinations.
+- **Navigation & Context Tokens**: Active destination uses `--accent` (`#315c4b`) left indicator (`3px`) + `--bg-elevated` (`#22262e` dark / `#e4e4e7` light) fill; breadcrumbs use `Inter` `12px` `--text-secondary` with `--text-primary` terminal segment; deep-link parameters and route IDs render in `JetBrains Mono` `12px`.
+- **Layout Rhythm**: `248px` sticky left rail (`padding: 16px 12px`, `gap: 4px`), `56px` persistent project-selector + breadcrumb header, `24px` workspace canvas padding, and collapsible right contextual inspector (`340px` desktop, drawer on `< 1024px`).
+
+## 11. UI-01 Current-State Audit & Token Baseline (`UI-01`)
+
+The `UI-01` repository reconnaissance (`docs/ui/UI_CURRENT_STATE_AUDIT.md`) established the live baseline across all 17 React SPA hash views (`apps/dashboard/src/App.tsx`), 1 wired overlay (`AssistantDrawer`), 2 unwired orphan components (`CommandPalette`, `AgyTerminalView`), and 8 server-rendered FastAPI Control Plane HTML routes before any redesign begins.
+
+### Audited Token & Layout Findings (Google Stitch Canvas)
+
+- **Canonical CSS Tokens (`apps/dashboard/src/index.css`)**:
+  - **Dark (`[data-theme="dark"]`)**: `--bg-canvas: #0b0c0e`, `--bg-sidebar: #101215`, `--bg-surface: #14161a`, `--bg-surface-hover: #1c1f24`, `--bg-elevated: #22262e`, `--border-subtle: #262a32`, `--border-strong: #363c48`, `--text-primary: #f1f3f5`, `--text-secondary: #a1a8b3`, `--text-muted: #6b7280`, `--accent: #315c4b`, `--emerald: #10b981`, `--amber: #d97706`, `--rose: #f43f5e`, `--sky: #06b6d4`.
+  - **Light (`[data-theme="light"]`)**: `--bg-canvas: #f4f4f5`, `--bg-sidebar: #ffffff`, `--bg-surface: #ffffff`, `--bg-elevated: #e4e4e7`, `--border-subtle: #e5e5e5`, `--text-primary: #0d0d0d`, `--text-secondary: #52525b`, `--accent: #315c4b`.
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`; Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`.
+- **Spacing & Shell Rhythm**: Sticky `248px` `.sidebar`, `56px` `.topbar`, `.content` `max-width: 1360px` (`padding: 24px 28px 48px`), `.card` `border-radius: 10px` (`padding: 18px 20px`), `.kpi-grid` `gap: 14px`, `.grid-2` `gap: 16px`.
+- **Identified Token & Styling Debt for `UI-03`**:
+  1. Multiple views (`BentoOverview.tsx`, `AssemblyFloorView.tsx`, `AgentObservatoryView.tsx`, `ProjectInboxView.tsx`) bypass CSS tokens with hardcoded dark hex colors (`#090b12`, `#161412`, `#0d1017`), breaking light-theme parity.
+  2. Light-theme semantic colors (`--emerald: #4e2f1a`, `--rose: #111111`) do not match standard semantic green/red expectations and need token alignment in `UI-03`.
+  3. Server-rendered Control Plane `/ui/*` pages duplicate SPA views with a separate topbar shell (`58px` height, `max-width: 1280px`) and should be consolidated incrementally under the persistent workspace shell (`UI-04`+).

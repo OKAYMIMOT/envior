@@ -14,6 +14,7 @@ from packages.common_models.ux_information_architecture import (
     DisclosureLevel,
     ExperienceMode,
     InformationArchitectureAudit,
+    InformationArchitectureRouteMap,
     JourneyId,
     JourneyStep,
     NavigationGroup,
@@ -21,7 +22,11 @@ from packages.common_models.ux_information_architecture import (
     ProgressiveDisclosureLayer,
     ProgressiveJourneyView,
     ProgressiveStepView,
+    RouteMapAudit,
+    RouteMapEntry,
+    RouteMigrationDisposition,
     ScreenDefinition,
+    TargetDestination,
     UserJourneyMap,
     UXInformationArchitecture,
 )
@@ -1041,15 +1046,21 @@ def project_journey_disclosure(
 
 
 class UXInformationArchitectureRegistry:
-    """In-process registry serving ENVIOR's canonical P6-01 UX Information Architecture."""
+    """In-process registry serving ENVIOR's canonical P6-01 & UI-02 UX Information Architecture."""
 
     def __init__(self) -> None:
         self._architecture: UXInformationArchitecture = build_ux_information_architecture()
+        self._route_map: InformationArchitectureRouteMap = build_route_map(
+            screens=self._architecture.screens,
+        )
         self._journeys_by_id: dict[str, UserJourneyMap] = {
             j.journey_id.value: j for j in self._architecture.journeys
         }
         self._screens_by_id: dict[str, ScreenDefinition] = {
             s.screen_id: s for s in self._architecture.screens
+        }
+        self._routes_by_legacy: dict[str, RouteMapEntry] = {
+            _normalize_route_key(r.legacy_route): r for r in self._route_map.routes
         }
 
     def get_architecture(self) -> UXInformationArchitecture:
@@ -1057,6 +1068,24 @@ class UXInformationArchitectureRegistry:
 
     def get_audit(self) -> InformationArchitectureAudit:
         return self._architecture.audit
+
+    def get_route_map(self) -> InformationArchitectureRouteMap:
+        return self._route_map
+
+    def list_routes(
+        self,
+        destination: TargetDestination | None = None,
+        surface_type: str | None = None,
+    ) -> list[RouteMapEntry]:
+        routes = list(self._route_map.routes)
+        if destination is not None:
+            routes = [r for r in routes if r.target_destination == destination]
+        if surface_type is not None:
+            routes = [r for r in routes if r.surface_type == surface_type]
+        return routes
+
+    def resolve_legacy_route(self, legacy_route: str) -> RouteMapEntry | None:
+        return self._routes_by_legacy.get(_normalize_route_key(legacy_route))
 
     def list_journeys(self) -> list[UserJourneyMap]:
         return list(self._architecture.journeys)
@@ -1084,3 +1113,538 @@ class UXInformationArchitectureRegistry:
 
     def list_consolidations(self) -> list[ConsolidationRule]:
         return list(self._architecture.consolidation_rules)
+
+
+# ---------------------------------------------------------------------------
+# UI-02 — Target Information Architecture & Route Map
+# ---------------------------------------------------------------------------
+
+PRIMARY_TARGET_DESTINATIONS: tuple[TargetDestination, ...] = (
+    TargetDestination.HOME,
+    TargetDestination.BUILD,
+    TargetDestination.INTELLIGENCE,
+    TargetDestination.OBSERVATORY,
+    TargetDestination.EVOLUTION,
+)
+
+ALL_17_DASHBOARD_SECTIONS: tuple[str, ...] = (
+    "overview",
+    "projects",
+    "environments",
+    "tests",
+    "simulations",
+    "security",
+    "observability",
+    "reports",
+    "settings",
+    "previews",
+    "product-viewer",
+    "project-inbox",
+    "software-galaxy",
+    "intelligence-library",
+    "assembly-floor",
+    "evolution-timeline",
+    "agent-observatory",
+)
+
+
+def _normalize_route_key(raw: str) -> str:
+    """Normalize a dashboard hash, bare section name, or /ui path for lookup."""
+    cleaned = raw.strip()
+    if cleaned.startswith("#/"):
+        return cleaned.lower()
+    if cleaned.startswith("/"):
+        return cleaned.rstrip("/").lower() or "/"
+    return f"#/{cleaned.lstrip('#/').lower()}"
+
+
+def _build_route_map_entries() -> list[RouteMapEntry]:
+    """Build the complete UI-02 route map covering all 17 dashboard views and 6 server /ui routes."""
+    return [
+        # --- 17 Dashboard Hash Routes (apps/dashboard/src/App.tsx) ---
+        RouteMapEntry(
+            route_id="dash-overview",
+            legacy_route="#/overview",
+            surface_type="dashboard_hash",
+            current_label="01 Overview",
+            target_destination=TargetDestination.HOME,
+            target_subview="Portfolio & Command Overview",
+            canonical_route="#/overview",
+            canonical_screen_id="overview",
+            preserves_project_context=True,
+            deep_link_pattern="#/overview?project={project_id}",
+            breadcrumbs=["Home", "Overview"],
+            disposition=RouteMigrationDisposition.ADAPT,
+            backend_endpoints=["/health", "/api/v1/projects", "/api/v1/foundry-home"],
+            migration_notes="Preserve #/overview as the Home landing route; consolidate inbox status banner here.",
+        ),
+        RouteMapEntry(
+            route_id="dash-projects",
+            legacy_route="#/projects",
+            surface_type="dashboard_hash",
+            current_label="02 Projects",
+            target_destination=TargetDestination.BUILD,
+            target_subview="Project Brief Studio & Portfolio",
+            canonical_route="#/projects",
+            canonical_screen_id="projects",
+            preserves_project_context=True,
+            deep_link_pattern="#/projects?project={project_id}",
+            breadcrumbs=["Build", "Projects"],
+            disposition=RouteMigrationDisposition.ADAPT,
+            backend_endpoints=["/api/v1/projects", "/api/v1/templates"],
+            migration_notes="Retain #/projects as Build entry and project portfolio; evolve into Project Brief Studio.",
+        ),
+        RouteMapEntry(
+            route_id="dash-environments",
+            legacy_route="#/environments",
+            surface_type="dashboard_hash",
+            current_label="03 Environments",
+            target_destination=TargetDestination.BUILD,
+            target_subview="Project Workspace / Preview & Environments",
+            canonical_route="#/previews",
+            canonical_screen_id="previews",
+            preserves_project_context=True,
+            deep_link_pattern="#/previews?project={project_id}&tab=environments",
+            breadcrumbs=["Build", "Project Workspace", "Preview", "Environments"],
+            disposition=RouteMigrationDisposition.CONSOLIDATE,
+            backend_endpoints=["/api/v1/environments", "/api/v1/lab/environments"],
+            migration_notes="Keep #/environments active during migration; consolidate into Build -> Preview once parity passes.",
+        ),
+        RouteMapEntry(
+            route_id="dash-tests",
+            legacy_route="#/tests",
+            surface_type="dashboard_hash",
+            current_label="04 Test Runs",
+            target_destination=TargetDestination.BUILD,
+            target_subview="Project Workspace / Verification Center",
+            canonical_route="#/tests",
+            canonical_screen_id="tests",
+            preserves_project_context=True,
+            deep_link_pattern="#/tests?project={project_id}&run={run_id}",
+            breadcrumbs=["Build", "Project Workspace", "Verification"],
+            disposition=RouteMigrationDisposition.ADAPT,
+            backend_endpoints=["/api/v1/test-runs", "/api/v1/verification-center"],
+            migration_notes="Primary Verification Center route within Project Workspace; absorbs simulations and security gates.",
+        ),
+        RouteMapEntry(
+            route_id="dash-simulations",
+            legacy_route="#/simulations",
+            surface_type="dashboard_hash",
+            current_label="05 Simulations",
+            target_destination=TargetDestination.BUILD,
+            target_subview="Project Workspace / Verification (Fault Injection)",
+            canonical_route="#/tests",
+            canonical_screen_id="tests",
+            preserves_project_context=True,
+            deep_link_pattern="#/tests?project={project_id}&gate=fault-injection",
+            breadcrumbs=["Build", "Project Workspace", "Verification", "Simulations"],
+            disposition=RouteMigrationDisposition.CONSOLIDATE,
+            backend_endpoints=["/api/v1/simulations", "/api/v1/testing/fault-injection"],
+            migration_notes="Preserve route until Verification Center exposes full fault-injection tab parity.",
+        ),
+        RouteMapEntry(
+            route_id="dash-security",
+            legacy_route="#/security",
+            surface_type="dashboard_hash",
+            current_label="06 Security",
+            target_destination=TargetDestination.BUILD,
+            target_subview="Project Workspace / Verification (Security Gates)",
+            canonical_route="#/tests",
+            canonical_screen_id="tests",
+            preserves_project_context=True,
+            deep_link_pattern="#/tests?project={project_id}&gate=security",
+            breadcrumbs=["Build", "Project Workspace", "Verification", "Security"],
+            disposition=RouteMigrationDisposition.CONSOLIDATE,
+            backend_endpoints=["/api/v1/security/findings"],
+            migration_notes="Preserve route until security findings and waivers are unified inside Verification Center.",
+        ),
+        RouteMapEntry(
+            route_id="dash-observability",
+            legacy_route="#/observability",
+            surface_type="dashboard_hash",
+            current_label="07 Observability",
+            target_destination=TargetDestination.OBSERVATORY,
+            target_subview="Execution Traces & Audit Logs",
+            canonical_route="#/agent-observatory",
+            canonical_screen_id="agent-observatory",
+            preserves_project_context=True,
+            deep_link_pattern="#/agent-observatory?project={project_id}&tab=logs",
+            breadcrumbs=["Observatory", "Traces & Logs"],
+            disposition=RouteMigrationDisposition.CONSOLIDATE,
+            backend_endpoints=["/api/v1/audit-events", "/api/v1/agent-observatory"],
+            migration_notes="Consolidate audit events and traces under Observatory while keeping #/observability functional.",
+        ),
+        RouteMapEntry(
+            route_id="dash-reports",
+            legacy_route="#/reports",
+            surface_type="dashboard_hash",
+            current_label="08 Reports & Evidence",
+            target_destination=TargetDestination.BUILD,
+            target_subview="Project Workspace / Evidence & Release Dossier",
+            canonical_route="#/reports",
+            canonical_screen_id="reports",
+            preserves_project_context=True,
+            deep_link_pattern="#/reports?project={project_id}&dossier={dossier_id}",
+            breadcrumbs=["Build", "Project Workspace", "Verification", "Evidence & Reports"],
+            disposition=RouteMigrationDisposition.KEEP,
+            backend_endpoints=["/api/v1/reports", "/api/v1/testing/release-dossier/dossiers"],
+            migration_notes="Keep #/reports as canonical evidence and release dossier surface.",
+        ),
+        RouteMapEntry(
+            route_id="dash-settings",
+            legacy_route="#/settings",
+            surface_type="dashboard_hash",
+            current_label="09 Settings & Team",
+            target_destination=TargetDestination.UTILITY,
+            target_subview="Workspace Settings, Account & Access",
+            canonical_route="#/settings",
+            canonical_screen_id="settings",
+            preserves_project_context=True,
+            deep_link_pattern="#/settings?section={tab}",
+            breadcrumbs=["Utility", "Settings"],
+            disposition=RouteMigrationDisposition.KEEP,
+            backend_endpoints=["/api/v1/auth/me", "/health"],
+            migration_notes="Move from competing primary nav item to persistent utility rail per Master Spec §3.",
+        ),
+        RouteMapEntry(
+            route_id="dash-previews",
+            legacy_route="#/previews",
+            surface_type="dashboard_hash",
+            current_label="10 Previews",
+            target_destination=TargetDestination.BUILD,
+            target_subview="Project Workspace / Preview & Delivery",
+            canonical_route="#/previews",
+            canonical_screen_id="previews",
+            preserves_project_context=True,
+            deep_link_pattern="#/previews?project={project_id}&env={env_id}",
+            breadcrumbs=["Build", "Project Workspace", "Preview"],
+            disposition=RouteMigrationDisposition.ADAPT,
+            backend_endpoints=["/api/v1/lab/environments", "/api/v1/foundry/projects"],
+            migration_notes="Canonical Preview surface in Project Workspace; absorbs embedded product viewer.",
+        ),
+        RouteMapEntry(
+            route_id="dash-product-viewer",
+            legacy_route="#/product-viewer",
+            surface_type="dashboard_hash",
+            current_label="11 Product Viewer",
+            target_destination=TargetDestination.BUILD,
+            target_subview="Project Workspace / Embedded Preview Frame",
+            canonical_route="#/previews",
+            canonical_screen_id="previews",
+            preserves_project_context=True,
+            deep_link_pattern="#/previews?project={project_id}&mode=embed",
+            breadcrumbs=["Build", "Project Workspace", "Preview", "Live Frame"],
+            disposition=RouteMigrationDisposition.CONSOLIDATE,
+            backend_endpoints=["/api/v1/foundry/projects"],
+            migration_notes="Consolidate iframe preview directly into Build -> Preview with environment/data-mode banner.",
+        ),
+        RouteMapEntry(
+            route_id="dash-project-inbox",
+            legacy_route="#/project-inbox",
+            surface_type="dashboard_hash",
+            current_label="12 Project Inbox",
+            target_destination=TargetDestination.HOME,
+            target_subview="Active Runs, Queue & Approvals",
+            canonical_route="#/overview",
+            canonical_screen_id="overview",
+            preserves_project_context=True,
+            deep_link_pattern="#/overview?panel=inbox",
+            breadcrumbs=["Home", "Active Runs & Queue"],
+            disposition=RouteMigrationDisposition.CONSOLIDATE,
+            backend_endpoints=["/api/v1/builder/runs", "/api/v1/projects"],
+            migration_notes="Consolidate autonomous inbox queue into Home Overview and Observatory intervention queue.",
+        ),
+        RouteMapEntry(
+            route_id="dash-software-galaxy",
+            legacy_route="#/software-galaxy",
+            surface_type="dashboard_hash",
+            current_label="13 Software Galaxy",
+            target_destination=TargetDestination.INTELLIGENCE,
+            target_subview="Repository Explorer & Software DNA",
+            canonical_route="#/software-galaxy",
+            canonical_screen_id="software-galaxy",
+            preserves_project_context=True,
+            deep_link_pattern="#/software-galaxy?node={node_id}",
+            breadcrumbs=["Intelligence", "Repository Explorer"],
+            disposition=RouteMigrationDisposition.KEEP,
+            backend_endpoints=["/api/v1/galaxy", "/api/v1/knowledge-graph"],
+            migration_notes="Keep #/software-galaxy under Intelligence; pair graph with accessible list/table inspector.",
+        ),
+        RouteMapEntry(
+            route_id="dash-intelligence-library",
+            legacy_route="#/intelligence-library",
+            surface_type="dashboard_hash",
+            current_label="14 Intelligence Library",
+            target_destination=TargetDestination.INTELLIGENCE,
+            target_subview="Capability Explorer & Provenance",
+            canonical_route="#/intelligence-library",
+            canonical_screen_id="intelligence-library",
+            preserves_project_context=True,
+            deep_link_pattern="#/intelligence-library?capability={capability_id}",
+            breadcrumbs=["Intelligence", "Capability Explorer"],
+            disposition=RouteMigrationDisposition.KEEP,
+            backend_endpoints=["/api/v1/catalog/capabilities", "/api/v1/capabilities"],
+            migration_notes="Keep #/intelligence-library as Capability Explorer inside Intelligence destination.",
+        ),
+        RouteMapEntry(
+            route_id="dash-assembly-floor",
+            legacy_route="#/assembly-floor",
+            surface_type="dashboard_hash",
+            current_label="15 Assembly Floor",
+            target_destination=TargetDestination.BUILD,
+            target_subview="Project Workspace / Blueprint & Workshop",
+            canonical_route="#/assembly-floor",
+            canonical_screen_id="assembly-floor",
+            preserves_project_context=True,
+            deep_link_pattern="#/assembly-floor?project={project_id}&node={component_id}",
+            breadcrumbs=["Build", "Project Workspace", "Blueprint & Workshop"],
+            disposition=RouteMigrationDisposition.ADAPT,
+            backend_endpoints=["/api/v1/architecture/options", "/api/v1/factory/assemble"],
+            migration_notes="Canonical Blueprint & Workshop route in Build; links directly to Architecture Sandbox.",
+        ),
+        RouteMapEntry(
+            route_id="dash-evolution-timeline",
+            legacy_route="#/evolution-timeline",
+            surface_type="dashboard_hash",
+            current_label="16 Evolution Timeline",
+            target_destination=TargetDestination.EVOLUTION,
+            target_subview="Engineering Control Plane & Release History",
+            canonical_route="#/evolution-timeline",
+            canonical_screen_id="evolution-timeline",
+            preserves_project_context=True,
+            deep_link_pattern="#/evolution-timeline?proposal={proposal_id}",
+            breadcrumbs=["Evolution", "Engineering Control Plane"],
+            disposition=RouteMigrationDisposition.ADAPT,
+            backend_endpoints=["/api/v1/builder/runs", "/api/v1/memory/entries"],
+            migration_notes="Anchor route for Evolution destination covering proposals, benchmarks, and rollback history.",
+        ),
+        RouteMapEntry(
+            route_id="dash-agent-observatory",
+            legacy_route="#/agent-observatory",
+            surface_type="dashboard_hash",
+            current_label="17 Agent Observatory",
+            target_destination=TargetDestination.OBSERVATORY,
+            target_subview="Live Activity & Agent Execution",
+            canonical_route="#/agent-observatory",
+            canonical_screen_id="agent-observatory",
+            preserves_project_context=True,
+            deep_link_pattern="#/agent-observatory?run={run_id}&assignment={assignment_id}",
+            breadcrumbs=["Observatory", "Live Activity"],
+            disposition=RouteMigrationDisposition.KEEP,
+            backend_endpoints=["/api/v1/agent-observatory", "/api/v1/jobs"],
+            migration_notes="Anchor route for Observatory destination covering live runs, approvals, and cost telemetry.",
+        ),
+        # --- 6 Server-Rendered /ui Routes (apps/control-plane/app/*_routes.py) ---
+        RouteMapEntry(
+            route_id="server-foundry-home",
+            legacy_route="/ui/foundry-home",
+            surface_type="server_ui",
+            current_label="Foundry Home Command Center",
+            target_destination=TargetDestination.HOME,
+            target_subview="Command Center (Server UI)",
+            canonical_route="/ui/foundry-home",
+            canonical_screen_id="overview",
+            preserves_project_context=True,
+            deep_link_pattern="/ui/foundry-home?project_id={project_id}",
+            breadcrumbs=["Home", "Command Center"],
+            disposition=RouteMigrationDisposition.KEEP,
+            backend_endpoints=["/api/v1/foundry-home"],
+            migration_notes="Server-rendered P6-03 command center; keep active alongside SPA #/overview.",
+        ),
+        RouteMapEntry(
+            route_id="server-agent-observatory",
+            legacy_route="/ui/agent-observatory",
+            surface_type="server_ui",
+            current_label="Agent Observatory & Workflow Timeline",
+            target_destination=TargetDestination.OBSERVATORY,
+            target_subview="Workflow Timeline & Causal Inspector",
+            canonical_route="/ui/agent-observatory",
+            canonical_screen_id="agent-observatory",
+            preserves_project_context=True,
+            deep_link_pattern="/ui/agent-observatory?assignment_id={assignment_id}",
+            breadcrumbs=["Observatory", "Workflow Timeline"],
+            disposition=RouteMigrationDisposition.KEEP,
+            backend_endpoints=["/api/v1/agent-observatory"],
+            migration_notes="Server-rendered P6-06 observatory; keep active with deep links to assignments.",
+        ),
+        RouteMapEntry(
+            route_id="server-verification-center",
+            legacy_route="/ui/verification-center",
+            surface_type="server_ui",
+            current_label="Verification Center",
+            target_destination=TargetDestination.BUILD,
+            target_subview="Project Workspace / Independent Verification",
+            canonical_route="/ui/verification-center",
+            canonical_screen_id="tests",
+            preserves_project_context=True,
+            deep_link_pattern="/ui/verification-center?session_id={session_id}",
+            breadcrumbs=["Build", "Project Workspace", "Verification Center"],
+            disposition=RouteMigrationDisposition.KEEP,
+            backend_endpoints=["/api/v1/verification-center"],
+            migration_notes="Server-rendered P6-07 verification center; keep active with evidence deep links.",
+        ),
+        RouteMapEntry(
+            route_id="server-cost-telemetry",
+            legacy_route="/ui/cost-telemetry",
+            surface_type="server_ui",
+            current_label="Cost & Performance Telemetry",
+            target_destination=TargetDestination.OBSERVATORY,
+            target_subview="Resource, Budget & Cost Usage",
+            canonical_route="/ui/cost-telemetry",
+            canonical_screen_id="agent-observatory",
+            preserves_project_context=True,
+            deep_link_pattern="/ui/cost-telemetry?project_id={project_id}",
+            breadcrumbs=["Observatory", "Cost & Performance"],
+            disposition=RouteMigrationDisposition.KEEP,
+            backend_endpoints=["/api/v1/cost-telemetry/dashboard"],
+            migration_notes="Server-rendered P7-06 cost telemetry mapped under Observatory -> Resource & Cost Usage.",
+        ),
+        RouteMapEntry(
+            route_id="server-architecture-sandbox",
+            legacy_route="/api/v1/ux/architecture-sandbox/sessions/{sandbox_id}/ui",
+            surface_type="server_ui",
+            current_label="Architecture Sandbox & Assembly Floor",
+            target_destination=TargetDestination.BUILD,
+            target_subview="Project Workspace / Blueprint Sandbox",
+            canonical_route="/api/v1/ux/architecture-sandbox/sessions/{sandbox_id}/ui",
+            canonical_screen_id="assembly-floor",
+            preserves_project_context=True,
+            deep_link_pattern="/api/v1/ux/architecture-sandbox/sessions/{sandbox_id}/ui",
+            breadcrumbs=["Build", "Project Workspace", "Blueprint"],
+            disposition=RouteMigrationDisposition.KEEP,
+            backend_endpoints=["/api/v1/ux/architecture-sandbox"],
+            migration_notes="Server-rendered P6-05 interactive architecture sandbox mapped to Build -> Blueprint.",
+        ),
+        RouteMapEntry(
+            route_id="server-accessibility-benchmark",
+            legacy_route="/api/v1/ux/accessibility-benchmark/ui",
+            surface_type="server_ui",
+            current_label="UX Accessibility & Usability Benchmark",
+            target_destination=TargetDestination.EVOLUTION,
+            target_subview="Evaluations & Accessibility Benchmarks",
+            canonical_route="/api/v1/ux/accessibility-benchmark/ui",
+            canonical_screen_id="evolution-timeline",
+            preserves_project_context=False,
+            deep_link_pattern="/api/v1/ux/accessibility-benchmark/ui",
+            breadcrumbs=["Evolution", "Evaluations & Benchmarks"],
+            disposition=RouteMigrationDisposition.KEEP,
+            backend_endpoints=["/api/v1/ux/accessibility-benchmark"],
+            migration_notes="Server-rendered P6-08 WCAG/usability benchmark mapped under Evolution -> Evaluations.",
+        ),
+    ]
+
+
+def audit_route_map(
+    *,
+    routes: list[RouteMapEntry],
+    screens: list[ScreenDefinition],
+    expected_dashboard_sections: tuple[str, ...] = ALL_17_DASHBOARD_SECTIONS,
+) -> RouteMapAudit:
+    """Verify all UI-02 information architecture & route map invariants."""
+    violations: list[str] = []
+    screen_ids = {s.screen_id for s in screens}
+
+    # 1. Unique route_ids and legacy_routes.
+    route_ids = [r.route_id for r in routes]
+    if len(route_ids) != len(set(route_ids)):
+        violations.append("Duplicate route_id entries detected in UI-02 route map.")
+    legacy_keys = [_normalize_route_key(r.legacy_route) for r in routes]
+    if len(legacy_keys) != len(set(legacy_keys)):
+        violations.append("Duplicate legacy_route entries detected in UI-02 route map.")
+
+    # 2. All 5 primary destinations covered.
+    covered_destinations = {r.target_destination for r in routes}
+    missing_destinations = [
+        d.value for d in PRIMARY_TARGET_DESTINATIONS if d not in covered_destinations
+    ]
+    all_five_covered = len(missing_destinations) == 0
+    if missing_destinations:
+        violations.append(
+            f"Missing primary UI-02 destinations: {', '.join(missing_destinations)}"
+        )
+
+    # 3. Every one of the 17 dashboard sections is mapped (zero unmapped legacy routes).
+    mapped_legacy_set = set(legacy_keys)
+    unmapped_sections = [
+        sec for sec in expected_dashboard_sections if f"#/{sec}" not in mapped_legacy_set
+    ]
+    zero_unmapped = len(unmapped_sections) == 0
+    if unmapped_sections:
+        violations.append(
+            f"Unmapped legacy dashboard sections: {', '.join(unmapped_sections)}"
+        )
+
+    # 4. Every route references a valid canonical screen and no canonical screen is orphaned.
+    referenced_screens: set[str] = set()
+    deep_links_ok = True
+    for r in routes:
+        if r.canonical_screen_id not in screen_ids:
+            violations.append(
+                f"Route '{r.route_id}' references unknown canonical_screen_id '{r.canonical_screen_id}'."
+            )
+        else:
+            referenced_screens.add(r.canonical_screen_id)
+        if not r.deep_link_pattern.strip() or not r.breadcrumbs:
+            deep_links_ok = False
+            violations.append(
+                f"Route '{r.route_id}' is missing deep_link_pattern or breadcrumbs."
+            )
+
+    orphan_screens = sorted(screen_ids - referenced_screens)
+    zero_orphans = len(orphan_screens) == 0
+    if orphan_screens:
+        violations.append(
+            f"Orphan canonical screens with no mapped route: {', '.join(orphan_screens)}"
+        )
+
+    # 5. Settings must live in UTILITY (non-competing with primary destinations per Master Spec §3).
+    settings_routes = [r for r in routes if r.canonical_screen_id == "settings"]
+    settings_non_competing = bool(settings_routes) and all(
+        r.target_destination == TargetDestination.UTILITY for r in settings_routes
+    )
+    if not settings_non_competing:
+        violations.append(
+            "Settings route must be placed in TargetDestination.UTILITY, not a competing primary destination."
+        )
+
+    dashboard_count = sum(1 for r in routes if r.surface_type == "dashboard_hash")
+    server_ui_count = sum(1 for r in routes if r.surface_type == "server_ui")
+
+    passed = (
+        len(violations) == 0
+        and all_five_covered
+        and zero_unmapped
+        and zero_orphans
+        and settings_non_competing
+        and deep_links_ok
+    )
+
+    return RouteMapAudit(
+        passed=passed,
+        total_routes=len(routes),
+        dashboard_sections_mapped=dashboard_count,
+        server_ui_routes_mapped=server_ui_count,
+        all_five_destinations_covered=all_five_covered,
+        zero_unmapped_legacy_routes=zero_unmapped,
+        zero_orphan_canonical_screens=zero_orphans,
+        settings_non_competing=settings_non_competing,
+        deep_links_defined=deep_links_ok,
+        violations=violations,
+    )
+
+
+def build_route_map(
+    *,
+    screens: list[ScreenDefinition] | None = None,
+) -> InformationArchitectureRouteMap:
+    """Assemble and audit the canonical UI-02 Information Architecture + Route Map."""
+    canonical_screens = screens if screens is not None else _build_canonical_screens()
+    routes = _build_route_map_entries()
+    audit = audit_route_map(routes=routes, screens=canonical_screens)
+    return InformationArchitectureRouteMap(
+        l3_reused_capabilities=L3_VERIFIED_CAPABILITIES,
+        primary_destinations=list(PRIMARY_TARGET_DESTINATIONS),
+        utility_destinations=[TargetDestination.UTILITY],
+        routes=routes,
+        audit=audit,
+    )

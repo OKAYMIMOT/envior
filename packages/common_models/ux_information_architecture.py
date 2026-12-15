@@ -211,3 +211,81 @@ class UXInformationArchitecture(BaseModel):
     journeys: list[UserJourneyMap]
     consolidation_rules: list[ConsolidationRule]
     audit: InformationArchitectureAudit
+
+
+# ---------------------------------------------------------------------------
+# UI-02 — Target Information Architecture & Route Map Models
+# ---------------------------------------------------------------------------
+
+
+class TargetDestination(StrEnum):
+    """Target top-level IA destinations from ENVIOR UI/UX Master Spec §3."""
+
+    HOME = "home"
+    BUILD = "build"
+    INTELLIGENCE = "intelligence"
+    OBSERVATORY = "observatory"
+    EVOLUTION = "evolution"
+    UTILITY = "utility"  # Non-competing utility rail (settings, help, account, admin)
+
+
+class RouteMigrationDisposition(StrEnum):
+    """Migration disposition for an existing route/view per Master Spec §2.2."""
+
+    KEEP = "keep"
+    CONSOLIDATE = "consolidate"
+    ADAPT = "adapt"
+    REPLACE_AFTER_PARITY = "replace_after_parity"
+    RETIRE = "retire"
+
+
+class RouteMapEntry(BaseModel):
+    """Maps a legacy dashboard hash route or server /ui route into the UI-02 IA."""
+
+    model_config = ConfigDict(frozen=True)
+
+    route_id: str = Field(min_length=1)
+    legacy_route: str = Field(min_length=1)
+    surface_type: str = Field(pattern="^(dashboard_hash|server_ui)$")
+    current_label: str = Field(min_length=1)
+    target_destination: TargetDestination
+    target_subview: str = Field(min_length=1)
+    canonical_route: str = Field(min_length=1)
+    canonical_screen_id: str = Field(min_length=1)
+    preserves_project_context: bool = True
+    deep_link_pattern: str = Field(min_length=1)
+    breadcrumbs: list[str] = Field(min_length=1)
+    disposition: RouteMigrationDisposition
+    backend_endpoints: list[str] = Field(min_length=1)
+    migration_notes: str = Field(min_length=1)
+
+
+class RouteMapAudit(BaseModel):
+    """Automated verification report for UI-02 Information Architecture + Route Map."""
+
+    model_config = ConfigDict(frozen=True)
+
+    passed: bool
+    total_routes: int = Field(ge=0)
+    dashboard_sections_mapped: int = Field(ge=0)
+    server_ui_routes_mapped: int = Field(ge=0)
+    all_five_destinations_covered: bool
+    zero_unmapped_legacy_routes: bool
+    zero_orphan_canonical_screens: bool
+    settings_non_competing: bool
+    deep_links_defined: bool
+    violations: list[str] = Field(default_factory=list)
+
+
+class InformationArchitectureRouteMap(BaseModel):
+    """Top-level UI-02 Information Architecture and Route Map contract."""
+
+    model_config = ConfigDict(frozen=True)
+
+    version: str = "2.0.0"
+    pr_code: str = "UI-02"
+    l3_reused_capabilities: dict[str, dict[str, str]]
+    primary_destinations: list[TargetDestination]
+    utility_destinations: list[TargetDestination]
+    routes: list[RouteMapEntry]
+    audit: RouteMapAudit

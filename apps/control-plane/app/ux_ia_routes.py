@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Query, status
 from packages.common_models.ux_information_architecture import (
     DisclosureLevel,
     NavigationGroup,
+    TargetDestination,
 )
 from packages.foundry_ui.ux_information_architecture import (
     L3_VERIFIED_CAPABILITIES,
@@ -127,3 +128,52 @@ def get_screen(screen_id: str) -> dict[str, Any]:
 def list_consolidation_rules() -> list[dict[str, Any]]:
     """List redundant navigation and duplicate status surfaces consolidated by P6-01."""
     return [r.model_dump(mode="json") for r in get_ux_ia_registry().list_consolidations()]
+
+
+# ---------------------------------------------------------------------------
+# UI-02 — Target Information Architecture & Route Map Endpoints
+# ---------------------------------------------------------------------------
+
+
+@router.get("/route-map")
+def get_route_map() -> dict[str, Any]:
+    """Return the complete UI-02 Information Architecture and Route Map with audit report."""
+    return get_ux_ia_registry().get_route_map().model_dump(mode="json")
+
+
+@router.get("/route-map/routes")
+def list_route_map_entries(
+    destination: TargetDestination | None = Query(
+        default=None,
+        description="Optional target destination filter (home, build, intelligence, observatory, evolution, utility).",
+    ),
+    surface_type: str | None = Query(
+        default=None,
+        pattern="^(dashboard_hash|server_ui)$",
+        description="Optional surface type filter (dashboard_hash or server_ui).",
+    ),
+) -> list[dict[str, Any]]:
+    """List UI-02 route map entries, optionally filtered by target destination or surface type."""
+    routes = get_ux_ia_registry().list_routes(
+        destination=destination,
+        surface_type=surface_type,
+    )
+    return [r.model_dump(mode="json") for r in routes]
+
+
+@router.get("/route-map/resolve")
+def resolve_legacy_route(
+    legacy_route: str = Query(
+        ...,
+        min_length=1,
+        description="Legacy dashboard hash (e.g. '#/environments' or 'environments') or server /ui path.",
+    ),
+) -> dict[str, Any]:
+    """Resolve a legacy route into its canonical UI-02 destination, breadcrumbs, and deep-link pattern."""
+    entry = get_ux_ia_registry().resolve_legacy_route(legacy_route)
+    if entry is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Legacy route '{legacy_route}' is not registered in the UI-02 route map.",
+        )
+    return entry.model_dump(mode="json")
