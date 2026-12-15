@@ -52,6 +52,7 @@ import {
 } from "./api/client";
 import { Cpu, GitCommit, Globe, Inbox, Library, Monitor, Rocket } from "lucide-react";
 import { AgentObservatoryView } from "./components/AgentObservatoryView";
+import { ModelObservatoryView } from "./components/ModelObservatoryView";
 import { AssemblyFloorView } from "./components/AssemblyFloorView";
 import { AssistantDrawer } from "./components/AssistantDrawer";
 import { BentoOverview } from "./components/BentoOverview";
@@ -98,7 +99,8 @@ type Section =
   | "intelligence-library"
   | "assembly-floor"
   | "evolution-timeline"
-  | "agent-observatory";
+  | "agent-observatory"
+  | "model-observatory";
 
 const NEXT_STATE: Record<string, string> = {
   REQUESTED: "VALIDATING",
@@ -125,6 +127,7 @@ const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; ico
   { id: "software-galaxy", num: "10", label: "Software Galaxy", group: "Intelligence", icon: Globe },
   { id: "assembly-floor", num: "11", label: "Assembly Floor", group: "Intelligence", icon: Cpu },
   { id: "agent-observatory", num: "12", label: "Agent Observatory", group: "Observatory & Evolution", icon: Bot },
+  { id: "model-observatory", num: "13", label: "Model Observatory", group: "Observatory & Evolution", icon: Cpu },
   { id: "evolution-timeline", num: "13", label: "Evolution Timeline", group: "Observatory & Evolution", icon: GitCommit },
   { id: "simulations", num: "14", label: "Simulations", group: "Observatory & Evolution", icon: Zap },
   { id: "security", num: "15", label: "Security", group: "Observatory & Evolution", icon: Shield },
@@ -1251,6 +1254,7 @@ export function App() {
           {section === "assembly-floor" && <AssemblyFloorView />}
           {section === "evolution-timeline" && <EvolutionTimelineView events={auditEvents} />}
           {section === "agent-observatory" && <AgentObservatoryView />}
+          {section === "model-observatory" && <ModelObservatoryView />}
         </main>
 
         <ContextInspectorPanel

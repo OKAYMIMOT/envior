@@ -56,6 +56,7 @@ ENVIOR uses a high-density, operational dark-first interface with a full light t
 15. `assembly-floor` — Foundry assembly pipeline
 16. `evolution-timeline` — Iteration & repair history
 17. `agent-observatory` — Multi-agent run & bridge monitor
+18. `model-observatory` — Specialized local Qwen Model Observatory (LM-14: Model Registry, Specialist Profiles, Benchmarks, Active Sessions, Hardware Monitor, Routing Inspector, Agent Assignments, Execution History, Learning Experiments, Runtime Health with explicit `qualified`/`healthy`/`empty`/`degraded`/`stale`/`experimental`/`error` states backed by `/api/v1/model-observatory/snapshot`)
 
 ## 5. UI Integrity Gate
 

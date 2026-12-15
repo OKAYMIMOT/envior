@@ -996,3 +996,89 @@ export const invalidateVerificationEvidence = (
       body: JSON.stringify(payload),
     }
   );
+
+// ---------------------------------------------------------------------------
+// LM-14 — Model Observatory API
+// ---------------------------------------------------------------------------
+
+export type ModelObservatoryPanelStatus =
+  | "qualified"
+  | "healthy"
+  | "empty"
+  | "degraded"
+  | "error"
+  | "experimental";
+
+export interface ModelObservatoryPanelBase {
+  status: ModelObservatoryPanelStatus;
+  error: string | null;
+}
+
+export interface ModelObservatorySnapshot {
+  fetched_at: string;
+  overall_status: "healthy" | "degraded" | "empty";
+  panel_count: number;
+  panels: {
+    model_registry: ModelObservatoryPanelBase & {
+      total: number;
+      available_count: number;
+      items: Array<Record<string, unknown>>;
+    };
+    specialist_profiles: ModelObservatoryPanelBase & {
+      total: number;
+      items: Array<Record<string, unknown>>;
+    };
+    benchmarks: ModelObservatoryPanelBase & {
+      total_runs: number;
+      local_benchmark_runs: Array<Record<string, unknown>>;
+      independent_eval_runs: Array<Record<string, unknown>>;
+      evaluation_summary: Record<string, unknown>;
+    };
+    active_sessions: ModelObservatoryPanelBase & {
+      total_sessions: number;
+      active_sessions: number;
+      sessions: Array<Record<string, unknown>>;
+      metrics: Record<string, unknown>;
+      policy: Record<string, unknown>;
+    };
+    hardware_monitor: ModelObservatoryPanelBase & {
+      snapshot: Record<string, unknown>;
+      telemetry: Record<string, unknown>;
+      headroom: Record<string, unknown>;
+      thresholds: Record<string, unknown>;
+    };
+    routing_inspector: ModelObservatoryPanelBase & {
+      active_policy: Record<string, unknown> | null;
+      policy_history: Array<Record<string, unknown>>;
+      recommendations: Array<Record<string, unknown>>;
+    };
+    agent_assignments: ModelObservatoryPanelBase & {
+      total: number;
+      summary: Record<string, unknown>;
+      bindings: Array<Record<string, unknown>>;
+    };
+    execution_history: ModelObservatoryPanelBase & {
+      total: number;
+      items: Array<Record<string, unknown>>;
+    };
+    learning_experiments: ModelObservatoryPanelBase & {
+      total_experiments: number;
+      experiments: Array<Record<string, unknown>>;
+      performance: Array<Record<string, unknown>>;
+    };
+    runtime_health: ModelObservatoryPanelBase & {
+      healthy: boolean;
+      health: Record<string, unknown>;
+      config: Record<string, unknown>;
+    };
+  };
+}
+
+export const fetchModelObservatorySnapshot = () =>
+  req<ModelObservatorySnapshot>("/api/v1/model-observatory/snapshot");
+
+export const unloadIdleLocalModels = () =>
+  req<{ status: string; result: Record<string, unknown>; executed_at: string }>(
+    "/api/v1/model-observatory/sessions/unload-idle",
+    { method: "POST" }
+  );
