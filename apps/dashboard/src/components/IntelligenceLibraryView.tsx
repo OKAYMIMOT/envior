@@ -163,11 +163,27 @@ export function IntelligenceLibraryView() {
             license: String(src.license || "unknown"),
             languages: [],
             frameworks: [],
+            dependencies: [],
+            interface_highlights: [],
+            tests_passed: !quarantined,
+            evidence_count: 1,
+            critical_findings: 0,
             quarantined,
-            reuse_allowed: score.reuse_allowed !== false && !quarantined,
-            overall_score: Number(score.overall_score || 90),
-            security_clean: !quarantined,
-            has_evidence: true,
+            quarantine_reason: quarantined ? `Copyleft license (${String(src.license || "unknown")})` : "",
+            security_status: quarantined ? "quarantined" : "clean",
+            scorecard: {
+              overall_score: Number(score.overall_score || (quarantined ? 50 : 90)),
+              hard_gate_blockers: quarantined ? ["copyleft_license"] : [],
+              reuse_allowed: score.reuse_allowed !== false && !quarantined,
+            },
+            compatibility: {
+              outcome: quarantined ? "blocked" : "compatible",
+              reasons: [],
+              missing_adapters: [],
+              declared_required_adapters: [],
+            },
+            prior_project_count: 0,
+            limitations_count: 0,
           } as unknown as CapabilityCard;
         });
       } catch {
@@ -259,10 +275,14 @@ export function IntelligenceLibraryView() {
           prior_project_count: 0,
           limitations_count: 0,
         }));
-        setCaps(mapped);
+        setCaps(mergeWithLocal(mapped, localCaps));
+        return;
       }
     } catch {
       // ignore offline
+    }
+    if (localCaps.length > 0) {
+      setCaps(mergeWithLocal([], localCaps));
     }
   }, [
     query,
