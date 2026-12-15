@@ -54,6 +54,7 @@ class SessionNotFoundError(SessionManagerError):
 LoaderHook = Callable[[str, str], bool]
 UnloaderHook = Callable[[str, str], None]
 HealthProbeHook = Callable[[ModelSession], bool]
+WarmupHook = Callable[[ModelSession], bool]
 
 
 class ModelSessionManager:
@@ -66,12 +67,14 @@ class ModelSessionManager:
         loader_hook: LoaderHook | None = None,
         unloader_hook: UnloaderHook | None = None,
         health_probe: HealthProbeHook | None = None,
+        warmup_hook: WarmupHook | None = None,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
         self._policy = policy or SessionManagerPolicy()
         self._loader_hook = loader_hook
         self._unloader_hook = unloader_hook
         self._health_probe = health_probe
+        self._warmup_hook = warmup_hook
         self._clock = clock or (lambda: datetime.now(UTC))
         self._lock = threading.RLock()
 
@@ -161,13 +164,17 @@ class ModelSessionManager:
         model_id: str,
         *,
         runtime: str = "ollama",
+        backend: str | None = None,
+        device: str = "cpu",
         estimated_memory_mb: int = 4096,
+        warm_up: bool = False,
         metadata: dict[str, Any] | None = None,
     ) -> ModelSession:
         """Load a model session or reuse the already-loaded session for ``model_id``.
 
-        Prevents duplicate model loading and enforces the effective
-        ``max_loaded_models`` cap (1 by default unless benchmark-verified).
+        Prevents duplicate model loading, enforces configured memory headroom,
+        and enforces the effective ``max_loaded_models`` cap (1 by default
+        unless benchmark-verified).
         """
         with self._lock:
             existing_sid = self._model_to_session_id.get(model_id)
@@ -181,6 +188,8 @@ class ModelSessionManager:
                     self._duplicate_loads_prevented += 1
                     existing.reuse_count += 1
                     existing.last_used_at = self._clock()
+                    if warm_up and not existing.warmed_up:
+                        return self.warm_up_session(existing.session_id)
                     return existing.model_copy(deep=True)
 
             if self._memory_pressure in (
@@ -201,12 +210,30 @@ class ModelSessionManager:
                         f"Loaded model limit reached ({max_models}); all active sessions are busy"
                     )
 
+            # Enforce configurable OS/application memory headroom.
+            budget_mb = self._policy.available_model_memory_mb()
+            while True:
+                used_mb = sum(
+                    s.estimated_memory_mb for s in self._active_loaded_sessions()
+                )
+                if used_mb + estimated_memory_mb <= budget_mb:
+                    break
+                evicted = self._evict_lru_idle_session_locked()
+                if not evicted:
+                    raise MemoryPressureError(
+                        f"Model '{model_id}' ({estimated_memory_mb} MB) exceeds "
+                        f"available memory headroom ({budget_mb - used_mb} MB free of {budget_mb} MB)"
+                    )
+
             now = self._clock()
             session_id = f"sess-{uuid.uuid4().hex[:12]}"
+            resolved_backend = backend or runtime
             session = ModelSession(
                 session_id=session_id,
                 model_id=model_id,
                 runtime=runtime,
+                backend=resolved_backend,
+                device=device,
                 state=SessionState.LOADING,
                 max_concurrency=self._policy.max_concurrent_requests_per_session,
                 estimated_memory_mb=estimated_memory_mb,
@@ -244,6 +271,38 @@ class ModelSessionManager:
             session.state = SessionState.READY
             self._sessions[session_id] = session
             self._model_to_session_id[model_id] = session_id
+            if warm_up:
+                return self.warm_up_session(session_id)
+            return session.model_copy(deep=True)
+
+    def warm_up_session(self, session_id: str) -> ModelSession:
+        """Run optional warm-up on a loaded session to reduce first-token latency."""
+        with self._lock:
+            session = self._sessions.get(session_id)
+            if session is None:
+                raise SessionNotFoundError(f"Session not found: {session_id}")
+            if session.state not in (SessionState.READY, SessionState.BUSY):
+                raise SessionManagerError(
+                    f"Cannot warm up session '{session_id}' in state '{session.state.value}'"
+                )
+            ok = True
+            if self._warmup_hook is not None:
+                try:
+                    ok = bool(self._warmup_hook(session))
+                except Exception as exc:  # noqa: BLE001
+                    session.last_error = str(exc)
+                    raise SessionManagerError(
+                        f"Warm-up failed for session '{session_id}': {exc}"
+                    ) from exc
+            if not ok:
+                session.last_error = "Warm-up hook returned False"
+                raise SessionManagerError(
+                    f"Warm-up failed for session '{session_id}': hook returned False"
+                )
+            now = self._clock()
+            session.warmed_up = True
+            session.last_warmed_up_at = now
+            session.last_used_at = now
             return session.model_copy(deep=True)
 
     def unload_model(self, session_id: str, *, force: bool = False) -> ModelSession:
@@ -338,14 +397,36 @@ class ModelSessionManager:
 
             return self._requests[req_id].model_copy(deep=True)
 
+    def _effective_priority_rank(self, req: SessionRequest, now: datetime) -> int:
+        """Compute fairness-adjusted priority rank using wait-time aging."""
+        base_rank = PRIORITY_RANK[req.priority]
+        waited_seconds = max(0.0, (now - req.enqueued_at).total_seconds())
+        aging_boost = int(waited_seconds // self._policy.fairness_aging_seconds)
+        return max(0, base_rank - aging_boost)
+
     def dispatch_pending(self) -> list[SessionRequest]:
-        """Dispatch as many queued requests as sessions/concurrency allow."""
+        """Dispatch as many queued requests as sessions/concurrency allow.
+
+        Uses priority with wait-time aging so lower-priority requests cannot
+        starve indefinitely.
+        """
         with self._lock:
             dispatched: list[SessionRequest] = []
             deferred: list[tuple[int, int, str]] = []
+            now = self._clock()
 
+            # Re-score queued items with fairness aging before popping.
+            rescored: list[tuple[int, int, str]] = []
             while self._queue:
-                rank, seq, req_id = heapq.heappop(self._queue)
+                _rank, seq, req_id = heapq.heappop(self._queue)
+                req = self._requests.get(req_id)
+                if req is None or req.state != QueuedRequestState.QUEUED:
+                    continue
+                eff_rank = self._effective_priority_rank(req, now)
+                heapq.heappush(rescored, (eff_rank, seq, req_id))
+
+            while rescored:
+                rank, seq, req_id = heapq.heappop(rescored)
                 req = self._requests.get(req_id)
                 if req is None or req.state != QueuedRequestState.QUEUED:
                     continue
@@ -358,6 +439,8 @@ class ModelSessionManager:
                 now = self._clock()
                 req.state = QueuedRequestState.RUNNING
                 req.assigned_session_id = session.session_id
+                req.backend = session.backend
+                req.device = session.device
                 req.started_at = now
 
                 session.active_request_ids.append(req.request_id)
@@ -710,12 +793,22 @@ class ModelSessionManager:
                 for s in self._active_loaded_sessions()
             ]
 
+    def get_per_model_queue_depth(self) -> dict[str, int]:
+        """Return count of queued requests grouped by model_id."""
+        with self._lock:
+            depths: dict[str, int] = {}
+            for req in self._requests.values():
+                if req.state == QueuedRequestState.QUEUED:
+                    depths[req.model_id] = depths.get(req.model_id, 0) + 1
+            return depths
+
     def get_metrics(self) -> SessionManagerMetrics:
         """Return aggregate operational metrics."""
         with self._lock:
             reqs = list(self._requests.values())
+            active_sessions = self._active_loaded_sessions()
             return SessionManagerMetrics(
-                loaded_sessions=len(self._active_loaded_sessions()),
+                loaded_sessions=len(active_sessions),
                 effective_max_loaded_models=self._policy.effective_max_loaded_models(),
                 queued_requests=sum(
                     1 for r in reqs if r.state == QueuedRequestState.QUEUED
@@ -739,5 +832,7 @@ class ModelSessionManager:
                     s.reuse_count for s in self._sessions.values()
                 ),
                 duplicate_loads_prevented=self._duplicate_loads_prevented,
+                warmed_up_sessions=sum(1 for s in active_sessions if s.warmed_up),
+                per_model_queue_depth=self.get_per_model_queue_depth(),
                 memory_pressure_level=self._memory_pressure,
             )

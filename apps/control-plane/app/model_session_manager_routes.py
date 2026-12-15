@@ -85,7 +85,10 @@ def load_model(payload: LoadModelRequest) -> dict[str, Any]:
         session = get_model_session_manager().load_model(
             payload.model_id,
             runtime=payload.runtime,
+            backend=payload.backend,
+            device=payload.device,
             estimated_memory_mb=payload.estimated_memory_mb,
+            warm_up=payload.warm_up,
             metadata=payload.metadata,
         )
     except MemoryPressureError as exc:
@@ -222,6 +225,28 @@ def record_session_failure(
     except SessionNotFoundError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+        ) from exc
+    return session.model_dump(mode="json")
+
+
+@router.get("/queues")
+def get_queue_depths() -> dict[str, int]:
+    """Return per-model queued request depths."""
+    return get_model_session_manager().get_per_model_queue_depth()
+
+
+@router.post("/{session_id}/warm-up")
+def warm_up_session(session_id: str) -> dict[str, Any]:
+    """Run warm-up on a loaded model session."""
+    try:
+        session = get_model_session_manager().warm_up_session(session_id)
+    except SessionNotFoundError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+        ) from exc
+    except SessionManagerError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
         ) from exc
     return session.model_dump(mode="json")
 

@@ -1,4 +1,4 @@
-"""PR IA-08 — Data models for Model Session Manager.
+"""PR IA-08 / PR 1.10 (LM-05) — Data models for Model Session Manager.
 
 Reuses L3-verified ENVIOR capabilities:
 - instructor-data-models / openai-swarm-data-models / qdrant-client-data-models
@@ -122,6 +122,14 @@ class SessionManagerPolicy(BaseModel):
     elevated_memory_ratio: float = Field(default=0.75, gt=0.0, lt=1.0)
     high_memory_ratio: float = Field(default=0.85, gt=0.0, lt=1.0)
     critical_memory_ratio: float = Field(default=0.92, gt=0.0, lt=1.0)
+    host_total_ram_gb: float = Field(default=32.0, gt=0.0)
+    reserved_memory_gb: float = Field(default=6.0, ge=0.0)
+    fairness_aging_seconds: float = Field(default=30.0, gt=0.0)
+
+    def available_model_memory_mb(self) -> int:
+        """Return memory budget (MB) available for loaded models after OS headroom."""
+        usable_gb = max(0.0, self.host_total_ram_gb - self.reserved_memory_gb)
+        return int(usable_gb * 1024)
 
     def effective_max_loaded_models(self) -> int:
         """Return effective loaded-model cap respecting benchmark gating."""
@@ -136,6 +144,8 @@ class ModelSession(BaseModel):
     session_id: str
     model_id: str
     runtime: str = "ollama"
+    backend: str = "ollama"
+    device: str = "cpu"
     state: SessionState = SessionState.READY
     active_agents: list[str] = Field(default_factory=list)
     active_request_ids: list[str] = Field(default_factory=list)
@@ -147,6 +157,8 @@ class ModelSession(BaseModel):
     failure_count: int = Field(default=0, ge=0)
     recovery_attempts: int = Field(default=0, ge=0)
     healthy: bool = True
+    warmed_up: bool = False
+    last_warmed_up_at: datetime | None = None
     last_error: str | None = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     last_used_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
@@ -178,6 +190,8 @@ class SessionRequest(BaseModel):
     state: QueuedRequestState = QueuedRequestState.QUEUED
     timeout_seconds: float = Field(default=60.0, gt=0.0)
     assigned_session_id: str | None = None
+    backend: str | None = None
+    device: str | None = None
     enqueued_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     started_at: datetime | None = None
     completed_at: datetime | None = None
@@ -225,10 +239,9 @@ class SessionManagerMetrics(BaseModel):
     failed_requests: int = 0
     total_session_reuses: int = 0
     duplicate_loads_prevented: int = 0
+    warmed_up_sessions: int = 0
+    per_model_queue_depth: dict[str, int] = Field(default_factory=dict)
     memory_pressure_level: MemoryPressureLevel = MemoryPressureLevel.NORMAL
-
-
-# --- API Request Schemas ---
 
 
 class LoadModelRequest(BaseModel):
@@ -236,7 +249,10 @@ class LoadModelRequest(BaseModel):
 
     model_id: str = Field(min_length=1)
     runtime: str = "ollama"
+    backend: str | None = None
+    device: str = "cpu"
     estimated_memory_mb: int = Field(default=4096, ge=0)
+    warm_up: bool = False
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
