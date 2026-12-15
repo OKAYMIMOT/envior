@@ -131,8 +131,8 @@ from app.ux_modes_routes import router as ux_modes_router
 from app.ux_preview_routes import router as ux_preview_router
 from app.verification_center_routes import router as verification_center_router
 from app.workflow_durability_routes import router as workflow_durability_router
-from app.workspace_shell_routes import router as workspace_shell_router
 from app.workshop_routes import router as workshop_router
+from app.workspace_shell_routes import router as workspace_shell_router
 from fastapi import (
     BackgroundTasks,
     Depends,

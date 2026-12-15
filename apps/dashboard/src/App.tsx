@@ -55,13 +55,18 @@ import { AgentObservatoryView } from "./components/AgentObservatoryView";
 import { AssemblyFloorView } from "./components/AssemblyFloorView";
 import { AssistantDrawer } from "./components/AssistantDrawer";
 import { BentoOverview } from "./components/BentoOverview";
+import { BlueprintView } from "./components/BlueprintView";
 import { CommandPalette, type PaletteItem } from "./components/CommandPalette";
 import { EvolutionTimelineView } from "./components/EvolutionTimelineView";
+import { HomePortfolioPanel, type ProjectWorkspaceTab } from "./components/HomePortfolioWorkspace";
 import { IntelligenceLibraryView } from "./components/IntelligenceLibraryView";
 import { PreviewsView } from "./components/PreviewsView";
 import { ProductViewerView } from "./components/ProductViewerView";
 import { ProjectBriefStudioView } from "./components/ProjectBriefStudioView";
+import { ProjectHistoryView } from "./components/ProjectHistoryView";
 import { ProjectInboxView } from "./components/ProjectInboxView";
+import { ProjectPreviewWorkspace } from "./components/ProjectPreviewWorkspace";
+import { RequirementsTraceabilityView } from "./components/RequirementsTraceabilityView";
 import { SoftwareGalaxyView } from "./components/SoftwareGalaxyView";
 import {
   ObservabilityView,
@@ -214,7 +219,9 @@ export function App() {
   const [reports, setReports] = useState<ValidationReport[]>([]);
 
   const [activeProjectId, setActiveProjectId] = useState<string>("");
-  const [projectsSubTab, setProjectsSubTab] = useState<"registry" | "brief-studio">("brief-studio");
+  const [projectsSubTab, setProjectsSubTab] = useState<
+    "registry" | "portfolio" | "brief-studio" | "requirements" | "blueprint" | "preview" | "history"
+  >("brief-studio");
   const [verificationSubTab, setVerificationSubTab] = useState<"center" | "test-runs">("center");
   const [experienceMode, setExperienceMode] = useState<ExperienceMode>("builder");
   const [selectedTopoEnvId, setSelectedTopoEnvId] = useState<string>("");
@@ -841,10 +848,40 @@ export function App() {
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   <button
+                    className={`btn btn-sm ${projectsSubTab === "portfolio" ? "btn-primary" : ""}`}
+                    onClick={() => setProjectsSubTab("portfolio")}
+                  >
+                    Portfolio
+                  </button>
+                  <button
                     className={`btn btn-sm ${projectsSubTab === "brief-studio" ? "btn-primary" : ""}`}
                     onClick={() => setProjectsSubTab("brief-studio")}
                   >
                     Project Brief Studio
+                  </button>
+                  <button
+                    className={`btn btn-sm ${projectsSubTab === "requirements" ? "btn-primary" : ""}`}
+                    onClick={() => setProjectsSubTab("requirements")}
+                  >
+                    Requirements
+                  </button>
+                  <button
+                    className={`btn btn-sm ${projectsSubTab === "blueprint" ? "btn-primary" : ""}`}
+                    onClick={() => setProjectsSubTab("blueprint")}
+                  >
+                    Blueprint
+                  </button>
+                  <button
+                    className={`btn btn-sm ${projectsSubTab === "preview" ? "btn-primary" : ""}`}
+                    onClick={() => setProjectsSubTab("preview")}
+                  >
+                    Preview
+                  </button>
+                  <button
+                    className={`btn btn-sm ${projectsSubTab === "history" ? "btn-primary" : ""}`}
+                    onClick={() => setProjectsSubTab("history")}
+                  >
+                    History
                   </button>
                   <button
                     className={`btn btn-sm ${projectsSubTab === "registry" ? "btn-primary" : ""}`}
@@ -866,11 +903,54 @@ export function App() {
                 </div>
               </div>
 
+              {projectsSubTab === "portfolio" && (
+                <HomePortfolioPanel
+                  onSelectProject={(projectId: string, tab?: ProjectWorkspaceTab) => {
+                    setActiveProjectId(projectId);
+                    if (tab === "requirements") setProjectsSubTab("requirements");
+                    else if (tab === "blueprint") setProjectsSubTab("blueprint");
+                    else if (tab === "preview") setProjectsSubTab("preview");
+                    else if (tab === "history") setProjectsSubTab("history");
+                    else if (tab === "verification") setSection("tests");
+                    else if (tab === "settings") setSection("settings");
+                    else setProjectsSubTab("brief-studio");
+                  }}
+                />
+              )}
+
               {projectsSubTab === "brief-studio" && (
                 <ProjectBriefStudioView
                   activeProjectId={activeProjectId}
                   onNotify={notify}
                   onError={setError}
+                />
+              )}
+
+              {projectsSubTab === "requirements" && (
+                <RequirementsTraceabilityView
+                  projectId={activeProjectId || projects[0]?.id || "default-project"}
+                />
+              )}
+
+              {projectsSubTab === "blueprint" && (
+                <BlueprintView
+                  projectId={activeProjectId || projects[0]?.id || "default-project"}
+                />
+              )}
+
+              {projectsSubTab === "preview" && (
+                <ProjectPreviewWorkspace
+                  projectId={activeProjectId || projects[0]?.id || "default-project"}
+                  mode={experienceMode}
+                  onNotify={notify}
+                  onError={setError}
+                />
+              )}
+
+              {projectsSubTab === "history" && (
+                <ProjectHistoryView
+                  projectId={activeProjectId || projects[0]?.id || "default-project"}
+                  mode={experienceMode}
                 />
               )}
 
