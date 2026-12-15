@@ -12,6 +12,12 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+from workers.intelligence.qwen_inference_adapter import (
+    LocalInferenceAdapter,
+    OllamaQwenAdapter,
+    get_default_qwen_adapter,
+)
+
 _REDACT_PATTERNS = [
     re.compile(r"AKIA[0-9A-Z]{16}"),
     re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----"),
@@ -33,23 +39,13 @@ def make_ollama_provider(
     model: str | None = None,
     timeout: int = 30,
 ) -> Callable[[str], str]:
-    """Create a local Ollama HTTP provider callable."""
-    url = (base_url or os.environ.get("OLLAMA_HOST", "http://localhost:11434")).rstrip("/")
-    mdl = model or os.environ.get("ENVIOR_LOCAL_MODEL", "qwen4")
-
-    def _call(prompt: str) -> str:
-        body = json.dumps({"model": mdl, "prompt": prompt, "stream": False}).encode("utf-8")
-        req = urllib.request.Request(
-            f"{url}/api/generate",
-            data=body,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-        return str(data.get("response", ""))
-
-    return _call
+    """Create a local Ollama HTTP provider callable backed by OllamaQwenAdapter."""
+    adapter = get_default_qwen_adapter(
+        base_url=base_url,
+        default_model=model,
+        timeout_seconds=float(timeout),
+    )
+    return adapter.as_gateway_callable(model=model)
 
 
 def make_gemini_provider(
@@ -92,15 +88,21 @@ class ModelGateway:
 
     local_provider: Callable[[str], str] | None = None
     remote_provider: Callable[[str], str] | None = None
+    local_adapter: LocalInferenceAdapter | OllamaQwenAdapter | None = None
     max_prompt_chars: int = 32_000
     _cache: dict[str, str] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        if self.local_provider is None and self.local_adapter is not None:
+            self.local_provider = self.local_adapter.as_gateway_callable()
+
     @classmethod
     def from_env(cls) -> ModelGateway:
-        """Build a default gateway using local Ollama (if reachable) + Gemini remote fallback."""
-        local = make_ollama_provider() if os.environ.get("ENVIOR_DISABLE_LOCAL") != "1" else None
+        """Build a default gateway using local Qwen Ollama adapter + Gemini remote fallback."""
+        adapter = get_default_qwen_adapter() if os.environ.get("ENVIOR_DISABLE_LOCAL") != "1" else None
+        local = adapter.as_gateway_callable() if adapter is not None else None
         remote = make_gemini_provider() if os.environ.get("GEMINI_API_KEY") else None
-        return cls(local_provider=local, remote_provider=remote)
+        return cls(local_provider=local, remote_provider=remote, local_adapter=adapter)
 
     def invoke(self, *, task_type: str, prompt: str, prefer_local: bool = True) -> dict[str, Any]:
         """Route a task with secret redaction, budget enforcement, fallback, and caching."""
