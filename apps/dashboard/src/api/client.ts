@@ -407,3 +407,66 @@ export const updateModeWorkflowContext = (
     headers: ADMIN_HEADERS,
     body: JSON.stringify(context),
   });
+
+export type ShellActivityTab = "activity" | "tasks" | "logs" | "changes" | "notifications";
+
+export interface InspectorField {
+  label: string;
+  value: string;
+  monospace?: boolean;
+  tone?: "default" | "emerald" | "amber" | "rose" | "sky";
+}
+
+export interface InspectorContextPayload {
+  entity_type:
+    | "architecture_node"
+    | "capability"
+    | "requirement"
+    | "agent_task"
+    | "failed_test"
+    | "project"
+    | "environment";
+  entity_id: string;
+  title: string;
+  subtitle: string;
+  status: string;
+  evidence_status: "verified" | "unverified" | "not_run" | "failed" | "stale";
+  fields: InspectorField[];
+  links: { label: string; href: string }[];
+  source_section: string;
+}
+
+export interface WorkspaceShellState {
+  workspace_id: string;
+  active_project_id: string;
+  active_section: string;
+  experience_mode: ExperienceMode;
+  left_rail_collapsed: boolean;
+  inspector_open: boolean;
+  inspector_width_px: number;
+  inspector_entity: InspectorContextPayload | null;
+  bottom_drawer_open: boolean;
+  bottom_active_tab: ShellActivityTab;
+  bottom_height_px: number;
+  connection_state: "connecting" | "connected" | "degraded" | "offline";
+  updated_at: string;
+}
+
+export const fetchWorkspaceShellState = (workspaceId = "default") =>
+  req<WorkspaceShellState>(
+    `/api/v1/ux/workspace-shell/state?workspace_id=${encodeURIComponent(workspaceId)}`,
+    { headers: ADMIN_HEADERS }
+  );
+
+export const updateWorkspaceShellState = (
+  patch: Partial<WorkspaceShellState> & { clear_inspector_entity?: boolean },
+  workspaceId = "default"
+) =>
+  req<WorkspaceShellState>(
+    `/api/v1/ux/workspace-shell/state?workspace_id=${encodeURIComponent(workspaceId)}`,
+    {
+      method: "PATCH",
+      headers: ADMIN_HEADERS,
+      body: JSON.stringify(patch),
+    }
+  );

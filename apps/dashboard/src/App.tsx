@@ -9,6 +9,10 @@ import {
   FolderKanban,
   LayoutDashboard,
   Moon,
+  PanelBottom,
+  PanelLeftClose,
+  PanelLeftOpen,
+  PanelRight,
   Play,
   Plus,
   RefreshCw,
@@ -34,12 +38,14 @@ import {
   runEnvironmentLifecycle,
   switchExperienceMode,
   transitionEnvironmentState,
+  updateWorkspaceShellState,
   type AuditEvent,
   type Environment,
   type ExperienceMode,
   type Project,
   type ProjectTemplate,
   type SecurityFinding,
+  type ShellActivityTab,
   type SimulationRun,
   type TestRun,
   type ValidationReport,
@@ -49,6 +55,7 @@ import { AgentObservatoryView } from "./components/AgentObservatoryView";
 import { AssemblyFloorView } from "./components/AssemblyFloorView";
 import { AssistantDrawer } from "./components/AssistantDrawer";
 import { BentoOverview } from "./components/BentoOverview";
+import { CommandPalette, type PaletteItem } from "./components/CommandPalette";
 import { EvolutionTimelineView } from "./components/EvolutionTimelineView";
 import { IntelligenceLibraryView } from "./components/IntelligenceLibraryView";
 import { PreviewsView } from "./components/PreviewsView";
@@ -64,6 +71,7 @@ import {
   TestRunsView,
 } from "./components/SecondaryViews";
 import { EnvironmentTopology } from "./components/TopologyView";
+import { BottomActivityDrawer, ContextInspectorPanel } from "./components/WorkspaceShellPanels";
 import { getProjectIconDataUrl, updateBrowserTabIdentity } from "./utils/favicon";
 
 type Section =
@@ -171,6 +179,28 @@ export function App() {
   }, []);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [assistantOpen, setAssistantOpen] = useState(false);
+  const [leftRailCollapsed, setLeftRailCollapsed] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem("envior.shell.leftRailCollapsed") === "true";
+    } catch {
+      return false;
+    }
+  });
+  const [inspectorOpen, setInspectorOpen] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem("envior.shell.inspectorOpen") === "true";
+    } catch {
+      return false;
+    }
+  });
+  const [bottomDrawerOpen, setBottomDrawerOpen] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem("envior.shell.bottomDrawerOpen") === "true";
+    } catch {
+      return false;
+    }
+  });
+  const [bottomTab, setBottomTab] = useState<ShellActivityTab>("activity");
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [environments, setEnvironments] = useState<Environment[]>([]);
@@ -432,12 +462,98 @@ export function App() {
     MODE_VISIBLE_SECTIONS[experienceMode].includes(item.id)
   );
 
+  const persistShellPatch = (patch: {
+    left_rail_collapsed?: boolean;
+    inspector_open?: boolean;
+    bottom_drawer_open?: boolean;
+    bottom_active_tab?: ShellActivityTab;
+    active_project_id?: string;
+    active_section?: string;
+  }) => {
+    if (connectionState === "connected") {
+      updateWorkspaceShellState(patch).catch(() => {
+        /* Keep local workspace shell responsive if control plane is momentarily unavailable */
+      });
+    }
+  };
+
+  const toggleLeftRail = () => {
+    const next = !leftRailCollapsed;
+    setLeftRailCollapsed(next);
+    try {
+      window.localStorage.setItem("envior.shell.leftRailCollapsed", String(next));
+    } catch {
+      /* ignore storage errors */
+    }
+    persistShellPatch({ left_rail_collapsed: next });
+  };
+
+  const toggleInspector = () => {
+    const next = !inspectorOpen;
+    setInspectorOpen(next);
+    try {
+      window.localStorage.setItem("envior.shell.inspectorOpen", String(next));
+    } catch {
+      /* ignore storage errors */
+    }
+    persistShellPatch({ inspector_open: next });
+  };
+
+  const toggleBottomDrawer = () => {
+    const next = !bottomDrawerOpen;
+    setBottomDrawerOpen(next);
+    try {
+      window.localStorage.setItem("envior.shell.bottomDrawerOpen", String(next));
+    } catch {
+      /* ignore storage errors */
+    }
+    persistShellPatch({ bottom_drawer_open: next });
+  };
+
+  const handleBottomTabChange = (nextTab: ShellActivityTab) => {
+    setBottomTab(nextTab);
+    persistShellPatch({ bottom_active_tab: nextTab });
+  };
+
+  const activeProject = projects.find((p) => p.id === activeProjectId) ?? null;
+  const activeSectionLabel = NAV_ITEMS.find((n) => n.id === section)?.label ?? "Overview";
+
+  const paletteItems: PaletteItem[] = [
+    ...NAV_ITEMS.map((item) => ({
+      id: `nav-${item.id}`,
+      label: `${item.num} · ${item.label}`,
+      category: "Navigate",
+      action: () => setSection(item.id),
+    })),
+    ...projects.map((p) => ({
+      id: `proj-${p.id}`,
+      label: `Scope Project: ${p.name}`,
+      category: "Project",
+      action: () => {
+        setActiveProjectId(p.id);
+        persistShellPatch({ active_project_id: p.id });
+      },
+    })),
+    {
+      id: "shell-inspector",
+      label: inspectorOpen ? "Hide Context Inspector" : "Show Context Inspector",
+      category: "Shell",
+      action: toggleInspector,
+    },
+    {
+      id: "shell-activity",
+      label: bottomDrawerOpen ? "Hide Bottom Activity Drawer" : "Show Bottom Activity Drawer",
+      category: "Shell",
+      action: toggleBottomDrawer,
+    },
+  ];
+
   const activeTopoEnv =
     scopedEnvs.find((e) => e.id === selectedTopoEnvId) ?? scopedEnvs[0] ?? null;
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
+      <aside className={`sidebar ${leftRailCollapsed ? "collapsed" : ""}`} aria-label="Primary Navigation">
         <div className="brand-box">
           <div className="brand-title">
             <div className="brand-logo" aria-label="Envior">
@@ -445,63 +561,87 @@ export function App() {
                 <path d="M8 6h16v4.5H13.5v4h9.5v4.5h-9.5v4.5H24V28H8V6z" fill="#f7f5f0" />
               </svg>
             </div>
-            <div>
-              <div>Envior</div>
-              <div style={{ fontSize: 11, fontWeight: 500, color: "var(--text-muted)", display: "flex", alignItems: "center", gap: 5 }}>
-                <span className={`status-dot ${error ? "offline" : "online"}`} />
-                {error ? "Disconnected" : "Platform online"}
+            {!leftRailCollapsed && (
+              <div>
+                <div>Envior</div>
+                <div style={{ fontSize: 11, fontWeight: 500, color: "var(--text-muted)", display: "flex", alignItems: "center", gap: 5 }}>
+                  <span className={`status-dot ${error ? "offline" : "online"}`} />
+                  {error ? "Disconnected" : "Platform online"}
+                </div>
               </div>
-            </div>
+            )}
           </div>
+          <button
+            type="button"
+            className="btn btn-sm"
+            onClick={toggleLeftRail}
+            title={leftRailCollapsed ? "Expand navigation rail" : "Collapse navigation rail"}
+            aria-label={leftRailCollapsed ? "Expand navigation rail" : "Collapse navigation rail"}
+          >
+            {leftRailCollapsed ? <PanelLeftOpen size={13} /> : <PanelLeftClose size={13} />}
+          </button>
         </div>
 
-        <div className="nav-section-label">Experience Mode</div>
-        <div className="mode-switcher" role="group" aria-label="Experience Mode">
-          {(["guided", "builder", "expert"] as ExperienceMode[]).map((mode) => (
-            <button
-              key={mode}
-              type="button"
-              className={`mode-pill ${experienceMode === mode ? "active" : ""}`}
-              onClick={() => handleModeSwitch(mode)}
-            >
-              {mode.charAt(0).toUpperCase() + mode.slice(1)}
-            </button>
-          ))}
-        </div>
-
-        <div className="nav-section-label">Operations</div>
+        {!leftRailCollapsed && (
+          <>
+            <div className="nav-section-label">Experience Mode</div>
+            <div className="mode-switcher" role="group" aria-label="Experience Mode">
+              {(["guided", "builder", "expert"] as ExperienceMode[]).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  className={`mode-pill ${experienceMode === mode ? "active" : ""}`}
+                  onClick={() => handleModeSwitch(mode)}
+                >
+                  {mode.charAt(0).toUpperCase() + mode.slice(1)}
+                </button>
+              ))}
+            </div>
+            <div className="nav-section-label">Operations</div>
+          </>
+        )}
         {visibleNavItems.map((item) => {
           const Icon = item.icon;
           return (
             <button
               key={item.id}
+              type="button"
               className={`nav-item ${section === item.id ? "active" : ""}`}
-              onClick={() => setSection(item.id)}
+              onClick={() => {
+                setSection(item.id);
+                persistShellPatch({ active_section: item.id });
+              }}
+              title={item.label}
             >
               <span style={{ display: "flex", alignItems: "center", gap: 9 }}>
                 <Icon size={15} />
-                {item.label}
+                {!leftRailCollapsed && item.label}
               </span>
-              <span className="nav-num">{item.num}</span>
+              {!leftRailCollapsed && <span className="nav-num">{item.num}</span>}
             </button>
           );
         })}
 
-        <div style={{ marginTop: "auto", padding: "12px 10px 4px", borderTop: "1px solid var(--border-subtle)", fontSize: 11, color: "var(--text-muted)" }}>
-          <div>AWS Region: <code>us-west-2</code></div>
-          <div style={{ marginTop: 2 }}>Orchestrator: <code>ECS Fargate</code></div>
-        </div>
+        {!leftRailCollapsed && (
+          <div style={{ marginTop: "auto", padding: "12px 10px 4px", borderTop: "1px solid var(--border-subtle)", fontSize: 11, color: "var(--text-muted)" }}>
+            <div>AWS Region: <code>us-west-2</code></div>
+            <div style={{ marginTop: 2 }}>Orchestrator: <code>ECS Fargate</code></div>
+          </div>
+        )}
       </aside>
 
       <div className="main-area">
         <header className="topbar">
-          <div style={{ display: "flex", alignItems: "center", gap: 10, flex: 1 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flex: 1, minWidth: 0 }}>
             <Box size={16} color="var(--accent)" />
             <select
               className="select"
               style={{ minWidth: 190 }}
               value={activeProjectId}
-              onChange={(e) => setActiveProjectId(e.target.value)}
+              onChange={(e) => {
+                setActiveProjectId(e.target.value);
+                persistShellPatch({ active_project_id: e.target.value });
+              }}
             >
               <option value="">All Workspace Projects ({projects.length})</option>
               {projects.map((p) => (
@@ -510,19 +650,39 @@ export function App() {
                 </option>
               ))}
             </select>
-            <span className="topbar-hint">
-              Choose project → Provision sandbox → Simulate → Test → Report
-            </span>
+            <nav className="shell-breadcrumb" aria-label="Breadcrumb">
+              <span>{activeProject ? activeProject.name : "Workspace"}</span>
+              <span>/</span>
+              <strong>{activeSectionLabel}</strong>
+            </nav>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <button className="btn btn-primary btn-sm" onClick={() => setAssistantOpen(true)}>
+            <CommandPalette items={paletteItems} />
+            <button
+              type="button"
+              className={`btn btn-sm ${inspectorOpen ? "btn-primary" : ""}`}
+              onClick={toggleInspector}
+              title="Toggle Context Inspector"
+            >
+              <PanelRight size={13} /> Inspector
+            </button>
+            <button
+              type="button"
+              className={`btn btn-sm ${bottomDrawerOpen ? "btn-primary" : ""}`}
+              onClick={toggleBottomDrawer}
+              title="Toggle Bottom Activity Drawer"
+            >
+              <PanelBottom size={13} /> Activity
+            </button>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => setAssistantOpen(true)}>
               <Bot size={14} /> AI Lab Assistant
             </button>
-            <button className="btn btn-sm" onClick={loadAll} title="Refresh telemetry">
+            <button type="button" className="btn btn-sm" onClick={loadAll} title="Refresh telemetry">
               <RefreshCw size={13} />
             </button>
             <button
+              type="button"
               className="btn btn-sm"
               onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
               title="Toggle light/dark theme"
@@ -532,6 +692,7 @@ export function App() {
           </div>
         </header>
 
+        <div className="workspace-body">
         <main className="content">
           {error && (
             <div className="card" style={{ borderColor: "var(--rose)", background: "var(--rose-soft)", marginBottom: 16, fontSize: 13 }}>
@@ -952,6 +1113,34 @@ export function App() {
           {section === "evolution-timeline" && <EvolutionTimelineView events={auditEvents} />}
           {section === "agent-observatory" && <AgentObservatoryView />}
         </main>
+
+        <ContextInspectorPanel
+          open={inspectorOpen}
+          onClose={toggleInspector}
+          activeProject={activeProject}
+          activeEnv={activeTopoEnv}
+          sectionLabel={activeSectionLabel}
+          scopedEnvsCount={scopedEnvs.length}
+          scopedTests={scopedTests}
+          openFindingsCount={openFindings}
+          onNavigate={(target) => setSection(target as Section)}
+        />
+        </div>
+
+        <BottomActivityDrawer
+          open={bottomDrawerOpen}
+          activeTab={bottomTab}
+          onToggle={toggleBottomDrawer}
+          onTabChange={handleBottomTabChange}
+          connectionState={connectionState}
+          onReconnect={loadAll}
+          auditEvents={auditEvents}
+          testRuns={scopedTests}
+          simulations={scopedSims}
+          notice={notice}
+          error={error}
+          onNavigate={(target) => setSection(target as Section)}
+        />
       </div>
 
       <AssistantDrawer
