@@ -18,6 +18,7 @@ from app.agent_specialist_binding_routes import (
     router as agent_specialist_binding_router,
 )
 from app.agent_task_detail_routes import router as agent_task_detail_router
+from app.ai_safety_reliability_routes import router as ai_safety_reliability_router
 from app.architecture_routes import router as architecture_router
 from app.architecture_sandbox_routes import router as architecture_sandbox_router
 from app.auth import require_permission
@@ -597,6 +598,7 @@ app.include_router(intelligence_ux_router)
 app.include_router(repo_truth_router)
 app.include_router(production_certification_router)
 app.include_router(integration_design_router)
+app.include_router(ai_safety_reliability_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(

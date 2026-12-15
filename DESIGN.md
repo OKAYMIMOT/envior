@@ -994,3 +994,14 @@ The Modular Monolith First Governance view (`#/modular-monolith`, `apps/dashboar
   2. **Enforced Invariants Grid:** Displays canonical blocking rules `DI-001` through `DI-005`.
   3. **Submit Donation Form:** Creates a `submitted` donation item guaranteed to start at `0` available inventory.
   4. **Tracked Donation Items Table + Immutable Item-Level History Ledger:** Side-by-side operational table and chronological audit ledger preserving partial acceptance, rejection, damage, transfer, and distribution.
+
+
+## AI Safety & Reliability Console (`PR 1.17`, `ai-safety-reliability`)
+
+- **Component**: `apps/dashboard/src/components/AiSafetyReliabilityView.tsx` (wired in `apps/dashboard/src/App.tsx` under `Build & Verify` -> `AI Safety & Reliability`).
+- **Backend API**: `/api/v1/ai-safety/summary`, `/api/v1/ai-safety/evaluate`, `/api/v1/ai-safety/evaluations`, `/api/v1/ai-safety/evaluations/{id}/approve`, `/api/v1/ai-safety/provenance`.
+- **Layout & Patterns**:
+  1. **KPI Strip**: Total Evaluations, Pending Human Approvals, Deterministic Fallbacks, and Blocked Autonomous Decisions.
+  2. **Governed Evaluation Runner**: Interactive form to run allowed AI actions (`classify`, `extract`, `summarize`, `forecast`, `recommend`) across standard or sensitive domains (`eligibility`, `acceptance`, `allocation`, `distribution`), with a toggle to simulate provider failures and verify deterministic fallback behavior.
+  3. **Human Approval Queue**: Lists evaluations with inline `Approve` / `Reject` actions restricted to authorized human approver roles (`ops_manager`, `admin`, `case_supervisor`, `compliance_officer`).
+  4. **Model & Provider Provenance Table**: Immutable audit log of `provenance_id`, `provider`, `model_id`, `model_version`, `prompt_hash`, validation result, and fallback status.

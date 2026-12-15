@@ -94,6 +94,7 @@ import {
 import { EnvironmentTopology } from "./components/TopologyView";
 import { VerificationCenterView } from "./components/VerificationCenterView";
 import { IntegrationDesignView } from "./components/IntegrationDesignView";
+import { AiSafetyReliabilityView } from "./components/AiSafetyReliabilityView";
 import { BottomActivityDrawer, ContextInspectorPanel } from "./components/WorkspaceShellPanels";
 import { getProjectIconDataUrl, updateBrowserTabIdentity } from "./utils/favicon";
 
@@ -130,7 +131,8 @@ type Section =
   | "modular-monolith"
   | "evidence-over-optimism"
   | "donation-inventory-rules"
-  | "integration-design";
+  | "integration-design"
+  | "ai-safety-reliability";
 
 const NEXT_STATE: Record<string, string> = {
   REQUESTED: "VALIDATING",
@@ -169,6 +171,7 @@ const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; ico
   { id: "modular-monolith", num: "16", label: "Modular Monolith", group: "Observatory & Evolution", icon: Box },
   { id: "movingon-lifecycle", num: "14", label: "MovingOn Lifecycle", group: "Workspace", icon: Box },
   { id: "integration-design", num: "16", label: "Integration Design", group: "Build & Verify", icon: Shield },
+  { id: "ai-safety-reliability", num: "17", label: "AI Safety & Reliability", group: "Build & Verify", icon: Shield },
   { id: "platform-architecture", num: "14", label: "Platform Architecture", group: "Observatory & Evolution", icon: Server },
   { id: "evolution-timeline", num: "13", label: "Evolution Timeline", group: "Observatory & Evolution", icon: GitCommit },
   { id: "simulations", num: "14", label: "Simulations", group: "Observatory & Evolution", icon: Zap },
@@ -1325,6 +1328,7 @@ export function App() {
           {section === "intelligence-ux" && <IntelligenceCommandCenterView />}
           {section === "security-correctness" && <SecurityCorrectnessView />}
           {section === "integration-design" && <IntegrationDesignView />}
+          {section === "ai-safety-reliability" && <AiSafetyReliabilityView />}
           {section === "tenant-ownership" && <TenantOwnershipView />}
           {section === "database-changes" && <DatabaseChangesView />}
         </main>
