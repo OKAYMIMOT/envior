@@ -27,7 +27,7 @@ INBOX = ROOT / "project-inbox"
 WORKSPACES_DIR = ROOT / "workspaces"
 STATUS_FILE = INBOX / "runner_status.json"
 AGY_EXE = r"C:\Users\miles\AppData\Local\agy\bin\agy.exe"
-ORCHESTRATOR_MODEL = os.environ.get("ENVIOR_ORCHESTRATOR_MODEL", "qwen4")
+ORCHESTRATOR_MODEL = os.environ.get("ENVIOR_ORCHESTRATOR_MODEL", "qwen3:8b")
 SUBAGENT_MODEL = os.environ.get("ENVIOR_SUBAGENT_MODEL", "qwen2.5-coder:14b")
 MAX_WORKERS = int(os.environ.get("ENVIOR_MAX_WORKERS", "5"))
 MAX_REPAIR_ITERATIONS = int(os.environ.get("ENVIOR_MAX_REPAIR_ITERATIONS", "3"))
@@ -125,7 +125,13 @@ def _check_ollama() -> str | None:
     try:
         with urllib.request.urlopen("http://127.0.0.1:11434/api/tags", timeout=2) as resp:
             models = json.loads(resp.read().decode("utf-8")).get("models", [])
-            return models[0]["name"] if models else None
+            names = [m["name"] for m in models if isinstance(m, dict) and m.get("name")]
+            if ORCHESTRATOR_MODEL in names:
+                return ORCHESTRATOR_MODEL
+            for n in names:
+                if n.startswith(ORCHESTRATOR_MODEL.split(":")[0] + ":"):
+                    return n
+            return names[0] if names else None
     except Exception:
         return None
 
