@@ -644,23 +644,23 @@ def _run_phase_stitcher(
 
 
 def _detect_project_slug(roadmap_files: list[Path], pr_files: list[Path]) -> str:
-    """Infer active project slug from newest inbox roadmap/PR markdown file."""
-    candidates = sorted(roadmap_files + pr_files, key=lambda p: p.stat().st_mtime, reverse=True)
-    for p in candidates:
+    """Infer active project slug from inbox roadmap/PR markdown files, preferring roadmap files."""
+    # Prefer roadmap files over persona/PR companion files so e.g. HARBORLIGHT_MASTER_ROADMAP.md
+    # wins over ENVIOR_HARBORLIGHT_PERSONA.md.
+    ordered = sorted(roadmap_files, key=lambda p: p.stat().st_mtime, reverse=True) + sorted(
+        pr_files, key=lambda p: p.stat().st_mtime, reverse=True
+    )
+    for p in ordered:
         stem = p.stem
-        for suffix in ("_roadmap", "_prs", "-roadmap", "-prs"):
-            if stem.endswith(suffix):
-                slug = re.sub(r"[^a-z0-9-]+", "-", stem[: -len(suffix)].lower()).strip("-")
-                if slug:
-                    return slug
-    legacy_envior_stems = {
-        "envior_stabilization_and_discovery_integration_roadmap",
-        "envior_implementation_pr_specifications",
-    }
-    for p in candidates:
-        if p.stem.lower() in legacy_envior_stems:
-            continue
-        slug = re.sub(r"[^a-z0-9-]+", "-", p.stem.lower()).strip("-")
+        cleaned = re.sub(
+            r"(_master_roadmap|_roadmap|_prs|_persona|-master-roadmap|-roadmap|-prs|-persona)$",
+            "",
+            stem,
+            flags=re.IGNORECASE,
+        )
+        # Strip leading "envior_" prefix if another project name follows (e.g. ENVIOR_HARBORLIGHT_PERSONA)
+        cleaned = re.sub(r"^envior[_-](?=[a-z0-9])", "", cleaned, flags=re.IGNORECASE)
+        slug = re.sub(r"[^a-z0-9-]+", "-", cleaned.lower()).strip("-")
         if slug:
             return slug
     return "dscvrysrch"
@@ -678,19 +678,31 @@ def _allocate_free_port(start_port: int = 8091, end_port: int = 8199) -> int:
     return start_port
 
 
+def _find_existing_external_repo(project_slug: str) -> Path | None:
+    """Locate an already-built project repo under C:\\Users\\miles\\<slug> or workspaces/<slug>."""
+    if project_slug in {"filmbrain", "movingon"}:
+        return None
+    for base in (Path(r"C:\Users\miles"), Path(r"C:\Users\miles\projects"), WORKSPACES_DIR):
+        candidate = base / project_slug
+        if candidate.is_dir() and ((candidate / ".git").exists() or (candidate / "app").exists()):
+            return candidate
+    return None
+
+
 def _detect_target_mode(project_slug: str, combined_md: str = "") -> str:
-    """Intelligently classify whether a roadmap/PR targets ENVIOR itself or a standalone workspace."""
-    if project_slug in {"dscvrysrch", "pr", "roady"} or "envior" in project_slug.lower():
+    """Intelligently classify whether a roadmap/PR targets ENVIOR itself or an existing/new project."""
+    # If an existing external repo matches the slug (e.g. C:\Users\miles\harborlight), edit it!
+    if _find_existing_external_repo(project_slug) is not None:
+        return "workspace_project"
+    if project_slug in {"dscvrysrch", "pr", "roady"} or project_slug.startswith("envior"):
         return "self_upgrade"
     head_sample = combined_md[:2500]
     self_signals = (
         r"(?i)\btarget\s*:\s*envior\b",
-        r"(?i)^#\s+.*envior\b",
         r"apps/control-plane",
         r"apps/dashboard",
         r"scripts/envior_autonomous_runner\.py",
         r"(?i)transform\s+envior'?s\s+existing",
-        r"(?i)envior\s+autonomous\s+engineering\s+system",
     )
     if any(re.search(pat, head_sample, flags=re.MULTILINE) for pat in self_signals):
         return "self_upgrade"
@@ -704,6 +716,10 @@ def _prepare_workspace_and_port(
     target_mode = _detect_target_mode(project_slug, combined_md)
     if target_mode == "self_upgrade":
         return ROOT, 8088, "http://localhost:8088", target_mode
+    existing = _find_existing_external_repo(project_slug)
+    if existing is not None:
+        port = _allocate_free_port(8091)
+        return existing, port, f"http://localhost:{port}", target_mode
     ws_path = WORKSPACES_DIR / project_slug
     ws_path.mkdir(parents=True, exist_ok=True)
     (ws_path / "app").mkdir(parents=True, exist_ok=True)
