@@ -10,14 +10,16 @@ and `packages.common_models.permission_boundaries`.
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 from packages.agent_orchestration.task_assignment import ExecutionUsage, TaskBudget
 from packages.common_models.permission_boundaries import Capability
+from workers.intelligence.model_routing import ALLOWED_REMOTE_MODELS, validate_remote_model
 
 
 class AgentRole(StrEnum):
@@ -345,3 +347,259 @@ class CreateContractRequest(BaseModel):
     definition_of_done: list[str] = Field(default_factory=list)
     required_evidence: list[str] = Field(default_factory=list)
     requires_independent_review: bool | None = None
+
+
+# ---------------------------------------------------------------------------
+# PR IA-02 — Standardized Agent Contract System models
+# ---------------------------------------------------------------------------
+
+_SEMVER_RE = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$")
+_AGENT_ID_RE = re.compile(r"^[a-z][a-z0-9_.-]{1,63}$")
+_PROHIBITED_AGENT_CAPABILITIES: frozenset[Capability] = frozenset(
+    {
+        Capability.EXECUTE_HOST_SHELL,
+        Capability.MANAGE_SECRETS,
+        Capability.ADMINISTER_PLATFORM,
+    }
+)
+
+
+class CoreAgentRole(StrEnum):
+    """Canonical 11 logical agent roles (Shared Intelligence Runtime §5.1)."""
+
+    ORCHESTRATOR = "orchestrator"
+    ARCHITECT = "architect"
+    RESEARCHER = "researcher"
+    REPOSITORY_ANALYST = "repository_analyst"
+    ENGINEER = "engineer"
+    DEBUGGER = "debugger"
+    TESTER = "tester"
+    SECURITY_REVIEWER = "security_reviewer"
+    QUALITY_REVIEWER = "quality_reviewer"
+    LIBRARIAN = "librarian"
+    EVALUATOR = "evaluator"
+
+
+class ExecutionTier(StrEnum):
+    """Four-tier execution policy (Shared Intelligence Runtime §3.3)."""
+
+    TIER_0_DETERMINISTIC = "tier_0_deterministic"
+    TIER_1_QWEN_SMALL = "tier_1_qwen_small"
+    TIER_2_QWEN_STRONG = "tier_2_qwen_strong"
+    TIER_3_ESCALATION = "tier_3_escalation"
+
+
+class MemoryIsolationLevel(StrEnum):
+    """Isolation scope for agent memory access."""
+
+    TASK = "task"
+    WORKFLOW = "workflow"
+    PROJECT = "project"
+    SHARED_READ_ONLY = "shared_read_only"
+
+
+class MemoryScopePolicy(BaseModel):
+    """Bounded memory read/write namespaces and context constraints for an agent."""
+
+    read_namespaces: list[str] = Field(default_factory=list)
+    write_namespaces: list[str] = Field(default_factory=list)
+    isolation_level: MemoryIsolationLevel = MemoryIsolationLevel.WORKFLOW
+    max_context_tokens: int = Field(default=16_000, ge=512, le=262_144)
+    redact_secrets: bool = True
+    allow_cross_project_read: bool = False
+
+
+class ModelExecutionPolicy(BaseModel):
+    """Model selection and escalation bounds (Qwen local family + ENVIOR remote allowlist)."""
+
+    preferred_tier: ExecutionTier = ExecutionTier.TIER_1_QWEN_SMALL
+    local_model_family: str = "qwen"
+    preferred_local_models: list[str] = Field(default_factory=lambda: ["qwen2.5-coder:7b"])
+    allow_remote_escalation: bool = False
+    allowed_remote_models: list[str] = Field(default_factory=list)
+    require_structured_output: bool = True
+    require_tool_calling: bool = False
+    max_escalation_tier: ExecutionTier = ExecutionTier.TIER_2_QWEN_STRONG
+
+    @field_validator("local_model_family")
+    @classmethod
+    def _enforce_qwen_local_family(cls, value: str) -> str:
+        normalized = value.strip().lower()
+        if normalized != "qwen":
+            raise ValueError(
+                f"Unsupported local model family '{value}'. "
+                "Only 'qwen' is permitted as the local model family."
+            )
+        return normalized
+
+    @field_validator("allowed_remote_models")
+    @classmethod
+    def _enforce_remote_allowlist(cls, models: list[str]) -> list[str]:
+        for model_name in models:
+            validate_remote_model(model_name)
+        return models
+
+    @model_validator(mode="after")
+    def _check_escalation_consistency(self) -> ModelExecutionPolicy:
+        if self.allow_remote_escalation and not self.allowed_remote_models:
+            raise ValueError(
+                "allowed_remote_models must be non-empty when allow_remote_escalation is True "
+                f"(permitted: {sorted(ALLOWED_REMOTE_MODELS)})."
+            )
+        if not self.allow_remote_escalation and self.allowed_remote_models:
+            raise ValueError(
+                "allowed_remote_models must be empty when allow_remote_escalation is False."
+            )
+        return self
+
+
+class TimeoutPolicy(BaseModel):
+    """Soft, hard, and per-tool execution timeout limits."""
+
+    soft_timeout_seconds: float = Field(default=120.0, gt=0.0)
+    hard_timeout_seconds: float = Field(default=300.0, gt=0.0)
+    per_tool_timeout_seconds: float = Field(default=60.0, gt=0.0)
+    on_timeout: Literal["retry", "escalate", "cancel", "fail"] = "escalate"
+
+    @model_validator(mode="after")
+    def _validate_bounds(self) -> TimeoutPolicy:
+        if self.soft_timeout_seconds > self.hard_timeout_seconds:
+            raise ValueError("soft_timeout_seconds cannot exceed hard_timeout_seconds.")
+        if self.per_tool_timeout_seconds > self.hard_timeout_seconds:
+            raise ValueError("per_tool_timeout_seconds cannot exceed hard_timeout_seconds.")
+        return self
+
+
+class QualityCriteria(BaseModel):
+    """Structured quality gates and independent verification requirements."""
+
+    min_confidence: float = Field(default=0.70, ge=0.0, le=1.0)
+    required_evidence_types: list[str] = Field(default_factory=list)
+    requires_independent_verification: bool = True
+    can_independently_verify: bool = False
+    enforce_strict_output_schema: bool = True
+    acceptance_checks: list[str] = Field(default_factory=list)
+
+
+class StandardAgentContract(BaseModel):
+    """Machine-readable, versioned agent definition contract (PR IA-02 / Spec §5.2)."""
+
+    agent_id: str = Field(min_length=2)
+    name: str = Field(min_length=1)
+    role: CoreAgentRole
+    description: str = Field(min_length=1)
+    objectives: list[str] = Field(min_length=1)
+    input_schema: TypedContractSchema
+    output_schema: TypedContractSchema
+    allowed_tools: list[str] = Field(default_factory=list)
+    permissions: ToolPermissionScope
+    memory_scope: MemoryScopePolicy = Field(default_factory=MemoryScopePolicy)
+    model_policy: ModelExecutionPolicy = Field(default_factory=ModelExecutionPolicy)
+    budget_policy: TaskBudget = Field(
+        default_factory=lambda: TaskBudget(
+            max_tokens=32_000,
+            max_cost_usd=0.50,
+            max_steps=25,
+            max_duration_seconds=300.0,
+        )
+    )
+    timeout_policy: TimeoutPolicy = Field(default_factory=TimeoutPolicy)
+    quality_criteria: QualityCriteria = Field(default_factory=QualityCriteria)
+    failure_policy: RetryEscalationPolicy = Field(default_factory=RetryEscalationPolicy)
+    version: str = "1.0.0"
+    legacy_role: AgentRole | None = None
+    discovery_system: str | None = None
+    metadata: dict[str, Any] = Field(default_factory=dict)
+
+    @field_validator("agent_id")
+    @classmethod
+    def _validate_agent_id(cls, value: str) -> str:
+        if not _AGENT_ID_RE.match(value):
+            raise ValueError(
+                f"Invalid agent_id '{value}'. Must match ^[a-z][a-z0-9_.-]{{1,63}}$."
+            )
+        return value
+
+    @field_validator("version")
+    @classmethod
+    def _validate_semver(cls, value: str) -> str:
+        if not _SEMVER_RE.match(value):
+            raise ValueError(
+                f"Invalid contract version '{value}'. Expected semantic version MAJOR.MINOR.PATCH."
+            )
+        return value
+
+    @field_validator("objectives")
+    @classmethod
+    def _validate_objectives(cls, values: list[str]) -> list[str]:
+        cleaned = [v.strip() for v in values if v and v.strip()]
+        if not cleaned:
+            raise ValueError("objectives must contain at least one non-empty objective.")
+        return cleaned
+
+    @model_validator(mode="after")
+    def _validate_security_and_tool_consistency(self) -> StandardAgentContract:
+        # 1. Prohibited capabilities must never be granted.
+        prohibited = [
+            c.value
+            for c in self.permissions.allowed_capabilities
+            if c in _PROHIBITED_AGENT_CAPABILITIES
+        ]
+        if prohibited:
+            raise ValueError(
+                f"Agent '{self.agent_id}' cannot be granted prohibited capabilities: {sorted(prohibited)}."
+            )
+
+        # 2. Denied tools cannot appear in allowed_tools or permissions.allowed_tools.
+        denied = set(self.permissions.denied_tools)
+        overlap = sorted(set(self.allowed_tools) & denied)
+        if overlap:
+            raise ValueError(
+                f"Agent '{self.agent_id}' allowed_tools conflict with denied_tools: {overlap}."
+            )
+        scope_overlap = sorted(set(self.permissions.allowed_tools) & denied)
+        if scope_overlap:
+            raise ValueError(
+                f"Agent '{self.agent_id}' permissions.allowed_tools conflict with denied_tools: {scope_overlap}."
+            )
+
+        # 3. Contract allowed_tools must be a subset of permissions.allowed_tools when scope lists tools.
+        if self.permissions.allowed_tools:
+            out_of_scope = sorted(set(self.allowed_tools) - set(self.permissions.allowed_tools))
+            if out_of_scope:
+                raise ValueError(
+                    f"Agent '{self.agent_id}' allowed_tools exceed permissions.allowed_tools: {out_of_scope}."
+                )
+
+        # 4. Agents cannot verify their own work unless explicitly designated as independent verifiers,
+        #    and even then verification of own tasks is blocked at runtime.
+        if (
+            self.quality_criteria.can_independently_verify
+            and self.role
+            not in {
+                CoreAgentRole.SECURITY_REVIEWER,
+                CoreAgentRole.QUALITY_REVIEWER,
+                CoreAgentRole.EVALUATOR,
+            }
+        ):
+            raise ValueError(
+                f"Role '{self.role.value}' is not permitted to hold can_independently_verify=True."
+            )
+        return self
+
+
+class ContractPayloadValidationRequest(BaseModel):
+    """API request payload for validating an agent input or output against its contract."""
+
+    payload: dict[str, Any] = Field(default_factory=dict)
+    version: str | None = None
+
+
+class ContractPayloadValidationResponse(BaseModel):
+    """Result of validating an agent input or output payload."""
+
+    agent_id: str
+    version: str
+    direction: Literal["input", "output"]
+    valid: bool
+    errors: list[str] = Field(default_factory=list)
