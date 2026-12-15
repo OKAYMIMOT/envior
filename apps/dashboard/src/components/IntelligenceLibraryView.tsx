@@ -139,15 +139,79 @@ export function IntelligenceLibraryView() {
     if (hasEvidenceOnly) params.set("has_evidence", "true");
     if (includeQuarantined) params.set("include_quarantined", "true");
 
+    const fetchLocalBridgeCaps = async (): Promise<CapabilityCard[]> => {
+      try {
+        const localRes = await fetch("http://127.0.0.1:8787/catalog/capabilities");
+        if (!localRes.ok) return [];
+        const raw = await localRes.json();
+        return (raw || []).map((item: Record<string, unknown>) => {
+          const src = (item.source as Record<string, unknown> | undefined) || {};
+          const score = (item.scorecard as Record<string, unknown> | undefined) || {};
+          const quarantined = Boolean(item.quarantined);
+          return {
+            capability_id: String(item.id || item.name || ""),
+            name: String(item.name || "unnamed"),
+            version: "1.0.0",
+            level: String(item.level || "L3"),
+            summary: String(item.summary || ""),
+            maturity: String(item.maturity || "L3"),
+            maturity_label: String(item.maturity || "L3"),
+            maturity_evidence_verified: !quarantined,
+            source_repository: String(src.repository || ""),
+            source_commit: String(src.commit || ""),
+            source_file_count: 1,
+            license: String(src.license || "unknown"),
+            languages: [],
+            frameworks: [],
+            quarantined,
+            reuse_allowed: score.reuse_allowed !== false && !quarantined,
+            overall_score: Number(score.overall_score || 90),
+            security_clean: !quarantined,
+            has_evidence: true,
+          } as unknown as CapabilityCard;
+        });
+      } catch {
+        return [];
+      }
+    };
+
+    const mergeWithLocal = (base: CapabilityCard[], local: CapabilityCard[]): CapabilityCard[] => {
+      const merged: CapabilityCard[] = [];
+      const seen = new Set<string>();
+      for (const item of [...base, ...local]) {
+        const key = (item.capability_id || item.name || "").toLowerCase();
+        if (!key || seen.has(key)) continue;
+        if (query.trim()) {
+          const q = query.trim().toLowerCase();
+          if (
+            !item.name.toLowerCase().includes(q) &&
+            !item.summary.toLowerCase().includes(q) &&
+            !item.source_repository.toLowerCase().includes(q)
+          ) {
+            continue;
+          }
+        }
+        if (maturityFilter !== "ALL" && item.maturity !== maturityFilter) continue;
+        if (licenseFilter !== "ALL" && item.license !== licenseFilter) continue;
+        seen.add(key);
+        merged.push(item);
+      }
+      return merged;
+    };
+
+    const localCaps = await fetchLocalBridgeCaps();
+
     try {
       const qs = params.toString();
       const url = qs ? `/api/v1/ux/capability-explorer?${qs}` : "/api/v1/ux/capability-explorer";
       const res = await fetch(url);
       if (res.ok) {
         const data = await res.json();
-        setCaps(data.capabilities || []);
+        setCaps(mergeWithLocal(data.capabilities || [], localCaps));
         setMaturityDefs(data.maturity_definitions || []);
-        setAvailableLicenses(data.available_licenses || []);
+        const lics = new Set<string>(data.available_licenses || []);
+        localCaps.forEach((c) => { if (c.license) lics.add(c.license); });
+        setAvailableLicenses(Array.from(lics).sort());
         return;
       }
     } catch {

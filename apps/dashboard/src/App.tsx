@@ -471,9 +471,7 @@ export function App() {
     }
   };
 
-  const visibleNavItems = NAV_ITEMS.filter((item) =>
-    MODE_VISIBLE_SECTIONS[experienceMode].includes(item.id)
-  );
+  const visibleNavItems = NAV_ITEMS;
 
   const persistShellPatch = (patch: {
     left_rail_collapsed?: boolean;
@@ -595,23 +593,6 @@ export function App() {
           </button>
         </div>
 
-        {!leftRailCollapsed && (
-          <>
-            <div className="nav-section-label">Experience Mode</div>
-            <div className="mode-switcher" role="group" aria-label="Experience Mode">
-              {(["guided", "builder", "expert"] as ExperienceMode[]).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  className={`mode-pill ${experienceMode === mode ? "active" : ""}`}
-                  onClick={() => handleModeSwitch(mode)}
-                >
-                  {mode.charAt(0).toUpperCase() + mode.slice(1)}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
         {(["Workspace", "Build & Verify", "Intelligence", "Observatory & Evolution"] as NavGroup[]).map((group) => {
           const groupItems = visibleNavItems.filter((item) => item.group === group);
           if (groupItems.length === 0) return null;
