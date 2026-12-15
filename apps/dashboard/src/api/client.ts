@@ -666,3 +666,333 @@ export const triggerBriefAction = (briefId: string, action: BriefActionKind) =>
       headers: ADMIN_HEADERS,
     }
   );
+
+// UI-13 — Project History types & API clients
+export type HistoryEventCategory =
+  | "brief_requirement"
+  | "blueprint_revision"
+  | "capability_selection"
+  | "agent_execution"
+  | "code_commit"
+  | "verification_test"
+  | "deployment_rollback"
+  | "approval_decision"
+  | "learning_evaluation";
+
+export type HistoryActorKind = "human" | "agent" | "system";
+
+export type HistoryVerificationStatus =
+  | "PASS"
+  | "FAIL"
+  | "NOT_RUN"
+  | "BLOCKED"
+  | "WAIVED"
+  | "STALE";
+
+export interface HistoryObjectLink {
+  object_type: string;
+  object_id: string;
+  label: string;
+  route_hash?: string | null;
+  api_href?: string | null;
+}
+
+export interface HistoryEvidenceRef {
+  evidence_id: string;
+  source_kind: string;
+  source_ref: string;
+  commit_sha?: string | null;
+  verification_status: HistoryVerificationStatus;
+  content_hash?: string | null;
+}
+
+export interface ProjectHistoryEvent {
+  event_id: string;
+  project_id: string;
+  category: HistoryEventCategory;
+  title: string;
+  summary: string;
+  actor: string;
+  actor_kind: HistoryActorKind;
+  timestamp: string;
+  project_version: number;
+  object_link: HistoryObjectLink;
+  evidence: HistoryEvidenceRef[];
+  related_event_id?: string | null;
+  is_reversible: boolean;
+  rollback_target_version?: number | null;
+  provenance_hash?: string | null;
+  prev_provenance_hash?: string | null;
+  metadata: Record<string, string>;
+}
+
+export interface ProjectHistorySummary {
+  project_id: string;
+  project_name: string;
+  mode: ExperienceMode;
+  total_events: number;
+  filtered_events: number;
+  latest_project_version: number;
+  latest_event_at?: string | null;
+  hash_chain_verified: boolean;
+  counts_by_category: Record<string, number>;
+  actors: string[];
+  versions: number[];
+  events: ProjectHistoryEvent[];
+  l3_capabilities_reused: string[];
+}
+
+export interface HistoryRollbackPreview {
+  project_id: string;
+  current_version: number;
+  target_version: number;
+  supported: boolean;
+  requires_human_approval: boolean;
+  reason: string;
+  events_after_target: ProjectHistoryEvent[];
+  target_checkpoint_event?: ProjectHistoryEvent | null;
+}
+
+export const fetchProjectHistory = (
+  projectId: string,
+  params?: {
+    mode?: ExperienceMode;
+    categories?: HistoryEventCategory[];
+    actor?: string;
+    project_version?: number;
+    search?: string;
+    reversible_only?: boolean;
+    order?: "asc" | "desc";
+  }
+) => {
+  const qs = new URLSearchParams();
+  if (params?.mode) qs.set("mode", params.mode);
+  if (params?.categories) {
+    for (const cat of params.categories) qs.append("category", cat);
+  }
+  if (params?.actor) qs.set("actor", params.actor);
+  if (params?.project_version) qs.set("project_version", String(params.project_version));
+  if (params?.search) qs.set("search", params.search);
+  if (params?.reversible_only) qs.set("reversible_only", "true");
+  if (params?.order) qs.set("order", params.order);
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return req<ProjectHistorySummary>(
+    `/api/v1/ux/history/projects/${encodeURIComponent(projectId)}${suffix}`
+  );
+};
+
+export const fetchProjectRollbackPreview = (projectId: string, targetVersion: number) =>
+  req<HistoryRollbackPreview>(
+    `/api/v1/ux/history/projects/${encodeURIComponent(projectId)}/rollback-preview/${targetVersion}`
+  );
+
+// --- UI-12 Verification Center ---
+
+export type CanonicalVerificationStatus =
+  | "PASS"
+  | "FAIL"
+  | "NOT_RUN"
+  | "BLOCKED"
+  | "WAIVED"
+  | "STALE";
+
+export interface VerificationBuildIdentity {
+  commit_sha: string;
+  build_id: string;
+  environment_name: string;
+  environment_kind: string;
+  branch: string;
+  config_hash: string;
+}
+
+export interface VerificationReproducibility {
+  command: string;
+  working_dir: string;
+  tool_name: string;
+  tool_version: string;
+  agent_actor: string;
+  artifact_sha256: string;
+  deterministic_seed?: string | null;
+}
+
+export interface VerificationEvidenceContract {
+  gate_id: string;
+  scope_description: string;
+  required_artifact_kinds: string[];
+  independent_of_gates: string[];
+}
+
+export interface VerificationGateSummary {
+  gate_id: string;
+  state: string;
+  canonical_status: CanonicalVerificationStatus;
+  raw_verifier_status: string;
+  mandatory: boolean;
+  waivable: boolean;
+  waiver_id?: string | null;
+  blocked_reason: string;
+  stale_reason: string;
+  evidence_commit_sha: string;
+  evidence_build_id: string;
+  agent_actor: string;
+  evidence_summary: string;
+  artifact_ids: string[];
+  artifact_hash: string;
+  tool_name: string;
+  tool_version: string;
+  timestamp: string;
+  reproducibility?: VerificationReproducibility | null;
+  evidence_contract?: VerificationEvidenceContract | null;
+}
+
+export interface VerificationEvidenceItem {
+  artifact_id: string;
+  gate_id: string;
+  requirement_ids: string[];
+  kind: "screenshot" | "trace" | "log" | "report" | "other";
+  name: string;
+  path?: string | null;
+  media_type: string;
+  sha256: string;
+  size_bytes: number;
+  preview_text: string;
+  content_url: string;
+  verifier_tool: string;
+  verifier_version: string;
+  recorded_at: string;
+}
+
+export interface VerificationWaiverRecord {
+  waiver_id: string;
+  scope_type: string;
+  target_id: string;
+  approved_by: string;
+  reason: string;
+  approved_at: string;
+  expires_at: string;
+  review_condition: string;
+  is_active: boolean;
+}
+
+export interface VerificationMatrixRow {
+  requirement_id: string;
+  title: string;
+  priority: string;
+  mandatory: boolean;
+  acceptance_criteria: string[];
+  overall_state: string;
+  gate_cells: Array<{
+    requirement_id: string;
+    gate_id: string;
+    state: string;
+    evidence_summary: string;
+    artifact_ids: string[];
+    waiver_id?: string | null;
+  }>;
+  artifact_ids: string[];
+  defect_ids: string[];
+  waiver_id?: string | null;
+  rationale: string;
+}
+
+export interface VerificationDefect {
+  defect_id: string;
+  title: string;
+  severity: "critical" | "high" | "medium" | "low";
+  gate_id: string;
+  requirement_ids: string[];
+  description: string;
+  remediation_summary: string;
+  remediation_link: string;
+  artifact_ids: string[];
+  blocking: boolean;
+  waived: boolean;
+  waiver_id?: string | null;
+}
+
+export interface VerificationCenterSnapshot {
+  session_id: string;
+  project_slug: string;
+  release_version: string;
+  evaluated_at: string;
+  backed_by_independent_verifier: boolean;
+  untrusted_builder_claims_ignored: number;
+  is_simulated: boolean;
+  environment_identity?: VerificationBuildIdentity | null;
+  gate_counts: {
+    passed: number;
+    failed: number;
+    not_run: number;
+    blocked: number;
+    waived: number;
+    stale: number;
+    total: number;
+  };
+  requirement_counts: {
+    passed: number;
+    failed: number;
+    not_run: number;
+    blocked: number;
+    waived: number;
+    stale: number;
+    total: number;
+  };
+  requirement_matrix: VerificationMatrixRow[];
+  gates: VerificationGateSummary[];
+  evidence_items: VerificationEvidenceItem[];
+  defects: VerificationDefect[];
+  waiver_records: VerificationWaiverRecord[];
+  unresolved_risks: string[];
+  not_run_checks: string[];
+  blocked_checks: string[];
+  stale_checks: string[];
+  readiness: {
+    decision: string;
+    headline_state: string;
+    is_ready: boolean;
+    headline: string;
+    critical_failures_present: boolean;
+    aggregate_score_suppressed: boolean;
+    suppression_reason: string;
+    pass_rate_pct?: number | null;
+    blocking_reasons: string[];
+    waived_items: string[];
+    pending_approvals: string[];
+    next_actions: string[];
+  };
+}
+
+export const fetchProjectVerificationCenter = (projectId: string) =>
+  req<VerificationCenterSnapshot>(
+    `/api/v1/projects/${encodeURIComponent(projectId)}/verification-center`
+  );
+
+export const recordVerificationWaiver = (
+  sessionId: string,
+  payload: {
+    target_id: string;
+    scope_type?: "gate" | "requirement" | "risk";
+    approved_by: string;
+    reason: string;
+    review_condition?: string;
+  }
+) =>
+  req<VerificationCenterSnapshot>(
+    `/api/v1/verification-center/sessions/${encodeURIComponent(sessionId)}/waivers`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+
+export const invalidateVerificationEvidence = (
+  sessionId: string,
+  payload: { new_commit_sha: string; new_build_id?: string; reason?: string }
+) =>
+  req<VerificationCenterSnapshot>(
+    `/api/v1/verification-center/sessions/${encodeURIComponent(sessionId)}/invalidate`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );

@@ -451,6 +451,35 @@ The `UI-01` repository reconnaissance (`docs/ui/UI_CURRENT_STATE_AUDIT.md`) esta
   - Subsystem expand/collapse pill bar (`gap: 8px`) grouping nodes across all 10 architecture domains without discarding underlying state.
   - Two-column master-inspector layout (`minmax(0, 1fr) 340px`, `gap: 16px`, collapsing to 1 column at `<= 980px`) pairing the interactive SVG graph (with pan/zoom/fit and corner minimap) or full-parity Accessible Table against the right Contextual Inspector (rendering unknown metadata explicitly as `unknown`).
 
+## 15. Verification Center (`UI-12`)
+
+`UI-12` upgrades the Verification Center (`apps/dashboard/src/components/VerificationCenterView.tsx`, `/ui/projects/{project_id}/verification`, `/ui/verification-center`) backed by authoritative Control Plane routes at `/api/v1/projects/{project_id}/verification-center` and `/api/v1/verification-center/*` (`apps/control-plane/app/verification_center_routes.py`, `packages/foundry_ui/verification_center.py`, `packages/common_models/verification_center.py`), reusing all 8 L3-verified ENVIOR capabilities and existing P6-07 / P4-06 verifier modules.
+
+### Color Tokens & Six-State Verification Semantics (Google Stitch Canvas)
+
+Every status pill pairs an accessible icon + uppercase monospace label + semantic color (never color-only, WCAG 2.2 AA). `NOT_RUN`, `BLOCKED`, `WAIVED`, and `STALE` are never collapsed into `PASS`.
+
+| Verification State / Surface | Token | Dark Value | Usage |
+|---|---|---|---|
+| **Verification Canvas & Cards** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` | Shell backdrop, gate matrix, evidence viewer, and waiver/risk cards |
+| **Artifact Inspector Drawer** | `--bg-elevated` / `--border-strong` | `#22262e` / `#363c48` | Evidence artifact preview panel with SHA-256 provenance metadata |
+| **`PASS`** | `--evidence-verified` (`--emerald`) | `#10b981` | Check ran and independent evidence satisfied its contract |
+| **`FAIL`** | `--evidence-failed` (`--rose`) | `#f43f5e` | Check ran and failed contract; suppresses aggregate pass score on critical failures |
+| **`NOT_RUN`** | `--text-secondary` / muted pill | `#a1a8b3` | No valid independent execution evidence exists (default baseline state) |
+| **`BLOCKED`** | `--evidence-blocked` (`--rose`) | `#f43f5e` | Execution could not proceed for a recorded prerequisite or policy reason |
+| **`WAIVED`** | `--amber` | `#d97706` | Authorized human explicitly accepted risk with rationale and expiry |
+| **`STALE`** | `--evidence-stale` | `#eab308` | Evidence commit/build SHA no longer matches active project build |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`18px` header, `14px` section headings, `12.5px` table rows); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`11px–12px`) for session IDs, commit SHAs, build IDs, canonical status pills, reproducibility CLI commands, and SHA-256 artifact hashes.
+- **Spacing & Layout**:
+  - Top header (`padding: 18px`, `border-radius: 12px`) displaying project identity, commit SHA, build ID, environment name, simulated-data badge (when applicable), and live refresh trigger.
+  - Honest Release Readiness banner (`border-left: 4px solid` semantic accent, `role="status"`) suppressing aggregate pass rates whenever critical/mandatory failures exist.
+  - Six-column filterable KPI strip (`repeat(auto-fit, minmax(130px, 1fr))`, `gap: 10px`) for `PASS`, `FAIL`, `NOT_RUN`, `BLOCKED`, `WAIVED`, and `STALE` counts.
+  - Full-width Independent Quality Gates & Reproducibility table (per-gate evidence contracts proving basic health check never implies auth/persistence/accessibility/security/performance/browser passed) and Requirement-to-Gate traceability matrix.
+  - Two-column bottom grid (`repeat(auto-fit, minmax(320px, 1fr))`, `gap: 16px`) pairing the categorized Evidence Artifact Viewer (`screenshot`, `trace`, `log`, `report`) with Waivers, Approvals, Unresolved Risks, and server-enforced Waiver Recording form.
+
 
 ## 15. Project History (`UI-13`)
 
@@ -528,3 +557,28 @@ The `UI-01` repository reconnaissance (`docs/ui/UI_CURRENT_STATE_AUDIT.md`) esta
   2. **Evidence-Backed Maturity (`L0`–`L5`)**: Documented maturity table lists required evidence per level (`score_alone_sufficient=false`); claiming `L3+` without `maturity_evidence` is rejected (`HTTP 400`).
   3. **Memory Uncertainty & Simulated Discovery Separation**: Memory items with contradictions automatically surface `CONTRADICTED` state; `SIMULATED` discovery research is explicitly labeled and filterable (`include_simulated=false`).
   4. **Project Context & Shared Provenance**: Preserves `active_project_id` and `experience_mode` across all tabs, attaches non-quarantined capabilities to Blueprint nodes with immutable provenance, and escapes all untrusted strings in HTML output.
+
+## 16. Repository Explorer (`UI-15`)
+
+`UI-15` delivers the **Repository Explorer** surface inside the Intelligence Environment (server-rendered Stitch-ready route `/api/v1/ux/repository-explorer/ui` backed by authoritative Control Plane routes at `/api/v1/ux/repository-explorer/*` in `apps/control-plane/app/repository_explorer_routes.py`, `packages/foundry_ui/repository_explorer.py`, and `packages/common_models/repository_explorer.py`), reusing all 8 L3-verified ENVIOR capabilities and persisted `RepositoryRecord`, `SoftwareDnaRecord`, and `CapabilityRecord` tables.
+
+### Color Tokens & Analysis State Semantics (Google Stitch Canvas)
+
+| Surface / State | Token | Dark / Light Value | Usage |
+|---|---|---|---|
+| **Explorer Canvas & Cards** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` (dark), `#f4f4f5` / `#ffffff` (light) | Repository Explorer backdrop, topbar, repository cards, contextual inspector panel |
+| **KPI Tiles & Detail Rows** | `--bg-elevated` / `--border-subtle` | `#22262e` / `#262a32` (dark), `#e4e4e7` / `#e5e5e5` (light) | Summary counters, key-value metadata cells, snapshot/capability/finding rows |
+| **Primary Filter & Inspect CTA** | `--accent` | `#315c4b` (Forest Slate) | Search filter submit button and card `Inspect` action link |
+| **Analyzed Repository Badge** | `--emerald` | `#10b981` | `Analyzed` pill (`rgba(16, 185, 129, 0.16)` fill + `1px solid rgba(16, 185, 129, 0.35)`) for repos with immutable Software DNA snapshots |
+| **Discovered (Not Analyzed) Badge & Warnings** | `--amber` | `#d97706` | `Discovered (Not Analyzed)` pill (`rgba(217, 119, 6, 0.16)` fill) visually distinguishing unanalyzed repos from analyzed ones; `WARNING` findings left border (`3px solid #d97706`) |
+| **Analyzing / Info Findings** | `--sky` | `#06b6d4` | `Analyzing...` pill and `INFO` finding accent border |
+| **Ingestion Failed / Critical Findings** | `--rose` | `#f43f5e` | `Ingestion Failed` pill and `CRITICAL` security/quarantine finding accent border (`3px solid #f43f5e`) |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`18px` explorer header, `15px` card/inspector headings, `12.5px–13px` metadata and findings); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`12px`) for source hosts, pinned commit SHAs, snapshot IDs, analyzer versions, capability maturity levels (`L0`–`L5`), and file/route/model counts.
+- **Spacing & Radii**: Outer canvas `padding: 24px`, centered shell `max-width: 1280px` (`gap: 16px`), two-column master-inspector grid (`minmax(0, 1.3fr) minmax(300px, 0.9fr)`, `gap: 16px`, collapsing to 1 column at `<= 960px`), cards & panels `padding: 18px` / `border-radius: 12px`, nested KPI/KV/list rows `padding: 8px 10px` to `10px 12px` / `border-radius: 8px`, status pills `padding: 2px 10px` / `border-radius: 999px`.
+- **Truthfulness & Provenance Guarantees**:
+  1. **Analyzed vs. Discovered Distinction**: Every repository card renders an explicit text + color state badge (`Analyzed`, `Discovered (Not Analyzed)`, `Analyzing...`, or `Ingestion Failed`) backed by real `SoftwareDnaRecord` existence.
+  2. **Immutable Provenance & Re-Ingest**: Surfaces pinned SHA vs. floating ref status, full chronological snapshot history, license/compliance classification, extracted capabilities, and real re-ingestion (`POST /api/v1/ux/repository-explorer/repositories/{repo_id}/re-ingest`) plus repository/snapshot comparison (`GET /api/v1/ux/repository-explorer/compare`).
+  3. **Untrusted Content Sanitization**: All repository names, URLs, commit refs, findings, and capability names are HTML-escaped before rendering.

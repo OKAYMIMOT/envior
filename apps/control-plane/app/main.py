@@ -46,6 +46,9 @@ from app.galaxy_explorer_routes import router as galaxy_explorer_router
 from app.home_portfolio_workspace_routes import (
     router as home_portfolio_workspace_router,
 )
+from app.intelligence_environment_routes import (
+    router as intelligence_environment_router,
+)
 from app.intelligence_routes import router as intelligence_router
 from app.jobs_routes import router as jobs_router
 from app.knowledge_graph_routes import router as knowledge_graph_router
@@ -68,8 +71,12 @@ from app.product_pattern_intelligence_routes import (
 from app.project_brief_studio_routes import (
     router as project_brief_studio_router,
 )
+from app.project_history_routes import router as project_history_router
 from app.project_maintenance_routes import router as project_maintenance_router
 from app.release_dossier_routes import router as release_dossier_router
+from app.repository_explorer_routes import (
+    router as repository_explorer_router,
+)
 from app.requirements_traceability_routes import (
     router as requirements_traceability_router,
 )
@@ -110,6 +117,7 @@ from app.ux_blueprint_routes import router as ux_blueprint_router
 from app.ux_design_tokens_routes import router as ux_design_tokens_router
 from app.ux_ia_routes import router as ux_ia_router
 from app.ux_modes_routes import router as ux_modes_router
+from app.ux_preview_routes import router as ux_preview_router
 from app.verification_center_routes import router as verification_center_router
 from app.workflow_durability_routes import router as workflow_durability_router
 from app.workspace_shell_routes import router as workspace_shell_router
@@ -436,11 +444,14 @@ app.include_router(ux_design_tokens_router)
 app.include_router(ux_blueprint_router)
 app.include_router(galaxy_explorer_router)
 app.include_router(ux_modes_router)
+app.include_router(ux_preview_router)
 app.include_router(requirements_traceability_router)
 app.include_router(workspace_shell_router)
 app.include_router(workshop_router)
+app.include_router(repository_explorer_router)
 app.include_router(home_portfolio_workspace_router)
 app.include_router(project_brief_studio_router)
+app.include_router(project_history_router)
 app.include_router(foundry_home_router)
 app.include_router(agent_observatory_router)
 app.include_router(architecture_sandbox_router)
@@ -469,6 +480,7 @@ app.include_router(digital_twin_router)
 app.include_router(product_pattern_intelligence_router)
 app.include_router(portfolio_capability_transfer_router)
 app.include_router(continuous_research_router)
+app.include_router(intelligence_environment_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(
