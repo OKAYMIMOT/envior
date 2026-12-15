@@ -92,6 +92,7 @@ from app.project_brief_studio_routes import (
 )
 from app.project_history_routes import router as project_history_router
 from app.project_maintenance_routes import router as project_maintenance_router
+from app.qwen_local_runtime_routes import router as qwen_local_runtime_router
 from app.qwen_model_registry_routes import router as qwen_model_registry_router
 from app.release_dossier_routes import router as release_dossier_router
 from app.repository_explorer_routes import (
@@ -518,6 +519,7 @@ app.include_router(ui_hardening_router)
 app.include_router(model_tool_cost_router)
 app.include_router(evolution_control_plane_router)
 app.include_router(migration_completion_router)
+app.include_router(qwen_local_runtime_router)
 app.include_router(qwen_model_registry_router)
 app.include_router(hardware_scheduler_router)
 app.include_router(autonomy_approval_router)
