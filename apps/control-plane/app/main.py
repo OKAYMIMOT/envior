@@ -101,6 +101,9 @@ from app.portfolio_capability_transfer_routes import (
 from app.product_pattern_intelligence_routes import (
     router as product_pattern_intelligence_router,
 )
+from app.production_certification_routes import (
+    router as production_certification_router,
+)
 from app.project_brief_studio_routes import (
     router as project_brief_studio_router,
 )
@@ -116,6 +119,9 @@ from app.requirements_traceability_routes import (
     router as requirements_traceability_router,
 )
 from app.research_quality_routes import router as research_quality_router
+from app.preserve_before_replacing_routes import (
+    router as preserve_before_replacing_router,
+)
 from app.resource_network_routes import router as resource_network_router
 from app.runtime_isolation_routes import router as runtime_isolation_router
 from app.schemas import (
@@ -169,6 +175,7 @@ from app.ux_design_tokens_routes import router as ux_design_tokens_router
 from app.ux_ia_routes import router as ux_ia_router
 from app.ux_modes_routes import router as ux_modes_router
 from app.ux_preview_routes import router as ux_preview_router
+from app.repo_truth_routes import router as repo_truth_router
 from app.verification_center_routes import router as verification_center_router
 from app.workflow_durability_routes import router as workflow_durability_router
 from app.workshop_routes import router as workshop_router
@@ -555,6 +562,7 @@ app.include_router(local_model_benchmark_router)
 app.include_router(agent_evaluation_router)
 app.include_router(model_observatory_router)
 app.include_router(movingon_donation_router)
+app.include_router(preserve_before_replacing_router)
 app.include_router(resource_network_router)
 app.include_router(model_session_manager_router)
 app.include_router(context_assembly_engine_router)
@@ -569,6 +577,8 @@ app.include_router(e2e_acceptance_router)
 app.include_router(platform_architecture_router)
 app.include_router(stabilization_governance_router)
 app.include_router(intelligence_ux_router)
+app.include_router(repo_truth_router)
+app.include_router(production_certification_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(

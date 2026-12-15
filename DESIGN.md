@@ -898,3 +898,11 @@ The Resource Network workspace (`apps/dashboard/src/components/ResourceNetworkVi
   1. **Header & Refresh**: Title, Phase 5 subtitle, and live Refresh button.
   2. **Four-Card Impact & Valuation KPI Strip**: Available/Distributed inventory (lots + tracked assets), Estimated Market Value vs Recorded Contribution Value (explicitly separated from actual financial transactions), Partner Orgs Supported & Households Served, and Delivery Efficiency %.
   3. **Four Operational Tabs**: `Inventory & Assets` (PR 26), `Resource Matching` (PR 27, with explainable recommendations and explicit human-approval action), `Partner Network` (PR 28, active agreements and cross-org transfers), and `Logistics & Delivery` (PR 29, driver assignments, windows, and PoD).
+
+
+## Phase 6 — Intelligence & Operational Command Center (`PR 1.6`)
+
+- **View:** `IntelligenceCommandCenterView` (`apps/dashboard/src/components/IntelligenceCommandCenterView.tsx`), mounted under `Build & Verify -> Intelligence & UX` (`08c`).
+- **Role-Aware Workspaces (PR 32):** Accessible `role="tablist"` switcher for `admin`, `operations_staff`, `volunteer`, and `external_partner`, filtering actionable queues, overdue indicators, and pending AI approvals by role.
+- **AI Intelligence Workbench (PR 31):** Live interactive controls for Donation Classification and Staff Policy Q&A backed by `/api/v1/intelligence-ux/*`, displaying model provenance, confidence, and mandatory Human-in-the-Loop approval actions (`Approve` / `Reject`).
+- **Accessibility & Browser Compatibility (PR 34):** WCAG 2.1 AA semantics (`aria-label`, `role="tablist"`, `aria-selected`, `aria-live="polite"`, `role="alert"`), visible `focus-visible:ring-2` keyboard focus rings, responsive 1/2/4-column grids, and explicit form labels.

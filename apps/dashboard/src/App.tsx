@@ -57,6 +57,7 @@ import { ResourceNetworkView } from "./components/ResourceNetworkView";
 import { MovingOnLifecycleView } from "./components/MovingOnLifecycleView";
 import { PlatformArchitectureView } from "./components/PlatformArchitectureView";
 import { StabilizationCenterView } from "./components/StabilizationCenterView";
+import { IntelligenceCommandCenterView } from "./components/IntelligenceCommandCenterView";
 import { AssemblyFloorView } from "./components/AssemblyFloorView";
 import { AssistantDrawer } from "./components/AssistantDrawer";
 import { BentoOverview } from "./components/BentoOverview";
@@ -108,6 +109,7 @@ type Section =
   | "movingon-lifecycle"
   | "platform-architecture"
   | "stabilization-center"
+  | "intelligence-ux"
   | "resource-network";
 
 const NEXT_STATE: Record<string, string> = {
@@ -132,6 +134,7 @@ const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; ico
   { id: "previews", num: "07", label: "Previews", group: "Build & Verify", icon: Rocket },
   { id: "reports", num: "08", label: "Reports & Evidence", group: "Build & Verify", icon: FileText },
   { id: "stabilization-center", num: "08b", label: "Stabilization Gate", group: "Build & Verify", icon: CheckCircle2 },
+  { id: "intelligence-ux", num: "08c", label: "Intelligence & UX", group: "Build & Verify", icon: Bot },
   { id: "intelligence-library", num: "09", label: "Intelligence Library", group: "Intelligence", icon: Library },
   { id: "software-galaxy", num: "10", label: "Software Galaxy", group: "Intelligence", icon: Globe },
   { id: "assembly-floor", num: "11", label: "Assembly Floor", group: "Intelligence", icon: Cpu },
@@ -156,6 +159,7 @@ const MODE_VISIBLE_SECTIONS: Record<ExperienceMode, Section[]> = {
     "tests",
     "reports",
     "stabilization-center",
+    "intelligence-ux",
     "previews",
     "product-viewer",
     "project-inbox",
@@ -1273,6 +1277,7 @@ export function App() {
           {section === "movingon-lifecycle" && <MovingOnLifecycleView />}
           {section === "platform-architecture" && <PlatformArchitectureView />}
           {section === "stabilization-center" && <StabilizationCenterView />}
+          {section === "intelligence-ux" && <IntelligenceCommandCenterView />}
         </main>
 
         <ContextInspectorPanel
