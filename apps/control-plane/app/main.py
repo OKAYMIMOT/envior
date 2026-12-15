@@ -48,6 +48,9 @@ from app.discovery_routes import router as discovery_router
 from app.discovery_workbench_routes import router as discovery_workbench_router
 from app.engineering_benchmark_routes import router as engineering_benchmark_router
 from app.engineering_memory_ui_routes import router as engineering_memory_ui_router
+from app.evidence_routing_learning_routes import (
+    router as evidence_routing_learning_router,
+)
 from app.evolution_control_plane_routes import (
     router as evolution_control_plane_router,
 )
@@ -61,6 +64,9 @@ from app.galaxy_explorer_routes import router as galaxy_explorer_router
 from app.hardware_scheduler_routes import router as hardware_scheduler_router
 from app.home_portfolio_workspace_routes import (
     router as home_portfolio_workspace_router,
+)
+from app.independent_evaluation_routes import (
+    router as independent_evaluation_router,
 )
 from app.intelligence_environment_routes import (
     router as intelligence_environment_router,
@@ -537,6 +543,8 @@ app.include_router(context_assembly_engine_router)
 app.include_router(task_context_engineering_router)
 app.include_router(tool_broker_router)
 app.include_router(agent_specialist_binding_router)
+app.include_router(independent_evaluation_router)
+app.include_router(evidence_routing_learning_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(
