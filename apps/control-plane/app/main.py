@@ -14,6 +14,9 @@ from app.agent_contracts_routes import router as agent_contracts_router
 from app.agent_evaluation_routes import router as agent_evaluation_router
 from app.agent_lifecycle_routes import router as agent_lifecycle_router
 from app.agent_observatory_routes import router as agent_observatory_router
+from app.agent_specialist_binding_routes import (
+    router as agent_specialist_binding_router,
+)
 from app.agent_task_detail_routes import router as agent_task_detail_router
 from app.architecture_routes import router as architecture_router
 from app.architecture_sandbox_routes import router as architecture_sandbox_router
@@ -127,10 +130,12 @@ from app.self_improvement_release_gate_routes import (
 from app.self_improvement_signal_routes import (
     router as self_improvement_signal_router,
 )
+from app.subagent_coordination_routes import router as subagent_coordination_router
 from app.subagent_delegation_routes import router as subagent_delegation_router
 from app.supply_chain_intelligence_routes import (
     router as supply_chain_intelligence_router,
 )
+from app.task_context_engineering_routes import router as task_context_engineering_router
 from app.tenant_governance_routes import router as tenant_governance_router
 from app.tool_broker_routes import router as tool_broker_router
 from app.ui_hardening_routes import router as ui_hardening_router
@@ -485,6 +490,7 @@ app.include_router(verification_center_router)
 app.include_router(engineering_benchmark_router)
 app.include_router(agent_contracts_router)
 app.include_router(agent_lifecycle_router)
+app.include_router(subagent_coordination_router)
 app.include_router(subagent_delegation_router)
 app.include_router(context_pack_router)
 app.include_router(self_improvement_signal_router)
@@ -528,7 +534,9 @@ app.include_router(local_model_benchmark_router)
 app.include_router(agent_evaluation_router)
 app.include_router(model_session_manager_router)
 app.include_router(context_assembly_engine_router)
+app.include_router(task_context_engineering_router)
 app.include_router(tool_broker_router)
+app.include_router(agent_specialist_binding_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(
