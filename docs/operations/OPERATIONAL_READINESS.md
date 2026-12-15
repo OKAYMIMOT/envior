@@ -20,6 +20,7 @@ pytest -q
 ## 3. Backup, Restore & Data Retention
 - Use `workers.provisioning.ops_readiness.backup_sqlite_db` and `restore_and_verify_sqlite_db` to back up and verify persistent engineering memory and local catalog SQLite databases (`PRAGMA integrity_check` + SHA-256 verification).
 - Use `cleanup_expired_workspaces` (and `.github/workflows/reap-previews.yml`) to reap expired temporary workspaces and preview environments.
+- See [DISASTER_RECOVERY_RUNBOOK.md](DISASTER_RECOVERY_RUNBOOK.md) and `/api/v1/ops/slo-dr/*` for operational SLO targets, automated backup schedules/retention, measurable RTO/RPO restore drills, incident timelines/postmortems, and capacity planning.
 
 ## 4. Known Limitations
 - Full `SecurityGate` enforcement requires pinned scanner binaries (`gitleaks`, `semgrep`, `trivy`, `syft`, `nuclei`); missing scanners are reported as `missing` and block mandatory gates.

@@ -25,11 +25,18 @@ from packages.foundry_ui.foundry_home import (
 )
 from packages.foundry_ui.software_galaxy import (
     EdgeKind,
+    EdgeProvenance,
     GalaxyEdge,
+    GalaxyFacets,
     GalaxyGraph,
     GalaxyNode,
+    ImpactNodeEntry,
+    ImpactReport,
+    NodeComparison,
+    NodeInspection,
     NodeKind,
     SoftwareGalaxyService,
+    SourceEvidence,
 )
 
 __all__ = [
@@ -45,17 +52,24 @@ __all__ = [
     "CompatibilityIssue",
     "CompatibilityStatus",
     "EdgeKind",
+    "EdgeProvenance",
     "FoundryHomeService",
     "FoundryHomeSnapshot",
     "GalaxyEdge",
+    "GalaxyFacets",
     "GalaxyGraph",
     "GalaxyNode",
+    "ImpactNodeEntry",
+    "ImpactReport",
     "JobStatus",
     "JobSummary",
     "MissingPiece",
+    "NodeComparison",
+    "NodeInspection",
     "NodeKind",
     "ProjectStatus",
     "ProjectSummary",
     "SoftwareGalaxyService",
+    "SourceEvidence",
     "VerifiedResult",
 ]

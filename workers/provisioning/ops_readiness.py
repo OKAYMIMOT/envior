@@ -6,6 +6,7 @@ import hashlib
 import shutil
 import sqlite3
 import time
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -20,8 +21,8 @@ def backup_sqlite_db(source_db: Path, backup_path: Path) -> dict[str, Any]:
         raise FileNotFoundError(f"Source database not found: {source_db}")
     backup_path.parent.mkdir(parents=True, exist_ok=True)
     with (
-        sqlite3.connect(str(source_db)) as src_conn,
-        sqlite3.connect(str(backup_path)) as dst_conn,
+        closing(sqlite3.connect(str(source_db))) as src_conn,
+        closing(sqlite3.connect(str(backup_path))) as dst_conn,
     ):
         src_conn.backup(dst_conn)
     return {
@@ -44,7 +45,7 @@ def restore_and_verify_sqlite_db(
 
     target_db.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(backup_path, target_db)
-    with sqlite3.connect(str(target_db)) as conn:
+    with closing(sqlite3.connect(str(target_db))) as conn:
         check = conn.execute("PRAGMA integrity_check").fetchone()
         ok = bool(check and check[0] == "ok")
     if not ok:

@@ -1,0 +1,849 @@
+{
+  "schema_version": "1.0.0",
+  "work_package": "P0-01",
+  "generated_at_utc": "2026-12-14T22:58:16.360090+00:00",
+  "repo_root": "C:/Users/miles/ENVIOR",
+  "git_state": {
+    "branch": "main",
+    "head_sha": "8708603e1e8491084366cf4bd61218965ff84916",
+    "head_subject": "feat: 14-gate verifier, real domain builder, 218-cap library, auto-preloaded previews & project delete",
+    "head_date": "2026-12-14T14:38:58-08:00",
+    "modified_files": [
+      "ackages/common_models/__init__.py",
+      "scripts/envior_autonomous_runner.py",
+      "workers/intelligence/durable_memory.py",
+      "workspaces/atlasdesk-top-discovery/app/main.py"
+    ],
+    "untracked_files": [
+      "catalog_memory.json",
+      "docker-compose.local.yml",
+      "docs/AWS_PAUSE_AND_DESTROY.md",
+      "docs/architecture/SYSTEM_TRACE_AND_OWNERSHIP_MAP.md",
+      "knowledge/ingestion/batch_20_summary.json",
+      "knowledge/ingestion/browser-use/",
+      "knowledge/ingestion/dagger/",
+      "knowledge/ingestion/daytona/",
+      "knowledge/ingestion/e2b/",
+      "knowledge/ingestion/google-stitch/",
+      "knowledge/ingestion/guardrails/",
+      "knowledge/ingestion/kestra/",
+      "knowledge/ingestion/langfuse/",
+      "knowledge/ingestion/litellm/",
+      "knowledge/ingestion/n8n/",
+      "knowledge/ingestion/neo4j/",
+      "knowledge/ingestion/openhands/",
+      "knowledge/ingestion/opentelemetry-collector/",
+      "knowledge/ingestion/playwright/",
+      "knowledge/ingestion/promptfoo/",
+      "knowledge/ingestion/qdrant/",
+      "knowledge/ingestion/ragas/",
+      "knowledge/ingestion/semgrep/",
+      "knowledge/ingestion/temporal/",
+      "knowledge/ingestion/trivy/",
+      "knowledge/ingestion/vllm/",
+      "packages/common_models/project_contract.py",
+      "project-inbox/archive/",
+      "project-inbox/build_report.json",
+      "project-inbox/builder_state/",
+      "project-inbox/discovery_loop_status.json",
+      "project-inbox/prs/",
+      "project-inbox/roadmap/",
+      "project-inbox/runner_status.json",
+      "scripts/reconcile_p0_01.py",
+      "workers/intelligence/system_trace.py",
+      "workers/reporting/reconciliation_audit.py",
+      "workspaces/atlasdesk-top-discovery/catalog_memory.json",
+      "workspaces/autonomous-software-factory/DESIGN.md",
+      "workspaces/autonomous-software-factory/catalog_memory.json",
+      "workspaces/autonomous-supply-chain-disrupti/catalog_memory.json",
+      "workspaces/lack-of-autonomy-in-social-media/",
+      "workspaces/lead-gen-sales-pipeline/DESIGN.md",
+      "workspaces/lead-gen-sales-pipeline/tests/test_sales_export_pr1_4.py",
+      "workspaces/pulsedesk/",
+      "workspaces/resource-recovery-and-workflow-e/",
+      "workspaces/vaultflow/"
+    ],
+    "recent_commits": [
+      {
+        "sha": "8708603",
+        "date": "2026-12-14T14:38:58-08:00",
+        "subject": "feat: 14-gate verifier, real domain builder, 218-cap library, auto-preloaded previews & project delete",
+        "mapped_capabilities": [
+          "capability_catalog_maturity",
+          "project_aware_builder",
+          "independent_product_verifier",
+          "product_completion_preview",
+          "dashboard_ui_surfaces"
+        ]
+      },
+      {
+        "sha": "9bde702",
+        "date": "2026-12-14T13:51:07-08:00",
+        "subject": "feat(autonomous-multi-repo-security-v): PR 4.1 \u2014 Rate limiting, secret redaction, backup/restore & security report",
+        "mapped_capabilities": [
+          "security_rbac_sandboxing"
+        ]
+      },
+      {
+        "sha": "6463f6d",
+        "date": "2026-12-14T13:50:23-08:00",
+        "subject": "feat(autonomous-multi-repo-security-v): PR 4.2 \u2014 Concurrent load burst, chaos failover & end-to-end verification suite",
+        "mapped_capabilities": [
+          "security_rbac_sandboxing",
+          "dashboard_ui_surfaces"
+        ]
+      },
+      {
+        "sha": "8875f0a",
+        "date": "2026-12-14T13:48:30-08:00",
+        "subject": "feat(autonomous-multi-repo-security-v): PR 3.1 \u2014 Embeddable main Workbench UI at / and /ui",
+        "mapped_capabilities": [
+          "security_rbac_sandboxing",
+          "dashboard_ui_surfaces"
+        ]
+      },
+      {
+        "sha": "ee9de38",
+        "date": "2026-12-14T13:45:30-08:00",
+        "subject": "chore(autonomous-multi-repo-security-v): Phase 2 stitch and ruff lint fixes",
+        "mapped_capabilities": [
+          "security_rbac_sandboxing",
+          "stitch_design_integration"
+        ]
+      },
+      {
+        "sha": "8da6df7",
+        "date": "2026-12-14T13:44:36-08:00",
+        "subject": "feat(autonomous-multi-repo-security-v): PR 2.2 \u2014 Discrepancy detection, root-cause scoring & automated triage engine",
+        "mapped_capabilities": [
+          "security_rbac_sandboxing"
+        ]
+      },
+      {
+        "sha": "77812b7",
+        "date": "2026-12-14T13:44:34-08:00",
+        "subject": "feat(autonomous-multi-repo-security-v): PR 2.1 \u2014 Live connector framework & signal ingestion API",
+        "mapped_capabilities": [
+          "repo_ingestion_snapshots",
+          "security_rbac_sandboxing",
+          "control_plane_api_cli"
+        ]
+      },
+      {
+        "sha": "915eda4",
+        "date": "2026-12-14T13:42:35-08:00",
+        "subject": "chore(autonomous-multi-repo-security-v): Phase 1 stitch and ruff lint fixes",
+        "mapped_capabilities": [
+          "security_rbac_sandboxing",
+          "stitch_design_integration"
+        ]
+      },
+      {
+        "sha": "3f7b934",
+        "date": "2026-12-14T13:41:27-08:00",
+        "subject": "feat(autonomous-multi-repo-security-v): PR 1.2 \u2014 Persistent store, tenant isolation & immutable evidence ledger",
+        "mapped_capabilities": [
+          "security_rbac_sandboxing"
+        ]
+      },
+      {
+        "sha": "a6ed26e",
+        "date": "2026-12-14T13:41:26-08:00",
+        "subject": "PR 1.1: Service skeleton, config, health/ready/version & canonical domain models for autonomous-multi-repo-security-v",
+        "mapped_capabilities": [
+          "model_gateway_routing",
+          "security_rbac_sandboxing"
+        ]
+      },
+      {
+        "sha": "4a3287d",
+        "date": "2026-12-14T12:39:59-08:00",
+        "subject": "feat(atlasdesk): PR 5.0 \u2014 Synthesis Grid View, Markdown/JSON Export & Verification",
+        "mapped_capabilities": []
+      },
+      {
+        "sha": "1a52936",
+        "date": "2026-12-14T12:37:30-08:00",
+        "subject": "chore(autonomous-clinical-trial-protoc): fix Phase 4 import sorting lint",
+        "mapped_capabilities": [
+          "control_plane_api_cli"
+        ]
+      },
+      {
+        "sha": "d5b5500",
+        "date": "2026-12-14T12:36:40-08:00",
+        "subject": "feat(autonomous-clinical-trial-protoc): PR 4.1 \u2014 Rate limiting, secret redaction, backup/restore & security report",
+        "mapped_capabilities": [
+          "security_rbac_sandboxing",
+          "control_plane_api_cli"
+        ]
+      },
+      {
+        "sha": "2d5b2ab",
+        "date": "2026-12-14T12:36:05-08:00",
+        "subject": "feat(atlasdesk): PR 4.0 \u2014 Spatial Research Canvas & SVG Connections",
+        "mapped_capabilities": []
+      },
+      {
+        "sha": "04e8967",
+        "date": "2026-12-14T12:36:04-08:00",
+        "subject": "PR 4.2: add concurrent load burst, chaos failover & E2E verification suite",
+        "mapped_capabilities": [
+          "dashboard_ui_surfaces"
+        ]
+      },
+      {
+        "sha": "1db3db7",
+        "date": "2026-12-14T12:33:14-08:00",
+        "subject": "feat(autonomous-clinical-trial-protoc): PR 3.1 \u2014 Embeddable main Workbench UI at / and /ui",
+        "mapped_capabilities": [
+          "control_plane_api_cli",
+          "dashboard_ui_surfaces"
+        ]
+      },
+      {
+        "sha": "45d81bb",
+        "date": "2026-12-14T12:33:03-08:00",
+        "subject": "feat(atlasdesk): PR 3.0 \u2014 Today View: Focus Timer & Daily Habit Tracker",
+        "mapped_capabilities": []
+      },
+      {
+        "sha": "d35732c",
+        "date": "2026-12-14T12:30:44-08:00",
+        "subject": "chore(autonomous-clinical-trial-protoc): fix Phase 2 import sorting and unused import lint",
+        "mapped_capabilities": [
+          "control_plane_api_cli"
+        ]
+      },
+      {
+        "sha": "bac5a9a",
+        "date": "2026-12-14T12:29:24-08:00",
+        "subject": "feat(autonomous-clinical-trial-protoc): PR 2.2 \u2014 Discrepancy detection, root-cause scoring & automated triage engine",
+        "mapped_capabilities": [
+          "control_plane_api_cli"
+        ]
+      },
+      {
+        "sha": "7c41715",
+        "date": "2026-12-14T12:28:57-08:00",
+        "subject": "feat(atlasdesk): PR 2.0 \u2014 Command Palette (Ctrl/Cmd+K) & Keyboard Navigation",
+        "mapped_capabilities": [
+          "dashboard_ui_surfaces"
+        ]
+      },
+      {
+        "sha": "0aa2447",
+        "date": "2026-12-14T12:28:55-08:00",
+        "subject": "feat(autonomous-clinical-trial-protoc): PR 2.1 live connector framework & signal ingestion API",
+        "mapped_capabilities": [
+          "repo_ingestion_snapshots",
+          "control_plane_api_cli"
+        ]
+      },
+      {
+        "sha": "2b2da0f",
+        "date": "2026-12-14T12:26:24-08:00",
+        "subject": "chore(autonomous-clinical-trial-protoc): fix Phase 1 lint and typing modernization",
+        "mapped_capabilities": [
+          "control_plane_api_cli"
+        ]
+      },
+      {
+        "sha": "6e56d31",
+        "date": "2026-12-14T12:25:14-08:00",
+        "subject": "feat(atlasdesk): PR 1.0 \u2014 Unified Workspace Shell, Dual Theme & Local-First Storage",
+        "mapped_capabilities": []
+      },
+      {
+        "sha": "546e36f",
+        "date": "2026-12-14T12:24:43-08:00",
+        "subject": "feat(autonomous-clinical-trial-protoc): PR 1.2 \u2014 Persistent store, tenant isolation & immutable evidence ledger",
+        "mapped_capabilities": [
+          "control_plane_api_cli"
+        ]
+      },
+      {
+        "sha": "70e588c",
+        "date": "2026-12-14T12:24:18-08:00",
+        "subject": "feat(autonomous-clinical-trial-protoc): PR 1.1 service skeleton, config, health/ready/version & canonical domain models",
+        "mapped_capabilities": [
+          "model_gateway_routing",
+          "control_plane_api_cli"
+        ]
+      }
+    ]
+  },
+  "github_state": {
+    "gh_available": true,
+    "open_prs": [],
+    "open_prs_status": "ok",
+    "ci_workflows": [
+      "build-base-images.yml",
+      "build-preview.yml",
+      "cd-ecr.yml",
+      "ci.yml",
+      "reap-previews.yml"
+    ],
+    "recent_ci_runs": [
+      {
+        "conclusion": "success",
+        "createdAt": "2026-12-14T22:50:37Z",
+        "databaseId": 49413014115,
+        "headBranch": "main",
+        "status": "completed",
+        "url": "https://github.com/OKAYMIMOT/envior/actions/runs/49413014115",
+        "workflowName": "Scheduled Preview Reaper"
+      },
+      {
+        "conclusion": "success",
+        "createdAt": "2026-12-14T22:41:31Z",
+        "databaseId": 49411370849,
+        "headBranch": "main",
+        "status": "completed",
+        "url": "https://github.com/OKAYMIMOT/envior/actions/runs/49411370849",
+        "workflowName": "Scheduled Preview Reaper"
+      },
+      {
+        "conclusion": "success",
+        "createdAt": "2026-12-14T22:39:20Z",
+        "databaseId": 49410968403,
+        "headBranch": "main",
+        "status": "completed",
+        "url": "https://github.com/OKAYMIMOT/envior/actions/runs/49410968403",
+        "workflowName": "CD - Build & Push to ECR"
+      },
+      {
+        "conclusion": "failure",
+        "createdAt": "2026-12-14T22:39:20Z",
+        "databaseId": 49410968377,
+        "headBranch": "main",
+        "status": "completed",
+        "url": "https://github.com/OKAYMIMOT/envior/actions/runs/49410968377",
+        "workflowName": "CI"
+      },
+      {
+        "conclusion": "success",
+        "createdAt": "2026-12-14T22:31:42Z",
+        "databaseId": 49409555117,
+        "headBranch": "main",
+        "status": "completed",
+        "url": "https://github.com/OKAYMIMOT/envior/actions/runs/49409555117",
+        "workflowName": "Scheduled Preview Reaper"
+      },
+      {
+        "conclusion": "success",
+        "createdAt": "2026-12-14T22:21:44Z",
+        "databaseId": 49407677866,
+        "headBranch": "main",
+        "status": "completed",
+        "url": "https://github.com/OKAYMIMOT/envior/actions/runs/49407677866",
+        "workflowName": "Scheduled Preview Reaper"
+      },
+      {
+        "conclusion": "success",
+        "createdAt": "2026-12-14T22:10:48Z",
+        "databaseId": 49405563032,
+        "headBranch": "main",
+        "status": "completed",
+        "url": "https://github.com/OKAYMIMOT/envior/actions/runs/49405563032",
+        "workflowName": "Scheduled Preview Reaper"
+      },
+      {
+        "conclusion": "success",
+        "createdAt": "2026-12-14T21:56:13Z",
+        "databaseId": 49402739196,
+        "headBranch": "main",
+        "status": "completed",
+        "url": "https://github.com/OKAYMIMOT/envior/actions/runs/49402739196",
+        "workflowName": "Scheduled Preview Reaper"
+      },
+      {
+        "conclusion": "success",
+        "createdAt": "2026-12-14T21:48:10Z",
+        "databaseId": 49401181328,
+        "headBranch": "main",
+        "status": "completed",
+        "url": "https://github.com/OKAYMIMOT/envior/actions/runs/49401181328",
+        "workflowName": "Scheduled Preview Reaper"
+      },
+      {
+        "conclusion": "success",
+        "createdAt": "2026-12-14T21:39:25Z",
+        "databaseId": 49399475988,
+        "headBranch": "main",
+        "status": "completed",
+        "url": "https://github.com/OKAYMIMOT/envior/actions/runs/49399475988",
+        "workflowName": "Scheduled Preview Reaper"
+      }
+    ],
+    "ci_runs_status": "ok"
+  },
+  "documents": [
+    {
+      "path": "README.md",
+      "exists": true,
+      "size_bytes": 3770,
+      "line_count": 74,
+      "sha256": "507bf4f0b4cf67b4df20f6c19dc01e89b9d83781a3d03a602c2d73faf1561eae"
+    },
+    {
+      "path": "LOG.md",
+      "exists": true,
+      "size_bytes": 3171,
+      "line_count": 25,
+      "sha256": "2a52f347f6afa2b569149c98aebf7e6f2a3cca79850e49749d312000157d32b1"
+    },
+    {
+      "path": "docs/product/ROADMAP.md",
+      "exists": true,
+      "size_bytes": 19814,
+      "line_count": 189,
+      "sha256": "971de82646d47a25a6f604afb2c820270fde69bde4456a0a4aea5406b4cd31a0"
+    },
+    {
+      "path": "docs/architecture/SYSTEM_ARCHITECTURE.md",
+      "exists": true,
+      "size_bytes": 1731,
+      "line_count": 31,
+      "sha256": "3bd41a7931f62edb5a308b56ba0b9e396c99793a4ef75d9b6a2b391df7e3a075"
+    },
+    {
+      "path": "docs/RELEASE_SIGNOFF_PR0_PR17.md",
+      "exists": true,
+      "size_bytes": 4819,
+      "line_count": 30,
+      "sha256": "534163fa6d772523296887ce5a57e15e630ae5d4993366419cb53ce0e8174547"
+    },
+    {
+      "path": "docs/handoffs/CURRENT_AGENT_HANDOFF.md",
+      "exists": true,
+      "size_bytes": 1002,
+      "line_count": 13,
+      "sha256": "bc797a05a9a5bf06414162f9df8b92870cce94f18e590790d8d218c41f65b80c"
+    }
+  ],
+  "capabilities": [
+    {
+      "capability_id": "repo_ingestion_snapshots",
+      "name": "Repository Ingestion & Immutable Snapshots",
+      "pillar": "Software Intelligence",
+      "status": "experimental",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "workers/intelligence/repo_fetcher.py",
+        "workers/intelligence/snapshot.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_envior_experiment_ingestion.py",
+        "tests/unit/test_pr13_research_ingestion.py",
+        "tests/unit/test_repo_fetcher.py",
+        "tests/unit/test_repo_snapshot.py"
+      ],
+      "evidence_notes": "Snapshot and remote fetcher modules exist; live catalog inventory reconciliation pending P0-02."
+    },
+    {
+      "capability_id": "software_dna_analysis",
+      "name": "Software DNA & Structural Analysis",
+      "pillar": "Software Intelligence",
+      "status": "experimental",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "workers/intelligence/dna_analyzer.py",
+        "workers/intelligence/structural_dna.py",
+        "workers/intelligence/workflow_permission.py",
+        "workers/intelligence/language_adapters.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_language_adapters.py",
+        "tests/unit/test_software_dna.py",
+        "tests/unit/test_structural_dna.py"
+      ],
+      "evidence_notes": "Python and JS/TS structural DNA analyzers present; cross-repo accuracy needs live benchmark."
+    },
+    {
+      "capability_id": "capability_catalog_maturity",
+      "name": "Capability Catalog, Quality Scoring & Promotion",
+      "pillar": "Software Intelligence",
+      "status": "experimental",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "workers/intelligence/capability_catalog.py",
+        "workers/intelligence/capability_extractor_v2.py",
+        "workers/intelligence/capability_search.py",
+        "workers/intelligence/quality_scoring.py",
+        "workers/foundry/promotion.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_capability_catalog.py",
+        "tests/unit/test_capability_extractor_v2.py",
+        "tests/unit/test_capability_promotion.py",
+        "tests/unit/test_capability_registry.py",
+        "tests/unit/test_capability_search.py",
+        "tests/unit/test_dscvrysrch_quality.py",
+        "tests/unit/test_evidence_quality.py",
+        "tests/unit/test_evidence_source_quality.py",
+        "tests/unit/test_promotion_and_provenance.py",
+        "tests/unit/test_quality_scoring.py"
+      ],
+      "evidence_notes": "Catalog, scoring, and promotion modules present; live catalog export required in P0-02."
+    },
+    {
+      "capability_id": "compatibility_engine",
+      "name": "Compatibility Engine",
+      "pillar": "Software Intelligence",
+      "status": "experimental",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "workers/intelligence/compatibility.py",
+        "workers/intelligence/compatibility_v2.py",
+        "workers/intelligence/compatibility_analysis.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_compatibility.py",
+        "tests/unit/test_compatibility_v2.py"
+      ],
+      "evidence_notes": "Compatibility v2 analysis implemented; requires end-to-end multi-repo composition proof."
+    },
+    {
+      "capability_id": "engineering_memory",
+      "name": "Durable Engineering Memory & Learning Loop",
+      "pillar": "Software Intelligence",
+      "status": "experimental",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "workers/intelligence/durable_memory.py",
+        "workers/intelligence/learning_loop.py",
+        "workers/intelligence/context_retrieval.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_discovery_memory.py",
+        "tests/unit/test_dscvrysrch_research_memory.py",
+        "tests/unit/test_durable_memory.py",
+        "tests/unit/test_engineering_memory.py",
+        "tests/unit/test_learning_loop.py",
+        "tests/unit/test_pr13_learning_flywheel.py",
+        "tests/unit/test_stitch_foundry_catalog_memory.py"
+      ],
+      "evidence_notes": "Durable memory and learning loop implemented; contradiction/stale audit pending P0-03."
+    },
+    {
+      "capability_id": "model_gateway_routing",
+      "name": "Model Gateway, Routing & Budget Enforcement",
+      "pillar": "Software Intelligence",
+      "status": "experimental",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "workers/intelligence/model_gateway.py",
+        "workers/intelligence/model_routing.py",
+        "workers/intelligence/intelligent_routing.py",
+        "workers/intelligence/budget_enforcement.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_ghost_event_model.py",
+        "tests/unit/test_mcp_and_gateway.py",
+        "tests/unit/test_model_registry.py",
+        "tests/unit/test_model_routing.py",
+        "tests/unit/test_workflow_modeling.py"
+      ],
+      "evidence_notes": "Model policy and routing implemented; live cost/quality telemetry verification ongoing."
+    },
+    {
+      "capability_id": "foundry_planning_composition",
+      "name": "Foundry Planning, Source Reuse & Composition",
+      "pillar": "Software Foundry",
+      "status": "experimental",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "workers/foundry/planner.py",
+        "workers/foundry/planner_v2.py",
+        "workers/foundry/composer.py",
+        "workers/foundry/assembler.py",
+        "workers/foundry/real_reuse.py",
+        "workers/foundry/reuse_first_assembly.py",
+        "workers/foundry/source_resolver.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_backend_assembly.py",
+        "tests/unit/test_complete_composition.py",
+        "tests/unit/test_foundry_composition_security.py",
+        "tests/unit/test_foundry_planner.py",
+        "tests/unit/test_planner_v2.py",
+        "tests/unit/test_real_reuse.py",
+        "tests/unit/test_workspace_assembler.py"
+      ],
+      "evidence_notes": "Planner, source resolver, and reuse-first assembler exist; architecture diversity proof pending."
+    },
+    {
+      "capability_id": "project_aware_builder",
+      "name": "Project-Aware Application Builder",
+      "pillar": "Software Foundry",
+      "status": "implemented_unverified",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "workers/foundry/project_aware_builder.py",
+        "workers/foundry/application_blueprint.py",
+        "workers/foundry/spec_generator.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_application_blueprint.py",
+        "tests/unit/test_builder.py",
+        "tests/unit/test_ci_builder.py",
+        "tests/unit/test_pr6_spec_generator.py",
+        "tests/unit/test_pr9_project_aware_builder.py"
+      ],
+      "evidence_notes": "Roadmap \u00a71.2 notes generic FastAPI/items CRUD path; diverse real-app generation not yet verified."
+    },
+    {
+      "capability_id": "workflow_orchestration",
+      "name": "Durable Workflow & Run Orchestration",
+      "pillar": "Software Foundry",
+      "status": "experimental",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "workers/foundry/run_orchestrator.py",
+        "workers/jobs/sqs_worker.py",
+        "workers/pipeline.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_command_orchestration.py",
+        "tests/unit/test_envior_e2e_workflow.py",
+        "tests/unit/test_foundry_run_orchestrator.py",
+        "tests/unit/test_ghost_workflow_extraction.py",
+        "tests/unit/test_investigation_workflow_engine.py",
+        "tests/unit/test_pr4_specialist_orchestrator.py",
+        "tests/unit/test_pr8_mds_workflow_engine.py",
+        "tests/unit/test_sqs_worker.py",
+        "tests/unit/test_workflow_comparison.py",
+        "tests/unit/test_workflow_modeling.py",
+        "tests/unit/test_workflow_permission.py"
+      ],
+      "evidence_notes": "Run orchestrator and SQS worker implemented; recovery/cancellation stress tests needed."
+    },
+    {
+      "capability_id": "independent_product_verifier",
+      "name": "Independent Product Verifier (14 Gates)",
+      "pillar": "POC Lab",
+      "status": "implemented_unverified",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "workers/testing/independent_product_verifier.py",
+        "workers/testing/independent_eval.py",
+        "workers/testing/policy_gate.py",
+        "workers/testing/security_gate.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_comparative_evaluation_pr9_4.py",
+        "tests/unit/test_evaluation_harness.py",
+        "tests/unit/test_independent_eval.py",
+        "tests/unit/test_mcp_and_gateway.py",
+        "tests/unit/test_pilot_evaluation.py",
+        "tests/unit/test_policy_gate.py",
+        "tests/unit/test_pr11_independent_product_verifier.py",
+        "tests/unit/test_research_evaluator.py",
+        "tests/unit/test_security_gate.py",
+        "tests/unit/test_security_gate_fail_closed.py"
+      ],
+      "evidence_notes": "Roadmap \u00a71.2 flags shared basic-success inference across gates; independent gate evidence required."
+    },
+    {
+      "capability_id": "autonomous_repair_loop",
+      "name": "Autonomous & Bounded Repair Loop",
+      "pillar": "POC Lab",
+      "status": "experimental",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "workers/testing/autonomous_repair_loop.py",
+        "workers/testing/bounded_repair.py",
+        "workers/testing/failure_diagnosis.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_bounded_repair.py",
+        "tests/unit/test_envior_repair_loop.py",
+        "tests/unit/test_failure_diagnosis.py",
+        "tests/unit/test_pr10_autonomous_repair_loop.py"
+      ],
+      "evidence_notes": "Bounded repair and failure diagnosis implemented; live end-to-end recovery proof ongoing."
+    },
+    {
+      "capability_id": "discovery_workflows",
+      "name": "Discovery Workflows & MDS Execution",
+      "pillar": "Software Intelligence",
+      "status": "experimental",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "scripts/continuous_discovery_loop.py",
+        "scripts/envior_autonomous_runner.py",
+        "workers/intelligence/gap_discovery.py",
+        "workers/intelligence/repo_recommender.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_discovery_api.py",
+        "tests/unit/test_discovery_api_event_contracts.py",
+        "tests/unit/test_discovery_benchmark_pr22_2.py",
+        "tests/unit/test_discovery_benchmarks.py",
+        "tests/unit/test_discovery_contracts.py",
+        "tests/unit/test_discovery_governance.py",
+        "tests/unit/test_discovery_memory.py",
+        "tests/unit/test_pr1_discovery_authz.py",
+        "tests/unit/test_pr3_discovery_envior_integration.py",
+        "tests/unit/test_pr7_mds_cli.py",
+        "tests/unit/test_pr8_mds_workflow_engine.py",
+        "tests/unit/test_real_e2e_mds_execution.py",
+        "tests/unit/test_repo_recommender.py",
+        "tests/unit/test_signal_discovery_pr2_1.py"
+      ],
+      "evidence_notes": "Roadmap \u00a71.2 notes MDS e2e tests use synthetic research evidence; live-source provenance needed."
+    },
+    {
+      "capability_id": "product_completion_preview",
+      "name": "Product Completion Report & Preview Provisioning",
+      "pillar": "POC Lab",
+      "status": "experimental",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "workers/foundry/product_completion_report.py",
+        "workers/foundry/product_packaging.py",
+        "workers/provisioning/ecs_preview.py",
+        "workers/provisioning/deployment_readiness.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_ecs_preview.py",
+        "tests/unit/test_pr12_product_completion.py",
+        "tests/unit/test_product_packaging.py"
+      ],
+      "evidence_notes": "Completion reporting and preview modules exist; live deployment smoke verification required."
+    },
+    {
+      "capability_id": "existing_project_evolution",
+      "name": "Existing-Project Analysis & Evolution",
+      "pillar": "Software Foundry",
+      "status": "experimental",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "workers/foundry/evolution.py",
+        "workers/foundry/intake.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_evolution_and_bench.py",
+        "tests/unit/test_frontier_intake.py",
+        "tests/unit/test_intake_and_providers.py",
+        "tests/unit/test_pr14_portfolio_evolution.py"
+      ],
+      "evidence_notes": "Evolution and intake modules implemented; multi-repo evolution benchmarks pending."
+    },
+    {
+      "capability_id": "security_rbac_sandboxing",
+      "name": "Security, RBAC, Sandboxing & Governance",
+      "pillar": "Security & Governance",
+      "status": "experimental",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "workers/security/approval_gates.py",
+        "workers/security/audit_integrity.py",
+        "workers/security/data_governance.py",
+        "workers/security/execution_sandbox.py",
+        "workers/security/secrets_management.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_control_plane_rbac.py",
+        "tests/unit/test_discovery_governance.py",
+        "tests/unit/test_foundry_composition_security.py",
+        "tests/unit/test_humanity_atlas_governance.py",
+        "tests/unit/test_isolated_sandbox.py",
+        "tests/unit/test_observability_governance.py",
+        "tests/unit/test_rbac.py",
+        "tests/unit/test_security_gate.py",
+        "tests/unit/test_security_gate_fail_closed.py",
+        "tests/unit/test_security_testing.py"
+      ],
+      "evidence_notes": "Security and sandbox modules implemented; independent security review required before production_hardened."
+    },
+    {
+      "capability_id": "control_plane_api_cli",
+      "name": "FastAPI Control Plane & CLI",
+      "pillar": "Platform Surface",
+      "status": "experimental",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "app/main.py",
+        "packages/envior_cli"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_api_contract.py",
+        "tests/unit/test_api_mcp_auth_audit.py",
+        "tests/unit/test_discovery_api.py",
+        "tests/unit/test_discovery_api_event_contracts.py",
+        "tests/unit/test_dscvrysrch_workspace_cli.py",
+        "tests/unit/test_envior_cli.py",
+        "tests/unit/test_pr7_mds_cli.py"
+      ],
+      "evidence_notes": "FastAPI control plane and CLI package exist; fresh CI run required to verify reported test totals."
+    },
+    {
+      "capability_id": "dashboard_ui_surfaces",
+      "name": "Dashboard & Product UI Surfaces",
+      "pillar": "Platform Surface",
+      "status": "implemented_unverified",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "apps/dashboard"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_builder.py",
+        "tests/unit/test_ci_builder.py",
+        "tests/unit/test_dashboard_ui_audit.py",
+        "tests/unit/test_envior_requirements_analysis.py",
+        "tests/unit/test_isolated_build_env.py",
+        "tests/unit/test_pr9_project_aware_builder.py",
+        "tests/unit/test_telemetry_dashboard.py"
+      ],
+      "evidence_notes": "Dashboard exists; reported 17-view UI audit treated as repository-reported until freshly verified."
+    },
+    {
+      "capability_id": "stitch_design_integration",
+      "name": "Google Stitch Design Integration",
+      "pillar": "Software Foundry",
+      "status": "implemented_unverified",
+      "documentation_only": false,
+      "existing_implementation_paths": [
+        "workers/foundry/stitch_skills_catalog.py"
+      ],
+      "missing_implementation_paths": [],
+      "matched_test_paths": [
+        "tests/unit/test_stitch_foundry_catalog_memory.py"
+      ],
+      "evidence_notes": "Roadmap \u00a71.2 notes capabilities registered but external execution and visual validation need e2e proof."
+    }
+  ],
+  "status_summary": {
+    "implemented_unverified": 4,
+    "experimental": 14,
+    "verified": 0,
+    "production_hardened": 0,
+    "deprecated": 0,
+    "blocked": 0,
+    "simulated": 0
+  },
+  "notes": [
+    "Non-destructive baseline audit generated by workers/reporting/reconciliation_audit.py.",
+    "No claim of completion is derived solely from README.md or LOG.md.",
+    "Capabilities without fresh independent end-to-end evidence remain experimental or implemented_unverified."
+  ]
+}

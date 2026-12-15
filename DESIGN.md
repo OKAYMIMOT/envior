@@ -62,3 +62,184 @@ ENVIOR uses a high-density, operational dark-first interface with a full light t
 All interactive controls are enforced by automated tests:
 - `tests/unit/test_dashboard_ui_audit.py`: Verifies every `/api/...` call matches a live OpenAPI route, zero dead `<button>` elements, zero broken `<a>` links, and all 17 `NAV_ITEMS` sections are wired.
 - `tests/test_ui_button_and_link_integrity.py`: Verifies every server-rendered button, link, and `fetch("/api/...")` on DscvrySrch (`/`, `/ui`) and Control Plane (`/`).
+
+## 6. Multi-Architecture Factory UI Systems (P3-06)
+
+Each generated workspace authors its own root `DESIGN.md` for Google Stitch Canvas using distinct architecture-specific tokens (`canvas padding: 24px`, `grid gap: 16px`, `card padding: 18px`, `card radius: 12px`, `control radius: 8px`):
+
+| Architecture Class | Canvas (`--bg`) | Surface (`--surface`) | Accent (`--accent`) | Typography | Layout |
+|---|---|---|---|---|---|
+| `data_centric_ops` | `#0f172a` | `#1e293b` | `#10b981` | `Inter, system-ui, sans-serif` | Header + RBAC Role Switcher & Work Order Bar + KPI & Audit Chain Panel |
+| `ai_knowledge` | `#faf8f5` | `#ffffff` | `#4f46e5` | `Georgia, Cambria, serif` | Workbench Header + Model-Tier Grounded Query Bar + Citations/Eval Telemetry Panel |
+| `event_workflow` | `#09090b` | `#18181b` | `#06b6d4` | `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` | Console Header + Topic/Idempotency Enqueue Bar + Queue Observability & DLQ Panel |
+
+## 7. Foundry Home & Project Command Center (`/ui/foundry-home`, P6-03)
+
+Server-rendered command center route (`/ui/foundry-home`) backed strictly by canonical project events (`/api/v1/foundry-home/...`), preserving ENVIOR dark-first tokens and zero fake live progress:
+
+- **Color Tokens**: `--bg-canvas: #0b0c0e`, `--bg-surface: #14161a`, `--bg-elevated: #22262e`, `--border-subtle: #262a32`, `--border-strong: #363c48`, `--text-primary: #f1f3f5`, `--text-secondary: #a1a8b3`, `--text-muted: #6b7280`, `--accent: #315c4b`, `--accent-hover: #3d725d`, `--emerald: #10b981`, `--amber: #d97706`, `--rose: #f43f5e`, `--sky: #06b6d4`.
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`; Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`12px`) for event counts, hash-chain status, progress provenance, and budget telemetry.
+- **Spacing & Radii**: Topbar `58px` height (`padding: 0 24px`), viewport container `max-width: 1280px` (`padding: 24px`, vertical stack `gap: 18px`), responsive 2-column command grid (`minmax(300px, 1fr)`, `gap: 16px`), cards `padding: 18px` / `border-radius: 12px`, nested item rows `padding: 10px 12px` / `border-radius: 8px`, status pills `border-radius: 999px`.
+- **Layout & Truthfulness Rules**:
+  1. **Command Hero Bar**: Canonical project selector, lifecycle & health status pill, hash-chain event counter, explicit Refresh and Pause Project actions.
+  2. **Next Recommended Action Banner**: Single highest-priority action computed deterministically from unrecovered failures, pending approvals, blockers, budget, and remaining requirements.
+  3. **Four-Card Command Grid**: Active & Queued Work (with pause/resume/cancel only where supported, and `unreported` progress when no milestone event exists), Blockers & Approvals (why blocked + resolution steps), Last Verified Milestone & Remaining Requirements, and Cost/Time Budget & Recent Failures with recovery state.
+
+## 7. Experience Mode Switcher — Guided, Builder, and Expert Modes (P6-02)
+
+ENVIOR serves non-technical users and advanced engineers within one unified shell using a 3-segment mode switcher (`.mode-switcher`) pinned beneath the sidebar brand header:
+
+- **Color Tokens**: Container `--bg-elevated` (`#22262e` dark / `#e4e4e7` light) with `1px solid var(--border-subtle)`; inactive pill `--text-secondary` hovering to `--bg-surface-hover`; active pill `--accent` (`#315c4b`) with `#ffffff` label.
+- **Typography**: `Inter`, `11px`, weight `600`, title-cased mode labels (`Guided`, `Builder`, `Expert`).
+- **Spacing & Radii**: 3-column equal grid (`gap: 4px`, `padding: 4px`, `margin: 0 10px 12px`, `border-radius: 8px`); pills `padding: 5px 6px`, `border-radius: 6px`.
+- **Progressive Disclosure & State Integrity**:
+  - **Guided**: Reveals 4 core surfaces (`overview`, `projects`, `previews`, `reports`), plain-language intake, recommended defaults, and at most 3 consequential choices.
+  - **Builder**: Reveals 11 engineering surfaces (requirements, architecture, capability catalog, tasks, previews, and verification evidence).
+  - **Expert**: Reveals all 17 surfaces including raw audit logs, distributed traces, model routing, runtime configuration, OpenAPI details, and advanced controls.
+  - Switching modes preserves all form inputs, active project selection, RBAC permissions, and canonical project state via `/api/v1/ux/modes/sessions/{project_id}/switch`, and never exposes disconnected backend features as available.
+
+## 7. UX Information Architecture & User Journeys (P6-01)
+
+To eliminate redundant navigation and duplicate status surfaces prior to adding new Phase 6 screens, ENVIOR consolidates its product surface into **5 navigation domains**, **11 task-mapped screens**, and **10 canonical user journeys** served via `/api/v1/ux/information-architecture`.
+
+### Consolidated Navigation Groups & Canonical Status Surfaces
+
+| Nav Group | Screens | Canonical Status Surface (1 per screen) |
+|---|---|---|
+| `home` | `overview` (Command Center) | `workspace_command_status` |
+| `build` | `projects`, `assembly-floor`, `agent-observatory` | `project_contract_status`, `architecture_approval_status`, `autonomous_build_status` |
+| `discover` | `intelligence-library`, `software-galaxy` | `catalog_maturity_status`, `provenance_graph_status` |
+| `verify` | `tests` (Verification Center), `reports` (Evidence & Release Dossier) | `verification_gate_status`, `release_dossier_status` |
+| `operate` | `previews`, `evolution-timeline`, `settings` | `delivery_preview_status`, `evolution_pipeline_status`, `workspace_settings_status` |
+
+### Progressive Disclosure & Spacing Tokens (Google Stitch Canvas)
+
+- **Disclosure Tiers**:
+  - `primary` (Guided mode default): Plain-language summary + single primary action CTA (`--accent` `#315c4b`).
+  - `secondary` (Builder mode): Expands requirements, compatibility warnings, and gate evidence inside `--bg-surface` (`#14161a` / `#ffffff`) collapsible drawers.
+  - `expert` (Expert mode): Expands raw commit SHAs, traces, OpenAPI payloads, and routing policies in `JetBrains Mono` (`12px`, `--bg-elevated` `#22262e` / `#e4e4e7`).
+- **Spacing & Layout Rhythm**: `248px` sidebar rail, `24px` canvas padding, `16px` bento grid gap, `18px` card padding, `12px` card radius, `8px` primary CTA radius.
+- **10 Canonical User Journeys**: `first-time-user`, `create-new-project`, `analyze-existing-repository`, `explore-catalog-capabilities`, `approve-architecture`, `monitor-autonomous-build`, `review-failed-verification`, `inspect-source-provenance`, `export-deliver-project`, `improve-envior-itself`.
+
+## 8. Architecture Sandbox & Assembly Floor (P6-05)
+
+The Architecture Sandbox & Assembly Floor (`/api/v1/ux/architecture-sandbox/sessions/{sandbox_id}/ui`) presents how a proposed system will be constructed from structured architecture alternatives, live dependency/data-flow diagrams, compatibility warnings, and component-to-file assembly links.
+
+### Semantic Color Tokens (Google Stitch Canvas)
+
+| Surface / Semantic State | Token | Dark Value | Light Value | Usage |
+|---|---|---|---|---|
+| Canvas & Panels | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` | `#f4f4f5` / `#ffffff` | Sandbox canvas, diagram card, and assembly table |
+| Active Alternative Outline | `--accent` | `#315c4b` | `#315c4b` | Selected architecture alternative card border |
+| Reused L3 Capability Badge | `--emerald` | `#10b981` | `#4e2f1a` | Components sourced directly from L3-verified ENVIOR capabilities |
+| Adapted Code Badge / Warning | `--amber` | `#d97706` | `#8b5a2b` | Adapted components and partial/unverified compatibility warnings |
+| Generated Code Badge | `--sky` | `#06b6d4` | `#524d47` | Custom generated workspace modules |
+| Incompatible / Boundary Error | `--rose` | `#f43f5e` | `#111111` | Blocking compatibility errors, cycles, and plaintext boundary crossings |
+
+### Typography, Spacing & Layout
+
+- **Typography**: `Inter` for section headers, alternative cards, and status summaries; `JetBrains Mono` (`12px`) for component IDs, plan revision badges (`r1`, `r2`), Mermaid diagram source, and source/generated file paths.
+- **Spacing**: `24px` outer canvas padding, `16px` bento grid gap, `18px` card padding, `12px` card border-radius, `8px` nested alternative card radius, `6px` origin badge radius.
+- **Layout**: Header bar (project name, plan revision, active alternative) -> Two-column responsive top grid (`minmax(320px, 1fr)`: Architecture Alternatives selector + Reuse/Adapted/Generated Breakdown & Compatibility Warnings) -> Full-width Structured Component & Data-Flow Diagram (Mermaid) card -> Full-width Assembly Floor File Links table (`Component | Origin | Source Files | Generated Files`).
+
+
+## 8. Software Galaxy & DNA Explorer UI (P6-04)
+
+The Software Galaxy & DNA Explorer (`apps/dashboard/src/components/SoftwareGalaxyView.tsx`, backed by `/api/v1/galaxy/*`) makes the real repository and capability catalog explorable, filterable, and auditable.
+
+### Verification & Overlay Color Tokens
+
+| Visual State / Overlay | Color Token | Hex | Stroke / Fill Treatment |
+|---|---|---|---|
+| Verified Node (`L3+` / validated) | `--verified-emerald` | `#10b981` | Solid kind fill + `1.4px` solid `#10b981` ring |
+| Unverified Node (`L0–L2`) | `--amber` | `#d97706` | Hollow `#0b0c0e` center + `2px` dashed (`3 2`) `#d97706` ring |
+| Quarantined Node | `--blocked-rose` | `#f43f5e` | Hollow `#0b0c0e` center + `2px` dashed (`3 2`) `#f43f5e` ring |
+| Dependency Overlay (`depends_on`) | `--dep-blue` | `#3b82f6` | Solid `1.2px` directed line |
+| Compatibility Overlay (`compatible_with`) | `--compat-green` | `#22c55e` | Dashed (`4 3`) `1.2px` line |
+| Impact Visualization Highlight | `--impact-orange` | `#f97316` | Highlighted `2.2px` edge + downstream node halo |
+
+### Typography, Spacing & Layout (Google Stitch Canvas)
+
+- **Canvas**: `#050608` deep constellation stage (`border: 1px solid #1e222b`, `border-radius: 14px`), two-column grid (`1fr 340px`, `14px` gap, `min-height: 68vh`).
+- **Top Filter & Overlay Bar**: Card (`padding: 14px 18px`), inline search + 5 facet selects (`language`, `framework`, `maturity`, `license`, `validated`) + 3 overlay mode toggles (`all`, `dependency`, `compatibility`) + `Impact` blast-radius toggle.
+- **Right Investigation Sidebar**: Compact Catalog Summary card (`verified_count` vs `unverified_count`) stacked above the scrollable Node & Evidence Inspector (`JetBrains Mono` for `catalog_record_id`, `commit_sha`, `evidence_refs`, and edge `provenance.derivation`, plus inline Impact Score card and Compare With Node panel).
+
+## 9. UX Accessibility & Usability Benchmark (`/api/v1/ux/accessibility-benchmark/ui`, P6-08)
+
+The UX Accessibility & Usability Benchmark dashboard enforces WCAG 2.1 AA compliance, keyboard-only operation, screen-reader semantics, responsive viewports, representative user task benchmarks, error comprehension clarity, and CI UX regression gating.
+
+### Accessibility Color & Focus Tokens (WCAG 2.1 AA Verified)
+
+| Token / Pair | Foreground | Background | Ratio | Usage |
+|---|---|---|---|---|
+| `--text-primary` on `--bg-canvas` (Dark) | `#f1f3f5` | `#0b0c0e` | `17.6:1` | Primary headings and body copy |
+| `--text-secondary` on `--bg-surface` (Dark) | `#a1a8b3` | `#14161a` | `7.6:1` | Labels, metadata, and secondary copy |
+| Primary CTA (`--accent`) | `#ffffff` | `#315c4b` | `7.6:1` | Primary action buttons and skip-link banner |
+| Focus Indicator (`--focus-ring`) | `#06b6d4` | `#14161a` | `7.7:1` | `3px solid #06b6d4` (`outline-offset: 2px`) on `:focus-visible` |
+| Status Tokens (`--emerald`, `--amber`, `--rose`) | `#10b981` / `#d97706` / `#f43f5e` | `#14161a` | `>= 4.8:1` | Passed, pending/warning, and failed/alert states |
+| Light Theme Primary & Secondary | `#0d0d0d` / `#52525b` | `#f4f4f5` / `#ffffff` | `>= 7.6:1` | Light mode canvas and card copy |
+
+### Typography, Spacing, Motion & Responsive Layout (Google Stitch Canvas)
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`line-height: 1.5`); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`12px`) for violation counts, CI gate badges, and error alerts.
+- **Spacing & Touch Targets**: Outer container `max-width: 1280px` (`padding: 24px`, `gap: 16px`), card `padding: 18px` / `border-radius: 12px`, all interactive buttons and links enforce `min-height: 44px; min-width: 44px` (`border-radius: 8px`) for accessible touch and pointer targeting.
+- **Keyboard, Screen Reader & Reduced Motion**:
+  - Skip-to-main-content link (`.skip-link` -> `#main-content`) revealed on `:focus-visible`.
+  - Semantic landmarks (`<header>`, `<nav aria-label="...">`, `<main id="main-content">`), single `<h1>`, `role="status" aria-live="polite"` for benchmark status, and `role="alert" aria-live="assertive"` for error comprehension announcements.
+  - `@media (prefers-reduced-motion: reduce)` disables non-essential animations and transitions (`0.01ms`, `scroll-behavior: auto`).
+- **Responsive Breakpoints**: Verified across `mobile (375x812)`, `tablet (768x1024)`, and `desktop (1440x900)` with `@media (max-width: 768px)` single-column collapse and `overflow-x: hidden`.
+
+
+## 9. Agent Observatory & Workflow Timeline (`/ui/agent-observatory`, P6-06)
+
+Server-rendered Agent Observatory & Workflow Timeline (`/ui/agent-observatory`, backed by `/api/v1/agent-observatory/*`) makes autonomous work legible and controllable using real, redacted workflow telemetry only:
+
+- **Color Tokens**: `--bg-canvas: #0b0c0e`, `--bg-surface: #14161a`, `--bg-elevated: #22262e`, `--border-subtle: #262a32`, `--border-strong: #363c48`, `--text-primary: #f1f3f5`, `--text-secondary: #a1a8b3`, `--text-muted: #6b7280`, `--accent: #315c4b`, `--accent-hover: #3d725d`, `--emerald: #10b981` (`active`), `--amber: #d97706` (`paused`, `retrying`, `blocked`, `pending`), `--rose: #f43f5e` (`failed`, `cancelled`, `rejected`, danger cancel control), `--sky: #06b6d4` (`completed`, `approved`).
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`14px` body, `15px` card headers, `11px` uppercase KPI labels); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`12px`) for sequence IDs, dependencies, tool/model attribution, retry counts, token/USD budget metrics, and timestamps.
+- **Spacing & Radii**: Topbar `58px` height (`padding: 0 24px`), container `max-width: 1280px` (`padding: 24px`, vertical stack `gap: 18px`), KPI strip (`repeat(auto-fit, minmax(170px, 1fr))`, `gap: 12px`), split inspector grid (`1.35fr 1fr`, `gap: 16px`), cards `padding: 18px` / `border-radius: 12px`, nested rows `padding: 12px` / `border-radius: 8px`, control buttons `padding: 6px 12px` / `border-radius: 8px`, status pills `border-radius: 999px`.
+- **Layout & Truthfulness Rules**:
+  1. **Telemetry Header**: Displays `real_workflow_telemetry · redacted` provenance badge and Refresh Telemetry button.
+  2. **Six-Card KPI Strip**: Assignments, Active/Retrying, Pending Approvals, Tool Calls, Budget Consumed (USD + elapsed seconds), and Evidence Items — zero fabricated data when empty.
+  3. **Split Workspace**: Left panel lists agent/task ownership, dependencies, tool/model used, retry/failure state, approval status, and Pause/Resume/Cancel buttons rendered strictly where `supports_pause`/`supports_cancel` is true; right panel provides the "Why Agent Acted" causal inspector (`/api/v1/agent-observatory/assignments/{id}/why`).
+  4. **Chronological Workflow Timeline**: Full-width ordered event log with sequence numbers, event types, redacted summaries, and `why_acted` explanations.
+
+
+
+
+## 9. Verification Center (`/ui/verification-center`, P6-07)
+
+The Verification Center (`/ui/verification-center`, backed by `/api/v1/verification-center/*`) makes product quality understandable at a glance using strictly independent verifier records (P4-01) and release decision dossiers (P4-06).
+
+### Semantic Color Tokens (Google Stitch Canvas)
+
+| Verification State / Severity | Token | Dark Value | Treatment |
+|---|---|---|---|
+| `passed` / `verified_ready` | `--emerald` | `#10b981` | `rgba(16, 185, 129, 0.16)` pill fill + `4px` inset left banner stripe |
+| `failed` / `critical_failure` / `critical` defect | `--rose` | `#f43f5e` | `rgba(244, 63, 94, 0.16)` pill fill + `4px` inset left banner stripe; suppresses aggregate pass-rate badge |
+| `not_run` | `--text-muted` / `--text-secondary` | `#6b7280` / `#a1a8b3` | `rgba(107, 114, 128, 0.20)` neutral pill |
+| `waived` / `high` defect / `pending_approval` | `--amber` | `#d97706` | `rgba(217, 119, 6, 0.18)` pill fill + `4px` inset left banner stripe |
+| `medium` / `low` defect & artifact kind tag | `--sky` | `#06b6d4` | `rgba(6, 182, 212, 0.16)` pill fill; remediation links `#06b6d4` |
+
+### Typography, Spacing & Layout
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`18px` header title, `14px` card headings, `13px` matrix table); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`11px–12px`) for requirement IDs, gate badges, SHA-256 hashes, evidence previews, and remediation links.
+- **Spacing & Radii**: Outer shell `max-width: 1320px`, `padding: 24px`, `gap: 18px`; header & cards `padding: 18px`, `border-radius: 12px`; two-column evidence/defect grid (`minmax(280px, 1fr)`, `gap: 16px`); evidence detail drawer `padding: 14px`, `border-radius: 10px`; buttons `border-radius: 8px`; status/severity pills `border-radius: 999px`.
+- **Layout**:
+  1. **Header Bar**: Project slug, release version, session ID, explicit `passed / failed / not_run / waived` gate counts, and Refresh action.
+  2. **Release Readiness Banner**: Plain-language verdict that suppresses aggregate percentage scores whenever critical or mandatory gate failures exist.
+  3. **Requirement-to-Gate Matrix**: Full-width traceability table mapping each requirement to its independent gate states and rationale.
+  4. **Evidence Viewer & Defects Split Grid**: Filterable evidence list (`All`, `Screenshots`, `Traces`, `Logs`, `Reports`) with inline evidence drawer (`/evidence/{artifact_id}`) alongside severity-sorted defects with actionable remediation links.
+
+
+## 10. End-to-End Cost & Performance Telemetry Dashboard (`/ui/cost-telemetry`, P7-06)
+
+Server-rendered Cost & Performance Telemetry Dashboard (`/ui/cost-telemetry`, backed by `/api/v1/cost-telemetry/dashboard`) measures cost per verified outcome across model, API, compute, sandbox, storage, and human review costs using strictly redacted, zero-fabricated-data telemetry:
+
+- **Color Tokens**: `--bg-canvas: #0b0c0e`, `--bg-surface: #14161a`, `--bg-elevated: #22262e`, `--border-subtle: #262a32`, `--border-strong: #363c48`, `--text-primary: #f1f3f5`, `--text-secondary: #a1a8b3`, `--text-muted: #6b7280`, `--accent: #315c4b`, `--accent-hover: #3d725d`, `--emerald: #10b981` (`OK` budget state), `--amber: #d97706` (warning threshold / throttle), `--rose: #f43f5e` (`EXCEEDED` budget overrun / safe stop), `--sky: #06b6d4` (redacted provenance badge).
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`20px` page title, `14px` card headings, `12.5px` table cells, `11px` uppercase KPI labels); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`24px` KPI values, `12px` USD amounts, latency percentiles, retry counts, and budget ratios).
+- **Spacing & Radii**: Sticky topbar `58px` height (`padding: 0 24px`), outer container `max-width: 1280px` (`padding: 24px`, vertical stack `gap: 18px`), six-card KPI grid (`repeat(auto-fit, minmax(190px, 1fr))`, `gap: 12px`), two-column split grid (`repeat(auto-fit, minmax(360px, 1fr))`, `gap: 16px`), cards `padding: 18px` / `border-radius: 12px`, buttons `padding: 6px 12px` / `border-radius: 8px`, provenance pill `border-radius: 999px`.
+- **Layout**:
+  1. **Telemetry Topbar**: Brand mark, `redacted · zero fabricated data` pill, Refresh action, Raw JSON link, and Foundry Overview return link.
+  2. **Six-Card KPI Strip**: Total Spend, Cost per Verified Outcome, Estimate vs Actual Variance, P95 Latency, Retries, and Average Quality / Rework Rate.
+  3. **Category & Budget Split Grid**: Left panel breaks down spend, share, average latency, and retries across all 6 cost categories; right panel shows active per-project/per-task/global budget policies, utilization, and overrun actions.
+  4. **Project & Workflow Attribution Table**: Full-width attribution matrix per project and workflow showing events, actual spend, verified outcomes, cost per verified outcome, and P95 latency.

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import shutil
 import stat
@@ -353,6 +354,38 @@ class IsolatedSandboxRunner:
                 text=True,
             )
 
+            max_bytes = self.policy.max_output_bytes
+            stdout_chunks: list[str] = []
+            stderr_chunks: list[str] = []
+
+            def _drain_stream(stream: Any, sink: list[str]) -> None:
+                if stream is None:
+                    return
+                collected = 0
+                try:
+                    while True:
+                        chunk = stream.read(4096)
+                        if not chunk:
+                            break
+                        if collected < max_bytes:
+                            remaining = max_bytes - collected
+                            sink.append(chunk[:remaining])
+                            collected += len(chunk[:remaining])
+                except (OSError, ValueError):
+                    pass
+                finally:
+                    with contextlib.suppress(OSError):
+                        stream.close()
+
+            out_thread = threading.Thread(
+                target=_drain_stream, args=(proc.stdout, stdout_chunks), daemon=True
+            )
+            err_thread = threading.Thread(
+                target=_drain_stream, args=(proc.stderr, stderr_chunks), daemon=True
+            )
+            out_thread.start()
+            err_thread.start()
+
             deadline = start + self.policy.timeout_seconds
             while proc.poll() is None:
                 if cancel_event is not None and cancel_event.is_set():
@@ -365,11 +398,14 @@ class IsolatedSandboxRunner:
                     break
                 time.sleep(0.05)
 
-            stdout, stderr = proc.communicate()
+            proc.wait()
+            out_thread.join(timeout=2.0)
+            err_thread.join(timeout=2.0)
+            stdout = "".join(stdout_chunks)
+            stderr = "".join(stderr_chunks)
             returncode = proc.returncode if proc.returncode is not None else -1
 
         duration_ms = (time.monotonic() - start) * 1000.0
-        max_bytes = self.policy.max_output_bytes
         return SandboxExecutionResult(
             command=list(command),
             backend=backend,

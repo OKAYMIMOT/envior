@@ -43,6 +43,8 @@ def _write_status(state: dict[str, object]) -> None:
 
 def _extract_prs(md_text: str) -> list[str]:
     found = re.findall(r"^###\s+(PR\s+\d+\.\d+\s+—\s+.+)$", md_text, flags=re.MULTILINE)
+    if not found:
+        found = re.findall(r"^##+\s+(P\d+-\d+\s+[—-]\s+.+)$", md_text, flags=re.MULTILINE)
     return list(dict.fromkeys(found))
 
 
@@ -454,7 +456,7 @@ def _allocate_free_port(start_port: int = 8091, end_port: int = 8199) -> int:
 
 def _prepare_workspace_and_port(project_slug: str) -> tuple[Path, int, str]:
     """Create isolated workspace directory and assign a free port (8091+)."""
-    if project_slug == "dscvrysrch":
+    if project_slug == "dscvrysrch" or project_slug.startswith("envior"):
         return ROOT, 8088, "http://localhost:8088"
     ws_path = WORKSPACES_DIR / project_slug
     ws_path.mkdir(parents=True, exist_ok=True)

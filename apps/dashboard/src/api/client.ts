@@ -378,3 +378,32 @@ export const runPurpleTeam = (targetUrl: string, dryRun = true) =>
       body: JSON.stringify({ target_url: targetUrl, dry_run: dryRun }),
     }
   );
+
+export type ExperienceMode = "guided" | "builder" | "expert";
+
+export interface ModeProjectionResponse {
+  session: {
+    session_id: string;
+    project_id: string;
+    active_mode: ExperienceMode;
+  };
+  visible_screens: string[];
+  available_feature_ids: string[];
+}
+
+export const switchExperienceMode = (projectId: string, targetMode: ExperienceMode) =>
+  req<ModeProjectionResponse>(`/api/v1/ux/modes/sessions/${projectId}/switch`, {
+    method: "POST",
+    headers: ADMIN_HEADERS,
+    body: JSON.stringify({ target_mode: targetMode }),
+  });
+
+export const updateModeWorkflowContext = (
+  projectId: string,
+  context: Record<string, unknown>
+) =>
+  req<ModeProjectionResponse>(`/api/v1/ux/modes/sessions/${projectId}/context`, {
+    method: "PATCH",
+    headers: ADMIN_HEADERS,
+    body: JSON.stringify(context),
+  });

@@ -24,6 +24,22 @@ from typing import Any
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, ConfigDict, Field
 
+from workers.testing.evidence_contract_verifier import (
+    EVIDENCE_CONTRACT_GATES,
+    GATE_REGISTRY,
+    HEALTH_ONLY_GATES,
+    VERIFIER_TOOL_NAME,
+    VERIFIER_TOOL_VERSION,
+    AcceptanceCriterionEvidence,
+    BuilderClaim,
+    EvidenceContractReport,
+    EvidenceContractVerifier,
+    GateArtifact,
+    GateCheckResult,
+    GateStatus,
+    VerifierProvenance,
+)
+
 REQUIRED_VERIFICATION_GATES: tuple[str, ...] = (
     "requirements_coverage",
     "build_and_dependency_integrity",
@@ -433,3 +449,62 @@ class IndependentProductVerifier:
             verified_criteria=verified_criteria,
             gate_evidence=evidence,
         )
+
+    def verify_evidence_contract(
+        self,
+        *,
+        project_slug: str,
+        gate_results: dict[str, GateCheckResult],
+        acceptance_criteria: list[str] | None = None,
+        acceptance_evidence: dict[str, AcceptanceCriterionEvidence] | None = None,
+        builder_claims: list[BuilderClaim] | None = None,
+        workspace_dir: Path | None = None,
+    ) -> EvidenceContractReport:
+        """P4-01: Evaluate strict 18-gate evidence contracts without trusting builder claims."""
+        return EvidenceContractVerifier().evaluate_contract(
+            project_slug=project_slug,
+            gate_results=gate_results,
+            acceptance_criteria=acceptance_criteria,
+            acceptance_evidence=acceptance_evidence,
+            builder_claims=builder_claims,
+            workspace_dir=workspace_dir,
+        )
+
+    def verify_workspace_evidence_contract(
+        self,
+        *,
+        project_slug: str,
+        workspace_dir: Path,
+        preview_url: str | None = None,
+        acceptance_criteria: list[str] | None = None,
+        builder_claims: list[BuilderClaim] | None = None,
+    ) -> EvidenceContractReport:
+        """P4-01: Independently execute all 18 gates with artifacts and provenance."""
+        return EvidenceContractVerifier().verify_workspace_contract(
+            project_slug=project_slug,
+            workspace_dir=workspace_dir,
+            preview_url=preview_url,
+            acceptance_criteria=acceptance_criteria,
+            builder_claims=builder_claims,
+        )
+
+
+__all__ = [
+    "EVIDENCE_CONTRACT_GATES",
+    "GATE_REGISTRY",
+    "HEALTH_ONLY_GATES",
+    "REQUIRED_VERIFICATION_GATES",
+    "VERIFIER_TOOL_NAME",
+    "VERIFIER_TOOL_VERSION",
+    "AcceptanceCriterionEvidence",
+    "BuilderClaim",
+    "EvidenceContractReport",
+    "EvidenceContractVerifier",
+    "GateArtifact",
+    "GateCheckResult",
+    "GateEvidence",
+    "GateStatus",
+    "IndependentProductVerifier",
+    "IndependentVerificationReport",
+    "VerifierProvenance",
+]

@@ -9,18 +9,63 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from typing import Annotated
 
+from app.adapter_synthesis_routes import router as adapter_synthesis_router
+from app.agent_contracts_routes import router as agent_contracts_router
+from app.agent_observatory_routes import router as agent_observatory_router
+from app.architecture_routes import router as architecture_router
+from app.architecture_sandbox_routes import router as architecture_sandbox_router
 from app.auth import require_permission
+from app.browser_verification_routes import router as browser_verification_router
 from app.builder_routes import router as builder_router
 from app.capability_routes import router as capability_router
+from app.catalog_memory_bridge_routes import router as catalog_memory_bridge_router
 from app.catalog_routes import router as catalog_router
+from app.claim_graph_routes import router as claim_graph_router
 from app.command_routes import router as command_router
+from app.context_pack_routes import router as context_pack_router
+from app.continuous_research_routes import router as continuous_research_router
+from app.cost_performance_telemetry_routes import (
+    router as cost_performance_telemetry_router,
+)
+from app.counterfactual_simulator_routes import (
+    router as counterfactual_simulator_router,
+)
+from app.data_architecture_routes import router as data_architecture_router
+from app.dependency_scheduler_routes import router as dependency_scheduler_router
+from app.deployment_provider_routes import router as deployment_provider_router
+from app.digital_twin_routes import router as digital_twin_router
+from app.discovery_integration_routes import router as discovery_integration_router
 from app.discovery_routes import router as discovery_router
+from app.engineering_benchmark_routes import router as engineering_benchmark_router
+from app.factory_routes import router as factory_router
+from app.fault_injection_routes import router as fault_injection_router
 from app.fde_routes import router as fde_router
+from app.foundry_home_routes import router as foundry_home_router
 from app.foundry_routes import router as foundry_router
+from app.galaxy_explorer_routes import router as galaxy_explorer_router
 from app.intelligence_routes import router as intelligence_router
 from app.jobs_routes import router as jobs_router
+from app.knowledge_graph_routes import router as knowledge_graph_router
 from app.lab_routes import router as lab_router
+from app.learning_flywheel_routes import (
+    router as learning_flywheel_router,
+)
 from app.memory_routes import router as memory_router
+from app.operational_slo_dr_routes import router as operational_slo_dr_router
+from app.opportunity_validation_routes import router as opportunity_validation_router
+from app.pattern_library_routes import router as pattern_library_router
+from app.performance_verification_routes import router as performance_verification_router
+from app.plugin_contracts_routes import router as plugin_contracts_router
+from app.portfolio_capability_transfer_routes import (
+    router as portfolio_capability_transfer_router,
+)
+from app.product_pattern_intelligence_routes import (
+    router as product_pattern_intelligence_router,
+)
+from app.project_maintenance_routes import router as project_maintenance_router
+from app.release_dossier_routes import router as release_dossier_router
+from app.research_quality_routes import router as research_quality_router
+from app.runtime_isolation_routes import router as runtime_isolation_router
 from app.schemas import (
     AuditEventRead,
     EnvironmentCreate,
@@ -33,6 +78,29 @@ from app.schemas import (
     TemplateCreate,
     TemplateRead,
 )
+from app.self_dev_workspace_routes import (
+    router as self_dev_workspace_router,
+)
+from app.self_improvement_proposal_routes import (
+    router as self_improvement_proposal_router,
+)
+from app.self_improvement_release_gate_routes import (
+    router as self_improvement_release_gate_router,
+)
+from app.self_improvement_signal_routes import (
+    router as self_improvement_signal_router,
+)
+from app.supply_chain_intelligence_routes import (
+    router as supply_chain_intelligence_router,
+)
+from app.tenant_governance_routes import router as tenant_governance_router
+from app.ux_accessibility_benchmark_routes import (
+    router as ux_accessibility_benchmark_router,
+)
+from app.ux_ia_routes import router as ux_ia_router
+from app.ux_modes_routes import router as ux_modes_router
+from app.verification_center_routes import router as verification_center_router
+from app.workflow_durability_routes import router as workflow_durability_router
 from fastapi import (
     BackgroundTasks,
     Depends,
@@ -335,6 +403,52 @@ app.include_router(command_router)
 app.include_router(jobs_router)
 app.include_router(memory_router)
 app.include_router(discovery_router)
+app.include_router(discovery_integration_router)
+app.include_router(claim_graph_router)
+app.include_router(knowledge_graph_router)
+app.include_router(architecture_router)
+app.include_router(catalog_memory_bridge_router)
+app.include_router(adapter_synthesis_router)
+app.include_router(data_architecture_router)
+app.include_router(pattern_library_router)
+app.include_router(factory_router)
+app.include_router(browser_verification_router)
+app.include_router(performance_verification_router)
+app.include_router(fault_injection_router)
+app.include_router(release_dossier_router)
+app.include_router(research_quality_router)
+app.include_router(opportunity_validation_router)
+app.include_router(ux_ia_router)
+app.include_router(galaxy_explorer_router)
+app.include_router(ux_modes_router)
+app.include_router(foundry_home_router)
+app.include_router(agent_observatory_router)
+app.include_router(architecture_sandbox_router)
+app.include_router(ux_accessibility_benchmark_router)
+app.include_router(verification_center_router)
+app.include_router(engineering_benchmark_router)
+app.include_router(agent_contracts_router)
+app.include_router(context_pack_router)
+app.include_router(self_improvement_signal_router)
+app.include_router(self_improvement_release_gate_router)
+app.include_router(self_dev_workspace_router)
+app.include_router(self_improvement_proposal_router)
+app.include_router(learning_flywheel_router)
+app.include_router(dependency_scheduler_router)
+app.include_router(cost_performance_telemetry_router)
+app.include_router(workflow_durability_router)
+app.include_router(runtime_isolation_router)
+app.include_router(tenant_governance_router)
+app.include_router(project_maintenance_router)
+app.include_router(deployment_provider_router)
+app.include_router(operational_slo_dr_router)
+app.include_router(plugin_contracts_router)
+app.include_router(supply_chain_intelligence_router)
+app.include_router(counterfactual_simulator_router)
+app.include_router(digital_twin_router)
+app.include_router(product_pattern_intelligence_router)
+app.include_router(portfolio_capability_transfer_router)
+app.include_router(continuous_research_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(

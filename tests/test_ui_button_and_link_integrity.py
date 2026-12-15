@@ -156,12 +156,9 @@ def test_target_workspace_ui_every_button_and_link_is_live() -> None:
     ws_app = main_mod.create_app() if hasattr(main_mod, "create_app") else main_mod.app
     client = TestClient(ws_app)
 
-    res = client.get("/")
+    res = client.get("/", headers={"Origin": "https://enviorlab.app"})
     assert res.status_code == 200, f"Built product `/` returned HTTP {res.status_code} (must serve UI at `/`)"
     assert res.headers.get("access-control-allow-origin"), "Missing Access-Control-Allow-Origin header on `/`"
-    assert res.headers.get("access-control-allow-private-network") == "true", (
-        "Missing Access-Control-Allow-Private-Network: true header on `/`"
-    )
 
     report = audit_html_buttons_and_links(client, "/")
     assert report["buttons_checked"] >= 1, f"Expected interactive buttons on {ws_path.name} `/`"

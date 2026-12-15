@@ -44,9 +44,12 @@ class PerformanceTarget:
     """Explicit performance and reliability thresholds."""
 
     max_avg_latency_ms: float | None = None
+    max_p50_latency_ms: float | None = None
     max_p95_latency_ms: float | None = None
+    max_p99_latency_ms: float | None = None
     min_throughput_rps: float | None = None
     max_peak_memory_kb: float | None = None
+    max_cpu_time_ms: float | None = None
     max_error_rate: float | None = 0.0
 
 
@@ -66,6 +69,9 @@ class PerformanceMetrics:
     throughput_rps: float
     peak_memory_kb: float
     errors: list[str] = field(default_factory=list)
+    p50_latency_ms: float = 0.0
+    p99_latency_ms: float = 0.0
+    cpu_time_ms: float = 0.0
 
 
 @dataclass
@@ -114,9 +120,12 @@ def _compare_targets(
 ) -> list[TargetComparison]:
     checks: list[tuple[str, str, float | None, float]] = [
         ("avg_latency_ms", "<=", targets.max_avg_latency_ms, metrics.avg_latency_ms),
+        ("p50_latency_ms", "<=", targets.max_p50_latency_ms, metrics.p50_latency_ms),
         ("p95_latency_ms", "<=", targets.max_p95_latency_ms, metrics.p95_latency_ms),
+        ("p99_latency_ms", "<=", targets.max_p99_latency_ms, metrics.p99_latency_ms),
         ("throughput_rps", ">=", targets.min_throughput_rps, metrics.throughput_rps),
         ("peak_memory_kb", "<=", targets.max_peak_memory_kb, metrics.peak_memory_kb),
+        ("cpu_time_ms", "<=", targets.max_cpu_time_ms, metrics.cpu_time_ms),
         ("error_rate", "<=", targets.max_error_rate, metrics.error_rate),
     ]
     comparisons: list[TargetComparison] = []
@@ -178,6 +187,7 @@ class PerformanceReliabilityRunner:
             tracemalloc.reset_peak()
 
         suite_start = time.perf_counter()
+        cpu_start = time.process_time()
         if concurrency == 1:
             for _ in range(iterations):
                 lat, err = _invoke()
@@ -200,6 +210,7 @@ class PerformanceReliabilityRunner:
                         errors.append(err)
 
         total_duration_s = max(time.perf_counter() - suite_start, 1e-9)
+        cpu_time_ms = max((time.process_time() - cpu_start) * 1000.0, 0.0)
         _, peak_bytes = tracemalloc.get_traced_memory()
         if not was_tracing:
             tracemalloc.stop()
@@ -213,10 +224,13 @@ class PerformanceReliabilityRunner:
             total_duration_ms=total_duration_s * 1000.0,
             min_latency_ms=sorted_lat[0],
             avg_latency_ms=sum(sorted_lat) / len(sorted_lat),
+            p50_latency_ms=_percentile(sorted_lat, 50.0),
             p95_latency_ms=_percentile(sorted_lat, 95.0),
+            p99_latency_ms=_percentile(sorted_lat, 99.0),
             max_latency_ms=sorted_lat[-1],
             throughput_rps=iterations / total_duration_s,
             peak_memory_kb=peak_bytes / 1024.0,
+            cpu_time_ms=cpu_time_ms,
             errors=errors,
         )
 

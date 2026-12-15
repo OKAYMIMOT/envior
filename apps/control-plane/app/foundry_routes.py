@@ -9,6 +9,14 @@ from app.auth import require_permission
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
+from packages.common_models.evolution import (
+    BehaviorInventory,
+    EvolutionScope,
+    ProposedFileChange,
+    RepositoryBaseline,
+    RollbackPlan,
+    TestExecutionEvidence,
+)
 from packages.common_models.rbac import Permission, Role
 from workers.foundry.assembler import (
     assemble_workspace,
@@ -16,7 +24,8 @@ from workers.foundry.assembler import (
     resolve_approved_path,
     validate_project_name,
 )
-from workers.foundry.evolution import plan_project_evolution
+from workers.foundry.constraint_solver import TargetConstraints, solve_constraints
+from workers.foundry.evolution import ExistingProjectEvolutionEngine, plan_project_evolution
 from workers.foundry.intake import parse_requirements
 from workers.foundry.planner import build_composition_manifest
 from workers.foundry.run_orchestrator import FoundryRunStore, start_foundry_run
@@ -87,6 +96,25 @@ def assemble_composition_workspace(
 class EvolutionRequest(BaseModel):
     repo_path: str = Field(min_length=1)
     project_name: str = Field(min_length=1)
+    scope: EvolutionScope | None = None
+
+
+class EvolutionValidateRequest(BaseModel):
+    baseline: RepositoryBaseline
+    behavior_inventory: BehaviorInventory
+    scope: EvolutionScope
+    proposed_changes: list[ProposedFileChange] = Field(default_factory=list)
+    after_security_finding_count: int | None = None
+
+
+class EvolutionEvidenceRequest(BaseModel):
+    project_name: str = Field(min_length=1)
+    after_repo_path: str = Field(min_length=1)
+    before_baseline: RepositoryBaseline
+    before_inventory: BehaviorInventory
+    scope: EvolutionScope
+    rollback_plan: RollbackPlan | None = None
+    test_execution: TestExecutionEvidence | None = None
 
 
 @router.post("/evolution/plan")
@@ -98,7 +126,50 @@ def create_evolution_plan(
     try:
         safe_name = validate_project_name(body.project_name)
         safe_repo_path = resolve_approved_path(Path(body.repo_path))
-        return plan_project_evolution(safe_repo_path, project_name=safe_name)
+        return plan_project_evolution(safe_repo_path, project_name=safe_name, scope=body.scope)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc
+
+
+@router.post("/evolution/validate")
+def validate_evolution_changes(
+    body: EvolutionValidateRequest,
+    _role: Role = _REQUIRE_COMPOSITION_AUTH,
+) -> dict[str, Any]:
+    """Validate proposed evolution changes for scope, test preservation, and new-test coverage."""
+    engine = ExistingProjectEvolutionEngine()
+    report = engine.validate_changes(
+        baseline=body.baseline,
+        inventory=body.behavior_inventory,
+        scope=body.scope,
+        proposed_changes=body.proposed_changes,
+        after_security_finding_count=body.after_security_finding_count,
+    )
+    return report.model_dump()
+
+
+@router.post("/evolution/evidence")
+def collect_evolution_evidence(
+    body: EvolutionEvidenceRequest,
+    _role: Role = _REQUIRE_COMPOSITION_AUTH,
+) -> dict[str, Any]:
+    """Collect verifiable before/after evidence for an evolved repository."""
+    try:
+        safe_name = validate_project_name(body.project_name)
+        safe_repo_path = resolve_approved_path(Path(body.after_repo_path))
+        engine = ExistingProjectEvolutionEngine()
+        evidence = engine.collect_before_after_evidence(
+            before_baseline=body.before_baseline,
+            before_inventory=body.before_inventory,
+            after_repo_path=safe_repo_path,
+            project_name=safe_name,
+            scope=body.scope,
+            rollback_plan=body.rollback_plan,
+            test_execution=body.test_execution,
+        )
+        return evidence.model_dump()
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
@@ -168,3 +239,23 @@ def get_foundry_run(
         return _get_run_store().get(run_id)
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+class SolveConstraintsRequest(BaseModel):
+    components: list[dict[str, Any]] = Field(min_length=1)
+    target: TargetConstraints = Field(default_factory=TargetConstraints)
+
+
+@router.post("/solve-constraints")
+def solve_composition_constraints(
+    body: SolveConstraintsRequest,
+    _role: Role = _REQUIRE_COMPOSITION_AUTH,
+) -> dict[str, Any]:
+    """Run the P3-02 deterministic constraint and compatibility solver."""
+    try:
+        result = solve_constraints(components=body.components, target=body.target)
+        return result.model_dump(mode="json")
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc

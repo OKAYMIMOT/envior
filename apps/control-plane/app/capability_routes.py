@@ -15,6 +15,10 @@ from sqlalchemy.orm import Mapped, Session, mapped_column
 
 from app.db import Base, get_db
 from app.models import AuditEvent
+from packages.common_models.capability_contract import (
+    migrate_legacy_capability_record,
+    validate_capability_contract,
+)
 from packages.common_models.rbac import Permission, Role
 from workers.intelligence.capability_catalog import (
     VALID_LEVELS,
@@ -66,6 +70,9 @@ class CapabilityCreate(BaseModel):
     critical_findings: int = Field(default=0, ge=0)
     evidence_refs: list[str] = Field(default_factory=list)
     supported_stacks: list[str] = Field(default_factory=list)
+    source_files: list[dict[str, Any]] = Field(default_factory=list)
+    contract: dict[str, Any] | None = None
+    strict_contract: bool = False
 
 
 class QuarantineRequest(BaseModel):
@@ -73,8 +80,32 @@ class QuarantineRequest(BaseModel):
 
 
 def _serialize_cap(cap: CapabilityRecord) -> dict[str, Any]:
-    contract = json.loads(cap.contract_json or "{}")
-    evidence_refs = contract.get("evidence_refs", [])
+    raw_contract = json.loads(cap.contract_json or "{}")
+    if "completeness_status" not in raw_contract or "provenance" not in raw_contract:
+        migrated = migrate_legacy_capability_record(
+            {
+                "name": cap.name,
+                "version": cap.version,
+                "level": cap.level,
+                "summary": cap.summary,
+                "source_repo": cap.source_repo,
+                "source_commit": cap.source_commit,
+                "license": cap.license,
+                "maturity": cap.maturity,
+                "tests_passed": cap.tests_passed,
+                "contract": raw_contract,
+            }
+        )
+        contract = migrated.model_dump(mode="json")
+        # Preserve legacy convenience keys for backwards compatibility.
+        contract.setdefault("evidence_refs", raw_contract.get("evidence_refs", []))
+        contract.setdefault("supported_stacks", raw_contract.get("supported_stacks", []))
+    else:
+        contract = raw_contract
+
+    evidence_refs = contract.get("evidence_refs") or contract.get("verification", {}).get(
+        "evidence_refs", []
+    )
     scorecard = compute_scorecard(
         license_name=cap.license,
         maturity=cap.maturity,
@@ -96,6 +127,8 @@ def _serialize_cap(cap: CapabilityRecord) -> dict[str, Any]:
             "license": cap.license,
         },
         "maturity": cap.maturity,
+        "completeness_status": contract.get("completeness_status", "incomplete"),
+        "missing_fields": contract.get("missing_fields", []),
         "quarantined": cap.quarantined,
         "quarantine_reason": cap.quarantine_reason,
         "contract": contract,
@@ -119,10 +152,49 @@ def register_capability(
             detail="Maturity L3+ requires tests_passed=True evidence.",
         )
 
-    contract = {
-        "evidence_refs": payload.evidence_refs,
-        "supported_stacks": payload.supported_stacks,
-    }
+    if payload.contract is not None:
+        candidate = dict(payload.contract)
+        candidate.setdefault("name", payload.name)
+        candidate.setdefault("version", payload.version)
+        candidate.setdefault("level", payload.level)
+        candidate.setdefault("purpose", payload.summary)
+        report = validate_capability_contract(candidate, strict=payload.strict_contract)
+    else:
+        migrated = migrate_legacy_capability_record(
+            {
+                "name": payload.name,
+                "version": payload.version,
+                "level": payload.level,
+                "summary": payload.summary,
+                "source_repo": payload.source_repo,
+                "source_commit": payload.source_commit,
+                "license": payload.license,
+                "maturity": payload.maturity,
+                "tests_passed": payload.tests_passed,
+                "evidence_refs": payload.evidence_refs,
+                "supported_stacks": payload.supported_stacks,
+                "source_files": payload.source_files,
+            }
+        )
+        # If source_commit was provided in payload but rejected by regex, validate explicitly.
+        if payload.source_commit.strip() and not migrated.provenance.source_commit:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Invalid source_commit '{payload.source_commit}': must be a 7-40 char hex SHA.",
+            )
+        report = validate_capability_contract(migrated, strict=payload.strict_contract)
+
+    if not report.valid or report.contract is None:
+        raise HTTPException(
+            status_code=422,
+            detail="; ".join(report.errors) or "Capability contract validation failed.",
+        )
+
+    contract = report.contract.model_dump(mode="json")
+    contract["evidence_refs"] = payload.evidence_refs or report.contract.verification.evidence_refs
+    contract["supported_stacks"] = (
+        payload.supported_stacks or report.contract.runtime_constraints.supported_stacks
+    )
     cap = CapabilityRecord(
         name=payload.name,
         version=payload.version,
@@ -157,10 +229,16 @@ def search_capabilities(
     q: str = Query(default=""),
     level: str | None = Query(default=None),
     maturity: str | None = Query(default=None),
+    runtime: str | None = Query(default=None),
+    language: str | None = Query(default=None),
+    framework: str | None = Query(default=None),
+    completeness: str | None = Query(default=None),
+    permission: str | None = Query(default=None),
+    adapter: str | None = Query(default=None),
     exclude_quarantined: bool = Query(default=True),
     limit: int = Query(default=50, ge=1, le=200),
 ) -> list[dict[str, Any]]:
-    """Search and filter catalog capabilities."""
+    """Search and filter catalog capabilities including P2-01 contract fields."""
     stmt = select(CapabilityRecord).order_by(CapabilityRecord.created_at.desc())
     if level:
         stmt = stmt.where(CapabilityRecord.level == level)
@@ -172,7 +250,35 @@ def search_capabilities(
     if q:
         needle = q.lower()
         rows = [r for r in rows if needle in r.name.lower() or needle in r.summary.lower()]
-    return [_serialize_cap(r) for r in rows]
+
+    serialized = [_serialize_cap(r) for r in rows]
+    filtered: list[dict[str, Any]] = []
+    for item in serialized:
+        contract = item.get("contract", {})
+        rc = contract.get("runtime_constraints", {})
+        tp = contract.get("trust_profile", {})
+        ad = contract.get("adaptation", {})
+
+        if completeness and item.get("completeness_status") != completeness.lower():
+            continue
+        if runtime and runtime.lower() not in str(rc.get("runtime", "")).lower():
+            continue
+        if language and language.lower() not in {str(x).lower() for x in rc.get("languages", [])}:
+            continue
+        if framework and framework.lower() not in {
+            str(x).lower() for x in rc.get("frameworks", [])
+        }:
+            continue
+        if permission and permission.lower() not in {
+            str(x).lower() for x in tp.get("permissions", [])
+        }:
+            continue
+        if adapter and adapter.lower() not in {
+            str(x).lower() for x in ad.get("required_adapters", [])
+        }:
+            continue
+        filtered.append(item)
+    return filtered
 
 
 @router.get("/indexes")

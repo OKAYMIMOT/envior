@@ -28,6 +28,8 @@ jobs:
         run: mypy packages
       - name: Unit tests
         run: pytest
+      - name: UX accessibility & usability regression gate (P6-08)
+        run: pytest tests/unit/test_ux_accessibility_benchmark_p6_08.py -q
 
   builder-preview-e2e:
     runs-on: ubuntu-latest

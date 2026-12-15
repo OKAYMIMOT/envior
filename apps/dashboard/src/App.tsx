@@ -32,9 +32,11 @@ import {
   fetchTestRuns,
   provisionEnvironmentAll,
   runEnvironmentLifecycle,
+  switchExperienceMode,
   transitionEnvironmentState,
   type AuditEvent,
   type Environment,
+  type ExperienceMode,
   type Project,
   type ProjectTemplate,
   type SecurityFinding,
@@ -113,6 +115,24 @@ const NAV_ITEMS: { id: Section; num: string; label: string; icon: typeof LayoutD
   { id: "agent-observatory", num: "17", label: "Agent Observatory", icon: Bot },
 ];
 
+const MODE_VISIBLE_SECTIONS: Record<ExperienceMode, Section[]> = {
+  guided: ["overview", "projects", "previews", "reports"],
+  builder: [
+    "overview",
+    "projects",
+    "environments",
+    "tests",
+    "reports",
+    "previews",
+    "product-viewer",
+    "project-inbox",
+    "software-galaxy",
+    "intelligence-library",
+    "assembly-floor",
+  ],
+  expert: NAV_ITEMS.map((item) => item.id),
+};
+
 function MiniSparkline({ color, points }: { color: string; points: string }) {
   return (
     <svg width="100%" height="28" viewBox="0 0 120 28" preserveAspectRatio="none" style={{ marginTop: 8 }}>
@@ -162,6 +182,7 @@ export function App() {
   const [reports, setReports] = useState<ValidationReport[]>([]);
 
   const [activeProjectId, setActiveProjectId] = useState<string>("");
+  const [experienceMode, setExperienceMode] = useState<ExperienceMode>("builder");
   const [selectedTopoEnvId, setSelectedTopoEnvId] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -397,6 +418,20 @@ export function App() {
     }
   };
 
+  const handleModeSwitch = (nextMode: ExperienceMode) => {
+    setExperienceMode(nextMode);
+    const projectKey = activeProjectId || "workspace-default";
+    if (connectionState === "connected") {
+      switchExperienceMode(projectKey, nextMode).catch(() => {
+        /* Preserve local workflow context even if backend is temporarily unreachable */
+      });
+    }
+  };
+
+  const visibleNavItems = NAV_ITEMS.filter((item) =>
+    MODE_VISIBLE_SECTIONS[experienceMode].includes(item.id)
+  );
+
   const activeTopoEnv =
     scopedEnvs.find((e) => e.id === selectedTopoEnvId) ?? scopedEnvs[0] ?? null;
 
@@ -420,8 +455,22 @@ export function App() {
           </div>
         </div>
 
+        <div className="nav-section-label">Experience Mode</div>
+        <div className="mode-switcher" role="group" aria-label="Experience Mode">
+          {(["guided", "builder", "expert"] as ExperienceMode[]).map((mode) => (
+            <button
+              key={mode}
+              type="button"
+              className={`mode-pill ${experienceMode === mode ? "active" : ""}`}
+              onClick={() => handleModeSwitch(mode)}
+            >
+              {mode.charAt(0).toUpperCase() + mode.slice(1)}
+            </button>
+          ))}
+        </div>
+
         <div className="nav-section-label">Operations</div>
-        {NAV_ITEMS.map((item) => {
+        {visibleNavItems.map((item) => {
           const Icon = item.icon;
           return (
             <button
