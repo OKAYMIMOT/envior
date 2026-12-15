@@ -608,3 +608,83 @@ Every status pill pairs an accessible icon + uppercase monospace label + semanti
   1. **Analyzed vs. Discovered Distinction**: Every repository card renders an explicit text + color state badge (`Analyzed`, `Discovered (Not Analyzed)`, `Analyzing...`, or `Ingestion Failed`) backed by real `SoftwareDnaRecord` existence.
   2. **Immutable Provenance & Re-Ingest**: Surfaces pinned SHA vs. floating ref status, full chronological snapshot history, license/compliance classification, extracted capabilities, and real re-ingestion (`POST /api/v1/ux/repository-explorer/repositories/{repo_id}/re-ingest`) plus repository/snapshot comparison (`GET /api/v1/ux/repository-explorer/compare`).
   3. **Untrusted Content Sanitization**: All repository names, URLs, commit refs, findings, and capability names are HTML-escaped before rendering.
+
+
+## 17. Engineering Memory (`UI-17`)
+
+`UI-17` delivers the **Engineering Memory** workspace inside the Intelligence Environment (Stitch-ready server-rendered route `/api/v1/ux/engineering-memory/ui` backed by authoritative FastAPI Control Plane routes at `/api/v1/ux/engineering-memory/*` in `apps/control-plane/app/engineering_memory_ui_routes.py`, `packages/foundry_ui/engineering_memory_ui.py`, and `packages/common_models/engineering_memory_ui.py`), reusing all 8 L3-verified ENVIOR capabilities plus the existing `EngineeringMemoryRecord` table and `packages/common_models/engineering_memory.py` schemas.
+
+### Color Tokens & Epistemic Uncertainty Semantics (Google Stitch Canvas)
+
+| Surface / State | Token | Dark / Light Value | Usage |
+|---|---|---|---|
+| **Memory Canvas & Cards** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` (dark), `#f4f4f5` / `#ffffff` (light) | Engineering Memory backdrop, topbar, KPI strip, memory cards, and contextual detail inspector |
+| **Metadata Grid & Flag Chips** | `--bg-elevated` / `--border-subtle` | `#22262e` / `#262a32` (dark), `#e4e4e7` / `#e5e5e5` (light) | Key-value provenance grid (`Context`, `Source`, `Evidence`, `Outcome Impact`) and uncertainty flag chips |
+| **Inspect Action CTA** | `--accent` / `--accent-hover` | `#315c4b` / `#3d725d` | Card `Inspect` link button |
+| **Verified Memory Badge** | `--emerald` | `#10b981` | `Verified` pill (`rgba(16, 185, 129, 0.16)` fill + `1px solid rgba(16, 185, 129, 0.35)`) only when reviewed with linked evidence and not contradicted/stale |
+| **Proposed (Unverified) & Focus Ring** | `--sky` | `#06b6d4` | `Proposed (Unverified)` pill and `2px solid #06b6d4` keyboard focus ring |
+| **Stale / Expired & Epistemic Banner** | `--amber` | `#d97706` | Top epistemic caution banner (`rgba(217, 119, 6, 0.12)` fill) and `Stale / Needs Revalidation` callout (`3px solid #d97706` left border) |
+| **Contradicted / Counterexample Callout** | `--rose` | `#f43f5e` | `Contradicted` badge and counterexample callout (`rgba(244, 63, 94, 0.14)` fill + `3px solid #f43f5e` left border) |
+| **Archived Memory Badge** | `--text-muted` | `#6b7280` | `Archived` pill on `--bg-elevated` surface |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`18px` header, `15px` memory card titles, `13.5px` lesson statement, `12px–12.5px` caution notes and inspector lists, `11px` uppercase KPI labels and badges); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`12px` for memory IDs, versions, confidence scores, source project/run IDs, evidence refs, and outcome telemetry; `20px` for KPI counters).
+- **Spacing & Radii**: Outer canvas `padding: 24px`, centered shell `max-width: 1280px` (`gap: 16px`), KPI strip (`repeat(auto-fit, minmax(160px, 1fr))`, `gap: 12px`), two-column master-inspector grid (`minmax(0, 1.35fr) minmax(300px, 0.9fr)`, `gap: 16px`, collapsing to 1 column at `<= 960px`), cards & inspector `padding: 18px` / `border-radius: 12px`, nested KV grid `padding: 10px 12px` / `border-radius: 8px`, callouts `padding: 8px 10px` / `border-radius: 6px`, status pills `padding: 3px 10px` / `border-radius: 999px`.
+- **Epistemic Truthfulness Guarantees**:
+  1. **Never Unquestionable Truth**: Every card and inspector surfaces an explicit `caution_notice`, `uncertainty_flags`, and `known_limitations`, paired with a top-level epistemic notice banner.
+  2. **Contradictions & Staleness Preserved**: Recording a counterexample (`POST /api/v1/ux/engineering-memory/entries/{memory_id}/contradictions`) preserves the memory as `CONTRADICTED` with visible counterexamples instead of deleting it; expired or un-revalidated entries automatically surface `STALE` with explicit `staleness_reason`.
+  3. **Decision & Outcome Impact**: Tracks `applied_in_projects`, `changed_future_decision`, `rework_avoided_total`, and `cost_saved_usd_total` via `POST /api/v1/ux/engineering-memory/entries/{memory_id}/outcome-impact`, and HTML-escapes all untrusted fields before rendering.
+
+
+## 18. Discovery Workbench (`UI-18`)
+
+`UI-18` delivers the **Discovery Workbench** research and opportunity-validation workspace inside ENVIOR's Intelligence Environment (Stitch-ready dark-first HTML route `/api/v1/ux/discovery-workbench/ui` backed by authoritative FastAPI Control Plane routes at `/api/v1/ux/discovery-workbench/*` in `apps/control-plane/app/discovery_workbench_routes.py`, `packages/foundry_ui/discovery_workbench.py`, and `packages/common_models/discovery_workbench.py`), reusing all 8 L3-verified ENVIOR capabilities plus `packages/common_models/opportunity_validation.py`, `packages/common_models/intelligence_environment.py`, and `packages/common_models/project_brief_studio.py`.
+
+### Color Tokens & Live vs. Simulated Semantics (Google Stitch Canvas)
+
+| Surface / Semantic State | Token | Dark Value | Usage |
+|---|---|---|---|
+| **Workbench Canvas & Panels** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` | Workbench backdrop, topbar, KPI strip, opportunity list panel, and detail inspector |
+| **Nested Cards & Metadata Grid** | `--bg-elevated` / `--border-subtle` | `#22262e` / `#262a32` | Opportunity selector cards, source/claim rows, key-value feasibility & confidence cells |
+| **Active Tab & Selected Opportunity** | `--accent` / `--accent-hover` | `#315c4b` / `#3d725d` | Active `Discovery Workbench` nav pill (`aria-current="page"`) and selected opportunity outline |
+| **Live Source / Corroborated Claim** | `--emerald` | `#10b981` | `LIVE` source/opportunity pill and `CORROBORATED` (2+ independent live domains) claim badge |
+| **Simulated Research & Warning Banner** | `--amber` | `#d97706` | `SIMULATED` / `SIMULATED ONLY` pill and top-level warning banner (`rgba(217, 119, 6, 0.14)` fill + `1px solid #d97706`) separating simulated fixtures from live findings |
+| **Contested / Contradicted Claim** | `--rose` | `#f43f5e` | `CONTESTED` and `CONTRADICTED` claim badges highlighting counter-evidence |
+| **Single-Source Claim & Focus Ring** | `--sky` / `--focus-ring` | `#06b6d4` | `SINGLE SOURCE` claim badge and `3px solid #06b6d4` (`outline-offset: 2px`) keyboard focus outline |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`18px` workbench title, `16px` detail heading, `13px` problem statement and evidence copy, `11px` uppercase KPI/KV labels and status pills); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`12px`) for opportunity IDs, source domains, freshness/credibility tiers, live corroboration counts, confidence scores, and linked Project Brief IDs (`22px` KPI counters).
+- **Spacing & Radii**: Topbar `min-height: 58px` (`padding: 12px 24px`), sub-nav `padding: 10px 24px` (`gap: 8px`), main container `max-width: 1280px` (`padding: 24px`, `gap: 18px`), KPI strip (`repeat(auto-fit, minmax(170px, 1fr))`, `gap: 12px`), two-column master-inspector grid (`minmax(280px, 0.95fr) minmax(0, 1.45fr)`, `gap: 16px`, collapsing to 1 column at `<= 900px`), panels `padding: 18px` / `border-radius: 12px`, nested rows `padding: 10px 12px` / `border-radius: 8px`, status pills `padding: 2px 10px` / `border-radius: 999px`.
+- **Truthfulness & Handoff Guarantees**:
+  1. **Anti-Fabrication Guards**: Placeholder domains (`example.com`, `placeholder.local`, `fake.test`, `localhost`, etc.) and missing URLs are rejected (`HTTP 400`) for `LIVE` sources; market/technical feasibility assertions require recorded `source_id` references.
+  2. **Explicit Live vs. Simulated Separation**: Simulated opportunities and sources are visibly tagged, counted separately in KPIs, filterable via `include_simulated=false`, and never produce live confidence scores.
+  3. **Independent Corroboration & Contradictions**: Claims compute independent live domain counts, distinguish real-world validation from desk-only research, and surface contradicting evidence as `CONTESTED`/`CONTRADICTED`.
+  4. **Real Project Brief Studio Handoff**: `POST /api/v1/ux/discovery-workbench/opportunities/{id}/handoff-brief` enforces readiness gates, creates a real brief in `ProjectBriefStudioEngine` (`UI-07`), syncs `DiscoverySummary` to `IntelligenceEnvironmentEngine` (`UI-14`), and HTML-escapes all untrusted strings in `/ui`.
+
+
+## 19. Observatory — Execution & Agent Operations (`UI-19`)
+
+`UI-19` delivers the **Observatory** operational control room for actual ENVIOR activity (Stitch-ready dark-first HTML route `/api/v1/ux/observatory/ui` backed by authoritative FastAPI Control Plane routes at `/api/v1/ux/observatory/*` in `apps/control-plane/app/observatory_routes.py`, `packages/foundry_ui/observatory.py`, and `packages/common_models/observatory.py`), directly reusing `AgentObservatoryService` (`packages/foundry_ui/agent_observatory.py`), secret redaction, RBAC authorization (`app/auth.py`), and all 8 L3-verified ENVIOR capabilities.
+
+### Color Tokens & Operational Semantics (Google Stitch Canvas)
+
+| Surface / Semantic State | Token | Dark Value | Usage |
+|---|---|---|---|
+| **Observatory Canvas & Cards** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` | Control-room backdrop, topbar, sub-view tabbar, KPI cards, workflow & routing panels |
+| **Nested Rows & Graph Nodes** | `--bg-elevated` / `--border-subtle` / `--border-strong` | `#22262e` / `#262a32` / `#363c48` | Live activity rows, workflow DAG nodes, tabular task cells, intervention items |
+| **Active Observatory Tab** | `--accent` / `--accent-hover` | `#315c4b` / `#3d725d` | Active sub-view tab (`Live Activity`, `Workflows`, `Agents`, `Model & Tool Routing`, `Intervention Queue`, `Execution Traces`) |
+| **Running / Active Telemetry** | `--emerald` | `#10b981` | `running` / `active` task status pill and `real_workflow_telemetry · redacted` provenance badge |
+| **Paused / Waiting / Retrying / Blocked** | `--amber` | `#d97706` | `paused`, `retrying`, `waiting`, `blocked`, and `pending` intervention pills |
+| **Failed / Cancelled / Budget Alert** | `--rose` | `#f43f5e` | `failed`, `cancelled`, `rejected`, and `budget_alert` indicators |
+| **Completed / Approved / Project Scope** | `--sky` | `#06b6d4` | `completed`, `approved`, and preserved `project: <project_id>` scope pill |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`14px` body, `15px` panel headings, `12.5px` tab & table copy, `11px` uppercase KPI labels and status pills); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`12px` for correlation IDs, topological layers `L0..Ln`, model/tool attribution, token/USD telemetry, and retry counters; `22px` KPI counters).
+- **Spacing & Radii**: Topbar `min-height: 58px` (`padding: 10px 24px`), sub-view tabbar (`padding: 12px 24px`, `gap: 8px`), main container `max-width: 1280px` (`padding: 24px`, vertical `gap: 18px`), 6-card KPI strip (`repeat(auto-fit, minmax(170px, 1fr))`, `gap: 12px`), split grid (`repeat(auto-fit, minmax(340px, 1fr))`, `gap: 16px`), cards `padding: 18px` / `border-radius: 12px`, nested rows & DAG nodes `padding: 10px 12px` / `border-radius: 8px`, status pills `padding: 2px 10px` / `border-radius: 999px`.
+- **Truthfulness, Redaction & Control Guarantees**:
+  1. **Zero Fabricated Activity**: Empty workspaces report `0` active workflows/tasks and `simulated_telemetry: false`.
+  2. **Graph & Table Dual Workflow View**: Supports both topological dependency graph (`workflow_view=graph`, with `depends_on` and `retry_branch` edges) and tabular task view (`workflow_view=table`) with correlation IDs linking UI, API, worker, and traces.
+  3. **Strict Control & Server-Enforced Interventions**: Pause/resume/cancel returns `HTTP 409` when unsupported by tasks; intervention approvals enforce backend RBAC (`require_permission`), record an immutable `audit_trail`, and redact secrets/API keys automatically while HTML-escaping all untrusted strings.

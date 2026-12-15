@@ -37,7 +37,9 @@ from app.deployment_provider_routes import router as deployment_provider_router
 from app.digital_twin_routes import router as digital_twin_router
 from app.discovery_integration_routes import router as discovery_integration_router
 from app.discovery_routes import router as discovery_router
+from app.discovery_workbench_routes import router as discovery_workbench_router
 from app.engineering_benchmark_routes import router as engineering_benchmark_router
+from app.engineering_memory_ui_routes import router as engineering_memory_ui_router
 from app.factory_routes import router as factory_router
 from app.fault_injection_routes import router as fault_injection_router
 from app.fde_routes import router as fde_router
@@ -58,6 +60,7 @@ from app.learning_flywheel_routes import (
     router as learning_flywheel_router,
 )
 from app.memory_routes import router as memory_router
+from app.observatory_routes import router as observatory_router
 from app.operational_slo_dr_routes import router as operational_slo_dr_router
 from app.opportunity_validation_routes import router as opportunity_validation_router
 from app.pattern_library_routes import router as pattern_library_router
@@ -483,6 +486,9 @@ app.include_router(portfolio_capability_transfer_router)
 app.include_router(continuous_research_router)
 app.include_router(intelligence_environment_router)
 app.include_router(capability_explorer_router)
+app.include_router(engineering_memory_ui_router)
+app.include_router(discovery_workbench_router)
+app.include_router(observatory_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(
