@@ -62,6 +62,7 @@ import { PlatformArchitectureView } from "./components/PlatformArchitectureView"
 import { StabilizationCenterView } from "./components/StabilizationCenterView";
 import { RepoTruthView } from "./components/RepoTruthView";
 import { EvidenceOverOptimismView } from "./components/EvidenceOverOptimismView";
+import { DonationInventoryRulesView } from "./components/DonationInventoryRulesView";
 import { IntelligenceCommandCenterView } from "./components/IntelligenceCommandCenterView";
 import { DatabaseChangesView } from "./components/DatabaseChangesView";
 import { SecurityCorrectnessView } from "./components/SecurityCorrectnessView";
@@ -128,6 +129,7 @@ type Section =
   | "preserve-before-replacing"
   | "modular-monolith"
   | "evidence-over-optimism"
+  | "donation-inventory-rules"
   | "integration-design";
 
 const NEXT_STATE: Record<string, string> = {
@@ -154,6 +156,7 @@ const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; ico
   { id: "stabilization-center", num: "08b", label: "Stabilization Gate", group: "Build & Verify", icon: CheckCircle2 },
   { id: "repo-truth", num: "08c", label: "Repository Truth", group: "Build & Verify", icon: Shield },
   { id: "evidence-over-optimism", num: "08d", label: "Evidence Over Optimism", group: "Build & Verify", icon: CheckCircle2 },
+  { id: "donation-inventory-rules", num: "08e", label: "Donation & Inventory Rules", group: "Build & Verify", icon: Box },
   { id: "intelligence-ux", num: "08c", label: "Intelligence & UX", group: "Build & Verify", icon: Bot },
   { id: "intelligence-library", num: "09", label: "Intelligence Library", group: "Intelligence", icon: Library },
   { id: "software-galaxy", num: "10", label: "Software Galaxy", group: "Intelligence", icon: Globe },
@@ -188,6 +191,7 @@ const MODE_VISIBLE_SECTIONS: Record<ExperienceMode, Section[]> = {
     "stabilization-center",
     "repo-truth",
     "evidence-over-optimism",
+    "donation-inventory-rules",
     "intelligence-ux",
     "security-correctness",
     "database-changes",
@@ -1317,6 +1321,7 @@ export function App() {
           {section === "stabilization-center" && <StabilizationCenterView />}
           {section === "repo-truth" && <RepoTruthView />}
           {section === "evidence-over-optimism" && <EvidenceOverOptimismView />}
+          {section === "donation-inventory-rules" && <DonationInventoryRulesView />}
           {section === "intelligence-ux" && <IntelligenceCommandCenterView />}
           {section === "security-correctness" && <SecurityCorrectnessView />}
           {section === "integration-design" && <IntegrationDesignView />}

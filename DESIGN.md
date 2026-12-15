@@ -981,3 +981,16 @@ The Modular Monolith First Governance view (`#/modular-monolith`, `apps/dashboar
   1. **Controlled Versioned Migrations Table** — displays monotonic version, rollback safety, PostgreSQL vs SQLite verification status, warnings, and one-click `Mark Postgres Verified` action.
   2. **Table Constraints & Forced RLS Inventory** — displays tenant ownership (`organization_id`), forced RLS status, FK/index/check constraint counts, and compliance violations.
   3. **Runtime DDL Guard Scanner** — interactive form backed by `POST /api/v1/database-changes/scan-runtime-ddl` to verify zero runtime DDL in request handlers.
+
+
+---
+
+## PR 1.16 — Donation & Inventory Rules View (`DonationInventoryRulesView.tsx`)
+
+- **Route / Nav ID:** `donation-inventory-rules` (`Build & Verify` group, item `08e`, `Box` icon) wired to `/api/v1/donation-inventory-rules/*`.
+- **Tokens:** Warm-obsidian palette (`#11100f` canvas, `#1b1917` cards, `#2e2925` borders, `#b07d56` copper accent, `#f7f5f2` primary text, `#9c948b` muted text).
+- **Layout & Workflows:**
+  1. **4-Card KPI Strip:** Submitted vs Available stock, Physically Received & Accepted counts, Rejected/Damaged/Distributed totals, and Rule Violations Blocked.
+  2. **Enforced Invariants Grid:** Displays canonical blocking rules `DI-001` through `DI-005`.
+  3. **Submit Donation Form:** Creates a `submitted` donation item guaranteed to start at `0` available inventory.
+  4. **Tracked Donation Items Table + Immutable Item-Level History Ledger:** Side-by-side operational table and chronological audit ledger preserving partial acceptance, rejection, damage, transfer, and distribution.
