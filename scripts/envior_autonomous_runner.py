@@ -45,6 +45,11 @@ def _extract_prs(md_text: str) -> list[str]:
     found = re.findall(r"^###\s+(PR\s+\d+\.\d+\s+—\s+.+)$", md_text, flags=re.MULTILINE)
     if not found:
         found = re.findall(r"^##+\s+(P\d+-\d+\s+[—-]\s+.+)$", md_text, flags=re.MULTILINE)
+    if not found:
+        found = [
+            f"{m[0]} — {m[1].strip()}"
+            for m in re.findall(r"(UI-\d{2})\s+([A-Za-z][^\r\n+|]+)", md_text)
+        ]
     return list(dict.fromkeys(found))
 
 
