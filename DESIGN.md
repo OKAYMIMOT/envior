@@ -688,3 +688,30 @@ Every status pill pairs an accessible icon + uppercase monospace label + semanti
   1. **Zero Fabricated Activity**: Empty workspaces report `0` active workflows/tasks and `simulated_telemetry: false`.
   2. **Graph & Table Dual Workflow View**: Supports both topological dependency graph (`workflow_view=graph`, with `depends_on` and `retry_branch` edges) and tabular task view (`workflow_view=table`) with correlation IDs linking UI, API, worker, and traces.
   3. **Strict Control & Server-Enforced Interventions**: Pause/resume/cancel returns `HTTP 409` when unsupported by tasks; intervention approvals enforce backend RBAC (`require_permission`), record an immutable `audit_trail`, and redact secrets/API keys automatically while HTML-escaping all untrusted strings.
+
+
+
+## 18. Agent/Task Detail & Intervention Queue (`UI-20`)
+
+`UI-20` delivers the **Agent/Task Detail & Centralized Intervention Queue** surface inside Observatory (Stitch-ready server-rendered route `/api/v1/ux/agent-detail/ui` backed by authoritative FastAPI Control Plane routes at `/api/v1/ux/agent-detail/*` in `apps/control-plane/app/agent_task_detail_routes.py`, `packages/foundry_ui/agent_task_detail.py`, and `packages/common_models/agent_task_detail.py`), reusing all 8 L3-verified ENVIOR capabilities plus P6-06 `AgentObservatoryService` telemetry/redaction and `packages/common_models/rbac.py` authorization.
+
+### Color Tokens & Operational Semantics (Google Stitch Canvas)
+
+| Surface / State | Token | Dark / Light Value | Usage |
+|---|---|---|---|
+| **Workspace Canvas & Panels** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` (dark), `#f4f4f5` / `#ffffff` (light) | Page backdrop, sticky topbar, KPI strip, Agent/Task Detail panel, and Intervention Queue container |
+| **Metadata Cells & Queue Cards** | `--bg-elevated` / `--border-subtle` | `#22262e` / `#262a32` (dark), `#e4e4e7` / `#e5e5e5` (light) | Key-value telemetry cells, execution selector pills, intervention cards, and observable trail rows |
+| **Active Execution & Filter CTA** | `--accent` / `--accent-hover` | `#315c4b` / `#3d725d` | Selected execution pill and filter submit button |
+| **Approved / Passed / Verified** | `--emerald` | `#10b981` | `approved`, `passed`, `completed`, `verified`, and `Server-Side RBAC Enforced` pills |
+| **Pending / High Impact / Retrying** | `--amber` | `#d97706` | `pending`, `paused`, `retrying`, `deferred`, and `high` impact badges |
+| **Critical / Rejected / Expired / Errors** | `--rose` | `#f43f5e` | `critical`, `rejected`, `expired`, `failed` badges and error callout (`3px solid #f43f5e` left border) |
+| **Observable Trail & Telemetry Banner** | `--sky` | `#06b6d4` | `Real Workflow Telemetry` pill, trail event kind badges, and non-CoT observable evidence notice banner (`3px solid #06b6d4` left border) |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`18px` topbar heading, `16px` panel headers, `14px` body copy, `13px` uppercase subsection headers, `12.5px` metadata/rationale, `11px` uppercase KPI labels and badges); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`12px` for agent IDs/versions, model names, durations, token/USD budgets, retry counters, workflow/dependency IDs, required permissions, and timestamps; `20px` for KPI counters).
+- **Spacing & Radii**: Topbar `min-height: 58px` (`padding: 10px 24px`), centered shell `max-width: 1280px` (`padding: 24px`, vertical `gap: 18px`), KPI strip (`repeat(auto-fit, minmax(160px, 1fr))`, `gap: 12px`), two-column workspace grid (`minmax(0, 1.25fr) minmax(320px, 0.95fr)`, `gap: 16px`, collapsing to 1 column at `<= 960px`), panels & cards `padding: 18px` / `border-radius: 12px`, nested KV cells & list rows `padding: 8px 10px` to `10px 12px` / `border-radius: 8px`, callouts & notice banners `padding: 8px 10px` / `border-radius: 6px`, status pills `padding: 2px 10px` / `border-radius: 999px`.
+- **Truthfulness, Privacy & Authorization Guarantees**:
+  1. **Observable Action/Evidence Trail (No Private CoT)**: Sets `private_chain_of_thought_exposed=false` and renders only observable decisions, tool invocations, artifacts, validation checks, and interventions — with automatic secret redaction on inputs, notes, and evidence.
+  2. **Centralized Intervention Queue (All 8 Categories)**: Supports `architecture_approval`, `destructive_or_external_action`, `credential_or_integration_setup`, `budget_threshold_override`, `risk_waiver`, `deployment_approval`, `sensitive_data_access`, and `requirement_ambiguity` with explicit impact, reason, evidence, options, consequences, requester, automatic expiry enforcement, and immutable audit trail.
+  3. **Strict Server-Side RBAC**: Resolving an intervention verifies the caller's `Role` against `item.required_permission` via `has_permission(...)`; unauthorized attempts are rejected with `HTTP 403` and logged as `unauthorized_attempt` in the item's audit trail. All untrusted fields are HTML-escaped before rendering.

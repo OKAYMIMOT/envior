@@ -12,6 +12,7 @@ from typing import Annotated
 from app.adapter_synthesis_routes import router as adapter_synthesis_router
 from app.agent_contracts_routes import router as agent_contracts_router
 from app.agent_observatory_routes import router as agent_observatory_router
+from app.agent_task_detail_routes import router as agent_task_detail_router
 from app.architecture_routes import router as architecture_router
 from app.architecture_sandbox_routes import router as architecture_sandbox_router
 from app.auth import require_permission
@@ -487,6 +488,7 @@ app.include_router(continuous_research_router)
 app.include_router(intelligence_environment_router)
 app.include_router(capability_explorer_router)
 app.include_router(engineering_memory_ui_router)
+app.include_router(agent_task_detail_router)
 app.include_router(discovery_workbench_router)
 app.include_router(observatory_router)
 _CORS_ORIGINS = [
