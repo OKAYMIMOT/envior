@@ -17,6 +17,7 @@ from app.architecture_sandbox_routes import router as architecture_sandbox_route
 from app.auth import require_permission
 from app.browser_verification_routes import router as browser_verification_router
 from app.builder_routes import router as builder_router
+from app.capability_explorer_routes import router as capability_explorer_router
 from app.capability_routes import router as capability_router
 from app.catalog_memory_bridge_routes import router as catalog_memory_bridge_router
 from app.catalog_routes import router as catalog_router
@@ -481,6 +482,7 @@ app.include_router(product_pattern_intelligence_router)
 app.include_router(portfolio_capability_transfer_router)
 app.include_router(continuous_research_router)
 app.include_router(intelligence_environment_router)
+app.include_router(capability_explorer_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(

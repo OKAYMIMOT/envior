@@ -558,6 +558,32 @@ Every status pill pairs an accessible icon + uppercase monospace label + semanti
   3. **Memory Uncertainty & Simulated Discovery Separation**: Memory items with contradictions automatically surface `CONTRADICTED` state; `SIMULATED` discovery research is explicitly labeled and filterable (`include_simulated=false`).
   4. **Project Context & Shared Provenance**: Preserves `active_project_id` and `experience_mode` across all tabs, attaches non-quarantined capabilities to Blueprint nodes with immutable provenance, and escapes all untrusted strings in HTML output.
 
+## 17. Capability Explorer (`UI-16`)
+
+`UI-16` delivers the **Capability Explorer** surface (`apps/dashboard/src/components/IntelligenceLibraryView.tsx` and Stitch-ready server-rendered route `/api/v1/ux/capability-explorer/ui`) backed by authoritative Control Plane routes at `/api/v1/ux/capability-explorer/*` (`apps/control-plane/app/capability_explorer_routes.py`, `packages/foundry_ui/capability_explorer.py`, `packages/common_models/capability_explorer.py`), reusing all 8 L3-verified ENVIOR capabilities, the P2-01 Capability Contract (`packages/common_models/capability_contract.py`), Phase 4 scorecard gates (`workers/intelligence/capability_catalog.py`), Phase 5 compatibility engine (`workers/intelligence/compatibility.py`), and UI-14 maturity definitions (`packages/foundry_ui/intelligence_environment.py`).
+
+### Color Tokens & Truthful Capability States (Google Stitch Canvas)
+
+| Surface / Semantic State | Token | Dark Value | Usage |
+|---|---|---|---|
+| **Explorer Canvas & Cards** | `--bg-canvas` / `--bg-surface` | `#0b0c0e` / `#14161a` | Explorer backdrop, topbar, KPI strip, capability cards, inspector drawer, comparison matrix, maturity legend |
+| **Metadata Grids & Controls** | `--bg-elevated` / `--border-subtle` | `#22262e` / `#262a32` | Source commit / license / language / dependency metadata wells, inspector evidence tiles, inactive compare toggles |
+| **Primary CTA & Active Compare** | `--accent` / `--accent-hover` | `#315c4b` / `#3d725d` | "Compare (N)" action, active card comparison selection, "Add to Blueprint" provenance submit |
+| **L3–L5 Verified / Clean / Reuse Allowed** | `--emerald` | `#10b981` | `L3`/`L4`/`L5` maturity pill, `clean` security badge, `reuse_allowed` indicator |
+| **L0–L2 Unverified / Policy Warning** | `--amber` | `#d97706` | `L0`–`L2` maturity pill, comparison policy warning banner, missing adapter warning |
+| **Quarantined / Open Findings / Blocked** | `--rose` | `#f43f5e` | `quarantined` and `findings_open` security badges, hard-gate rejection states |
+| **Project Context & Keyboard Focus** | `--sky` | `#06b6d4` | Active project context pill and `3px solid #06b6d4` (`outline-offset: 2px`) focus-visible outline |
+
+### Typography, Spacing & Layout Rhythm
+
+- **Typography**: UI Sans `Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` (`15px` card titles, `13px` summaries and search inputs, `12.5px` comparison tables, `11px` uppercase KPI/metadata labels and maturity pills); Monospace `"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (`12px`) for source commit SHAs, file paths, versions, evidence counts, prior project counts, and required evidence gates.
+- **Spacing & Radii**: Topbar `min-height: 58px` (`padding: 10px 24px`), main container `max-width: 1280px` (`padding: 24px`, vertical `gap: 18px`), KPI strip (`repeat(auto-fit, minmax(180px, 1fr))`, `gap: 12px`), capability card grid (`repeat(auto-fit, minmax(310px, 1fr))`, `gap: 16px`), cards `padding: 18px` / `border-radius: 12px`, nested metadata wells `padding: 10px 12px` / `border-radius: 8px`, status pills `padding: 3px 10px` / `border-radius: 999px`.
+- **Truthfulness & Provenance Guarantees**:
+  1. **Evidence-Backed Maturity (`L0`–`L5`)**: Every capability exposes `maturity_evidence` with `score_alone_sufficient=false`, enumerating `required_evidence`, `satisfied_evidence`, and `missing_evidence` alongside the documented L0–L5 table.
+  2. **Deterministic Compatibility & Missing Adapters**: Evaluates capabilities against `target_stack` (`language`, `database`, `auth`) via `workers.intelligence.compatibility.evaluate_compatibility`, surfacing explicit outcomes (`verified`, `adapter_required`, `unverified`, `incompatible`, `blocked`, `insufficient_evidence`) and missing adapters rather than a raw boolean.
+  3. **Blueprint Attachment with Immutable Provenance**: Attaching a capability to a project's Blueprint records a `BlueprintCapabilityAttachment`, `ProvenanceRecord`, prior project usage entry, and `AuditEvent`, while rejecting quarantined, restricted-license, or critical-finding capabilities (`HTTP 400`).
+
+
 ## 16. Repository Explorer (`UI-15`)
 
 `UI-15` delivers the **Repository Explorer** surface inside the Intelligence Environment (server-rendered Stitch-ready route `/api/v1/ux/repository-explorer/ui` backed by authoritative Control Plane routes at `/api/v1/ux/repository-explorer/*` in `apps/control-plane/app/repository_explorer_routes.py`, `packages/foundry_ui/repository_explorer.py`, and `packages/common_models/repository_explorer.py`), reusing all 8 L3-verified ENVIOR capabilities and persisted `RepositoryRecord`, `SoftwareDnaRecord`, and `CapabilityRecord` tables.
