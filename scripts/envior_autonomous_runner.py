@@ -42,27 +42,83 @@ def _write_status(state: dict[str, object]) -> None:
 
 
 def _extract_prs(md_text: str) -> list[str]:
-    found = re.findall(r"^##+\s+(PR\s+[A-Za-z0-9._-]+\s+[—:-]\s+.+)$", md_text, flags=re.MULTILINE)
+    """Extract all actionable PR items from roadmap/PR markdown without truncating at 12."""
+    # 1. Explicit "PR X.Y — Title" headings
+    found = re.findall(r"^#{2,4}\s+(PR\s+[A-Za-z0-9._-]+\s+[—:-]\s+.+)$", md_text, flags=re.MULTILINE)
+    # 2. Explicit coded PR headings like "LM-01 — ...", "P0-01 — ...", "UI-01 — ...", "IA-02 — ..."
     if not found:
-        found = re.findall(r"^##+\s+(P\d+-\d+\s+[—:-]\s+.+)$", md_text, flags=re.MULTILINE)
+        coded = re.findall(
+            r"^#{2,4}\s+([A-Z]{1,4}\d*-\d+(?:\.\d+)?\s+[—:-]\s+.+)$",
+            md_text,
+            flags=re.MULTILINE,
+        )
+        found = [c.strip() for c in coded]
+    # 3. Table/inline UI-XX items
     if not found:
         found = [
             f"{m[0]} — {m[1].strip()}"
             for m in re.findall(r"(UI-\d{2})\s+([A-Za-z][^\r\n+|]+)", md_text)
         ]
+    # 4. Universal fallback: extract meaningful H2/H3 section headings (no 12-item cap)
     if not found:
-        # Universal fallback: extract meaningful H2/H3 section headings so pressing GO never idles at 0 PRs
-        skip = {"objective", "tasks", "deliverables", "acceptance criteria", "mission", "overview", "summary", "notes", "prerequisites"}
-        raw_headings = re.findall(r"^##{1,2}\s+([^\r\n]+)$", md_text, flags=re.MULTILINE)
+        skip = {
+            "objective",
+            "tasks",
+            "deliverables",
+            "acceptance criteria",
+            "mission",
+            "overview",
+            "summary",
+            "notes",
+            "prerequisites",
+            "implementation roadmap",
+            "initial specialist fleet",
+            "end goal",
+            "target operating model",
+            "hardware and runtime strategy",
+            "definition of done",
+            "agy operating instructions",
+            "required architecture",
+            "engineering objective",
+        }
+        raw_headings = re.findall(r"^#{2,3}\s+([^\r\n]+)$", md_text, flags=re.MULTILINE)
         cleaned = [
             h.strip()
             for h in raw_headings
-            if h.strip() and h.strip().lower().rstrip(":") not in skip and len(h.strip()) >= 6
+            if h.strip()
+            and h.strip().lower().rstrip(":") not in skip
+            and not re.match(r"^\d+\.\s+", h.strip())
+            and len(h.strip()) >= 6
         ]
-        found = [f"PR 1.{i} — {h}" for i, h in enumerate(cleaned[:12], start=1)]
+        found = [f"PR 1.{i} — {h}" for i, h in enumerate(cleaned[:40], start=1)]
     if not found and md_text.strip():
         found = ["PR 1.1 — Implement dropped specification and verify end-to-end"]
     return list(dict.fromkeys(found))
+
+
+def _extract_pr_code(pr_title: str) -> str:
+    """Return the canonical PR code (e.g. 'LM-08', 'UI-04', 'PR 12.5') from a PR title."""
+    head = re.split(r"\s+[—:-]\s+", pr_title, maxsplit=1)[0].strip()
+    m = re.search(r"\b([A-Z]{1,4}\d*-\d+(?:\.\d+)?)\b", pr_title)
+    if m and not head.startswith("PR "):
+        return m.group(1)
+    return head
+
+
+def _is_pr_already_merged(pr_title: str, git_log: str) -> bool:
+    """Check with word-boundary precision whether this PR code is already in git log."""
+    if not git_log:
+        return False
+    code = _extract_pr_code(pr_title)
+    if not code:
+        return False
+    # Never skip generic fallback 'PR 1.1'/'PR 1.2' unless the title itself also appears
+    if re.fullmatch(r"PR\s+1\.\d+", code):
+        title_part = re.split(r"\s+[—:-]\s+", pr_title, maxsplit=1)[-1].strip()
+        if len(title_part) >= 8:
+            return title_part.lower()[:28] in git_log.lower()
+        return False
+    return bool(re.search(rf"(?<![A-Za-z0-9]){re.escape(code)}(?![A-Za-z0-9.])", git_log))
 
 
 def _check_ollama() -> str | None:
@@ -280,17 +336,77 @@ def run_poc_lab_pipeline(project_slug: str = "dscvrysrch") -> dict[str, object]:
     }
 
 
-def _group_prs_by_phase(prs: list[str]) -> list[tuple[str, list[str]]]:
-    """Group PR titles by project/phase number (e.g. 'PR 9.x' -> phase '9') preserving order."""
+def _group_prs_by_phase(prs: list[str], md_text: str = "") -> list[tuple[str, list[str]]]:
+    """Group PR titles by phase preserving document order.
+
+    Supports:
+    - Explicit 'PR <phase>.<n>' numbering
+    - Explicit '## Phase <N>' section headings in markdown for LM-XX / UI-XX / P0-XX PRs
+    - Numeric prefix grouping (e.g. P0-xx -> phase '0', P1-xx -> phase '1')
+    - Batching into sequential waves of 3 when no explicit phase exists so later PRs see earlier work
+    """
+    phase_by_pr: dict[str, str] = {}
+    if md_text:
+        current_phase = "0"
+        for line in md_text.splitlines():
+            pm = re.match(r"^#{1,3}\s+Phase\s+(\d+)\b", line.strip(), flags=re.IGNORECASE)
+            if pm:
+                current_phase = pm.group(1)
+                continue
+            for pr in prs:
+                code = _extract_pr_code(pr)
+                if code and re.search(rf"(?<![A-Za-z0-9]){re.escape(code)}(?![A-Za-z0-9.])", line):
+                    phase_by_pr.setdefault(pr, current_phase)
+
     phases: dict[str, list[str]] = defaultdict(list)
     order: list[str] = []
-    for pr in prs:
+    for idx, pr in enumerate(prs):
         m = re.match(r"PR\s+(\d+)\.", pr)
-        phase = m.group(1) if m else "0"
+        pm_code = re.match(r"P(\d+)-\d+", pr)
+        if m:
+            phase = m.group(1)
+        elif pr in phase_by_pr:
+            phase = phase_by_pr[pr]
+        elif pm_code:
+            phase = pm_code.group(1)
+        else:
+            phase = str((idx // 3) + 1)
         if phase not in phases:
             order.append(phase)
         phases[phase].append(pr)
     return [(p, phases[p]) for p in order]
+
+
+def _get_git_head(cwd: Path) -> str:
+    """Return current git HEAD SHA for cwd, or empty string if not a git repo."""
+    try:
+        res = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        return res.stdout.strip() if res.returncode == 0 else ""
+    except Exception:
+        return ""
+
+
+def _get_git_dirty_files(cwd: Path) -> list[str]:
+    """Return list of modified/untracked files in cwd."""
+    try:
+        res = subprocess.run(
+            ["git", "status", "--porcelain"],
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if res.returncode != 0:
+            return []
+        return [line.strip() for line in res.stdout.splitlines() if line.strip()]
+    except Exception:
+        return []
 
 
 def _invoke_subagent(
@@ -299,9 +415,10 @@ def _invoke_subagent(
     role: str,
     prompt: str,
     model: str = SUBAGENT_MODEL,
+    cwd: Path = ROOT,
     timeout: int = 900,
 ) -> tuple[int, str, str, int, int, float, float]:
-    """Invoke a qwen2.5-coder:7b subagent via agy CLI and return execution metrics."""
+    """Invoke a local subagent via agy CLI in the target workspace and return execution metrics."""
     env = os.environ.copy()
     env["OLLAMA_MODEL"] = model
     env["ENVIOR_SUBAGENT_MODEL"] = model
@@ -310,7 +427,7 @@ def _invoke_subagent(
     t0 = time.monotonic()
     proc = subprocess.run(
         [AGY_EXE, "--dangerously-skip-permissions", "--output-format", "json", "-p", prompt],
-        cwd=ROOT,
+        cwd=cwd,
         env=env,
         stdin=subprocess.DEVNULL,
         capture_output=True,
@@ -335,9 +452,11 @@ def _execute_pr_worker(
     worker_id: str,
     state: dict[str, object],
     run_t0: float,
+    workspace_path: Path = ROOT,
+    target_mode: str = "self_upgrade",
 ) -> tuple[bool, str]:
-    """Run a PR Builder subagent (qwen2.5-coder:7b) with automatic Bug-Fixer retry on failure."""
-    pr_code = pr_title.split("—")[0].strip()
+    """Run a PR Builder subagent with real live-wiring instructions and commit verification."""
+    pr_code = _extract_pr_code(pr_title)
     active_map: dict[str, dict[str, str]] = state["active_subagents"]  # type: ignore[assignment]
     with _STATUS_LOCK:
         active_map[worker_id] = {
@@ -348,7 +467,9 @@ def _execute_pr_worker(
             "status": "running",
         }
         state["current_pr"] = pr_title
-        state["logs"].append(f"[START:{worker_id}:{SUBAGENT_MODEL}] {pr_title}")  # type: ignore[attr-defined]
+        state["logs"].append(
+            f"[START:{worker_id}:{SUBAGENT_MODEL}:{target_mode}] {pr_title}"
+        )  # type: ignore[attr-defined]
     _write_status(state)
 
     reused = _plan_pr_reuse(pr_title)
@@ -357,42 +478,83 @@ def _execute_pr_worker(
         if reused
         else ""
     )
+
+    if target_mode == "self_upgrade":
+        wiring_rules = (
+            "CRITICAL LIVE-WIRING REQUIREMENT (ENVIOR SELF-UPGRADE): "
+            "Do NOT just create isolated library files or unit tests. "
+            "You MUST wire every new capability into the live ENVIOR system: "
+            "(1) Backend/model/agent features MUST be imported and mounted in apps/control-plane/app/main.py "
+            "(or its active routers) and/or scripts/envior_autonomous_runner.py; "
+            "(2) UI/UX features MUST be implemented and rendered in apps/dashboard/src/ (App.tsx, routes, nav, components) "
+            "so they are immediately visible when the dashboard is rebuilt; "
+            "(3) Update DESIGN.md at C:\\Users\\miles\\ENVIOR\\DESIGN.md if UI changed."
+        )
+    else:
+        wiring_rules = (
+            f"CRITICAL TARGET WORKSPACE REQUIREMENT: Implement all application code, UI, and tests "
+            f"inside {workspace_path} (NOT in C:\\Users\\miles\\ENVIOR\\packages). "
+            f"Ensure {workspace_path}\\app\\main.py mounts all API routes and UI views cleanly, "
+            f"and update {workspace_path}\\DESIGN.md if UI changed."
+        )
+
     prompt = (
-        f"[Subagent {worker_id} | Role: PR Builder | Model: {SUBAGENT_MODEL}] "
-        f"Execute {pr_title} from project-inbox/prs/ and project-inbox/roadmap/ in C:\\Users\\miles\\ENVIOR.{reuse_hint} "
-        "Minimize token usage by reusing existing ENVIOR modules. "
-        "If this PR creates or updates any UI (HTML, CSS, frontend, or /ui routes), also create or update "
-        "DESIGN.md at the workspace root documenting color tokens, typography, spacing, and layout for Google Stitch Canvas. "
-        "Implement clean code + pytest unit tests, run pytest to verify 100% pass, and commit with the PR code "
-        f"({pr_code}) in the commit message. Keep changes focused and minimal."
+        f"[Subagent {worker_id} | Role: PR Builder | Model: {SUBAGENT_MODEL} | Target: {target_mode}] "
+        f"Execute {pr_title} from C:\\Users\\miles\\ENVIOR\\project-inbox\\prs\\ and "
+        f"C:\\Users\\miles\\ENVIOR\\project-inbox\\roadmap\\ in workspace {workspace_path}.{reuse_hint} "
+        f"{wiring_rules} "
+        "Implement clean code + pytest unit tests, run pytest to verify 100% pass, and git commit your changes "
+        f"with the exact PR code ({pr_code}) in the commit message. Keep changes focused and real."
     )
+
+    head_before = _get_git_head(workspace_path)
+    dirty_before = set(_get_git_dirty_files(workspace_path))
 
     rc, stdout, stderr, in_tok, out_tok, cost, secs = _invoke_subagent(
-        worker_id=worker_id, role="pr-builder", prompt=prompt
+        worker_id=worker_id, role="pr-builder", prompt=prompt, cwd=workspace_path
     )
 
-    # Automatic Bug-Fixer subagent pass if builder failed
-    if rc != 0:
+    head_after = _get_git_head(workspace_path)
+    dirty_after = set(_get_git_dirty_files(workspace_path))
+    made_real_change = (head_after != head_before and bool(head_after)) or bool(
+        dirty_after - dirty_before
+    )
+
+    # Automatic Bug-Fixer subagent pass if builder failed OR made zero real changes
+    if rc != 0 or not made_real_change:
+        failure_reason = (
+            f"Builder exited with rc={rc}: {(stderr or stdout)[:1000]}"
+            if rc != 0
+            else "Builder exited 0 but made ZERO git commits or file changes (no-op completion rejected)."
+        )
         with _STATUS_LOCK:
             active_map[worker_id]["role"] = "bug-fixer"
             state["logs"].append(
-                f"[BUG-FIXER:{worker_id}:{SUBAGENT_MODEL}] Repairing {pr_title}..."
+                f"[BUG-FIXER:{worker_id}:{SUBAGENT_MODEL}] Repairing {pr_title} ({failure_reason[:140]})..."
             )  # type: ignore[attr-defined]
         _write_status(state)
         fix_prompt = (
-            f"[Subagent {worker_id} | Role: Bug-Fixer | Model: {SUBAGENT_MODEL}] "
-            f"Fix the build/test failure for {pr_title} ({pr_code}) in C:\\Users\\miles\\ENVIOR. "
-            f"Previous error output:\n{(stderr or stdout)[:1200]}\n"
-            "Run pytest until 100% of relevant tests pass, then commit the fix."
+            f"[Subagent {worker_id} | Role: Bug-Fixer | Model: {SUBAGENT_MODEL} | Target: {target_mode}] "
+            f"Complete and fix {pr_title} ({pr_code}) in {workspace_path}. "
+            f"Reason for repair: {failure_reason}\n"
+            f"{wiring_rules} "
+            f"Make real code changes, run pytest until 100% of relevant tests pass, and commit with ({pr_code}) in the commit message."
         )
         rc2, stdout2, stderr2, in2, out2, cost2, secs2 = _invoke_subagent(
-            worker_id=f"{worker_id}-fix", role="bug-fixer", prompt=fix_prompt
+            worker_id=f"{worker_id}-fix", role="bug-fixer", prompt=fix_prompt, cwd=workspace_path
         )
         rc, stdout, stderr = rc2, stdout2, stderr2
         in_tok += in2
         out_tok += out2
         cost += cost2
         secs = round(secs + secs2, 2)
+        head_after = _get_git_head(workspace_path)
+        dirty_after = set(_get_git_dirty_files(workspace_path))
+        made_real_change = (head_after != head_before and bool(head_after)) or bool(
+            dirty_after - dirty_before
+        )
+
+    verified_ok = rc == 0 and made_real_change
 
     with _STATUS_LOCK:
         active_map.pop(worker_id, None)
@@ -405,28 +567,35 @@ def _execute_pr_worker(
                 "pr": pr_title,
                 "worker_id": worker_id,
                 "model": SUBAGENT_MODEL,
-                "status": "done" if rc == 0 else f"error:{rc}",
+                "target_mode": target_mode,
+                "verified_change": made_real_change,
+                "status": "done" if verified_ok else (f"error:{rc}" if rc != 0 else "error:no_changes"),
                 "duration_seconds": secs,
                 "input_tokens": in_tok,
                 "output_tokens": out_tok,
                 "cost_usd": cost,
             }
         )
-        if rc == 0:
+        if verified_ok:
             state["completed_prs"].append(pr_title)  # type: ignore[attr-defined]
             state["logs"].append(
                 f"[DONE:{worker_id} in {secs}s | tokens={in_tok}+{out_tok} | ${cost:.4f}] {pr_title}"
             )  # type: ignore[attr-defined]
         else:
             state["logs"].append(
-                f"[BLOCKED/ERROR:{worker_id} rc={rc} in {secs}s] {pr_title}: {(stderr or stdout)[:300]}"
+                f"[BLOCKED/ERROR:{worker_id} rc={rc} changed={made_real_change} in {secs}s] {pr_title}: {(stderr or stdout)[:300]}"
             )  # type: ignore[attr-defined]
     _write_status(state)
-    return rc == 0, pr_title
+    return verified_ok, pr_title
 
 
-def _run_phase_stitcher(phase: str, state: dict[str, object]) -> None:
-    """Run a qwen2.5-coder:7b Stitcher subagent after a parallel phase to verify & wire cross-PR integration."""
+def _run_phase_stitcher(
+    phase: str,
+    state: dict[str, object],
+    workspace_path: Path = ROOT,
+    target_mode: str = "self_upgrade",
+) -> None:
+    """Run a Stitcher subagent after a parallel phase to verify & wire cross-PR integration."""
     worker_id = f"stitcher-phase-{phase}"
     active_map: dict[str, dict[str, str]] = state["active_subagents"]  # type: ignore[assignment]
     with _STATUS_LOCK:
@@ -438,18 +607,24 @@ def _run_phase_stitcher(phase: str, state: dict[str, object]) -> None:
             "status": "running",
         }
         state["logs"].append(
-            f"[STITCHER:{worker_id}:{SUBAGENT_MODEL}] Verifying Phase {phase} cross-module integration..."
+            f"[STITCHER:{worker_id}:{SUBAGENT_MODEL}] Verifying Phase {phase} cross-module integration in {workspace_path}..."
         )  # type: ignore[attr-defined]
     _write_status(state)
 
+    extra_wire = (
+        "Verify all new routers/services are mounted in apps/control-plane/app/main.py and all new UI views are wired in apps/dashboard/src/."
+        if target_mode == "self_upgrade"
+        else f"Verify all new routes and UI views are wired in {workspace_path}\\app\\main.py."
+    )
     stitch_prompt = (
         f"[Subagent {worker_id} | Role: Phase Stitcher | Model: {SUBAGENT_MODEL}] "
-        f"Phase {phase} PRs just completed in parallel in C:\\Users\\miles\\ENVIOR. "
+        f"Phase {phase} PRs just completed in parallel in {workspace_path}. "
+        f"{extra_wire} "
         "Run pytest across the relevant phase tests, fix any cross-module import/wiring/merge issues, "
-        "stitch routers or exports if needed, and commit any stitching fixes."
+        "and commit any stitching fixes."
     )
     rc, _out, _err, in_tok, out_tok, cost, secs = _invoke_subagent(
-        worker_id=worker_id, role="stitcher", prompt=stitch_prompt, timeout=600
+        worker_id=worker_id, role="stitcher", prompt=stitch_prompt, cwd=workspace_path, timeout=600
     )
     with _STATUS_LOCK:
         active_map.pop(worker_id, None)
@@ -497,16 +672,38 @@ def _allocate_free_port(start_port: int = 8091, end_port: int = 8199) -> int:
     return start_port
 
 
-def _prepare_workspace_and_port(project_slug: str) -> tuple[Path, int, str]:
-    """Create isolated workspace directory and assign a free port (8091+)."""
-    if project_slug in {"dscvrysrch", "pr", "roady"} or project_slug.startswith("envior"):
-        return ROOT, 8088, "http://localhost:8088"
+def _detect_target_mode(project_slug: str, combined_md: str = "") -> str:
+    """Intelligently classify whether a roadmap/PR targets ENVIOR itself or a standalone workspace."""
+    if project_slug in {"dscvrysrch", "pr", "roady"} or "envior" in project_slug.lower():
+        return "self_upgrade"
+    head_sample = combined_md[:2500]
+    self_signals = (
+        r"(?i)\btarget\s*:\s*envior\b",
+        r"(?i)^#\s+.*envior\b",
+        r"apps/control-plane",
+        r"apps/dashboard",
+        r"scripts/envior_autonomous_runner\.py",
+        r"(?i)transform\s+envior'?s\s+existing",
+        r"(?i)envior\s+autonomous\s+engineering\s+system",
+    )
+    if any(re.search(pat, head_sample, flags=re.MULTILINE) for pat in self_signals):
+        return "self_upgrade"
+    return "workspace_project"
+
+
+def _prepare_workspace_and_port(
+    project_slug: str, combined_md: str = ""
+) -> tuple[Path, int, str, str]:
+    """Resolve target workspace, port, preview URL, and target_mode ('self_upgrade' | 'workspace_project')."""
+    target_mode = _detect_target_mode(project_slug, combined_md)
+    if target_mode == "self_upgrade":
+        return ROOT, 8088, "http://localhost:8088", target_mode
     ws_path = WORKSPACES_DIR / project_slug
     ws_path.mkdir(parents=True, exist_ok=True)
     (ws_path / "app").mkdir(parents=True, exist_ok=True)
     (ws_path / "tests").mkdir(parents=True, exist_ok=True)
     port = _allocate_free_port(8091)
-    return ws_path, port, f"http://localhost:{port}"
+    return ws_path, port, f"http://localhost:{port}", target_mode
 
 
 def _ensure_envior_project_registered(project_slug: str, preview_url: str) -> dict[str, object]:
@@ -628,7 +825,9 @@ def main() -> None:
     prs = _extract_prs(combined)
 
     project_slug = _detect_project_slug(roadmap_files, pr_files)
-    workspace_path, assigned_port, preview_url = _prepare_workspace_and_port(project_slug)
+    workspace_path, assigned_port, preview_url, target_mode = _prepare_workspace_and_port(
+        project_slug, combined
+    )
 
     caps_total, caps_verified = (0, 0)
     with contextlib.suppress(Exception):
@@ -639,6 +838,7 @@ def main() -> None:
         "running": True,
         "started_at": datetime.now(UTC).isoformat(),
         "project_slug": project_slug,
+        "target_mode": target_mode,
         "workspace_path": str(workspace_path),
         "assigned_port": assigned_port,
         "preview_url": preview_url,
@@ -660,7 +860,7 @@ def main() -> None:
         "current_pr": None,
         "logs": [
             f"Loaded {len(roadmap_files)} roadmap file(s) and {len(pr_files)} spec/PR file(s).",
-            f"Project '{project_slug}' -> workspace={workspace_path} | port={assigned_port} ({preview_url}).",
+            f"Project '{project_slug}' ({target_mode}) -> workspace={workspace_path} | port={assigned_port} ({preview_url}).",
             f"Connected to ENVIOR Catalog: {caps_total} capabilities ({caps_verified} L3 verified for $0 reuse).",
             f"Subagent Swarm configured: up to {MAX_WORKERS} parallel {SUBAGENT_MODEL} workers + Bug-Fixer & Phase Stitcher.",
             f"Discovered {len(prs)} PR(s) in specification.",
@@ -697,12 +897,11 @@ def main() -> None:
     else:
         git_log = ""
 
-    # Execute phase-by-phase; delegate pending PRs within each phase to parallel qwen2.5-coder:7b subagents
-    for phase, phase_prs in _group_prs_by_phase(prs):
+    # Execute phase-by-phase; delegate pending PRs within each phase to parallel subagents
+    for phase, phase_prs in _group_prs_by_phase(prs, combined):
         pending_prs: list[str] = []
         for pr_title in phase_prs:
-            pr_code = pr_title.split("—")[0].strip()
-            if pr_code in git_log:
+            if _is_pr_already_merged(pr_title, git_log):
                 state["completed_prs"].append(pr_title)  # type: ignore[attr-defined]
                 state["logs"].append(f"[SKIP - ALREADY MERGED] {pr_title}")  # type: ignore[attr-defined]
             else:
@@ -717,7 +916,13 @@ def main() -> None:
         with ThreadPoolExecutor(max_workers=worker_count) as pool:
             futures = {
                 pool.submit(
-                    _execute_pr_worker, pr_title, f"qwen-w{idx + 1}", state, run_t0
+                    _execute_pr_worker,
+                    pr_title,
+                    f"qwen-w{idx + 1}",
+                    state,
+                    run_t0,
+                    workspace_path,
+                    target_mode,
                 ): pr_title
                 for idx, pr_title in enumerate(pending_prs)
             }
@@ -734,7 +939,7 @@ def main() -> None:
 
         # Stitch & verify cross-module integration after parallel phase completes
         if len(pending_prs) > 1:
-            _run_phase_stitcher(phase, state)
+            _run_phase_stitcher(phase, state, workspace_path, target_mode)
 
     state["current_pr"] = "POC Lab Validation & Self-Healing Pipeline"
     state["logs"].append(
@@ -809,11 +1014,11 @@ def main() -> None:
                     f"[SELF-HEAL {attempt}/{MAX_REPAIR_ITERATIONS - 1}] Delegating POC Lab repair to {SUBAGENT_MODEL} Bug-Fixer..."
                 )  # type: ignore[attr-defined]
                 _write_status(state)
-                subprocess.run(
-                    [AGY_EXE, "--model", SUBAGENT_MODEL, "--prompt", repair_prompt],
-                    cwd=ROOT,
-                    capture_output=True,
-                    text=True,
+                _invoke_subagent(
+                    worker_id=f"poc-repair-{attempt}",
+                    role="bug-fixer",
+                    prompt=repair_prompt,
+                    cwd=workspace_path,
                     timeout=600,
                 )
         except Exception as exc:
@@ -899,7 +1104,9 @@ def _publish_and_reload_live(
     try:
         req = urllib.request.Request(
             "http://127.0.0.1:8787/preview/ensure",
-            data=json.dumps({"slug": project_slug, "port": assigned_port}).encode("utf-8"),
+            data=json.dumps(
+                {"slug": project_slug, "port": assigned_port, "restart": True}
+            ).encode("utf-8"),
             headers={"Content-Type": "application/json"},
             method="POST",
         )
