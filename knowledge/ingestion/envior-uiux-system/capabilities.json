@@ -1,0 +1,224 @@
+{
+  "source": "https://github.com/OKAYMIMOT/envior",
+  "package": "envior-uiux-system",
+  "version": "1.0.0",
+  "ingested_at": "2026-12-15T18:50:00Z",
+  "capabilities": [
+    {
+      "id": "envior-ui-01-current-state-audit",
+      "name": "UI-01 — Current-State UI/UX Audit Framework",
+      "category": "ui-ux-architecture",
+      "level": "L3",
+      "reference": "apps/control-plane/app/ux_ia_routes.py",
+      "description": "Structured inventory and baseline audit of existing navigation, views, routes, and interaction gaps prior to redesign.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-02-information-architecture",
+      "name": "UI-02 — Adaptive Information Architecture & Grouped Navigation",
+      "category": "ui-ux-architecture",
+      "level": "L3",
+      "reference": "apps/control-plane/app/ux_ia_routes.py",
+      "description": "Grouped workspace navigation replacing flat numbered sidebars with clear Studio, Intelligence, Observatory, and Operations environments.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-03-design-tokens",
+      "name": "UI-03 — Canonical Design Tokens & DESIGN.md System",
+      "category": "design-system",
+      "level": "L3",
+      "reference": "apps/control-plane/app/ux_design_tokens_routes.py",
+      "description": "Versioned color, typography, spacing, elevation, and radii token system synchronized with DESIGN.md and Google Stitch Canvas.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-04-persistent-workspace-shell",
+      "name": "UI-04 — Persistent Adaptive Workspace Shell",
+      "category": "ui-shell",
+      "level": "L3",
+      "reference": "apps/control-plane/app/workspace_shell_routes.py",
+      "description": "Persistent top bar, collapsible sidebar, project switcher, and state-preserving workspace shell.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-05-home-portfolio",
+      "name": "UI-05 — Home & Portfolio Workspace",
+      "category": "ui-workspace",
+      "level": "L3",
+      "reference": "apps/control-plane/app/home_portfolio_workspace_routes.py",
+      "description": "Multi-project portfolio home with readiness status, active runs, and one-click workspace launch.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-06-project-workspace-shell",
+      "name": "UI-06 — Project Workspace Shell",
+      "category": "ui-workspace",
+      "level": "L3",
+      "reference": "apps/control-plane/app/home_portfolio_workspace_routes.py",
+      "description": "Unified project-scoped workspace framing Brief, Requirements, Blueprint, Workshop, Preview, Verification, and History tabs.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-07-project-brief-studio",
+      "name": "UI-07 — Project Brief Studio",
+      "category": "ui-studio",
+      "level": "L3",
+      "reference": "apps/control-plane/app/project_brief_studio_routes.py",
+      "description": "Structured brief authoring studio capturing goals, personas, constraints, and acceptance criteria.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-08-requirements-traceability",
+      "name": "UI-08 — Requirements & Traceability Matrix UI",
+      "category": "ui-studio",
+      "level": "L3",
+      "reference": "apps/control-plane/app/requirements_traceability_routes.py",
+      "description": "Interactive requirements breakdown linking objectives to PR specs, tests, and verification evidence.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-09-blueprint-view",
+      "name": "UI-09 — Architecture Blueprint View",
+      "category": "ui-studio",
+      "level": "L3",
+      "reference": "apps/control-plane/app/ux_blueprint_routes.py",
+      "description": "Visual system blueprint displaying selected L3 capabilities, service boundaries, and integration contracts.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-10-workshop-view",
+      "name": "UI-10 — Engineering Workshop & Live Build Floor",
+      "category": "ui-studio",
+      "level": "L3",
+      "reference": "apps/control-plane/app/workshop_routes.py",
+      "description": "Real-time build and PR execution console showing parallel subagent progress, diffs, and repair loops.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-11-preview-view",
+      "name": "UI-11 — Live Interactive Preview Surface",
+      "category": "ui-studio",
+      "level": "L3",
+      "reference": "apps/control-plane/app/ux_preview_routes.py",
+      "description": "Embedded live preview frame with auto-reload, port routing, and viewport switching.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-12-verification-center",
+      "name": "UI-12 — Verification Center UI",
+      "category": "ui-verification",
+      "level": "L3",
+      "reference": "apps/control-plane/app/verification_center_routes.py",
+      "description": "Centralized test suite, chaos simulation, security scan, and button/link integrity verification dashboard.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-13-project-history",
+      "name": "UI-13 — Project History & Audit Timeline",
+      "category": "ui-studio",
+      "level": "L3",
+      "reference": "apps/control-plane/app/project_history_routes.py",
+      "description": "Chronological timeline of builds, PR commits, verification verdicts, and rollback checkpoints.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-14-intelligence-environment",
+      "name": "UI-14 — Intelligence Environment Hub",
+      "category": "ui-intelligence",
+      "level": "L3",
+      "reference": "apps/control-plane/app/intelligence_environment_routes.py",
+      "description": "Unified Intelligence Library environment unifying repositories, capabilities, patterns, and engineering memory.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-15-repository-explorer",
+      "name": "UI-15 — Repository Explorer UI",
+      "category": "ui-intelligence",
+      "level": "L3",
+      "reference": "apps/control-plane/app/repository_explorer_routes.py",
+      "description": "Interactive explorer for ingested open-source and internal repositories with dependency and capability mapping.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-16-capability-explorer",
+      "name": "UI-16 — Capability Explorer & Blueprint Attacher",
+      "category": "ui-intelligence",
+      "level": "L3",
+      "reference": "apps/control-plane/app/capability_explorer_routes.py",
+      "description": "Searchable L3 capability catalog with side-by-side comparison and one-click attachment to project blueprints.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-17-engineering-memory-ui",
+      "name": "UI-17 — Engineering Memory Browser",
+      "category": "ui-intelligence",
+      "level": "L3",
+      "reference": "apps/control-plane/app/engineering_memory_ui_routes.py",
+      "description": "Provenance-linked browser for architectural lessons, negative knowledge, and verified build outcomes.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-18-discovery-workbench",
+      "name": "UI-18 — Discovery Workbench UI",
+      "category": "ui-intelligence",
+      "level": "L3",
+      "reference": "apps/control-plane/app/discovery_workbench_routes.py",
+      "description": "Research and opportunity discovery workbench connecting DSCVRYSRCH investigations to ENVIOR builds.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-19-observatory",
+      "name": "UI-19 — System & Model Observatory UI",
+      "category": "ui-observability",
+      "level": "L3",
+      "reference": "apps/control-plane/app/model_observatory_routes.py",
+      "description": "Live telemetry and Model Observatory exposing active sessions, specialist profiles, routing decisions, and hardware headroom.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-20-agent-task-detail",
+      "name": "UI-20 — Agent & Task Detail Inspector",
+      "category": "ui-observability",
+      "level": "L3",
+      "reference": "apps/control-plane/app/agent_task_detail_routes.py",
+      "description": "Drill-down inspector for individual agent executions, inputs, outputs, tool calls, and verification status.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-21-model-tool-cost-inspection",
+      "name": "UI-21 — Model, Tool & Cost Inspection UI",
+      "category": "ui-observability",
+      "level": "L3",
+      "reference": "apps/control-plane/app/model_tool_cost_routes.py",
+      "description": "Granular token, latency, tool-broker usage, and local-vs-remote cost analytics dashboard.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-22-evolution-control-plane",
+      "name": "UI-22 — Evolution & Engineering Control Plane UI",
+      "category": "ui-governance",
+      "level": "L3",
+      "reference": "apps/control-plane/app/evolution_control_plane_routes.py",
+      "description": "Self-improvement proposals, canary evaluation, regression gates, and rollback controls.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-23-e2e-accessibility-responsive",
+      "name": "UI-23 — Cross-Workflow E2E, Accessibility & Responsive Hardening",
+      "category": "ui-verification",
+      "level": "L3",
+      "reference": "apps/control-plane/app/ux_accessibility_benchmark_routes.py",
+      "description": "Automated keyboard navigation, contrast, responsive layout, and cross-workflow E2E verification.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "envior-ui-24-migration-legacy-disposition",
+      "name": "UI-24 — Migration Completion & Legacy Route Disposition",
+      "category": "ui-governance",
+      "level": "L3",
+      "reference": "apps/control-plane/app/migration_completion_routes.py",
+      "description": "Safe deprecation, redirect mapping, and cutover verification for legacy UI routes.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    }
+  ]
+}
