@@ -172,6 +172,19 @@ ACTIVE_STATUSES: Set[CaseStatus] = {
     CaseStatus.REOPENED,
 }
 
+ASSIGNMENT_ALLOWED_ROLES: Set[ActorRole] = {
+    ActorRole.INTAKE_STAFF,
+    ActorRole.CASE_WORKER,
+    ActorRole.SUPERVISOR,
+    ActorRole.DIRECTOR,
+}
+
+ADVISORY_REVIEW_ALLOWED_ROLES: Set[ActorRole] = {
+    ActorRole.CASE_WORKER,
+    ActorRole.SUPERVISOR,
+    ActorRole.DIRECTOR,
+}
+
 
 class CaseLifecycleError(Exception):
     """Base error for case lifecycle violations."""
@@ -203,6 +216,8 @@ class AIAdvisoryNote(BaseModel):
     missing_info_hints: List[str] = Field(default_factory=list)
     advisory_only: bool = True
     human_reviewed: bool = False
+    reviewed_by: Optional[str] = None
+    reviewed_at: Optional[datetime] = None
 
 
 class CaseCreateRequest(BaseModel):
@@ -234,6 +249,20 @@ class AIAdvisoryRequest(BaseModel):
     suggested_priority: Optional[PriorityLevel] = None
     suggested_eligibility: Optional[EligibilityDecision] = None
     missing_info_hints: List[str] = Field(default_factory=list)
+
+
+class CaseAssignRequest(BaseModel):
+    assigned_to: str = Field(..., min_length=1, description="Staff or volunteer identifier")
+    actor_id: str = Field(..., min_length=1)
+    actor_role: ActorRole
+    reason: str = Field(..., min_length=3, description="Required explanation for assignment audit trail")
+    scheduled_at: Optional[datetime] = None
+
+
+class AIAdvisoryReviewRequest(BaseModel):
+    actor_id: str = Field(..., min_length=1)
+    actor_role: ActorRole
+    reason: str = Field(..., min_length=3, description="Human review note for audit trail")
 
 
 class CaseRecord(BaseModel):
@@ -450,6 +479,119 @@ class CaseLifecycleService:
         )
         case.ai_advisories.append(note)
         return note
+
+    def assign_case(self, case_id: str, req: CaseAssignRequest) -> CaseRecord:
+        """Assign or reassign a case with role enforcement and immutable audit trail."""
+        case = self.get_case(case_id)
+
+        if req.actor_role == ActorRole.AI_AGENT:
+            raise CaseLifecycleError(
+                "AI is advisory only and cannot assign or reassign cases.",
+                status_code=403,
+            )
+
+        if req.actor_role not in ASSIGNMENT_ALLOWED_ROLES:
+            raise CaseLifecycleError(
+                f"Role '{req.actor_role.value}' is not authorized to assign cases. "
+                f"Required roles: {sorted(r.value for r in ASSIGNMENT_ALLOWED_ROLES)}.",
+                status_code=403,
+            )
+
+        if case.status == CaseStatus.CLOSED:
+            raise CaseLifecycleError(
+                "Cannot assign a closed case. Reopen the case first.",
+                status_code=400,
+            )
+
+        changes: Dict[str, Dict[str, Any]] = {}
+        if req.assigned_to != case.assigned_to:
+            changes["assigned_to"] = {"from": case.assigned_to, "to": req.assigned_to}
+            case.assigned_to = req.assigned_to
+
+        if req.scheduled_at is not None and req.scheduled_at != case.scheduled_at:
+            changes["scheduled_at"] = {
+                "from": case.scheduled_at.isoformat() if case.scheduled_at else None,
+                "to": req.scheduled_at.isoformat(),
+            }
+            case.scheduled_at = req.scheduled_at
+
+        now = datetime.now(timezone.utc)
+        case.updated_at = now
+        case.history.append(
+            AuditEntry(
+                timestamp=now,
+                actor_id=req.actor_id,
+                actor_role=req.actor_role,
+                from_status=case.status,
+                to_status=case.status,
+                reason=req.reason,
+                changes=changes,
+            )
+        )
+        return case
+
+    def review_ai_advisory(
+        self, case_id: str, advisory_id: str, req: AIAdvisoryReviewRequest
+    ) -> AIAdvisoryNote:
+        """Record human review of an AI advisory note without mutating case state."""
+        case = self.get_case(case_id)
+
+        if req.actor_role == ActorRole.AI_AGENT:
+            raise CaseLifecycleError(
+                "AI agents cannot self-review advisory notes; human staff review is required.",
+                status_code=403,
+            )
+
+        if req.actor_role not in ADVISORY_REVIEW_ALLOWED_ROLES:
+            raise CaseLifecycleError(
+                f"Role '{req.actor_role.value}' is not authorized to review AI advisories. "
+                f"Required roles: {sorted(r.value for r in ADVISORY_REVIEW_ALLOWED_ROLES)}.",
+                status_code=403,
+            )
+
+        target_note = next(
+            (n for n in case.ai_advisories if n.advisory_id == advisory_id), None
+        )
+        if target_note is None:
+            raise CaseLifecycleError(
+                f"AI advisory '{advisory_id}' not found on case '{case_id}'.",
+                status_code=404,
+            )
+
+        now = datetime.now(timezone.utc)
+        prev_reviewed = target_note.human_reviewed
+        target_note.human_reviewed = True
+        target_note.reviewed_by = req.actor_id
+        target_note.reviewed_at = now
+        case.updated_at = now
+        case.history.append(
+            AuditEntry(
+                timestamp=now,
+                actor_id=req.actor_id,
+                actor_role=req.actor_role,
+                from_status=case.status,
+                to_status=case.status,
+                reason=req.reason,
+                changes={
+                    f"ai_advisory.{advisory_id}.human_reviewed": {
+                        "from": prev_reviewed,
+                        "to": True,
+                    }
+                },
+            )
+        )
+        return target_note
+
+    def get_queue_summary(self, now: Optional[datetime] = None) -> Dict[str, int]:
+        """Return operational queue counts and total active cases."""
+        active_count = sum(1 for c in self._cases.values() if c.status in ACTIVE_STATUSES)
+        return {
+            "active_total": active_count,
+            "unassigned": len(self.get_queue(QueueType.UNASSIGNED, now=now)),
+            "urgent": len(self.get_queue(QueueType.URGENT, now=now)),
+            "overdue": len(self.get_queue(QueueType.OVERDUE, now=now)),
+            "waiting": len(self.get_queue(QueueType.WAITING, now=now)),
+        }
 
     def get_queue(
         self, queue_type: QueueType, now: Optional[datetime] = None

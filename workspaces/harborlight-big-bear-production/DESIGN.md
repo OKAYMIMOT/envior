@@ -226,3 +226,23 @@
 - **Header & Policy Banner:** Displays `Assessment & Case Lifecycle` (`PR 1.33 / PR 05 · Case Lifecycle`) with a persistent Human-in-the-Loop Policy banner confirming that AI recommendations are strictly advisory.
 - **Interactive Queue Filter Cards:** 4-column responsive KPI strip (`Unassigned`, `Urgent`, `Overdue`, `Waiting (Info Needed)`) linking directly to filtered queue views with a `Show All Cases` reset control.
 - **Active Cases Table:** Displays Case ID, privacy-minimized Household Ref, Status badge, Priority badge, Eligibility decision, Assigned To, and AI Advisory count badge.
+
+
+## Inventory Ledger & Transaction Integrity View (PR 1.35 — PR 06 `/ui/inventory/integrity`)
+- **Route:** `/ui/inventory/integrity` (backed by `/api/v1/inventory/integrity/*` and linked to `/ui/inventory`).
+- **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.35 · PR 06 Inventory Ledger & Transaction Integrity` with a direct link to `/ui/inventory`.
+- **Transaction Integrity Summary:** 4-card KPI grid (Tracked Items, Ledger Movements, Idempotency Keys, Reconciliation Discrepancies) alongside an `INTEGRITY PASS` (`--accent-soft`) or `INTEGRITY VIOLATION` (`--warn-soft`) badge.
+- **ACID & Ledger Invariant Checks Table:** Verifies non-negative / no over-reservation balances, 100% actor attribution, manual movement documentation, transfer symmetry, and full ledger reconciliation.
+- **Low-Stock Threshold Alerts & Canonical Taxonomy:** Displays items at or below `min_threshold` and lists all canonical movement types and reason codes.
+
+
+### Intake Workflow Completion View (`/ui/intake-workflow` — PR 1.32 / PR 04)
+- **Public Privacy Notice Banner:** Displays versioned privacy notice (`2026-04-v1`) with high-contrast left border accent (`#1d4ed8` on `#eff6ff`) and mandatory acknowledgement checkbox.
+- **Public Intake Form:** Privacy-minimized fields (`primary_name`, `household_size`, `phone`, `email`, `category`, `urgency`) plus hidden anti-spam honeypot (`website_url`) and enumeration-safe confirmation receipts.
+- **Staff Intake & Review Reference:** Lists staff draft/submit, missing-information request, and household linking endpoints with role and tenant isolation.
+
+
+## Phase 2 — Inventory, Food Safety & Donations View (PR 1.34 `/ui/phase2-inventory-safety-donations`)
+- **Route:** `GET /ui/phase2-inventory-safety-donations` (backed by `/api/v1/phase2/*`).
+- **Purpose:** Unified operational governance view covering PR 06 (canonical on-hand/reserved/available ledger & reconciliation), PR 07 (lots, expiry, quarantine, FEFO picking, and recall traceability), and PR 08 (idempotent donation receiving, rejected stock isolation, and non-accounting monetary donation logs).
+- **Layout & Tokens:** Responsive summary KPI cards (`Ledger Status`, `Active Lots`, `Donations Logged`, `Reservations`, `Monetary Logs`) over `#f8fafc` canvas with `#ffffff` bordered cards (`#e2e8f0`) and semantic HTML tables for Phase 2 governance controls and canonical SKU reconciliation.

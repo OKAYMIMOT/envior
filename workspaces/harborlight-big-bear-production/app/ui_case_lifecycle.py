@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter
+from typing import Optional
+
+from fastapi import APIRouter, Query
 from fastapi.responses import HTMLResponse
 
 from app.case_lifecycle import QueueType, case_service
@@ -10,12 +12,20 @@ from app.case_lifecycle import QueueType, case_service
 router = APIRouter(tags=["case-lifecycle-ui"])
 
 
-def _render_dashboard_html() -> str:
-    unassigned = len(case_service.get_queue(QueueType.UNASSIGNED))
-    urgent = len(case_service.get_queue(QueueType.URGENT))
-    overdue = len(case_service.get_queue(QueueType.OVERDUE))
-    waiting = len(case_service.get_queue(QueueType.WAITING))
-    cases = case_service.list_cases()
+def _render_dashboard_html(selected_queue: Optional[QueueType] = None) -> str:
+    summary = case_service.get_queue_summary()
+    unassigned = summary["unassigned"]
+    urgent = summary["urgent"]
+    overdue = summary["overdue"]
+    waiting = summary["waiting"]
+    cases = (
+        case_service.get_queue(selected_queue)
+        if selected_queue is not None
+        else case_service.list_cases()
+    )
+    active_filter_label = (
+        f"Filtered Queue: {selected_queue.value}" if selected_queue else "All Cases"
+    )
 
     rows_html = ""
     for c in cases:
@@ -154,32 +164,36 @@ def _render_dashboard_html() -> str:
 <body>
   <header>
     <h1>Harborlight Big Bear — Assessment &amp; Case Lifecycle</h1>
-    <span class="muted">PR 1.5 / Roadmap 6.2</span>
+    <span class="muted">PR 1.33 / PR 05 · Case Lifecycle</span>
   </header>
   <div class="policy-banner" role="note">
     <strong>Human-in-the-Loop Policy:</strong> Eligibility and priority decisions require authorized human staff approval. AI recommendations are strictly advisory.
   </div>
   <main>
     <section class="queues" aria-label="Operational Queues">
-      <div class="card">
+      <a class="card" href="/ui/cases?queue=unassigned" style="text-decoration:none;color:inherit;">
         <div class="card-label">Unassigned</div>
         <div class="card-value">{unassigned}</div>
-      </div>
-      <div class="card card-urgent">
+      </a>
+      <a class="card card-urgent" href="/ui/cases?queue=urgent" style="text-decoration:none;color:inherit;">
         <div class="card-label">Urgent</div>
         <div class="card-value">{urgent}</div>
-      </div>
-      <div class="card card-overdue">
+      </a>
+      <a class="card card-overdue" href="/ui/cases?queue=overdue" style="text-decoration:none;color:inherit;">
         <div class="card-label">Overdue</div>
         <div class="card-value">{overdue}</div>
-      </div>
-      <div class="card">
+      </a>
+      <a class="card" href="/ui/cases?queue=waiting" style="text-decoration:none;color:inherit;">
         <div class="card-label">Waiting (Info Needed)</div>
         <div class="card-value">{waiting}</div>
-      </div>
+      </a>
     </section>
 
     <section aria-label="Active Cases">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <strong>{active_filter_label}</strong>
+        <a href="/ui/cases" class="muted" style="font-size:0.875rem;">Show All Cases</a>
+      </div>
       <table>
         <thead>
           <tr>
@@ -203,5 +217,5 @@ def _render_dashboard_html() -> str:
 
 
 @router.get("/ui/cases", response_class=HTMLResponse)
-def cases_ui_view() -> HTMLResponse:
-    return HTMLResponse(content=_render_dashboard_html())
+def cases_ui_view(queue: Optional[QueueType] = Query(default=None)) -> HTMLResponse:
+    return HTMLResponse(content=_render_dashboard_html(selected_queue=queue))

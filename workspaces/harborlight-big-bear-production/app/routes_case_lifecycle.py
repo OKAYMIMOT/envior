@@ -9,7 +9,9 @@ from fastapi import APIRouter, HTTPException, Query
 from app.case_lifecycle import (
     AIAdvisoryNote,
     AIAdvisoryRequest,
+    AIAdvisoryReviewRequest,
     AuditEntry,
+    CaseAssignRequest,
     CaseCreateRequest,
     CaseLifecycleError,
     CaseRecord,
@@ -48,6 +50,12 @@ def list_cases(
     return case_service.list_cases(status=status, assigned_to=assigned_to, priority=priority)
 
 
+@router.get("/queues/summary")
+def get_queue_summary() -> Dict[str, int]:
+    """Return operational queue counts (active_total, unassigned, urgent, overdue, waiting)."""
+    return case_service.get_queue_summary()
+
+
 @router.get("/queues/{queue_type}", response_model=List[CaseRecord])
 def get_queue(queue_type: QueueType) -> List[CaseRecord]:
     """Return operational queue views: unassigned, urgent, overdue, or waiting."""
@@ -72,11 +80,31 @@ def transition_case(case_id: str, payload: CaseTransitionRequest) -> CaseRecord:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
 
+@router.post("/{case_id}/assign", response_model=CaseRecord)
+def assign_case(case_id: str, payload: CaseAssignRequest) -> CaseRecord:
+    """Assign or reassign a case with role enforcement and audit logging."""
+    try:
+        return case_service.assign_case(case_id, payload)
+    except CaseLifecycleError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+
 @router.post("/{case_id}/ai-advisory", response_model=AIAdvisoryNote, status_code=201)
 def add_ai_advisory(case_id: str, payload: AIAdvisoryRequest) -> AIAdvisoryNote:
     """Attach an advisory-only AI note. Does not alter case state or eligibility."""
     try:
         return case_service.add_ai_advisory(case_id, payload)
+    except CaseLifecycleError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+
+@router.post("/{case_id}/ai-advisory/{advisory_id}/review", response_model=AIAdvisoryNote)
+def review_ai_advisory(
+    case_id: str, advisory_id: str, payload: AIAdvisoryReviewRequest
+) -> AIAdvisoryNote:
+    """Record human staff review of an AI advisory note without mutating case state."""
+    try:
+        return case_service.review_ai_advisory(case_id, advisory_id, payload)
     except CaseLifecycleError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
 
