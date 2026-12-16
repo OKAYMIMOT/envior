@@ -28,7 +28,12 @@ from app.routes_donations_purchasing import (
 )
 from app.routes_inventory import create_inventory_router
 from app.routes_food_safety import router as food_safety_router
+from app.routes_low_connectivity import router as low_connectivity_router
 from app.routes_referrals import create_referrals_routers
+from app.routes_ux_accessibility import (
+    router as ux_accessibility_router,
+    ui_router as ux_accessibility_ui_router,
+)
 from app.routes_volunteers import router as volunteers_router
 from app.ui import ui_router
 from app.ui_case_lifecycle import router as ui_case_lifecycle_router
@@ -36,6 +41,7 @@ from app.ui_daily_ops import router as daily_ops_ui_router
 from app.ui_communications import router as communications_ui_router
 from app.ui_director import router as director_ui_router
 from app.ui_food_safety import router as food_safety_ui_router
+from app.ui_low_connectivity import router as low_connectivity_ui_router
 from app.ui_volunteers import router as volunteers_ui_router
 
 
@@ -113,6 +119,10 @@ def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> Fas
     app.include_router(daily_ops_ui_router)
     app.include_router(director_router)
     app.include_router(director_ui_router)
+    app.include_router(ux_accessibility_router)
+    app.include_router(ux_accessibility_ui_router)
+    app.include_router(low_connectivity_router)
+    app.include_router(low_connectivity_ui_router)
     app.include_router(ui_router)
     return app
 

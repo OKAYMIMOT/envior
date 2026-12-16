@@ -97,3 +97,22 @@
 - **Boundary & Privacy Banners:** Displays the report date window, timezone, privacy-minimized aggregate notice (`--accent-soft`), and an amber (`--warn` / `--warn-soft`) Finance & Accounting Boundary notice stating that accounting/tax reporting is out of scope.
 - **Entity Distinction Strip:** 5-card KPI grid explicitly distinguishing `Households Served`, `People Served (Recorded)` (with missing-size count surfaced rather than fabricated), `Assistance Requests`, `Pantry Visits` (appointment vs. walk-in), and `Distributions`.
 - **Operational Domain Grid & Reconciliation Tables:** 2-column cards for Fulfillment & Unmet Demand, Inventory/Food Safety/Write-Offs, Donations & Volunteers, and Referrals & Communication Exceptions, followed by Source-Record Reconciliation and Metric Semantics & Definitions tables.
+
+## Low-Connectivity & Safe Retries View (PR 1.17 — 8.2 `/ui/connectivity`)
+- **Route:** `/ui/connectivity` (backed by `/api/v1/connectivity/*`).
+- **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.17 · 8.2 Low-Connectivity Behavior & Safe Retries`.
+- **Server-Authoritative Policy Banner:** Amber (`--warn` / `--warn-soft`) notice confirming that inventory-changing operations remain strictly server-authoritative, offline mutation queues are disabled, and submissions only display `SAVED` after server commit.
+- **KPI Summary Strip:** 4-card responsive grid showing Connectivity Status (`Online · Authoritative`), Saved (Server Committed), Pending / Failed Retries, and Active Safe Drafts.
+- **Operational Tables:**
+  1. **Idempotent Submissions Table:** Displays Idempotency Key, Operation, State badge (`--accent-soft` for `SAVED`, `--warn-soft` for `PENDING`/`FAILED`), Server Committed status, Attempt count, and retry guidance.
+  2. **Safe Local Drafts Table:** Lists active non-sensitive form drafts alongside any stripped sensitive field names.
+
+## UX, Navigation & Accessibility Standards (PR 1.16 — 8.1 `/ui/ux-accessibility`)
+- **Route:** `/ui/ux-accessibility` (backed by `/api/v1/ux/*`: `/navigation`, `/contrast`, `/states`, `/audit-html`).
+- **Keyboard & Focus Accessibility:**
+  - Skip-to-main-content link (`.skip-link`) targeting `#main-content`.
+  - High-contrast 3px keyboard focus outline (`--focus: #0b57d0`, `outline-offset: 2px`) on all interactive controls (`a`, `button`, `input`, `select`, `textarea`).
+  - Semantic landmarks (`<header>`, `<nav aria-label="Pantry operations navigation">`, `<main id="main-content">`, `<footer>`) and single `<h1>` per view.
+- **WCAG 2.1 AA Color Contrast:** All core token pairs (`--text` on `--bg`/`--surface`, `--muted` on `--surface`, `#ffffff` on `--accent`, `--accent` on `--accent-soft`, `--warn` `#8a4f00` on `--warn-soft` `#fff5e5`, and `--focus` on `--surface`) are programmatically verified to meet WCAG 2.1 AA thresholds (`>= 4.5:1` for text, `>= 3.0:1` for UI focus indicators).
+- **Canonical UI States & Form-State Preservation:** Supports `loading`, `empty`, `validation_error`, `success`, `permission_denied`, and `failure` states with `role="status"` / `role="alert"` and `aria-live` regions; preserves user form input on recoverable validation or network errors.
+- **Responsive Breakpoints:** Tested for mobile staff (`375x812`), tablet check-in (`768x1024`), and desktop desk (`1280x800`) viewports with `@media (max-width: 640px)` spacing adjustments and horizontally scrollable `.table-wrap` containers.
