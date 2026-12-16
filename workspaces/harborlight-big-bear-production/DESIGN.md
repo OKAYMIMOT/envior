@@ -130,3 +130,20 @@
 ### Environment & Installation View (`/ui/environment` — PR 1.19)
 - **Purpose:** Operator-facing view displaying active environment profile, readiness badge (`READY` / `NOT READY`), secret-redacted configuration diagnostics, supported platform/runtime matrix, and step-by-step operator runbook.
 - **Security Posture:** Never renders raw secrets (`SECRET_KEY`, DB credentials, or API tokens); uses `***REDACTED***` placeholders and semantic HTML tables with `.table-wrap` overflow handling.
+
+## Security & Privacy Approval View (PR 1.20 — 9.2 `/ui/security-privacy`)
+- **Route:** `/ui/security-privacy` (backed by `/api/v1/security-privacy/*`).
+- **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.20 · 9.2 Security & Privacy Approval Governance`.
+- **Live-Data Readiness Gate Banner:** Renders `--warn-soft` (`LIVE RECORDS BLOCKED`) with explicit blocker list until all external data flows (AI, email, SMS, hosting), encryption checks, MFA rules, independent security/privacy review, and written organizational leadership approval are satisfied, at which point it transitions to `--accent-soft` (`APPROVED FOR LIVE RECORDS`).
+- **Governance Tables:** Displays Data Flows & Vendor/Subprocessor Review, Least-Privilege Roles & MFA Matrix, Encryption in Transit & At Rest posture, Threat Model Register, and Privacy Notice & Written Approvals register.
+
+
+## Backup, Restore & Disaster Recovery View (PR 1.21 — 9.3 `/ui/backup-dr`)
+- **Route:** `/ui/backup-dr` (backed by `/api/v1/backup-dr/*`).
+- **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.21 · 9.3 Backup, Restore & Disaster Recovery` alongside a live backup health badge (`All Backups Healthy` in `--accent-soft` or active alert count in `--warn-soft`).
+- **Environment Isolation Policy Banner:** Amber (`--warn` / `--warn-soft`) notice enforcing that real production backups are encrypted at rest and must never be copied or restored into `demo` or `development` environments.
+- **KPI Summary Strip:** 5-card responsive grid showing Encrypted Backups, Verified Integrity, Failed / Corrupted, Restore Drills Passed, and Target RPO / RTO.
+- **Operational Cards & Tables:**
+  1. **Disaster Recovery Policy & Ownership Card:** Documents RPO, RTO, Restore Owner, Backup Schedule, Retention & Versioning policy, and Escalation Contacts.
+  2. **Encrypted Backup Snapshots Table:** Lists backup ID, environment, encryption algorithm, least-privilege credential scope, retention/versioning, and verification badge.
+  3. **Isolated Restore Drills Table:** Displays repeatable restore drill runs into `isolated_restore_drill`, elapsed time vs. RTO target, and pass/fail status.

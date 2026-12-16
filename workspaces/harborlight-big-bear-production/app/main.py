@@ -13,6 +13,7 @@ from app.routes_ai_assistant import (
     ui_router as ai_assistant_ui_router,
 )
 from app.routes_audit import router as audit_router, ui_router as audit_ui_router
+from app.routes_backup_dr import router as backup_dr_router
 from app.routes_case_lifecycle import router as case_lifecycle_router
 from app.routes_communications import router as communications_router
 from app.routes_correctness import create_correctness_router
@@ -30,6 +31,7 @@ from app.routes_environment_install import router as environment_install_router
 from app.routes_inventory import create_inventory_router
 from app.routes_food_safety import router as food_safety_router
 from app.routes_low_connectivity import router as low_connectivity_router
+from app.routes_security_privacy import router as security_privacy_router
 from app.routes_multi_location import router as multi_location_router
 from app.routes_referrals import create_referrals_routers
 from app.routes_ux_accessibility import (
@@ -38,6 +40,7 @@ from app.routes_ux_accessibility import (
 )
 from app.routes_volunteers import router as volunteers_router
 from app.ui import ui_router
+from app.ui_backup_dr import router as backup_dr_ui_router
 from app.ui_case_lifecycle import router as ui_case_lifecycle_router
 from app.ui_daily_ops import router as daily_ops_ui_router
 from app.ui_communications import router as communications_ui_router
@@ -45,6 +48,7 @@ from app.ui_director import router as director_ui_router
 from app.ui_environment_install import router as environment_install_ui_router
 from app.ui_food_safety import router as food_safety_ui_router
 from app.ui_low_connectivity import router as low_connectivity_ui_router
+from app.ui_security_privacy import router as security_privacy_ui_router
 from app.ui_multi_location import router as multi_location_ui_router
 from app.ui_volunteers import router as volunteers_ui_router
 
@@ -131,6 +135,10 @@ def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> Fas
     app.include_router(multi_location_ui_router)
     app.include_router(environment_install_router)
     app.include_router(environment_install_ui_router)
+    app.include_router(backup_dr_router)
+    app.include_router(backup_dr_ui_router)
+    app.include_router(security_privacy_router)
+    app.include_router(security_privacy_ui_router)
     app.include_router(ui_router)
     return app
 
