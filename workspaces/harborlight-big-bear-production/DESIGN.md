@@ -98,6 +98,16 @@
 - **Entity Distinction Strip:** 5-card KPI grid explicitly distinguishing `Households Served`, `People Served (Recorded)` (with missing-size count surfaced rather than fabricated), `Assistance Requests`, `Pantry Visits` (appointment vs. walk-in), and `Distributions`.
 - **Operational Domain Grid & Reconciliation Tables:** 2-column cards for Fulfillment & Unmet Demand, Inventory/Food Safety/Write-Offs, Donations & Volunteers, and Referrals & Communication Exceptions, followed by Source-Record Reconciliation and Metric Semantics & Definitions tables.
 
+## Multi-Location Operations View (PR 1.18 — 8.3 `/ui/locations`)
+- **Route:** `/ui/locations` (backed by `/api/v1/locations/*`).
+- **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.18 · 8.3 Multi-Location Inventory, Transfers & Permissions` alongside a live reconciliation status badge (`Reconciled (0 discrepancies)` in `--accent-soft`).
+- **Single-Organization Pilot Policy Callout:** `--accent-soft` banner documenting that Big Bear operates in single-organization multi-location mode (supporting multiple storage rooms, distribution sites, and future branches without multi-organization complexity).
+- **KPI Summary Strip:** 5-card responsive metric grid showing Active Locations, Total On-Hand Units, Total Available Units, Low-Stock Alerts (`--warn` when non-zero), and In-Transit Transfers (`--warn` when non-zero).
+- **Operational Tables:**
+  1. **Locations Directory & Stock Summary:** Lists location code, name, type, status badge, SKU count, on-hand, reserved, available, and low-stock alert count.
+  2. **Inter-Location Transfer Log:** Displays transfer ID, route (`from -> to`), item/SKU, quantity, status badge (`completed` vs `in_transit`/`cancelled`), and requesting staff member.
+  3. **Location-Scoped Permissions:** Lists staff actor ID, role, authorized locations (`Organization-wide` for directors/admins or explicit location list for staff), and assigning director.
+
 ## Low-Connectivity & Safe Retries View (PR 1.17 — 8.2 `/ui/connectivity`)
 - **Route:** `/ui/connectivity` (backed by `/api/v1/connectivity/*`).
 - **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.17 · 8.2 Low-Connectivity Behavior & Safe Retries`.
@@ -116,3 +126,7 @@
 - **WCAG 2.1 AA Color Contrast:** All core token pairs (`--text` on `--bg`/`--surface`, `--muted` on `--surface`, `#ffffff` on `--accent`, `--accent` on `--accent-soft`, `--warn` `#8a4f00` on `--warn-soft` `#fff5e5`, and `--focus` on `--surface`) are programmatically verified to meet WCAG 2.1 AA thresholds (`>= 4.5:1` for text, `>= 3.0:1` for UI focus indicators).
 - **Canonical UI States & Form-State Preservation:** Supports `loading`, `empty`, `validation_error`, `success`, `permission_denied`, and `failure` states with `role="status"` / `role="alert"` and `aria-live` regions; preserves user form input on recoverable validation or network errors.
 - **Responsive Breakpoints:** Tested for mobile staff (`375x812`), tablet check-in (`768x1024`), and desktop desk (`1280x800`) viewports with `@media (max-width: 640px)` spacing adjustments and horizontally scrollable `.table-wrap` containers.
+
+### Environment & Installation View (`/ui/environment` — PR 1.19)
+- **Purpose:** Operator-facing view displaying active environment profile, readiness badge (`READY` / `NOT READY`), secret-redacted configuration diagnostics, supported platform/runtime matrix, and step-by-step operator runbook.
+- **Security Posture:** Never renders raw secrets (`SECRET_KEY`, DB credentials, or API tokens); uses `***REDACTED***` placeholders and semantic HTML tables with `.table-wrap` overflow handling.
