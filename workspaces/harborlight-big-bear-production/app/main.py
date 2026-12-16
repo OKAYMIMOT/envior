@@ -20,6 +20,7 @@ from app.routes_donations_purchasing import (
 )
 from app.routes_inventory import create_inventory_router
 from app.routes_food_safety import router as food_safety_router
+from app.routes_referrals import create_referrals_routers
 from app.routes_volunteers import router as volunteers_router
 from app.ui import ui_router
 from app.ui_case_lifecycle import router as ui_case_lifecycle_router
@@ -71,6 +72,9 @@ def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> Fas
     inventory_router, inventory_ledger = create_inventory_router()
     app.state.inventory_ledger = inventory_ledger
 
+    referrals_router, referrals_ui_router, referral_store = create_referrals_routers()
+    app.state.referral_store = referral_store
+
     app.include_router(ci_security_router)
     app.include_router(audit_router)
     app.include_router(audit_ui_router)
@@ -87,6 +91,8 @@ def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> Fas
     app.include_router(donations_purchasing_ui_router)
     app.include_router(volunteers_router)
     app.include_router(volunteers_ui_router)
+    app.include_router(referrals_router)
+    app.include_router(referrals_ui_router)
     app.include_router(ui_router)
     return app
 

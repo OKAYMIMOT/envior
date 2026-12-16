@@ -55,3 +55,11 @@
   2. **Available Stock & Reservations Card:** Displays canonical `on_hand`, `reserved`, and `available` quantities for distribution items.
   3. **Approved Package Templates Card:** Lists approved household-size package templates with staff-controlled editing and substitution guidance.
 - **Printable Manifest (`/ui/distribution/sessions/{session_id}/manifest`):** Print-friendly roster table with household size, appointment window, scheduled/walk-in badge, allocated items, status, and staff initials column for paper fallback.
+
+## Referrals & Partner Coordination View (PR 1.11 — 6.8 `/ui/referrals`)
+- **Route:** `/ui/referrals` (backed by `/api/v1/referrals/*`).
+- **Layout:** Civic pantry layout reusing the shared tokens (`--bg`, `--surface`, `--border`, `--accent`, `--accent-soft`, `--warn`, `--warn-soft`):
+  1. **Reporting Boundary Callout:** Explicitly states that only confirmed `service_received` referrals count as delivered service (excluding `sent`, `follow_up_scheduled`, and `closed_unconfirmed`).
+  2. **KPI Summary Strip:** 4-column responsive metric grid showing Total Referrals, Referrals Sent, Confirmed Service Received (`--accent`), and Stale Directory Reminders (`--warn`).
+  3. **Partner Directory & Verification Table:** Lists partner name, service area, services, hours, contact details, and verification status badge (`Verified` vs `Verification Overdue`).
+  4. **Referral Lifecycle & Follow-Up Queue:** Lists referral ID, household ID, partner, requested service, lifecycle status badge, and consent state.
