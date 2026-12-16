@@ -21,6 +21,20 @@
   2. **Staff Household Registry & Duplicate Check Card:** Registers privacy-minimized household records and surfaces an amber duplicate-warning banner without silently merging records.
   3. **Staff Intake Queue & Audit Card:** Loads active drafts, missing-information requests, and staff intake queue state.
 
+## Layout & Component Patterns (PR 1.10 — 6.7 Volunteers & Daily Roster)
+- **Route:** `/ui/volunteers` (accepts optional `?roster_date=YYYY-MM-DD`).
+- **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.10 · 6.7 Volunteer Scheduling, Roster & Attendance`.
+- **Summary Metric Cards:** Responsive 4-card grid showing Active Volunteers, Shifts for selected date, Understaffed Warnings, and Total Hours Logged.
+- **Understaffed Shift Warning Banner:** Amber (`--warn` / `--warn-soft`) alert banner rendered when any scheduled shift has fewer assigned volunteers than `min_volunteers`.
+- **Daily Shift Roster & Privacy-Minimized Directory Tables:** Displays shift staffing ratios, badges (`--accent-soft` / `--warn-soft`), and redacts volunteer personal contact details in general UI views.
+
+## Layout & Component Patterns (PR 1.8 — 6.5 Donation Receiving & Purchasing)
+- **Route (`/ui/donations`):** Uses the same Big Bear pine green (`#1f5c3a`) header bar, `--bg`/`--surface` card grid, `--accent-soft` informational callouts, and `--warn-soft` boundary/approval banners.
+- **3-Card Operational Grid:**
+  1. **In-Kind Donation Receiving Card:** Tracks receipts, donor types, lifecycle state (`announced` → `received` → `inspected` → `accepted`/`partially_accepted`/`rejected` → `posted` → `acknowledged`), and guarantees rejected stock never enters available inventory.
+  2. **Purchasing & Supplier Restocking Card:** Displays purchase orders, explicit human director approval status, invoice references, and advisory-only reorder suggestion counts.
+  3. **Monetary Log & Inventory Reconciliation Card:** Surfaces the operational finance boundary notice (distinct from accounting-grade bookkeeping) alongside live ledger reconciliation metrics.
+
 ## Food Safety, Lots & Recall View (PR 1.7 — 6.4 `/ui/food-safety`)
 - **KPI Summary Strip:** 5-column responsive metric grid showing Allocatable Lots (`--accent`), Held/Quarantined, Expired, Recalled, and Temperature Excursions (`--warn`).
 - **Lot Inventory & Food Safety Table:** Displays lot ID, item/SKU, batch code (explicitly labeled `Unknown (not fabricated)` when absent), expiry/best-by date, effective state badge (`--accent-soft` for allocatable, `--warn-soft` for blocked), available/on-hand units, and storage location.
@@ -32,3 +46,12 @@
   1. **Ledger Reconciliation Banner Card:** Displays total checked items and a pine-green `Reconciled (0 discrepancies)` badge (or amber warning badge if any discrepancy exists).
   2. **Canonical Stock Balances Table:** Lists SKU, Item, Category, Location, On Hand, Reserved, Available, Min Threshold, and `Healthy` / `Low Stock` status badges.
   3. **Recent Stock Movement History Table:** Shows attributed ledger movements (`receive`, `adjust`, `reserve`, `release`, `transfer_out`, `transfer_in`, `distribute`, `write_off`, `correction`) with deltas, reason codes, and staff actor IDs.
+
+
+## Distribution & Fulfillment View (PR 1.9 — 6.6 `/ui/distribution`)
+- **Routes:** `/ui/distribution` and `/ui/distribution/sessions/{session_id}/manifest` (backed by `/api/v1/distribution/*`).
+- **Layout:** Responsive 3-card operational grid reusing the civic pantry tokens (`--bg`, `--surface`, `--border`, `--accent`, `--accent-soft`):
+  1. **Distribution Sessions & Capacity Card:** Lists active sessions, appointment windows, booked vs. capacity counts, and direct links to printable paper-fallback manifests.
+  2. **Available Stock & Reservations Card:** Displays canonical `on_hand`, `reserved`, and `available` quantities for distribution items.
+  3. **Approved Package Templates Card:** Lists approved household-size package templates with staff-controlled editing and substitution guidance.
+- **Printable Manifest (`/ui/distribution/sessions/{session_id}/manifest`):** Print-friendly roster table with household size, appointment window, scheduled/walk-in badge, allocated items, status, and staff initials column for paper fallback.
