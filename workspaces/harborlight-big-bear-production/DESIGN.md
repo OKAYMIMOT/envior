@@ -206,3 +206,17 @@
 - **Route:** `GET /ui/test-architecture` (backed by `/api/v1/test-architecture/*`).
 - **Purpose:** Displays all 7 test layers (`unit`, `service`, `api`, `db`, `e2e`, `security`, `regression`) with their stable `pytest -m <layer>` commands, CI job separation, PostgreSQL concurrency/RLS requirements, deterministic fictional pantry seed summary (zero real PII), critical workflow API/DB/Browser E2E evidence matrix, and registered regression suite entries.
 - **Layout & Tokens:** Clean tabular layout using neutral slate surfaces (`#f3f4f6` headers, `#d1d5db` borders, `#1f2937` ink) with monospace command badges for rapid operator verification.
+
+
+## Phase 1 — Identity, Intake & Case Management View (`/ui/phase1`, PR 1.30)
+
+- **Route:** `GET /ui/phase1`
+- **Purpose:** Unified governance and operational readiness view covering PR 03 (household identity, privacy-minimized fields, no-silent-merge, retention), PR 04 (staff/public intake completion and enumeration prevention), and PR 05 (case lifecycle, queues, and advisory-only AI enforcement).
+- **Tokens & Accessibility:** Uses Deep Harbor Slate (`#1B365D`) header banner, Warm Sand (`#F7F5F0`) canvas background, white bordered cards (`#FFFFFF` / `#E2E8F0`), high-contrast status pills (`#DCFCE7`/`#166534` pass, `#E0F2FE`/`#075985` approved fields, `#FEE2E2`/`#991B1B` prohibited PII), and semantic HTML tables/landmarks.
+
+## Household Identity, Privacy-Minimized Records & Duplicate Handling View (PR 1.31 — PR 03 `/ui/household-identity`)
+- **Route:** `/ui/household-identity` (backed by `/api/v1/household-identity/*`).
+- **Layout:** Responsive 3-card operational grid reusing the civic pantry tokens (`--bg`, `--surface`, `--border`, `--accent`, `--accent-soft`, `--warn`, `--warn-soft`):
+  1. **Privacy-Minimized Data Policy Card:** Displays policy version, 365-day retention window, pine-green chips for approved pantry fields, and amber warning chips for prohibited sensitive fields rejected by the API.
+  2. **Duplicate Warnings & Reviewed Merge Card:** Surfaces the amber `No Silent Merge` guarantee banner and lists the two-step merge proposal, coordinator review, and audited correction endpoints.
+  3. **Retention, Export & Access Controls Card:** Summarizes strict role/tenant isolation and lists tenant-scoped search, privacy-minimized JSON export, retention anonymization/deletion, and immutable identity audit endpoints.
