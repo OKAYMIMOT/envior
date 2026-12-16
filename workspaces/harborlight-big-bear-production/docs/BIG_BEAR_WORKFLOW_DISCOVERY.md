@@ -38,3 +38,12 @@
 - **DB Persistence / RLS:** `pytest -q -m db`
 - **Browser E2E:** `playwright test`
 - **Security Gate:** `ruff check app tests && bandit -r app -ll`
+
+
+## 4. Live Inventory & Evidence-Gated Discovery API (PR 1.27 / PR 00)
+
+- **UI Dashboard:** `GET /ui/discovery`
+- **Live Route Introspection:** `GET /api/v1/discovery/inventory` (enumerates mounted FastAPI API and UI routes at runtime)
+- **Workflow Status & Evidence Gate:** `GET /api/v1/discovery/workflows`, `POST /api/v1/discovery/workflows/{workflow_id}/status` (rejects `verified` without concrete test/CI evidence)
+- **Leadership Decision Register:** `GET /api/v1/discovery/questions`, `POST /api/v1/discovery/questions`, `POST /api/v1/discovery/questions/{question_id}/answer` (rejects `approved` without explicit `approved_by` approver)
+- **Verification Command:** `pytest -q tests/test_workflow_discovery_pr1_27.py`
