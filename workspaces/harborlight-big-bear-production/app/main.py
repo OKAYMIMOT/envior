@@ -10,7 +10,9 @@ from app.routes import router as household_intake_router
 from app.routes_audit import router as audit_router, ui_router as audit_ui_router
 from app.routes_case_lifecycle import router as case_lifecycle_router
 from app.routes_correctness import create_correctness_router
+from app.routes_inventory import create_inventory_router
 from app.ui import ui_router
+from app.ui_case_lifecycle import router as ui_case_lifecycle_router
 
 
 def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> FastAPI:
@@ -54,12 +56,17 @@ def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> Fas
     )
     app.state.correctness_engine = correctness_engine
 
+    inventory_router, inventory_ledger = create_inventory_router()
+    app.state.inventory_ledger = inventory_ledger
+
     app.include_router(ci_security_router)
     app.include_router(audit_router)
     app.include_router(audit_ui_router)
     app.include_router(correctness_router)
     app.include_router(household_intake_router)
     app.include_router(case_lifecycle_router)
+    app.include_router(ui_case_lifecycle_router)
+    app.include_router(inventory_router)
     app.include_router(ui_router)
     return app
 
