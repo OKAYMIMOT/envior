@@ -7,6 +7,7 @@ from fastapi.responses import HTMLResponse
 
 from app.ci_security import evaluate_security_checks, router as ci_security_router
 from app.daily_ops import daily_ops_service
+from app.monitoring import sanitize_correlation_id
 from app.routes import router as household_intake_router
 from app.routes_ai_assistant import (
     router as ai_assistant_router,
@@ -32,6 +33,7 @@ from app.routes_inventory import create_inventory_router
 from app.routes_food_safety import router as food_safety_router
 from app.routes_low_connectivity import router as low_connectivity_router
 from app.routes_security_privacy import router as security_privacy_router
+from app.routes_monitoring import router as monitoring_router
 from app.routes_multi_location import router as multi_location_router
 from app.routes_referrals import create_referrals_routers
 from app.routes_ux_accessibility import (
@@ -49,6 +51,7 @@ from app.ui_environment_install import router as environment_install_ui_router
 from app.ui_food_safety import router as food_safety_ui_router
 from app.ui_low_connectivity import router as low_connectivity_ui_router
 from app.ui_security_privacy import router as security_privacy_ui_router
+from app.ui_monitoring import router as monitoring_ui_router
 from app.ui_multi_location import router as multi_location_ui_router
 from app.ui_volunteers import router as volunteers_ui_router
 
@@ -62,7 +65,10 @@ def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> Fas
 
     @app.middleware("http")
     async def add_security_headers(request: Request, call_next) -> Response:
+        correlation_id = sanitize_correlation_id(request.headers.get("X-Correlation-ID"))
+        request.state.correlation_id = correlation_id
         response: Response = await call_next(request)
+        response.headers["X-Correlation-ID"] = correlation_id
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
@@ -139,6 +145,8 @@ def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> Fas
     app.include_router(backup_dr_ui_router)
     app.include_router(security_privacy_router)
     app.include_router(security_privacy_ui_router)
+    app.include_router(monitoring_router)
+    app.include_router(monitoring_ui_router)
     app.include_router(ui_router)
     return app
 
