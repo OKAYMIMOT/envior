@@ -9,10 +9,11 @@ from app.ci_security import evaluate_security_checks, router as ci_security_rout
 from app.routes import router as household_intake_router
 from app.routes_audit import router as audit_router, ui_router as audit_ui_router
 from app.routes_case_lifecycle import router as case_lifecycle_router
+from app.routes_correctness import create_correctness_router
 from app.ui import ui_router
 
 
-def create_app() -> FastAPI:
+def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> FastAPI:
     app = FastAPI(
         title="Harborlight Big Bear Food Pantry",
         version="0.1.4",
@@ -47,9 +48,16 @@ def create_app() -> FastAPI:
             )
         )
 
+    correctness_router, correctness_engine = create_correctness_router(
+        rate_limit_max=rate_limit_max,
+        rate_limit_window=rate_limit_window,
+    )
+    app.state.correctness_engine = correctness_engine
+
     app.include_router(ci_security_router)
     app.include_router(audit_router)
     app.include_router(audit_ui_router)
+    app.include_router(correctness_router)
     app.include_router(household_intake_router)
     app.include_router(case_lifecycle_router)
     app.include_router(ui_router)
