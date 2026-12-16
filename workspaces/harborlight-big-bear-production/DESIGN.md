@@ -183,3 +183,26 @@
 ### Phase 0 Baseline, Discovery & CI View (`/ui/phase0-discovery`, PR 1.26)
 - **Purpose:** Surfaces the Phase 0 baseline readiness summary (CI & Security Gate status, verified workflow counts, unresolved pantry leadership discovery questions), the Big Bear workflow-to-implementation mapping table, the pantry leadership discovery Q&A table, and the 6-layer test architecture & CI command catalog.
 - **API Endpoints:** `/api/v1/phase0/summary`, `/api/v1/phase0/workflows`, `/api/v1/phase0/questions`, `/api/v1/phase0/test-layers`, `/api/v1/phase0/fixtures/fictional-seed`.
+
+---
+
+## Current-State Inventory & Big Bear Workflow Discovery (PR 1.27 / PR 00)
+
+- **Route:** `GET /ui/discovery`
+- **API Backing:** `/api/v1/discovery/summary`, `/api/v1/discovery/inventory`, `/api/v1/discovery/workflows`, `/api/v1/discovery/questions`
+- **Purpose:** Displays live FastAPI route/UI inventory, the evidence-gated workflow-to-stack mapping (`verified`, `partial`, `broken`, `missing`, `not_applicable`), and Big Bear pantry leadership discovery questions with explicit approval tracking (no invented pantry decisions).
+- **Layout & Tokens:** Uses the Harborlight neutral surface (`#f9fafb`), white summary cards (`#ffffff`, `1px solid #e5e7eb`, `8px` radius), and high-contrast tabular views (`#111827` text, `#f3f4f6` table headers) for scannable auditability.
+
+
+## CI Recovery & Security Gate View (PR 1.28 — PR 01 `/ui/ci-recovery`)
+- **Route:** `/ui/ci-recovery` (backed by `/api/v1/ci-recovery/*`).
+- **Header & Status Badges:** Displays overall CI gate status (`PASS` / `DEGRADED` / `FAIL`), live Bandit B310 static scan status (`CLEAN` / `VIOLATION`), and static finding count using the civic pantry palette (`#F8FAF9` canvas, `#1B5E4A` pine badge, `#14231F` ink, `#D6E0DC` border).
+- **Operational Tables:**
+  1. **CI Pipeline Stages Table:** Lists all 7 required CI stages (`dependency_audit`, `bandit_security_scan`, `static_analysis_ruff`, `unit_integration_tests`, `postgres_migration_tests`, `docker_build`, `browser_e2e_tests`) with command, status, and commit SHA.
+  2. **Recorded Findings & Root-Cause Dispositions Table:** Lists finding ID, rule ID, title, disposition (`fixed` / `narrowly_documented`), and evidence reference.
+
+
+## Test Architecture & Regression Suite View (PR 1.29 — PR 02 `/ui/test-architecture`)
+- **Route:** `GET /ui/test-architecture` (backed by `/api/v1/test-architecture/*`).
+- **Purpose:** Displays all 7 test layers (`unit`, `service`, `api`, `db`, `e2e`, `security`, `regression`) with their stable `pytest -m <layer>` commands, CI job separation, PostgreSQL concurrency/RLS requirements, deterministic fictional pantry seed summary (zero real PII), critical workflow API/DB/Browser E2E evidence matrix, and registered regression suite entries.
+- **Layout & Tokens:** Clean tabular layout using neutral slate surfaces (`#f3f4f6` headers, `#d1d5db` borders, `#1f2937` ink) with monospace command badges for rapid operator verification.

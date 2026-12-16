@@ -7,3 +7,12 @@ requires-python = ">=3.11"
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]
+markers = [
+    "unit: Fast isolated unit tests with no external I/O",
+    "service: Domain service logic tests with deterministic in-memory fixtures",
+    "api: FastAPI HTTP API integration tests",
+    "db: Database, concurrency, and PostgreSQL RLS behavior tests",
+    "e2e: End-to-end browser and full workflow tests",
+    "security: Security header, auth, privacy, and abuse-prevention tests",
+    "regression: Regression tests for verified capabilities and fixed defects",
+]

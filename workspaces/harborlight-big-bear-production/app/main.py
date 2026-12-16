@@ -40,11 +40,13 @@ from app.routes_migration_onboarding import router as migration_onboarding_route
 from app.routes_multi_location import router as multi_location_router
 from app.routes_phase0_discovery import router as phase0_discovery_router
 from app.routes_referrals import create_referrals_routers
+from app.routes_test_architecture import router as test_architecture_router
 from app.routes_ux_accessibility import (
     router as ux_accessibility_router,
     ui_router as ux_accessibility_ui_router,
 )
 from app.routes_volunteers import router as volunteers_router
+from app.routes_workflow_discovery import router as workflow_discovery_router
 from app.ui import ui_router
 from app.ui_backup_dr import router as backup_dr_ui_router
 from app.ui_case_lifecycle import router as ui_case_lifecycle_router
@@ -61,7 +63,11 @@ from app.ui_monitoring import router as monitoring_ui_router
 from app.ui_migration_onboarding import router as migration_onboarding_ui_router
 from app.ui_multi_location import router as multi_location_ui_router
 from app.ui_phase0_discovery import router as phase0_discovery_ui_router
+from app.ui_test_architecture import router as test_architecture_ui_router
+from app.routes_ci_recovery import router as ci_recovery_router
+from app.ui_ci_recovery import router as ci_recovery_ui_router
 from app.ui_volunteers import router as volunteers_ui_router
+from app.ui_workflow_discovery import router as workflow_discovery_ui_router
 
 
 def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> FastAPI:
@@ -163,6 +169,12 @@ def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> Fas
     app.include_router(phase0_discovery_ui_router)
     app.include_router(execution_rules_router)
     app.include_router(execution_rules_ui_router)
+    app.include_router(workflow_discovery_router)
+    app.include_router(workflow_discovery_ui_router)
+    app.include_router(ci_recovery_router)
+    app.include_router(ci_recovery_ui_router)
+    app.include_router(test_architecture_router)
+    app.include_router(test_architecture_ui_router)
     app.include_router(ui_router)
     return app
 
