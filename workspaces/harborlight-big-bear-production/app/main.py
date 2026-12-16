@@ -6,6 +6,7 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import HTMLResponse
 
 from app.ci_security import evaluate_security_checks, router as ci_security_router
+from app.daily_ops import daily_ops_service
 from app.routes import router as household_intake_router
 from app.routes_ai_assistant import (
     router as ai_assistant_router,
@@ -15,10 +16,12 @@ from app.routes_audit import router as audit_router, ui_router as audit_ui_route
 from app.routes_case_lifecycle import router as case_lifecycle_router
 from app.routes_communications import router as communications_router
 from app.routes_correctness import create_correctness_router
+from app.routes_daily_ops import router as daily_ops_router
 from app.routes_distribution import (
     distribution_ui_router,
     router as distribution_router,
 )
+from app.routes_director import router as director_router
 from app.routes_donations_purchasing import (
     router as donations_purchasing_router,
     ui_router as donations_purchasing_ui_router,
@@ -29,7 +32,9 @@ from app.routes_referrals import create_referrals_routers
 from app.routes_volunteers import router as volunteers_router
 from app.ui import ui_router
 from app.ui_case_lifecycle import router as ui_case_lifecycle_router
+from app.ui_daily_ops import router as daily_ops_ui_router
 from app.ui_communications import router as communications_ui_router
+from app.ui_director import router as director_ui_router
 from app.ui_food_safety import router as food_safety_ui_router
 from app.ui_volunteers import router as volunteers_ui_router
 
@@ -77,6 +82,7 @@ def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> Fas
 
     inventory_router, inventory_ledger = create_inventory_router()
     app.state.inventory_ledger = inventory_ledger
+    daily_ops_service.bind_inventory(inventory_ledger)
 
     referrals_router, referrals_ui_router, referral_store = create_referrals_routers()
     app.state.referral_store = referral_store
@@ -103,6 +109,10 @@ def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> Fas
     app.include_router(referrals_ui_router)
     app.include_router(ai_assistant_router)
     app.include_router(ai_assistant_ui_router)
+    app.include_router(daily_ops_router)
+    app.include_router(daily_ops_ui_router)
+    app.include_router(director_router)
+    app.include_router(director_ui_router)
     app.include_router(ui_router)
     return app
 
