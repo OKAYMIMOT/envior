@@ -170,3 +170,11 @@
 - **Data Minimization & Preservation Policy Callout:** `--accent-soft` banner stating that only necessary historical personal information is imported, prohibited excess PII columns are blocked from mapping, and original records + SHA-256 checksums are preserved immutably for rollback and export.
 - **KPI Summary Strip:** 4-card responsive grid showing Field Mappings, Migration Batches, Active Staff Accounts, and Admin Handover completion.
 - **Operational Tables:** Field Mappings & PII Guardrails, Migration Batches (Sample Test, Approval & Rollback), Staff Accounts / Roles / Training / Offboarding, and Admin Handover Checklist.
+
+## Mandatory Execution Rules & PR Governance View (PR 1.25 — `/ui/execution-rules`)
+- **Route:** `/ui/execution-rules` (backed by `/api/v1/execution-rules/*`).
+- **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.25 Mandatory Execution Rules`.
+- **KPI Summary Strip:** 4-card responsive grid showing Canonical Rules (`10`), Evaluations Recorded, Compliant PRs, and Blocked PRs (`--warn` when non-zero).
+- **Operational Tables:**
+  1. **Mandatory Execution Rules Registry (Rules 1–10):** Lists rule number, canonical rule ID, title, category, and requirement text.
+  2. **Recorded PR Compliance Evaluations:** Displays evaluation ID, PR code, branch name, score (`X/10`), status badge (`COMPLIANT` in `--accent-soft` vs `BLOCKED` in `--warn-soft`), and readiness label.
