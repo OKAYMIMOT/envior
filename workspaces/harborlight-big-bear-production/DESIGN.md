@@ -56,6 +56,32 @@
   3. **Approved Package Templates Card:** Lists approved household-size package templates with staff-controlled editing and substitution guidance.
 - **Printable Manifest (`/ui/distribution/sessions/{session_id}/manifest`):** Print-friendly roster table with household size, appointment window, scheduled/walk-in badge, allocated items, status, and staff initials column for paper fallback.
 
+## Daily Operations Brief & Exception Queue View (PR 1.15 — 7.3 `/ui/daily-ops`)
+- **Route:** `/ui/daily-ops` (accepts optional `?brief_date=YYYY-MM-DD&include_ai_summary=true|false`, backed by `/api/v1/daily-ops/*`).
+- **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.15 · 7.3 Daily Operations Brief & Exception Queue` and the active brief date.
+- **Deterministic KPI Strip:** 7-column responsive metric grid showing Scheduled Distributions, Urgent/Unassigned Requests, Low Stock Items, Expiry/Hold Lots, Volunteer Gaps, Overdue Follow-ups, and Failed Communications (highlighted in `--warn` when non-zero).
+- **Advisory AI Summary Callout:** Optional `--accent-soft` callout explicitly labeled as advisory-only and guaranteed never to replace deterministic counts or hide source links.
+- **Scheduled Distributions & Exception Queue Tables:** Lists scheduled distribution sessions with direct manifest links and open exceptions with Severity badge (`--warn-soft` for critical/high), Category, Owner, Age, Status, Next Action, and clickable authorized Source Link.
+
+## Advisory AI Assistant View (PR 1.13 — 7.1 `/ui/ai-assistant`)
+- **Route:** `/ui/ai-assistant` (backed by `/api/v1/ai/*`, accepts optional `?tenant_id=big-bear`).
+- **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.13 · 7.1 Advisory AI Assistant`.
+- **Advisory-Only Policy Banner:** Amber (`--warn` / `--warn-soft`) notice affirming that AI cannot autonomously determine eligibility, deny service, mutate stock, or send external communications.
+- **2-Card Status & Brief Grid:**
+  1. **AI Runtime & Privacy Guardrails Card:** Displays AI mode badge (`Advisory AI Enabled` vs `AI-Off Mode (Deterministic Fallback)`) and external-AI privacy gate status.
+  2. **Operational Brief Draft Card:** Displays the deterministic, source-grounded operational brief summary with mode and source count metadata.
+- **Stacked Operational Tables:** Authorized Grounding Sources table (Record ID, Type, Label, Excerpt), Human Confirmation Queue table (Proposal ID, Action, Status, Advisory Summary), and Recent AI Audit Log table.
+
+## Communications & Consent View (PR 1.12 — 6.9 `/ui/communications`)
+- **Route:** `/ui/communications` (backed by `/api/v1/communications/*`).
+- **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.12 · 6.9 Communications, Consent & Delivery Governance`.
+- **Policy Callout:** `--accent-soft` banner summarizing consent, approved-template, human-authorization, and opt-out enforcement rules.
+- **KPI Summary Strip:** 5-card responsive metric grid showing Active Consents, Revocations / Opt-Outs (`--warn`), Approved Templates, Pending Authorization, and Failed / Bounced deliveries (`--warn`).
+- **Operational Tables:**
+  1. **Consent Register:** Lists recipient ID, channel, purpose, `granted`/`revoked` badge, source, and recording staff member.
+  2. **Message Templates:** Lists template ID, name, channel, purpose, and `approved`/`pending_approval` status badge.
+  3. **Outbound Delivery & Exception Queue:** Privacy-masks recipient destinations for general UI viewing and shows environment (`test`/`production`), delivery state, attempt count vs. retry limit, and provider error details.
+
 ## Referrals & Partner Coordination View (PR 1.11 — 6.8 `/ui/referrals`)
 - **Route:** `/ui/referrals` (backed by `/api/v1/referrals/*`).
 - **Layout:** Civic pantry layout reusing the shared tokens (`--bg`, `--surface`, `--border`, `--accent`, `--accent-soft`, `--warn`, `--warn-soft`):
@@ -63,3 +89,11 @@
   2. **KPI Summary Strip:** 4-column responsive metric grid showing Total Referrals, Referrals Sent, Confirmed Service Received (`--accent`), and Stale Directory Reminders (`--warn`).
   3. **Partner Directory & Verification Table:** Lists partner name, service area, services, hours, contact details, and verification status badge (`Verified` vs `Verification Overdue`).
   4. **Referral Lifecycle & Follow-Up Queue:** Lists referral ID, household ID, partner, requested service, lifecycle status badge, and consent state.
+
+
+## Director Dashboard & Reconciled Reports View (PR 1.14 — 7.2 `/ui/director`)
+- **Route:** `/ui/director` (accepts optional `?start_date=YYYY-MM-DD&end_date=YYYY-MM-DD&timezone=America/Los_Angeles`, backed by `/api/v1/director/*`).
+- **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.14 · 7.2 Director Dashboard & Reconciled Reports` alongside a live reconciliation status badge (`Reconciled (0 discrepancies)` in `--accent-soft`).
+- **Boundary & Privacy Banners:** Displays the report date window, timezone, privacy-minimized aggregate notice (`--accent-soft`), and an amber (`--warn` / `--warn-soft`) Finance & Accounting Boundary notice stating that accounting/tax reporting is out of scope.
+- **Entity Distinction Strip:** 5-card KPI grid explicitly distinguishing `Households Served`, `People Served (Recorded)` (with missing-size count surfaced rather than fabricated), `Assistance Requests`, `Pantry Visits` (appointment vs. walk-in), and `Distributions`.
+- **Operational Domain Grid & Reconciliation Tables:** 2-column cards for Fulfillment & Unmet Demand, Inventory/Food Safety/Write-Offs, Donations & Volunteers, and Referrals & Communication Exceptions, followed by Source-Record Reconciliation and Metric Semantics & Definitions tables.
