@@ -6,7 +6,9 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import HTMLResponse
 
 from app.ci_security import evaluate_security_checks, router as ci_security_router
-from app.routes import router as api_router
+from app.routes import router as household_intake_router
+from app.routes_audit import router as audit_router
+from app.routes_case_lifecycle import router as case_lifecycle_router
 from app.ui import ui_router
 
 
@@ -46,7 +48,9 @@ def create_app() -> FastAPI:
         )
 
     app.include_router(ci_security_router)
-    app.include_router(api_router)
+    app.include_router(audit_router)
+    app.include_router(household_intake_router)
+    app.include_router(case_lifecycle_router)
     app.include_router(ui_router)
     return app
 
