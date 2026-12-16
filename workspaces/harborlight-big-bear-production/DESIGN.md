@@ -220,3 +220,9 @@
   1. **Privacy-Minimized Data Policy Card:** Displays policy version, 365-day retention window, pine-green chips for approved pantry fields, and amber warning chips for prohibited sensitive fields rejected by the API.
   2. **Duplicate Warnings & Reviewed Merge Card:** Surfaces the amber `No Silent Merge` guarantee banner and lists the two-step merge proposal, coordinator review, and audited correction endpoints.
   3. **Retention, Export & Access Controls Card:** Summarizes strict role/tenant isolation and lists tenant-scoped search, privacy-minimized JSON export, retention anonymization/deletion, and immutable identity audit endpoints.
+
+## Assessment, Assignment & Case Lifecycle View (PR 1.33 / PR 05 `/ui/cases`)
+- **Route:** `/ui/cases` (accepts optional `?queue=unassigned|urgent|overdue|waiting`, backed by `/api/v1/cases/*`).
+- **Header & Policy Banner:** Displays `Assessment & Case Lifecycle` (`PR 1.33 / PR 05 · Case Lifecycle`) with a persistent Human-in-the-Loop Policy banner confirming that AI recommendations are strictly advisory.
+- **Interactive Queue Filter Cards:** 4-column responsive KPI strip (`Unassigned`, `Urgent`, `Overdue`, `Waiting (Info Needed)`) linking directly to filtered queue views with a `Show All Cases` reset control.
+- **Active Cases Table:** Displays Case ID, privacy-minimized Household Ref, Status badge, Priority badge, Eligibility decision, Assigned To, and AI Advisory count badge.
