@@ -1,0 +1,54 @@
+"""FastAPI entrypoint mounting Harborlight Big Bear API routes and UI views."""
+
+from __future__ import annotations
+
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import HTMLResponse
+
+from app.ci_security import evaluate_security_checks, router as ci_security_router
+from app.routes import router as api_router
+from app.ui import ui_router
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title="Harborlight Big Bear Food Pantry",
+        version="0.1.4",
+        description="Harborlight Big Bear Food Pantry production API and UI.",
+    )
+
+    @app.middleware("http")
+    async def add_security_headers(request: Request, call_next) -> Response:
+        response: Response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Cache-Control"] = "no-store"
+        return response
+
+    @app.get("/health")
+    def health() -> dict[str, str]:
+        return {"status": "ok", "service": "harborlight-big-bear-production"}
+
+    @app.get("/ui/security", response_class=HTMLResponse)
+    def security_ui() -> HTMLResponse:
+        checks = evaluate_security_checks()
+        rows = "".join(
+            f"<tr><td><code>{c.id}</code></td><td>{c.name}</td><td>{c.status.upper()}</td><td>{c.detail}</td></tr>"
+            for c in checks
+        )
+        return HTMLResponse(
+            content=(
+                "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'/>"
+                "<title>Harborlight CI &amp; Security Gate (PR 1.1)</title></head>"
+                f"<body><h1>Harborlight CI &amp; Security Gate (PR 1.1)</h1><table><tbody>{rows}</tbody></table></body></html>"
+            )
+        )
+
+    app.include_router(ci_security_router)
+    app.include_router(api_router)
+    app.include_router(ui_router)
+    return app
+
+
+app = create_app()

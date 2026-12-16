@@ -1,0 +1,9 @@
+[project]
+name = "harborlight-big-bear-production"
+version = "0.1.1"
+description = "Harborlight Big Bear Food Pantry Production Operations"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
