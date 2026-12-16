@@ -178,3 +178,8 @@
 - **Operational Tables:**
   1. **Mandatory Execution Rules Registry (Rules 1–10):** Lists rule number, canonical rule ID, title, category, and requirement text.
   2. **Recorded PR Compliance Evaluations:** Displays evaluation ID, PR code, branch name, score (`X/10`), status badge (`COMPLIANT` in `--accent-soft` vs `BLOCKED` in `--warn-soft`), and readiness label.
+
+
+### Phase 0 Baseline, Discovery & CI View (`/ui/phase0-discovery`, PR 1.26)
+- **Purpose:** Surfaces the Phase 0 baseline readiness summary (CI & Security Gate status, verified workflow counts, unresolved pantry leadership discovery questions), the Big Bear workflow-to-implementation mapping table, the pantry leadership discovery Q&A table, and the 6-layer test architecture & CI command catalog.
+- **API Endpoints:** `/api/v1/phase0/summary`, `/api/v1/phase0/workflows`, `/api/v1/phase0/questions`, `/api/v1/phase0/test-layers`, `/api/v1/phase0/fixtures/fictional-seed`.

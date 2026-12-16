@@ -29,6 +29,7 @@ from app.routes_donations_purchasing import (
     ui_router as donations_purchasing_ui_router,
 )
 from app.routes_environment_install import router as environment_install_router
+from app.routes_execution_rules import router as execution_rules_router
 from app.routes_inventory import create_inventory_router
 from app.routes_food_safety import router as food_safety_router
 from app.routes_go_live import router as go_live_router
@@ -37,6 +38,7 @@ from app.routes_security_privacy import router as security_privacy_router
 from app.routes_monitoring import router as monitoring_router
 from app.routes_migration_onboarding import router as migration_onboarding_router
 from app.routes_multi_location import router as multi_location_router
+from app.routes_phase0_discovery import router as phase0_discovery_router
 from app.routes_referrals import create_referrals_routers
 from app.routes_ux_accessibility import (
     router as ux_accessibility_router,
@@ -50,6 +52,7 @@ from app.ui_daily_ops import router as daily_ops_ui_router
 from app.ui_communications import router as communications_ui_router
 from app.ui_director import router as director_ui_router
 from app.ui_environment_install import router as environment_install_ui_router
+from app.ui_execution_rules import router as execution_rules_ui_router
 from app.ui_food_safety import router as food_safety_ui_router
 from app.ui_go_live import router as go_live_ui_router
 from app.ui_low_connectivity import router as low_connectivity_ui_router
@@ -57,6 +60,7 @@ from app.ui_security_privacy import router as security_privacy_ui_router
 from app.ui_monitoring import router as monitoring_ui_router
 from app.ui_migration_onboarding import router as migration_onboarding_ui_router
 from app.ui_multi_location import router as multi_location_ui_router
+from app.ui_phase0_discovery import router as phase0_discovery_ui_router
 from app.ui_volunteers import router as volunteers_ui_router
 
 
@@ -155,6 +159,10 @@ def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> Fas
     app.include_router(go_live_ui_router)
     app.include_router(migration_onboarding_router)
     app.include_router(migration_onboarding_ui_router)
+    app.include_router(phase0_discovery_router)
+    app.include_router(phase0_discovery_ui_router)
+    app.include_router(execution_rules_router)
+    app.include_router(execution_rules_ui_router)
     app.include_router(ui_router)
     return app
 
