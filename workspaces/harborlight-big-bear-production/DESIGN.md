@@ -147,3 +147,26 @@
   1. **Disaster Recovery Policy & Ownership Card:** Documents RPO, RTO, Restore Owner, Backup Schedule, Retention & Versioning policy, and Escalation Contacts.
   2. **Encrypted Backup Snapshots Table:** Lists backup ID, environment, encryption algorithm, least-privilege credential scope, retention/versioning, and verification badge.
   3. **Isolated Restore Drills Table:** Displays repeatable restore drill runs into `isolated_restore_drill`, elapsed time vs. RTO target, and pass/fail status.
+
+## Monitoring, Alerts & Incident Response View (PR 1.22 — 9.4 `/ui/monitoring`)
+- **Route:** `/ui/monitoring` (backed by `/api/v1/monitoring/*`).
+- **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.22 · 9.4 Monitoring, Alerts & Incident Response` alongside a live Readiness status badge (`Ready (All Critical Healthy)` in `--accent-soft` or `Not Ready (Critical Failure)` in `--warn-soft`).
+- **Redaction & Safe Error Callout:** `--accent-soft` callout documenting PII/credential redaction and `X-Correlation-ID` propagation on all requests.
+- **KPI Summary Strip:** 5-card responsive metric grid showing Liveness, Healthy Dependencies, Open Alerts (`--warn` when non-zero), Active Incidents (`--warn` when non-zero), and Redacted Logs.
+- **Operational Ownership & Support Process Card:** Displays named Primary and Backup Operational Owners, Security Escalation contact, support channel/hours, SLA response targets, and support intake steps.
+- **Operational Tables:** Dependency Health, Operational Alerts (covering app failure, database exhaustion, backup failure, unusual auth activity, and delivery failures), Incident Runbooks (incident response, credential rotation, breach escalation, service recovery), Active & Recent Incidents, and Recent Redacted Structured Logs.
+
+## Go-Live Gates & Release Certification View (PR 1.24 — `/ui/go-live`)
+- **Route:** `/ui/go-live` (backed by `/api/v1/go-live/*` and `/api/v1/go-live/report.md`).
+- **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.24 Go-Live Gates & Release Certification` alongside a live status badge (`GO-LIVE AUTHORIZED` in `--accent-soft` or `BLOCKED — DO NOT AUTHORIZE` in `--warn-soft`).
+- **Open Release Blockers Banner:** Amber (`--warn` / `--warn-soft`) alert banner enumerating every unmet gate, unresolved critical/high security finding, missing owner, or missing leadership sign-off.
+- **KPI Summary Strip:** 4-card responsive grid showing Gates Passed (`X / 11`), Open Blockers, Release Commit SHA, and Leadership Sign-Off status.
+- **Release Certification & Mandatory Gates Table:** Displays environment, rollback/incident/recovery owners, rollback plan, known limitations, and the 11-gate evidence checklist.
+
+
+## Migration & Onboarding View (PR 1.23 — 9.5 `/ui/migration-onboarding`)
+- **Route:** `/ui/migration-onboarding` (backed by `/api/v1/migration-onboarding/*`).
+- **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.23 · 9.5 Migration & Onboarding`.
+- **Data Minimization & Preservation Policy Callout:** `--accent-soft` banner stating that only necessary historical personal information is imported, prohibited excess PII columns are blocked from mapping, and original records + SHA-256 checksums are preserved immutably for rollback and export.
+- **KPI Summary Strip:** 4-card responsive grid showing Field Mappings, Migration Batches, Active Staff Accounts, and Admin Handover completion.
+- **Operational Tables:** Field Mappings & PII Guardrails, Migration Batches (Sample Test, Approval & Rollback), Staff Accounts / Roles / Training / Offboarding, and Admin Handover Checklist.
