@@ -103,6 +103,24 @@ def create_app() -> FastAPI:
         pass
 
     try:
+        from app.disaster_recovery_routes import router as disaster_recovery_router
+        from app.disaster_recovery_ui import disaster_recovery_ui_router
+
+        application.include_router(disaster_recovery_router)
+        application.include_router(disaster_recovery_ui_router)
+    except Exception:
+        pass
+
+    try:
+        from app.monitoring_routes import router as monitoring_router
+        from app.monitoring_ui import monitoring_ui_router
+
+        application.include_router(monitoring_router)
+        application.include_router(monitoring_ui_router)
+    except Exception:
+        pass
+
+    try:
         from app.ai_routes import router as ai_router
         from app.ai_ui import ai_ui_router
 
@@ -117,6 +135,15 @@ def create_app() -> FastAPI:
 
         application.include_router(communication_router)
         application.include_router(communication_ui_router)
+    except Exception:
+        pass
+
+    try:
+        from app.reporting_routes import router as reporting_router
+        from app.reporting_ui import reporting_ui_router
+
+        application.include_router(reporting_router)
+        application.include_router(reporting_ui_router)
     except Exception:
         pass
 

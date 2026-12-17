@@ -55,6 +55,13 @@ Operational web UI for **Harborlight Big Bear Food Bank**, starting with **PR QA
   - **Personnel Directory Table:** Privacy-minimized table of active/inactive staff and volunteers.
   - **Training Reminders Table:** Color-coded badges (`expired` danger, `expiring_soon` / `missing_required` warning) for operational readiness monitoring.
 
+## 5. Operational Monitoring & Alerting View (PR QA-36 — `/monitoring`, `/ui/monitoring`)
+- **Theme Alignment:** Reuses the dark operational theme tokens (`--bg: #0f172a`, `--surface: #1e293b`, `--primary: #38bdf8`, `--success: #22c55e`, `--warning: #f59e0b`, `--danger: #ef4444`).
+- **Privacy Safeguard Banner:** Explicitly states that all alerts and telemetry are automatically sanitized to redact beneficiary PII.
+- **System Health Overview (`grid-3`):** Displays Overall Status badge, Open/Critical alert counts, and Application Latency p95 (ms).
+- **Subsystem Health Probes Table:** Live status table across all 9 monitoring domains (application, database, api_errors, background_tasks, auth_failures, backups, resources, integrations, latency).
+- **Administrative Alerts Table:** Lists PII-sanitized alerts with severity/status badges and inline **Acknowledge** and **Resolve** actions.
+
 ## 5. AI Operations Assistant View (PR QA-34 — `/ai`, `/ui/ai`)
 - **Theme Alignment:** Uses the dark operational design tokens (`--bg: #0f172a`, `--surface: #1e293b`, `--primary: #38bdf8`, `--success: #22c55e`, `--warning: #f59e0b`, `--danger: #ef4444`).
 - **Role Selector & Safety Banner:** Header RBAC role selector (`staff`, `admin`, `case_manager`, `intake_worker`, `volunteer`, `readonly`) and persistent governance banner confirming the AI cannot independently approve assistance, distribute resources, modify inventory, or send external communications.
@@ -68,3 +75,12 @@ Operational web UI for **Harborlight Big Bear Food Bank**, starting with **PR QA
 - **Send Communication Card:** Supports `email`, `sms`, and `internal` channels with explicit `Test Mode` toggle to prevent unintended external provider calls.
 - **Provider Configuration Table:** Displays channel approval, enabled status, provider name, and test mode state.
 - **Communication History & Delivery Tracking Table:** Lists delivery status badges (`sent`, `delivered`, `test_sent`, `failed`, `suppressed`), attempt counts, and inline **Retry** actions for failed deliveries.
+
+
+## Reporting & Management Dashboard UI (PR QA-35 — `/ui/reporting`)
+
+- **Route:** `/ui/reporting` (alias `/reporting`), backed by `/api/v1/reports/*`.
+- **Design Tokens:** Reuses the Harborlight palette (`--primary: #0f4c81`, `--bg: #f6f8fa`, `--surface: #ffffff`, `--border: #d0d7de`, `--success: #1a7f37`, `--warning: #9a6700`, `--danger: #cf222e`).
+- **Filter & Export Toolbar:** Date range filters (`start_date`, `end_date`), export scope selector (`dashboard` or individual domain reports), role selector (`X-User-Role`), and authorized **Export CSV** / **Export PDF** actions.
+- **Executive KPI Grid:** Real-time reconciled cards for Households, Distributions, Assistance Requests, Inventory On Hand, Donations, Volunteers, Food Waste, and Referrals.
+- **Outstanding Tasks Table:** Displays prioritized, PII-free actionable tasks across intake, distributions, referrals, inventory, and volunteer training.
