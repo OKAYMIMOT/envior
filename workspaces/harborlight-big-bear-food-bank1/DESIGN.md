@@ -31,6 +31,12 @@ Operational web UI for **Harborlight Big Bear Food Bank**, starting with **PR QA
 - **Action Grid (`grid-2`):** Side-by-side operational cards for **Receive Inventory Lot** and **FEFO Allocation**.
 - **Active Inventory Lots Table:** Displays SKU, item name, category, lot number, storage location, expiration date, on-hand/available quantities, and color-coded status badge in FEFO order.
 - **Movement & Traceability Ledger Table:** Reverse-chronological immutable audit trail of all stock movements (receive, adjust, damage, transfer, reserve, allocate, reconcile, quarantine, recall).
+
+## 4. Referral & Partner Management View (`/referrals` — PR QA-32)
+- **Role Selector & Refresh Header:** Allows testing/operating under RBAC roles (`case_manager`, `admin`, `staff`, `intake_worker`, `readonly`, `volunteer`) with immediate permission feedback.
+- **Create Referral Card:** Captures household ID, client name, partner, referral category, follow-up date, staff assignment, and explicit client consent / external sharing toggle.
+- **Partner Directory Card:** Lists active external partners, supported referral categories, primary contact, and status badge.
+- **Active & Closed Referrals Table:** Tracks referral ID, client/household, partner, category, lifecycle status badge, follow-up date, assigned staff, and consent state.
 - **Donor & Donation Management View (`/donations`, PR QA-31):** Uses the same dark operational design tokens (`--bg`, `--surface`, `--primary`, `--success`, `--warning`). Provides side-by-side **Register Donor** (isolated donor registry separated from household intake records) and **Record Donation** (food, non-food, monetary with source tracking and explicit non-tax-advice disclaimer) cards, plus a **Donations & Inventory Reconciliation** summary and table.
 
 ## 4. Distribution Package Builder View (PR QA-28 — `/distributions`, `/ui/distributions`)

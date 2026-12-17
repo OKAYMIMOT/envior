@@ -58,6 +58,15 @@ def create_app() -> FastAPI:
         pass
 
     try:
+        from app.referral_routes import router as referral_router
+        from app.referral_ui import referral_ui_router
+
+        application.include_router(referral_router)
+        application.include_router(referral_ui_router)
+    except Exception:
+        pass
+
+    try:
         from app.donation_routes import router as donation_router
         from app.donation_ui import donation_ui_router
 
