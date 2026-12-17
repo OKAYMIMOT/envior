@@ -33,6 +33,24 @@ class SessionStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
+class ServiceModel(str, Enum):
+    HYBRID = "hybrid"
+    APPOINTMENTS_ONLY = "appointments_only"
+    WALK_IN_ONLY = "walk_in_only"
+
+
+class WaitlistStatus(str, Enum):
+    WAITING = "waiting"
+    PROMOTED = "promoted"
+    CANCELLED = "cancelled"
+
+
+class TimeWindowSlot(BaseModel):
+    window_start: str = Field(min_length=3, max_length=32)
+    window_end: str = Field(min_length=3, max_length=32)
+    capacity: int = Field(gt=0)
+
+
 class AppointmentStatus(str, Enum):
     SCHEDULED = "scheduled"
     CHECKED_IN = "checked_in"
@@ -113,13 +131,55 @@ class DistributionSessionCreate(BaseModel):
     window_end: str = Field(min_length=3, max_length=32)
     capacity: int = Field(gt=0)
     allow_walk_ins: bool = True
+    service_model: ServiceModel | None = None
+    walk_in_reserve: int = Field(default=0, ge=0)
+    time_windows: list[TimeWindowSlot] = Field(default_factory=list)
+    auto_promote_waitlist: bool = False
     location: str = Field(default="Big Bear Main Pantry", min_length=1, max_length=120)
+
+
+class DistributionSessionUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    capacity: int | None = Field(default=None, gt=0)
+    allow_walk_ins: bool | None = None
+    service_model: ServiceModel | None = None
+    walk_in_reserve: int | None = Field(default=None, ge=0)
+    time_windows: list[TimeWindowSlot] | None = None
+    auto_promote_waitlist: bool | None = None
+    status: SessionStatus | None = None
+    staff_actor: str = Field(default="staff", min_length=1, max_length=64)
+    reason: str = ""
 
 
 class DistributionSession(DistributionSessionCreate):
     session_id: str
+    service_model: ServiceModel = ServiceModel.HYBRID
     status: SessionStatus = SessionStatus.OPEN
     created_at: str
+
+
+class WaitlistCreate(BaseModel):
+    household_id: str = Field(min_length=1, max_length=64)
+    household_name: str = Field(min_length=1, max_length=120)
+    household_size: int = Field(default=1, ge=1)
+    preferred_window_start: str | None = None
+    preferred_window_end: str | None = None
+    notes: str = ""
+
+
+class WaitlistEntry(BaseModel):
+    waitlist_id: str
+    session_id: str
+    household_id: str
+    household_name: str
+    household_size: int
+    preferred_window_start: str | None = None
+    preferred_window_end: str | None = None
+    notes: str = ""
+    status: WaitlistStatus = WaitlistStatus.WAITING
+    promoted_appointment_id: str | None = None
+    created_at: str
+    updated_at: str
 
 
 class AllocationLine(BaseModel):
@@ -248,6 +308,7 @@ class DistributionService:
         self._templates: dict[str, PackageTemplate] = {}
         self._sessions: dict[str, DistributionSession] = {}
         self._appointments: dict[str, Appointment] = {}
+        self._waitlist: dict[str, WaitlistEntry] = {}
         self._fulfillments_by_key: dict[str, FulfillmentRecord] = {}
         self._seed_defaults()
 
@@ -382,15 +443,114 @@ class DistributionService:
     # ------------------------------------------------------------------
     # Distribution sessions
     # ------------------------------------------------------------------
+    @staticmethod
+    def _resolve_service_model(allow_walk_ins: bool, service_model: ServiceModel | None) -> tuple[bool, ServiceModel]:
+        if service_model is None:
+            model = ServiceModel.HYBRID if allow_walk_ins else ServiceModel.APPOINTMENTS_ONLY
+            return allow_walk_ins, model
+        if service_model == ServiceModel.APPOINTMENTS_ONLY:
+            return False, service_model
+        if service_model == ServiceModel.WALK_IN_ONLY:
+            return True, service_model
+        return True, ServiceModel.HYBRID
+
     def create_session(self, payload: DistributionSessionCreate) -> DistributionSession:
         with self._lock:
+            allow_walk_ins, service_model = self._resolve_service_model(
+                payload.allow_walk_ins, payload.service_model
+            )
+            if payload.walk_in_reserve > payload.capacity:
+                raise DistributionError(
+                    f"walk_in_reserve ({payload.walk_in_reserve}) cannot exceed capacity ({payload.capacity}).",
+                    status_code=400,
+                )
+            if service_model == ServiceModel.APPOINTMENTS_ONLY and payload.walk_in_reserve > 0:
+                raise DistributionError(
+                    "walk_in_reserve must be 0 for appointments_only sessions.",
+                    status_code=400,
+                )
+            data = payload.model_dump()
+            data["allow_walk_ins"] = allow_walk_ins
+            data["service_model"] = service_model
             session = DistributionSession(
                 session_id=f"sess-{uuid4().hex[:8]}",
                 created_at=_utc_now(),
-                **payload.model_dump(),
+                **data,
             )
             self._sessions[session.session_id] = session
             return session
+
+    def update_session(self, session_id: str, payload: DistributionSessionUpdate) -> dict[str, Any]:
+        with self._lock:
+            session = self._sessions.get(session_id)
+            if session is None:
+                raise DistributionError(f"Distribution session '{session_id}' not found.", status_code=404)
+
+            active_booked = self._active_count_for_session(session_id)
+            new_capacity = payload.capacity if payload.capacity is not None else session.capacity
+            if new_capacity < active_booked:
+                raise DistributionError(
+                    f"Cannot reduce capacity ({new_capacity}) below active bookings ({active_booked}).",
+                    status_code=409,
+                )
+
+            new_walk_in_reserve = (
+                payload.walk_in_reserve if payload.walk_in_reserve is not None else session.walk_in_reserve
+            )
+            if new_walk_in_reserve > new_capacity:
+                raise DistributionError(
+                    f"walk_in_reserve ({new_walk_in_reserve}) cannot exceed capacity ({new_capacity}).",
+                    status_code=400,
+                )
+
+            allow_walk_ins = (
+                payload.allow_walk_ins if payload.allow_walk_ins is not None else session.allow_walk_ins
+            )
+            service_model = payload.service_model if payload.service_model is not None else session.service_model
+            if payload.service_model is not None or payload.allow_walk_ins is not None:
+                allow_walk_ins, service_model = self._resolve_service_model(
+                    allow_walk_ins, payload.service_model
+                )
+
+            if payload.name is not None:
+                session.name = payload.name
+            session.capacity = new_capacity
+            session.walk_in_reserve = new_walk_in_reserve
+            session.allow_walk_ins = allow_walk_ins
+            session.service_model = service_model
+            if payload.time_windows is not None:
+                session.time_windows = payload.time_windows
+            if payload.auto_promote_waitlist is not None:
+                session.auto_promote_waitlist = payload.auto_promote_waitlist
+
+            if payload.status is not None:
+                session.status = payload.status
+                if payload.status == SessionStatus.CANCELLED:
+                    now = _utc_now()
+                    for appt in self._appointments.values():
+                        if appt.session_id == session_id and appt.status in {
+                            AppointmentStatus.SCHEDULED,
+                            AppointmentStatus.CHECKED_IN,
+                            AppointmentStatus.IN_PROGRESS,
+                        }:
+                            released = self._release_reservations_unlocked(appt)
+                            appt.status = AppointmentStatus.CANCELLED
+                            appt.updated_at = now
+                            appt.history.append(
+                                {
+                                    "event": "session_cancelled",
+                                    "at": now,
+                                    "actor": payload.staff_actor,
+                                    "reason": payload.reason or "Session cancelled",
+                                    "released_stock": released,
+                                }
+                            )
+                    for entry in self._waitlist.values():
+                        if entry.session_id == session_id and entry.status == WaitlistStatus.WAITING:
+                            entry.status = WaitlistStatus.CANCELLED
+                            entry.updated_at = now
+
+            return self._session_summary(session)
 
     def list_sessions(self) -> list[dict[str, Any]]:
         with self._lock:
@@ -410,11 +570,108 @@ class DistributionService:
             if appt.session_id == session_id and appt.status in ACTIVE_CAPACITY_STATUSES
         )
 
+    def _active_scheduled_count_for_session(self, session_id: str) -> int:
+        return sum(
+            1
+            for appt in self._appointments.values()
+            if appt.session_id == session_id
+            and not appt.is_walk_in
+            and appt.status in ACTIVE_CAPACITY_STATUSES
+        )
+
+    def _active_window_count(self, session_id: str, window_start: str, window_end: str) -> int:
+        return sum(
+            1
+            for appt in self._appointments.values()
+            if appt.session_id == session_id
+            and appt.window_start == window_start
+            and appt.window_end == window_end
+            and appt.status in ACTIVE_CAPACITY_STATUSES
+        )
+
+    def _has_active_household_in_session(
+        self, session_id: str, household_id: str, exclude_appointment_id: str | None = None
+    ) -> bool:
+        return any(
+            appt.session_id == session_id
+            and appt.household_id == household_id
+            and appt.appointment_id != exclude_appointment_id
+            and appt.status in ACTIVE_CAPACITY_STATUSES
+            for appt in self._appointments.values()
+        )
+
+    def _validate_and_resolve_window(
+        self,
+        session: DistributionSession,
+        window_start: str | None,
+        window_end: str | None,
+    ) -> tuple[str, str]:
+        if not session.time_windows:
+            return window_start or session.window_start, window_end or session.window_end
+        if window_start is None and window_end is None:
+            for slot in session.time_windows:
+                if self._active_window_count(session.session_id, slot.window_start, slot.window_end) < slot.capacity:
+                    return slot.window_start, slot.window_end
+            raise DistributionError(
+                f"All time windows for session '{session.session_id}' are at full capacity.",
+                status_code=409,
+            )
+        for slot in session.time_windows:
+            if slot.window_start == window_start and slot.window_end == window_end:
+                booked_in_slot = self._active_window_count(
+                    session.session_id, slot.window_start, slot.window_end
+                )
+                if booked_in_slot >= slot.capacity:
+                    raise DistributionError(
+                        f"Time window {slot.window_start}-{slot.window_end} is at full capacity ({slot.capacity}).",
+                        status_code=409,
+                    )
+                return slot.window_start, slot.window_end
+        raise DistributionError(
+            f"Requested time window {window_start}-{window_end} is not configured for session '{session.session_id}'.",
+            status_code=400,
+        )
+
     def _session_summary(self, session: DistributionSession) -> dict[str, Any]:
         booked = self._active_count_for_session(session.session_id)
+        walk_ins = sum(
+            1
+            for a in self._appointments.values()
+            if a.session_id == session.session_id and a.is_walk_in and a.status in ACTIVE_CAPACITY_STATUSES
+        )
+        checked_in = sum(
+            1
+            for a in self._appointments.values()
+            if a.session_id == session.session_id and a.status == AppointmentStatus.CHECKED_IN
+        )
+        waitlist_waiting = sum(
+            1
+            for w in self._waitlist.values()
+            if w.session_id == session.session_id and w.status == WaitlistStatus.WAITING
+        )
+        scheduled_capacity = max(0, session.capacity - session.walk_in_reserve)
+        windows_summary = [
+            {
+                "window_start": slot.window_start,
+                "window_end": slot.window_end,
+                "capacity": slot.capacity,
+                "booked": self._active_window_count(session.session_id, slot.window_start, slot.window_end),
+                "remaining": max(
+                    0,
+                    slot.capacity
+                    - self._active_window_count(session.session_id, slot.window_start, slot.window_end),
+                ),
+            }
+            for slot in session.time_windows
+        ]
         data = session.model_dump()
         data["booked_count"] = booked
         data["remaining_capacity"] = max(0, session.capacity - booked)
+        data["scheduled_capacity"] = scheduled_capacity
+        data["walk_in_count"] = walk_ins
+        data["checked_in_count"] = checked_in
+        data["waitlist_count"] = waitlist_waiting
+        data["time_windows_summary"] = windows_summary
         return data
 
     # ------------------------------------------------------------------
@@ -427,11 +684,30 @@ class DistributionService:
                 raise DistributionError(f"Distribution session '{payload.session_id}' not found.", status_code=404)
             if session.status != SessionStatus.OPEN:
                 raise DistributionError("Distribution session is not open for scheduling.", status_code=409)
+            if session.service_model == ServiceModel.WALK_IN_ONLY:
+                raise DistributionError(
+                    "Session is walk-in only; advance appointments are not enabled.",
+                    status_code=409,
+                )
+            if self._has_active_household_in_session(session.session_id, payload.household_id):
+                raise DistributionError(
+                    f"Household '{payload.household_id}' already has an active appointment in session '{session.session_id}'.",
+                    status_code=409,
+                )
+            scheduled_capacity = max(0, session.capacity - session.walk_in_reserve)
+            if self._active_scheduled_count_for_session(session.session_id) >= scheduled_capacity:
+                raise DistributionError(
+                    f"Session '{session.session_id}' has reached scheduled appointment capacity ({scheduled_capacity}).",
+                    status_code=409,
+                )
             if self._active_count_for_session(session.session_id) >= session.capacity:
                 raise DistributionError(
                     f"Session '{session.session_id}' is at full capacity ({session.capacity}).",
                     status_code=409,
                 )
+            w_start, w_end = self._validate_and_resolve_window(
+                session, payload.window_start, payload.window_end
+            )
             now = _utc_now()
             appt = Appointment(
                 appointment_id=f"appt-{uuid4().hex[:8]}",
@@ -439,8 +715,8 @@ class DistributionService:
                 household_id=payload.household_id,
                 household_name=payload.household_name,
                 household_size=payload.household_size,
-                window_start=payload.window_start or session.window_start,
-                window_end=payload.window_end or session.window_end,
+                window_start=w_start,
+                window_end=w_end,
                 is_walk_in=False,
                 status=AppointmentStatus.SCHEDULED,
                 notes=payload.notes,
@@ -458,8 +734,13 @@ class DistributionService:
                 raise DistributionError(f"Distribution session '{payload.session_id}' not found.", status_code=404)
             if session.status != SessionStatus.OPEN:
                 raise DistributionError("Distribution session is not open.", status_code=409)
-            if not session.allow_walk_ins:
+            if not session.allow_walk_ins or session.service_model == ServiceModel.APPOINTMENTS_ONLY:
                 raise DistributionError("Walk-ins are not enabled for this session.", status_code=409)
+            if self._has_active_household_in_session(session.session_id, payload.household_id):
+                raise DistributionError(
+                    f"Household '{payload.household_id}' already has an active appointment in session '{session.session_id}'.",
+                    status_code=409,
+                )
             if self._active_count_for_session(session.session_id) >= session.capacity:
                 raise DistributionError(
                     f"Session '{session.session_id}' is at full capacity ({session.capacity}).",
@@ -522,17 +803,35 @@ class DistributionService:
                 raise DistributionError(f"Target session '{payload.new_session_id}' not found.", status_code=404)
             if target_session.status != SessionStatus.OPEN:
                 raise DistributionError("Target session is not open.", status_code=409)
+            if target_session.service_model == ServiceModel.WALK_IN_ONLY:
+                raise DistributionError("Target session is walk-in only.", status_code=409)
+            if self._has_active_household_in_session(
+                target_session.session_id, appt.household_id, exclude_appointment_id=appt.appointment_id
+            ):
+                raise DistributionError(
+                    f"Household '{appt.household_id}' already has an active appointment in target session '{target_session.session_id}'.",
+                    status_code=409,
+                )
             if target_session.session_id != appt.session_id:
+                scheduled_capacity = max(0, target_session.capacity - target_session.walk_in_reserve)
+                if self._active_scheduled_count_for_session(target_session.session_id) >= scheduled_capacity:
+                    raise DistributionError(
+                        f"Target session '{target_session.session_id}' has reached scheduled capacity.",
+                        status_code=409,
+                    )
                 if self._active_count_for_session(target_session.session_id) >= target_session.capacity:
                     raise DistributionError(
                         f"Target session '{target_session.session_id}' is at full capacity.",
                         status_code=409,
                     )
+            w_start, w_end = self._validate_and_resolve_window(
+                target_session, payload.window_start, payload.window_end
+            )
             now = _utc_now()
             old_session_id = appt.session_id
             appt.session_id = target_session.session_id
-            appt.window_start = payload.window_start or target_session.window_start
-            appt.window_end = payload.window_end or target_session.window_end
+            appt.window_start = w_start
+            appt.window_end = w_end
             appt.status = AppointmentStatus.SCHEDULED
             appt.updated_at = now
             appt.history.append(
@@ -580,6 +879,7 @@ class DistributionService:
                     "released_stock": released,
                 }
             )
+            self._maybe_auto_promote_waitlist_unlocked(appt.session_id, staff_actor=staff_actor)
             return appt
 
     def mark_no_show(self, appointment_id: str, staff_actor: str = "staff", reason: str = "") -> Appointment:
@@ -600,7 +900,191 @@ class DistributionService:
                     "released_stock": released,
                 }
             )
+            self._maybe_auto_promote_waitlist_unlocked(appt.session_id, staff_actor=staff_actor)
             return appt
+
+    # ------------------------------------------------------------------
+    # Waitlist management (PR 1.40 — PR 10)
+    # ------------------------------------------------------------------
+    def add_to_waitlist(self, session_id: str, payload: WaitlistCreate) -> WaitlistEntry:
+        with self._lock:
+            session = self._sessions.get(session_id)
+            if session is None:
+                raise DistributionError(f"Distribution session '{session_id}' not found.", status_code=404)
+            if session.status != SessionStatus.OPEN:
+                raise DistributionError("Cannot join waitlist for a non-open session.", status_code=409)
+            if self._has_active_household_in_session(session_id, payload.household_id):
+                raise DistributionError(
+                    f"Household '{payload.household_id}' already has an active appointment in session '{session_id}'.",
+                    status_code=409,
+                )
+            for existing in self._waitlist.values():
+                if (
+                    existing.session_id == session_id
+                    and existing.household_id == payload.household_id
+                    and existing.status == WaitlistStatus.WAITING
+                ):
+                    raise DistributionError(
+                        f"Household '{payload.household_id}' is already on the waitlist for session '{session_id}'.",
+                        status_code=409,
+                    )
+            now = _utc_now()
+            entry = WaitlistEntry(
+                waitlist_id=f"wl-{uuid4().hex[:8]}",
+                session_id=session_id,
+                household_id=payload.household_id,
+                household_name=payload.household_name,
+                household_size=payload.household_size,
+                preferred_window_start=payload.preferred_window_start,
+                preferred_window_end=payload.preferred_window_end,
+                notes=payload.notes,
+                status=WaitlistStatus.WAITING,
+                created_at=now,
+                updated_at=now,
+            )
+            self._waitlist[entry.waitlist_id] = entry
+            return entry
+
+    def list_waitlist(self, session_id: str) -> list[dict[str, Any]]:
+        with self._lock:
+            if session_id not in self._sessions:
+                raise DistributionError(f"Distribution session '{session_id}' not found.", status_code=404)
+            entries = [w for w in self._waitlist.values() if w.session_id == session_id]
+            entries.sort(key=lambda e: e.created_at)
+            return [e.model_dump() for e in entries]
+
+    def promote_waitlist_entry(
+        self, session_id: str, waitlist_id: str, staff_actor: str = "staff"
+    ) -> dict[str, Any]:
+        with self._lock:
+            session = self._sessions.get(session_id)
+            if session is None:
+                raise DistributionError(f"Distribution session '{session_id}' not found.", status_code=404)
+            entry = self._waitlist.get(waitlist_id)
+            if entry is None or entry.session_id != session_id:
+                raise DistributionError(f"Waitlist entry '{waitlist_id}' not found.", status_code=404)
+            if entry.status != WaitlistStatus.WAITING:
+                raise DistributionError(
+                    f"Waitlist entry '{waitlist_id}' is not waiting (status={entry.status.value}).",
+                    status_code=409,
+                )
+            appt = self.create_appointment(
+                AppointmentCreate(
+                    session_id=session_id,
+                    household_id=entry.household_id,
+                    household_name=entry.household_name,
+                    household_size=entry.household_size,
+                    window_start=entry.preferred_window_start,
+                    window_end=entry.preferred_window_end,
+                    notes=entry.notes or "Promoted from waitlist",
+                )
+            )
+            now = _utc_now()
+            entry.status = WaitlistStatus.PROMOTED
+            entry.promoted_appointment_id = appt.appointment_id
+            entry.updated_at = now
+            appt.history.append(
+                {
+                    "event": "promoted_from_waitlist",
+                    "at": now,
+                    "actor": staff_actor,
+                    "waitlist_id": waitlist_id,
+                }
+            )
+            return {"waitlist_entry": entry.model_dump(), "appointment": appt.model_dump()}
+
+    def _maybe_auto_promote_waitlist_unlocked(self, session_id: str, staff_actor: str = "staff") -> None:
+        session = self._sessions.get(session_id)
+        if session is None or not session.auto_promote_waitlist or session.status != SessionStatus.OPEN:
+            return
+        waiting = [
+            w
+            for w in self._waitlist.values()
+            if w.session_id == session_id and w.status == WaitlistStatus.WAITING
+        ]
+        waiting.sort(key=lambda e: e.created_at)
+        for entry in waiting:
+            try:
+                self.promote_waitlist_entry(session_id, entry.waitlist_id, staff_actor=staff_actor)
+                return
+            except DistributionError:
+                continue
+
+    # ------------------------------------------------------------------
+    # Reservation integrity audit & staff dashboard (PR 1.40 — PR 10)
+    # ------------------------------------------------------------------
+    def audit_reservations(self) -> dict[str, Any]:
+        with self._lock:
+            orphan_reservations: list[dict[str, Any]] = []
+            expected_reserved: dict[str, int] = {}
+            for appt in self._appointments.values():
+                if appt.status in {AppointmentStatus.CANCELLED, AppointmentStatus.NO_SHOW}:
+                    if appt.reserved_quantities:
+                        orphan_reservations.append(
+                            {
+                                "appointment_id": appt.appointment_id,
+                                "status": appt.status.value,
+                                "reserved_quantities": dict(appt.reserved_quantities),
+                            }
+                        )
+                else:
+                    for sku, qty in appt.reserved_quantities.items():
+                        expected_reserved[sku] = expected_reserved.get(sku, 0) + qty
+
+            stock_discrepancies: list[dict[str, Any]] = []
+            for sku, item in self._stock.items():
+                expected = expected_reserved.get(sku, 0)
+                if item.reserved != expected:
+                    stock_discrepancies.append(
+                        {
+                            "sku": sku,
+                            "stock_reserved": item.reserved,
+                            "expected_reserved": expected,
+                        }
+                    )
+            return {
+                "clean": len(orphan_reservations) == 0 and len(stock_discrepancies) == 0,
+                "orphan_reservations": orphan_reservations,
+                "stock_discrepancies": stock_discrepancies,
+            }
+
+    def get_staff_dashboard(self) -> dict[str, Any]:
+        with self._lock:
+            sessions = [self._session_summary(s) for s in self._sessions.values()]
+            total_capacity = sum(s["capacity"] for s in sessions if s["status"] == SessionStatus.OPEN.value)
+            total_booked = sum(s["booked_count"] for s in sessions if s["status"] == SessionStatus.OPEN.value)
+            total_walk_ins = sum(
+                1 for a in self._appointments.values() if a.is_walk_in and a.status in ACTIVE_CAPACITY_STATUSES
+            )
+            total_checked_in = sum(
+                1 for a in self._appointments.values() if a.status == AppointmentStatus.CHECKED_IN
+            )
+            total_completed = sum(
+                1 for a in self._appointments.values() if a.status in FINAL_FULFILLMENT_STATUSES
+            )
+            total_cancelled = sum(
+                1 for a in self._appointments.values() if a.status == AppointmentStatus.CANCELLED
+            )
+            total_no_show = sum(
+                1 for a in self._appointments.values() if a.status == AppointmentStatus.NO_SHOW
+            )
+            total_waitlist = sum(
+                1 for w in self._waitlist.values() if w.status == WaitlistStatus.WAITING
+            )
+            return {
+                "total_sessions": len(sessions),
+                "open_sessions": sum(1 for s in sessions if s["status"] == SessionStatus.OPEN.value),
+                "total_open_capacity": total_capacity,
+                "total_open_booked": total_booked,
+                "total_walk_ins": total_walk_ins,
+                "total_checked_in": total_checked_in,
+                "total_completed": total_completed,
+                "total_cancelled": total_cancelled,
+                "total_no_show": total_no_show,
+                "total_waitlist_waiting": total_waitlist,
+                "reservation_audit": self.audit_reservations(),
+                "sessions": sessions,
+            }
 
     def get_session_roster(self, session_id: str) -> dict[str, Any]:
         with self._lock:

@@ -257,3 +257,21 @@
 - **Route:** `GET /ui/donation-receiving` (backed by `/api/v1/donation-receiving/*` and `InventoryLedger`).
 - **Purpose:** Operational dashboard for in-kind donation receiving, acceptance/rejection/partial acceptance tracking, exactly-once inventory posting reconciliation, and explicit non-accounting monetary donation boundary notice.
 - **Layout & Tokens:** Neutral slate canvas (`#f8fafc`), bordered white cards (`#ffffff` / `#cbd5e1`), amber finance-boundary notice banner (`#fef3c7` / `#f59e0b`), and semantic HTML receipts table displaying receipt ID, donor/source, date, receiver, lifecycle status, accepted/received quantities, and rejected quantities.
+
+
+## PR 1.38 (PR 09) — Purchasing, Suppliers & Restocking (Conditional) UI (`/ui/purchasing`)
+- **Route:** `GET /ui/purchasing` (backed by `/api/v1/purchasing/*`).
+- **Header Bar:** Big Bear pine green (`--accent`: `#1f5c3a`) header displaying `PR 1.38 · PR 09 Purchasing, Suppliers & Restocking (Conditional)` alongside the live discovery-confirmation gate badge.
+- **Finance Boundary & Authorization Banner:** Amber (`--warn` / `--warn-soft`) callout explicitly documenting the operational-only finance boundary (excluding accounting/AP/tax) and enforcing that automatic purchasing is disabled.
+- **KPI Strip & Operational Tables:** 5-card KPI grid (Active Suppliers, Open POs, Pending Approval, One-Time Stock Postings, Advisory Reorder Alerts) followed by Advisory Reorder Suggestions, Supplier Directory, and Traceable Purchase & Receiving History tables.
+
+
+### Phase 3 — Distribution & Fulfillment Dashboard (`/ui/phase3-distribution-fulfillment`, PR 1.39)
+- **Purpose:** Unified staff operations and governance view for PR 10 (sessions, appointment capacity, waitlist, walk-ins, and reservation release), PR 11 (reusable package templates, staff-approved allocations, and atomic stock reservations), PR 12 (idempotent full/partial fulfillment, unmet need follow-up, and printable manifests), and conditional PR 13 (role-scoped delivery tasks and food rescue stock posting).
+- **Layout & Tokens:** Neutral slate canvas (`#f8fafc`), bordered white metric cards (`#ffffff` / `#cbd5e1`), responsive auto-fit summary grid (inventory reconciliation status, sessions, appointments, allocations, fulfillments, deliveries, food rescues), and semantic HTML tables for Phase 3 governance controls and distribution stock reconciliation.
+
+## Distribution Sessions, Appointment Capacity & Walk-Ins View (PR 1.40 — PR 10 `/ui/distribution`)
+- **Route:** `GET /ui/distribution` (backed by `/api/v1/distribution/dashboard`, `/api/v1/distribution/sessions`, `/api/v1/distribution/sessions/{id}/waitlist`, and `/api/v1/distribution/reservations/audit`).
+- **Header Bar:** Big Bear pine green (`--accent`) header displaying `PR 1.40 · Distribution Sessions, Capacity & Walk-Ins`.
+- **Staff Operational Dashboard Card:** Displays Open Sessions, Booked / Capacity, Walk-Ins, Checked-In, Waitlist Waiting, and live Reservation Integrity (`Clean (0 orphans)` vs `Discrepancy Detected`).
+- **Sessions & Capacity Table:** Shows session name, date, time window, service model (`hybrid`, `appointments_only`, `walk_in_only`), booked/capacity with walk-in and waitlist counts, and printable manifest link.

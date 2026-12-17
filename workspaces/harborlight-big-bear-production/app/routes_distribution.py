@@ -15,11 +15,13 @@ from app.distribution import (
     DistributionError,
     DistributionService,
     DistributionSessionCreate,
+    DistributionSessionUpdate,
     FulfillmentRequest,
     PackageTemplateCreate,
     RescheduleRequest,
     StockUpsertRequest,
     SubstituteRequest,
+    WaitlistCreate,
     WalkInCreate,
     distribution_service,
 )
@@ -91,6 +93,13 @@ def create_distribution_routers(
         except DistributionError as exc:
             raise _handle_error(exc) from exc
 
+    @api_router.patch("/sessions/{session_id}")
+    def update_session(session_id: str, payload: DistributionSessionUpdate) -> dict[str, Any]:
+        try:
+            return svc.update_session(session_id, payload)
+        except DistributionError as exc:
+            raise _handle_error(exc) from exc
+
     @api_router.get("/sessions/{session_id}/roster")
     def get_session_roster(session_id: str) -> dict[str, Any]:
         try:
@@ -104,6 +113,42 @@ def create_distribution_routers(
             return svc.build_session_manifest(session_id)
         except DistributionError as exc:
             raise _handle_error(exc) from exc
+
+    # ---- Waitlist (PR 1.40 — PR 10) ----
+    @api_router.post("/sessions/{session_id}/waitlist", status_code=201)
+    def add_to_waitlist(session_id: str, payload: WaitlistCreate) -> dict[str, Any]:
+        try:
+            return svc.add_to_waitlist(session_id, payload).model_dump()
+        except DistributionError as exc:
+            raise _handle_error(exc) from exc
+
+    @api_router.get("/sessions/{session_id}/waitlist")
+    def list_waitlist(session_id: str) -> dict[str, Any]:
+        try:
+            return {"session_id": session_id, "waitlist": svc.list_waitlist(session_id)}
+        except DistributionError as exc:
+            raise _handle_error(exc) from exc
+
+    @api_router.post("/sessions/{session_id}/waitlist/{waitlist_id}/promote")
+    def promote_waitlist_entry(
+        session_id: str,
+        waitlist_id: str,
+        payload: StaffActionRequest | None = None,
+    ) -> dict[str, Any]:
+        actor = payload.staff_actor if payload else "staff"
+        try:
+            return svc.promote_waitlist_entry(session_id, waitlist_id, staff_actor=actor)
+        except DistributionError as exc:
+            raise _handle_error(exc) from exc
+
+    # ---- Staff Dashboard & Reservation Audit (PR 1.40 — PR 10) ----
+    @api_router.get("/dashboard")
+    def get_staff_dashboard() -> dict[str, Any]:
+        return svc.get_staff_dashboard()
+
+    @api_router.get("/reservations/audit")
+    def audit_reservations() -> dict[str, Any]:
+        return svc.audit_reservations()
 
     # ---- Appointments & Walk-ins ----
     @api_router.post("/appointments", status_code=201)
@@ -193,17 +238,20 @@ def create_distribution_routers(
     # ---- UI Views ----
     @ui_router.get("/ui/distribution", response_class=HTMLResponse)
     def distribution_ui() -> HTMLResponse:
-        sessions = svc.list_sessions()
+        dashboard = svc.get_staff_dashboard()
+        sessions = dashboard["sessions"]
         stock_items = svc.list_stock()
         templates = svc.list_templates(approved_only=True)
+        audit_clean = dashboard["reservation_audit"]["clean"]
 
         session_rows = "".join(
             f"<tr><td>{escape(s['name'])}</td><td>{escape(s['date'])}</td>"
             f"<td>{escape(s['window_start'])}–{escape(s['window_end'])}</td>"
-            f"<td>{s['booked_count']} / {s['capacity']}</td>"
+            f"<td>{escape(str(s['service_model']))}</td>"
+            f"<td>{s['booked_count']} / {s['capacity']} (Walk-ins: {s['walk_in_count']}, Waitlist: {s['waitlist_count']})</td>"
             f"<td><a href='/ui/distribution/sessions/{escape(s['session_id'])}/manifest'>Printable Manifest</a></td></tr>"
             for s in sessions
-        ) or "<tr><td colspan='5'>No distribution sessions scheduled yet.</td></tr>"
+        ) or "<tr><td colspan='6'>No distribution sessions scheduled yet.</td></tr>"
 
         stock_rows = "".join(
             f"<tr><td><code>{escape(i['sku'])}</code></td><td>{escape(i['name'])}</td>"
@@ -247,13 +295,24 @@ def create_distribution_routers(
 <body>
   <header>
     <h1>Harborlight Big Bear Food Pantry</h1>
-    <span class="badge">PR 1.9 · 6.6 Distribution &amp; Fulfillment</span>
+    <span class="badge">PR 1.40 · Distribution Sessions, Capacity &amp; Walk-Ins</span>
   </header>
   <main>
+    <section class="card" aria-labelledby="dashboard-heading">
+      <h2 id="dashboard-heading">Staff Operational Dashboard</h2>
+      <p>
+        Open Sessions: <strong>{dashboard['open_sessions']}</strong> ·
+        Booked / Capacity: <strong>{dashboard['total_open_booked']} / {dashboard['total_open_capacity']}</strong> ·
+        Walk-Ins: <strong>{dashboard['total_walk_ins']}</strong> ·
+        Checked-In: <strong>{dashboard['total_checked_in']}</strong> ·
+        Waitlist: <strong>{dashboard['total_waitlist_waiting']}</strong> ·
+        Reservations: <strong>{'Clean (0 orphans)' if audit_clean else 'Discrepancy Detected'}</strong>
+      </p>
+    </section>
     <section class="card" aria-labelledby="sessions-heading">
       <h2 id="sessions-heading">Distribution Sessions &amp; Capacity</h2>
       <table>
-        <thead><tr><th>Session</th><th>Date</th><th>Window</th><th>Booked</th><th>Manifest</th></tr></thead>
+        <thead><tr><th>Session</th><th>Date</th><th>Window</th><th>Model</th><th>Booked / Walk-Ins / Waitlist</th><th>Manifest</th></tr></thead>
         <tbody>{session_rows}</tbody>
       </table>
     </section>
