@@ -109,3 +109,9 @@ Operational web UI for **Harborlight Big Bear Food Bank**, starting with **PR QA
 - **Environment Cards Grid:** Responsive card grid for `staging` and `production` tiers showing active version, base URL, replica count, TLS enforcement, KMS provider, and serving/maintenance mode.
 - **Pre-flight Readiness Table:** Live readiness badge (`READY` / `NOT READY`) and check-by-check table verifying `Dockerfile`, `docker-compose.prod.yml`, deployment guide, TLS enforcement, KMS secrets metadata, replica redundancy, and maintenance mode.
 - **Recent Releases & Secrets Metadata Tables:** Clean tabular views for release/rollback history and KMS secret rotation policies (never exposing raw secret values).
+
+
+### Onboarding & Documentation Portal (`/onboarding`, `/ui/onboarding`) — PR QA-41
+- **User Documentation Guide Grid:** Card grid displaying all 8 role-specific Big Bear Food Bank user guides (`docs/user/*.md`) with availability badges, target audience, primary routes, and direct JSON API links (`/api/v1/onboarding/guides/{slug}`).
+- **Role Onboarding Checklists:** Ordered step-by-step checklists for Administrator, Staff, Intake, Inventory, Distribution, and Volunteer onboarding.
+- **Navigation Header:** Dark slate header (`#0f172a`) with quick links to Home (`/`), Intake (`/intake`), Distributions (`/distributions`), Training (`/training`), Monitoring (`/monitoring`), and Disaster Recovery (`/disaster-recovery`).
