@@ -138,3 +138,16 @@ Operational web UI for **Harborlight Big Bear Food Bank**, starting with **PR QA
 - **Purpose:** Provides Big Bear Food Bank leadership and QA reviewers with a live, integrated 28-step Pantry-Day Simulation dashboard.
 - **Layout:** Summary KPI strip (Workflow Steps, Assertions, Audit Entries, Backup & Recovery), Database/Inventory/Audit Assertions table, and 28-Step Integrated Execution Log table.
 - **Tokens:** Uses the Harborlight Slate/Navy palette (`#1e3a5f`, `#0f172a`, `#f8fafc`, `#e2e8f0`) with high-contrast pass/fail status pills (`#dcfce7`/`#166534` and `#fee2e2`/`#991b1b`).
+
+
+---
+
+## PR QA-45 — Final Production Readiness Certification UI (`/ui/certification`)
+
+- **Route:** `GET /ui/certification` (mounted via `app/certification_ui.py`)
+- **API Backing:** `GET /api/v1/certification/summary`, `GET /api/v1/certification/report/markdown`
+- **Layout:**
+  - Header bar with Candidate Commit SHA, Deployment Environment, Final Recommendation badge (`GO`, `CONDITIONAL_GO`, `BLOCKED_PENDING_APPROVAL`, `NO_GO`), and Markdown Report download link.
+  - 3-column responsive grid distinguishing **Technical Readiness**, **Operational Readiness**, and **Organizational Authorization** with independent status counts (`PASS`, `FAIL`, `BLOCKED`, `NOT VERIFIED`, `NOT APPLICABLE`).
+  - Consolidated Evidence Matrix table, Outstanding Risks table, and External Approvals table.
+- **Status Badges:** High-contrast pill badges (`#dcfce7/#166534` PASS, `#fee2e2/#991b1b` FAIL, `#ffedd5/#9a3412` BLOCKED, `#fef9c3/#854d0e` NOT VERIFIED, `#f1f5f9/#475569` NOT APPLICABLE).
