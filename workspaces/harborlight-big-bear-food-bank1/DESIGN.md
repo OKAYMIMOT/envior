@@ -96,3 +96,16 @@ Operational web UI for **Harborlight Big Bear Food Bank**, starting with **PR QA
 - **Filter & Export Toolbar:** Date range filters (`start_date`, `end_date`), export scope selector (`dashboard` or individual domain reports), role selector (`X-User-Role`), and authorized **Export CSV** / **Export PDF** actions.
 - **Executive KPI Grid:** Real-time reconciled cards for Households, Distributions, Assistance Requests, Inventory On Hand, Donations, Volunteers, Food Waste, and Referrals.
 - **Outstanding Tasks Table:** Displays prioritized, PII-free actionable tasks across intake, distributions, referrals, inventory, and volunteer training.
+
+## 7. Big Bear Staff Home & Accessibility Hub (PR QA-40 — `/staff`, `/ui/staff`)
+- **Theme Alignment:** Reuses the high-contrast dark operational palette (`--bg: #0f172a`, `--surface: #1e293b`, `--border: #475569`, `--text: #f8fafc`, `--muted: #cbd5e1`, `--primary: #38bdf8`, `--success: #22c55e`, `--danger: #ef4444`) with `3px solid #38bdf8` `:focus-visible` outlines.
+- **Simplified Role-Based Navigation:** Limits primary `<nav aria-label="Primary staff navigation">` to 4–6 plain-language destinations per role with keyboard shortcut hints (`Alt+1`–`Alt+6`).
+- **Accessibility & Responsive Design:** Includes a skip-to-main-content link (`#main-content`), `lang="en"`, explicit `<label for=...>` and `aria-describedby` hints, `role="status"` (`aria-live="polite"`) and `role="alert"` banners, `aria-busy` loading states, `44px` minimum touch targets, and single-column stacking below `768px`.
+- **Smart Defaults & Plain-Language Feedback:** Quick Check-In form pre-fills today's date, `Big Bear Main Pantry`, and `household_size = 1`, backed by `/api/v1/staff-ux/*` plain-language error and confirmation endpoints.
+
+
+## Production Deployment Infrastructure UI (`/ui/deployment`) — PR QA-39
+- **Header Banner:** Deep slate (`#1e3a5f`) banner with white typography displaying the Production Deployment Infrastructure title and Big Bear Food Bank context.
+- **Environment Cards Grid:** Responsive card grid for `staging` and `production` tiers showing active version, base URL, replica count, TLS enforcement, KMS provider, and serving/maintenance mode.
+- **Pre-flight Readiness Table:** Live readiness badge (`READY` / `NOT READY`) and check-by-check table verifying `Dockerfile`, `docker-compose.prod.yml`, deployment guide, TLS enforcement, KMS secrets metadata, replica redundancy, and maintenance mode.
+- **Recent Releases & Secrets Metadata Tables:** Clean tabular views for release/rollback history and KMS secret rotation policies (never exposing raw secret values).

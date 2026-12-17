@@ -148,11 +148,29 @@ def create_app() -> FastAPI:
         pass
 
     try:
+        from app.deployment_routes import router as deployment_router
+        from app.deployment_ui import deployment_ui_router
+
+        application.include_router(deployment_router)
+        application.include_router(deployment_ui_router)
+    except Exception:
+        pass
+
+    try:
         from app.security_routes import router as security_router
         from app.security_ui import security_ui_router
 
         application.include_router(security_router)
         application.include_router(security_ui_router)
+    except Exception:
+        pass
+
+    try:
+        from app.staff_ux_routes import router as staff_ux_router
+        from app.staff_ux_ui import staff_ux_ui_router
+
+        application.include_router(staff_ux_router)
+        application.include_router(staff_ux_ui_router)
     except Exception:
         pass
 
