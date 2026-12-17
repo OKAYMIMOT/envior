@@ -246,3 +246,8 @@
 - **Route:** `GET /ui/phase2-inventory-safety-donations` (backed by `/api/v1/phase2/*`).
 - **Purpose:** Unified operational governance view covering PR 06 (canonical on-hand/reserved/available ledger & reconciliation), PR 07 (lots, expiry, quarantine, FEFO picking, and recall traceability), and PR 08 (idempotent donation receiving, rejected stock isolation, and non-accounting monetary donation logs).
 - **Layout & Tokens:** Responsive summary KPI cards (`Ledger Status`, `Active Lots`, `Donations Logged`, `Reservations`, `Monetary Logs`) over `#f8fafc` canvas with `#ffffff` bordered cards (`#e2e8f0`) and semantic HTML tables for Phase 2 governance controls and canonical SKU reconciliation.
+
+
+## PR 1.36 (PR 07) — Lots, Expiration, Quarantine & Recalls UI (`/ui/food-safety`)
+- **View:** `/ui/food-safety` (`app/ui_food_safety.py`)
+- **Updates:** Added the **Expiring Soon (7-Day FEFO Watch)** card ordered by earliest expiry, surfacing days remaining and separately counting allocatable lots with unknown expiry dates without fabricating dates. Preserves the forest-green (`#1f5c3a`) and amber-warning (`#9a5b00`) badge system for held/quarantined, expired, and recalled lots.
