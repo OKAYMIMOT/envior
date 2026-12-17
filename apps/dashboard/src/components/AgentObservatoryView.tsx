@@ -73,7 +73,7 @@ export function AgentObservatoryView() {
       name: "Research Agent",
       role: "Specification & Software Intelligence Scout",
       status: totalCount > 0 ? "Completed" : "Idle",
-      assignment: `Indexed ${totalCount} PR specifications and queried ${runner?.catalog_capabilities ?? 48} ENVIOR library capabilities.`,
+      assignment: `Indexed ${totalCount} PR specifications and queried ${runner?.catalog_capabilities ?? 242} ENVIOR library capabilities.`,
       tools: ["GET /api/v1/capabilities", "project-inbox/roadmap", "project-inbox/prs"],
       evidence: `${runner?.catalog_verified_l3 ?? 17} L3-verified capabilities available for $0 reuse.`,
     },

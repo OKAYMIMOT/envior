@@ -236,7 +236,7 @@ def search_capabilities(
     permission: str | None = Query(default=None),
     adapter: str | None = Query(default=None),
     exclude_quarantined: bool = Query(default=True),
-    limit: int = Query(default=50, ge=1, le=200),
+    limit: int = Query(default=500, ge=1, le=2000),
 ) -> list[dict[str, Any]]:
     """Search and filter catalog capabilities including P2-01 contract fields."""
     stmt = select(CapabilityRecord).order_by(CapabilityRecord.created_at.desc())

@@ -235,7 +235,7 @@ export function IntelligenceLibraryView() {
     }
 
     try {
-      const res = await fetch("/api/v1/capabilities");
+      const res = await fetch("/api/v1/capabilities?limit=1000");
       if (res.ok) {
         const raw = await res.json();
         const mapped: CapabilityCard[] = (raw || []).map((item: Record<string, unknown>) => ({
