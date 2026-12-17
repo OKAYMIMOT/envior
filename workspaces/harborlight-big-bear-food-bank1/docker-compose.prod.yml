@@ -1,0 +1,33 @@
+# Production Docker Compose for Harborlight — Big Bear Food Bank (PR QA-39)
+services:
+  harborlight-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: harborlight/big-bear-food-bank:${RELEASE_VERSION:-0.25.0}
+    container_name: harborlight-big-bear-api
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8000}:8000"
+    environment:
+      APP_ENV: production
+      TLS_ENFORCED: "true"
+      KMS_PROVIDER: "${KMS_PROVIDER:-aws-kms}"
+      LOG_LEVEL: "${LOG_LEVEL:-info}"
+    volumes:
+      - harborlight_data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  harborlight_data:
+    driver: local
