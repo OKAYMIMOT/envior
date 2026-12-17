@@ -19,6 +19,40 @@ interface RunnerStatus {
 }
 
 const BRIDGE = "http://localhost:8787";
+const API_INBOX = "/api/v1/inbox";
+
+async function inboxFetch(path: string, init?: RequestInit): Promise<Response> {
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 2500);
+    const res = await fetch(`${BRIDGE}/inbox${path}`, { ...init, signal: controller.signal });
+    clearTimeout(timeoutId);
+    if (res.ok || res.status < 500) {
+      return res;
+    }
+  } catch {
+    // Local bridge offline — fall back to control-plane API
+  }
+  return fetch(`${API_INBOX}${path}`, init);
+}
+
+function extractDroppedFiles(dataTransfer: DataTransfer | null): File[] {
+  if (!dataTransfer) return [];
+  const files: File[] = [];
+  if (dataTransfer.files && dataTransfer.files.length > 0) {
+    for (const f of Array.from(dataTransfer.files)) {
+      files.push(f);
+    }
+  } else if (dataTransfer.items && dataTransfer.items.length > 0) {
+    for (const item of Array.from(dataTransfer.items)) {
+      if (item.kind === "file") {
+        const f = item.getAsFile();
+        if (f) files.push(f);
+      }
+    }
+  }
+  return files;
+}
 
 export function ProjectInboxView() {
   const [roadmap, setRoadmap] = useState<InboxFile[]>([]);
@@ -31,7 +65,7 @@ export function ProjectInboxView() {
 
   async function refreshStatus() {
     try {
-      const res = await fetch(`${BRIDGE}/inbox/status`);
+      const res = await inboxFetch("/status");
       if (res.ok) {
         const data = (await res.json()) as RunnerStatus;
         if (
@@ -46,7 +80,7 @@ export function ProjectInboxView() {
         setRunner(data);
       }
     } catch {
-      // ignore if bridge offline
+      // ignore if offline
     }
   }
 
@@ -84,7 +118,7 @@ export function ProjectInboxView() {
 
   async function refresh() {
     try {
-      const res = await fetch(`${BRIDGE}/inbox/list`);
+      const res = await inboxFetch("/list");
       const data = await res.json();
       const rm = data.roadmap || [];
       const pr = data.prs || [];
@@ -94,7 +128,7 @@ export function ProjectInboxView() {
         void autoPopulateTopDiscovery();
       }
     } catch {
-      setStatusMsg("Local bridge not reachable at http://localhost:8787");
+      setStatusMsg("Could not load Project Inbox files.");
     }
   }
 
@@ -102,52 +136,105 @@ export function ProjectInboxView() {
     void refresh();
     void refreshStatus();
     const id = setInterval(() => void refreshStatus(), 4000);
-    return () => clearInterval(id);
+    const preventBrowserDrop = (e: DragEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener("dragover", preventBrowserDrop);
+    window.addEventListener("drop", preventBrowserDrop);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("dragover", preventBrowserDrop);
+      window.removeEventListener("drop", preventBrowserDrop);
+    };
   }, []);
 
-  async function uploadFiles(folder: "roadmap" | "prs", fileList: FileList | null) {
+  async function uploadFiles(folder: "roadmap" | "prs", fileList: FileList | File[] | null) {
     if (!fileList || fileList.length === 0) return;
     let count = 0;
+    const errors: string[] = [];
+    setStatusMsg(`Uploading ${fileList.length} file(s) to project-inbox/${folder}/...`);
     try {
       for (const f of Array.from(fileList)) {
         const content = await f.text();
-        const res = await fetch(`${BRIDGE}/inbox/upload`, {
+        const res = await inboxFetch("/upload", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ folder, filename: f.name, content }),
         });
-        if (res.ok) count += 1;
+        if (res.ok) {
+          count += 1;
+        } else {
+          const detail = await res.text().catch(() => res.statusText);
+          errors.push(`${f.name}: ${detail || res.status}`);
+        }
       }
-      setStatusMsg(`Saved ${count} file(s) to project-inbox/${folder}/`);
+      if (errors.length > 0) {
+        setStatusMsg(`Saved ${count} file(s); failed: ${errors.join("; ")}`);
+      } else {
+        setStatusMsg(`Saved ${count} file(s) to project-inbox/${folder}/`);
+      }
       await refresh();
     } catch {
-      setStatusMsg("Could not reach local bridge at http://localhost:8787 — start scripts/agy_terminal_bridge.py");
+      setStatusMsg("Upload failed — neither local bridge (localhost:8787) nor control-plane API (/api/v1/inbox) responded.");
     }
   }
 
   async function removeFile(folder: "roadmap" | "prs", name: string) {
-    await fetch(`${BRIDGE}/inbox/${folder}/${encodeURIComponent(name)}`, { method: "DELETE" });
+    await inboxFetch(`/${folder}/${encodeURIComponent(name)}`, { method: "DELETE" });
     if (selected?.file.name === name) setSelected(null);
     await refresh();
   }
 
   function renderDropZone(folder: "roadmap" | "prs", title: string, subtitle: string, files: InboxFile[]) {
     const active = dragTarget === folder;
+    const handleDragEnter = (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      e.dataTransfer.dropEffect = "copy";
+      setDragTarget(folder);
+    };
+    const handleDragOver = (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      e.dataTransfer.dropEffect = "copy";
+      if (dragTarget !== folder) setDragTarget(folder);
+    };
+    const handleDragLeave = (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+        setDragTarget(null);
+      }
+    };
+    const handleDrop = (e: React.DragEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setDragTarget(null);
+      const dropped = extractDroppedFiles(e.dataTransfer);
+      if (dropped.length > 0) {
+        void uploadFiles(folder, dropped);
+      } else {
+        setStatusMsg("No files detected in drop payload — try dragging a file from File Explorer or clicking to browse.");
+      }
+    };
     return (
-      <div className="card" style={{ padding: 20, flex: 1, minWidth: 320 }}>
+      <div
+        className="card"
+        onDragEnter={handleDragEnter}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+        style={{
+          padding: 20,
+          flex: 1,
+          minWidth: 320,
+          outline: active ? "2px solid #6b4c35" : "none",
+          transition: "outline 0.12s ease",
+        }}
+      >
         <h3 style={{ margin: "0 0 6px 0" }}>{title}</h3>
         <p style={{ margin: "0 0 12px 0", fontSize: 12.5, opacity: 0.72 }}>{subtitle}</p>
         <label
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragTarget(folder);
-          }}
-          onDragLeave={() => setDragTarget(null)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragTarget(null);
-            void uploadFiles(folder, e.dataTransfer.files);
-          }}
           style={{
             display: "flex",
             flexDirection: "column",
@@ -163,13 +250,16 @@ export function ProjectInboxView() {
           }}
         >
           <Upload size={22} />
-          <span style={{ fontSize: 13, fontWeight: 600 }}>Drag &amp; drop .md files here or click to browse</span>
+          <span style={{ fontSize: 13, fontWeight: 600 }}>Drag &amp; drop files here or click to browse</span>
           <input
             type="file"
-            accept=".md,.txt"
+            accept=".md,.txt,.json,.yaml,.yml,.csv,.html,.xml,text/*"
             multiple
             style={{ display: "none" }}
-            onChange={(e) => void uploadFiles(folder, e.target.files)}
+            onChange={(e) => {
+              void uploadFiles(folder, e.target.files);
+              e.target.value = "";
+            }}
           />
         </label>
 
