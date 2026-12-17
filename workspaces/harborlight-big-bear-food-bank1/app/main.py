@@ -67,6 +67,15 @@ def create_app() -> FastAPI:
         pass
 
     try:
+        from app.training_routes import router as training_router
+        from app.training_ui import training_ui_router
+
+        application.include_router(training_router)
+        application.include_router(training_ui_router)
+    except Exception:
+        pass
+
+    try:
         from app.distribution_routes import router as distribution_router
         from app.distribution_ui import distribution_ui_router
 

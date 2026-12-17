@@ -38,3 +38,13 @@ Operational web UI for **Harborlight Big Bear Food Bank**, starting with **PR QA
 - **Action Grid (`grid-2`):** Side-by-side operational cards for **Prepare Household Package** (event, household ID/size, optional template or custom SKU, FEFO reservation) and **Event Reconciliation** (end-of-event summary report).
 - **Distribution Packages Table:** Displays prepared, completed, partially completed, and cancelled household packages with shortage indicators and inline **Complete** / **Cancel** actions.
 - **Compliance Support View (`/compliance`, PR QA-29):** Reuses the same dark operational design tokens (`--bg`, `--surface`, `--border`, `--primary`, `--success`, `--warning`) with an explicit non-legal-certification operational notice banner, Program Applicability & Agreements table, Requirement-to-Feature Mapping table, Required Notices verification table, and one-click JSON/CSV audit export actions.
+
+
+## 4. Staff & Volunteer Training Management UI (PR QA-30)
+- **Routes:** `/training`, `/ui/training`
+- **Privacy Minimization:** Displays operational personnel identity (`person_id`, `display_name`, `person_type`, `role`, `active`) and training/reminder status without exposing personal contact details (`email`, `phone`, `emergency_contact`).
+- **Components:**
+  - **Register Staff / Volunteer Card:** Quick creation form for staff and volunteer operational profiles.
+  - **Log Training Record Card:** Records training title, category (`food_safety`, `civil_rights`, `intake_privacy`, `inventory_fefo`, `safety_emergency`, `orientation`), completion date, and optional expiration date.
+  - **Personnel Directory Table:** Privacy-minimized table of active/inactive staff and volunteers.
+  - **Training Reminders Table:** Color-coded badges (`expired` danger, `expiring_soon` / `missing_required` warning) for operational readiness monitoring.
