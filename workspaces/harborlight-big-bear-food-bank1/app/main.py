@@ -1,0 +1,51 @@
+"""FastAPI entrypoint for Harborlight — Big Bear Food Bank."""
+
+from __future__ import annotations
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.intake_routes import router as intake_router
+from app.ui import ui_router
+
+
+def create_app() -> FastAPI:
+    application = FastAPI(
+        title="Harborlight — Big Bear Food Bank",
+        version="0.25.0",
+        description="Harborlight Big Bear Food Bank Operations Platform",
+    )
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    application.include_router(intake_router)
+    application.include_router(ui_router)
+
+    try:
+        from app.org_routes import router as org_router
+
+        application.include_router(org_router)
+    except Exception:
+        pass
+
+    try:
+        from app.inventory_routes import router as inventory_router
+
+        application.include_router(inventory_router)
+    except Exception:
+        pass
+
+    @application.get("/health")
+    def root_health() -> dict[str, str]:
+        return {"status": "ok", "service": "harborlight-big-bear-food-bank"}
+
+    return application
+
+
+app = create_app()
