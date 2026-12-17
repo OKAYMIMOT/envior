@@ -76,6 +76,12 @@ Operational web UI for **Harborlight Big Bear Food Bank**, starting with **PR QA
 - **Provider Configuration Table:** Displays channel approval, enabled status, provider name, and test mode state.
 - **Communication History & Delivery Tracking Table:** Lists delivery status badges (`sent`, `delivered`, `test_sent`, `failed`, `suppressed`), attempt counts, and inline **Retry** actions for failed deliveries.
 
+## 6. Security & Privacy Governance View (PR QA-38 — `/security`, `/ui/security`)
+- **Theme Alignment:** Uses the shared dark operational design tokens (`--bg: #0f172a`, `--surface: #1e293b`, `--border: #475569`, `--primary: #38bdf8`, `--success: #22c55e`, `--warning: #f59e0b`, `--danger: #ef4444`).
+- **Role Selector & Release Readiness Banner:** Supports RBAC testing/operation (`admin`, `security_officer`, `staff`, `readonly`) and surfaces live release-blocking status (`RELEASE READY` vs. `RELEASE BLOCKED` with explicit blocking reasons).
+- **Action Grid (`grid-2`):** Side-by-side **Log Security / Privacy Finding** and **Sensitive-Data Redaction Tester** (SSN, email, phone, API secrets, card numbers).
+- **Governance Tables:** Displays Security & Privacy Findings with severity badges, Data Retention Policies, and the Tamper-Evident Hash-Chained Security Audit Log.
+
 ## 6. Disaster Recovery & Operational Continuity View (PR QA-37 — `/disaster-recovery`, `/ui/disaster-recovery`)
 - **Theme Alignment:** Reuses the shared dark operational design tokens (`--bg`, `--surface`, `--border`, `--primary`, `--success`, `--warning`, `--danger`).
 - **Header Actions:** One-click **Create Encrypted Backup**, **Run Isolated Recovery Drill**, and **Refresh Data** controls with accessible `role="status"` feedback banner.
