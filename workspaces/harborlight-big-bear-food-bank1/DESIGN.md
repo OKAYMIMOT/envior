@@ -31,3 +31,10 @@ Operational web UI for **Harborlight Big Bear Food Bank**, starting with **PR QA
 - **Action Grid (`grid-2`):** Side-by-side operational cards for **Receive Inventory Lot** and **FEFO Allocation**.
 - **Active Inventory Lots Table:** Displays SKU, item name, category, lot number, storage location, expiration date, on-hand/available quantities, and color-coded status badge in FEFO order.
 - **Movement & Traceability Ledger Table:** Reverse-chronological immutable audit trail of all stock movements (receive, adjust, damage, transfer, reserve, allocate, reconcile, quarantine, recall).
+- **Donor & Donation Management View (`/donations`, PR QA-31):** Uses the same dark operational design tokens (`--bg`, `--surface`, `--primary`, `--success`, `--warning`). Provides side-by-side **Register Donor** (isolated donor registry separated from household intake records) and **Record Donation** (food, non-food, monetary with source tracking and explicit non-tax-advice disclaimer) cards, plus a **Donations & Inventory Reconciliation** summary and table.
+
+## 4. Distribution Package Builder View (PR QA-28 — `/distributions`, `/ui/distributions`)
+- **Theme Alignment:** Reuses the dark operational theme tokens (`--bg: #0f172a`, `--surface: #1e293b`, `--primary: #38bdf8`, `--success: #22c55e`, `--warning: #f59e0b`, `--danger: #ef4444`).
+- **Action Grid (`grid-2`):** Side-by-side operational cards for **Prepare Household Package** (event, household ID/size, optional template or custom SKU, FEFO reservation) and **Event Reconciliation** (end-of-event summary report).
+- **Distribution Packages Table:** Displays prepared, completed, partially completed, and cancelled household packages with shortage indicators and inline **Complete** / **Cancel** actions.
+- **Compliance Support View (`/compliance`, PR QA-29):** Reuses the same dark operational design tokens (`--bg`, `--surface`, `--border`, `--primary`, `--success`, `--warning`) with an explicit non-legal-certification operational notice banner, Program Applicability & Agreements table, Requirement-to-Feature Mapping table, Required Notices verification table, and one-click JSON/CSV audit export actions.

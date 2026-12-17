@@ -57,6 +57,33 @@ def create_app() -> FastAPI:
     except Exception:
         pass
 
+    try:
+        from app.donation_routes import router as donation_router
+        from app.donation_ui import donation_ui_router
+
+        application.include_router(donation_router)
+        application.include_router(donation_ui_router)
+    except Exception:
+        pass
+
+    try:
+        from app.distribution_routes import router as distribution_router
+        from app.distribution_ui import distribution_ui_router
+
+        application.include_router(distribution_router)
+        application.include_router(distribution_ui_router)
+    except Exception:
+        pass
+
+    try:
+        from app.compliance_routes import router as compliance_router
+        from app.compliance_ui import compliance_ui_router
+
+        application.include_router(compliance_router)
+        application.include_router(compliance_ui_router)
+    except Exception:
+        pass
+
     @application.get("/health")
     def root_health() -> dict[str, str]:
         return {"status": "ok", "service": "harborlight-big-bear-food-bank"}
