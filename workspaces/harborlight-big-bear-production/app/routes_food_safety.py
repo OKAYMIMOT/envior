@@ -305,3 +305,43 @@ def list_temperature_logs(storage_location: str | None = Query(default=None)) ->
         "count": len(logs),
         "temperature_logs": [asdict(t) for t in logs],
     }
+
+
+class ReleaseReservationRequest(BaseModel):
+    actor: str = Field(..., min_length=1)
+    reason: str = Field(..., min_length=1)
+
+
+@router.post("/reservations/{reservation_id}/release")
+def release_reservation(reservation_id: str, payload: ReleaseReservationRequest) -> dict[str, Any]:
+    try:
+        res = food_safety_service.release_reservation(
+            reservation_id,
+            actor=payload.actor,
+            reason=payload.reason,
+        )
+        return asdict(res)
+    except FoodSafetyError as exc:
+        _raise_http(exc)
+
+
+@router.get("/expiring-soon")
+def list_expiring_soon(
+    within_days: int = Query(default=7, ge=0),
+    as_of: date | None = Query(default=None),
+) -> dict[str, Any]:
+    try:
+        return food_safety_service.list_expiring_soon(within_days=within_days, as_of=as_of)
+    except FoodSafetyError as exc:
+        _raise_http(exc)
+
+
+@router.get("/lots/{lot_id}/traceability")
+def get_lot_traceability(
+    lot_id: str,
+    as_of: date | None = Query(default=None),
+) -> dict[str, Any]:
+    try:
+        return food_safety_service.get_lot_traceability(lot_id, as_of=as_of)
+    except FoodSafetyError as exc:
+        _raise_http(exc)

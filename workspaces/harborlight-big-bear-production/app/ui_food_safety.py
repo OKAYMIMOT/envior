@@ -16,6 +16,8 @@ def _render_food_safety_html() -> str:
     lots = food_safety_service.list_lots()
     recalls = food_safety_service.list_recalls()
     temp_logs = food_safety_service.list_temperature_logs()
+    expiring_summary = food_safety_service.list_expiring_soon(within_days=7)
+    expiring_lots = expiring_summary["lots"]
 
     available_count = sum(1 for l in lots if l.is_allocatable())
     held_count = sum(1 for l in lots if l.state == LotState.HELD)
@@ -61,6 +63,21 @@ def _render_food_safety_html() -> str:
         )
     if not recall_rows:
         recall_rows = "<tr><td colspan='5' class='muted'>No active recalls.</td></tr>"
+
+    expiring_rows = ""
+    for item in expiring_lots:
+        exp_date = escape(item["expiration_date"] or item["best_by_date"] or "Unknown")
+        expiring_rows += (
+            "<tr>"
+            f"<td><code>{escape(item['lot_id'])}</code></td>"
+            f"<td>{escape(item['item_name'])} <span class='muted'>({escape(item['sku'])})</span></td>"
+            f"<td>{exp_date}</td>"
+            f"<td>{item['days_until_expiry']} days</td>"
+            f"<td>{item['available_quantity']} {escape(item['unit'])}</td>"
+            "</tr>"
+        )
+    if not expiring_rows:
+        expiring_rows = "<tr><td colspan='5' class='muted'>No allocatable lots expiring within 7 days.</td></tr>"
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -130,7 +147,7 @@ def _render_food_safety_html() -> str:
 <body>
   <header>
     <h1>Harborlight Big Bear Food Pantry</h1>
-    <span>PR 1.7 &middot; 6.4 Lot, Expiration, Food Safety &amp; Recall</span>
+    <span>PR 07 (PR 1.36) &middot; Lots, Expiration, Quarantine &amp; Recall</span>
   </header>
   <main>
     <section class="metrics">
@@ -157,6 +174,23 @@ def _render_food_safety_html() -> str:
           </tr>
         </thead>
         <tbody>{lot_rows}</tbody>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Expiring Soon (7-Day FEFO Watch)</h2>
+      <p class="muted">Ordered by earliest expiry. Lots with unknown expiry dates ({expiring_summary['unknown_expiry_available_count']}) are tracked separately and never fabricated.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Lot ID</th>
+            <th>Item (SKU)</th>
+            <th>Expiry / Best-By</th>
+            <th>Days Left</th>
+            <th>Available</th>
+          </tr>
+        </thead>
+        <tbody>{expiring_rows}</tbody>
       </table>
     </section>
 

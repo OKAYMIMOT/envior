@@ -11,8 +11,8 @@ Implements:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from datetime import date, datetime, timezone
+from dataclasses import asdict, dataclass, field
+from datetime import date, datetime, timedelta, timezone
 from enum import Enum
 from typing import Any
 import uuid
@@ -803,6 +803,103 @@ class FoodSafetyService:
         if storage_location:
             return [t for t in self._temperature_logs if t.storage_location.lower() == storage_location.strip().lower()]
         return list(self._temperature_logs)
+
+    # ------------------------------------------------------------------
+    # PR 1.36 (PR 07): Reservation Release, Expiry Horizon, Traceability
+    # ------------------------------------------------------------------
+    def release_reservation(
+        self,
+        reservation_id: str,
+        *,
+        actor: str,
+        reason: str,
+    ) -> LotReservation:
+        if not reason.strip():
+            raise FoodSafetyError("A reason is required to release a reservation.", status_code=400)
+        res = self._reservations.get(reservation_id)
+        if not res:
+            raise FoodSafetyError(f"Reservation '{reservation_id}' not found.", status_code=404)
+        if res.status != "active":
+            raise BlockedStockError(
+                f"Reservation '{reservation_id}' cannot be released from status '{res.status}'."
+            )
+        lot = self.get_lot(res.lot_id)
+        res.status = "released"
+        lot.quantity_reserved = max(0, lot.quantity_reserved - res.quantity)
+        lot.audit_log.append(
+            LotAuditEntry(
+                timestamp=_utcnow().isoformat(),
+                actor=actor.strip(),
+                action="release_reservation",
+                from_state=lot.state.value,
+                to_state=lot.state.value,
+                reason=reason.strip(),
+                details={"reservation_id": reservation_id, "quantity": res.quantity},
+            )
+        )
+        return res
+
+    def list_expiring_soon(
+        self,
+        *,
+        within_days: int = 7,
+        as_of: date | None = None,
+    ) -> dict[str, Any]:
+        if within_days < 0:
+            raise FoodSafetyError("within_days must be non-negative.", status_code=400)
+        check_date = as_of or _today()
+        horizon = check_date + timedelta(days=within_days)
+
+        expiring: list[tuple[date, LotRecord]] = []
+        unknown_expiry_count = 0
+        for lot in self._lots.values():
+            if not lot.is_allocatable(check_date):
+                continue
+            eff = lot.effective_expiry_date()
+            if eff is None:
+                unknown_expiry_count += 1
+                continue
+            if check_date <= eff <= horizon:
+                expiring.append((eff, lot))
+
+        expiring.sort(key=lambda pair: (pair[0], pair[1].received_at, pair[1].lot_id))
+        items: list[dict[str, Any]] = []
+        for eff, lot in expiring:
+            entry = lot.to_dict(as_of=check_date)
+            entry["days_until_expiry"] = (eff - check_date).days
+            items.append(entry)
+
+        return {
+            "as_of": check_date.isoformat(),
+            "within_days": within_days,
+            "count": len(items),
+            "unknown_expiry_available_count": unknown_expiry_count,
+            "lots": items,
+        }
+
+    def get_lot_traceability(
+        self,
+        lot_id: str,
+        *,
+        as_of: date | None = None,
+    ) -> dict[str, Any]:
+        lot = self.get_lot(lot_id)
+        reservations = [asdict(r) for r in self._reservations.values() if r.lot_id == lot_id]
+        distributions = [asdict(d) for d in self._distributions.values() if d.lot_id == lot_id]
+        inspections = [
+            {**asdict(i), "condition": i.condition.value}
+            for i in self._inspections
+            if i.lot_id == lot_id
+        ]
+        recalls = [asdict(rc) for rc in self._recalls.values() if lot_id in rc.impacted_lot_ids]
+        return {
+            "lot": lot.to_dict(as_of=as_of),
+            "reservations": reservations,
+            "distributions": distributions,
+            "inspections": inspections,
+            "recalls": recalls,
+            "audit_log": [asdict(entry) for entry in lot.audit_log],
+        }
 
 
 food_safety_service = FoodSafetyService()

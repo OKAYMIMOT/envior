@@ -251,3 +251,9 @@
 ## PR 1.36 (PR 07) — Lots, Expiration, Quarantine & Recalls UI (`/ui/food-safety`)
 - **View:** `/ui/food-safety` (`app/ui_food_safety.py`)
 - **Updates:** Added the **Expiring Soon (7-Day FEFO Watch)** card ordered by earliest expiry, surfacing days remaining and separately counting allocatable lots with unknown expiry dates without fabricating dates. Preserves the forest-green (`#1f5c3a`) and amber-warning (`#9a5b00`) badge system for held/quarantined, expired, and recalled lots.
+
+
+## PR 1.37 (PR 08) — Donation Receiving & Inventory Posting UI (`/ui/donation-receiving`)
+- **Route:** `GET /ui/donation-receiving` (backed by `/api/v1/donation-receiving/*` and `InventoryLedger`).
+- **Purpose:** Operational dashboard for in-kind donation receiving, acceptance/rejection/partial acceptance tracking, exactly-once inventory posting reconciliation, and explicit non-accounting monetary donation boundary notice.
+- **Layout & Tokens:** Neutral slate canvas (`#f8fafc`), bordered white cards (`#ffffff` / `#cbd5e1`), amber finance-boundary notice banner (`#fef3c7` / `#f59e0b`), and semantic HTML receipts table displaying receipt ID, donor/source, date, receiver, lifecycle status, accepted/received quantities, and rejected quantities.
