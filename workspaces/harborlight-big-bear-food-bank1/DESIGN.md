@@ -110,8 +110,31 @@ Operational web UI for **Harborlight Big Bear Food Bank**, starting with **PR QA
 - **Pre-flight Readiness Table:** Live readiness badge (`READY` / `NOT READY`) and check-by-check table verifying `Dockerfile`, `docker-compose.prod.yml`, deployment guide, TLS enforcement, KMS secrets metadata, replica redundancy, and maintenance mode.
 - **Recent Releases & Secrets Metadata Tables:** Clean tabular views for release/rollback history and KMS secret rotation policies (never exposing raw secret values).
 
+## 8. Big Bear Operational Acceptance Testing View (PR QA-42 — `/acceptance`, `/ui/acceptance`)
+- **Theme Alignment:** Reuses the shared dark operational design tokens (`--bg: #0f172a`, `--surface: #1e293b`, `--border: #475569`, `--primary: #38bdf8`, `--success: #22c55e`, `--warning: #f59e0b`, `--danger: #ef4444`).
+- **Header Actions & Status Banner:** One-click **Verify Mounted Workflows** and **Refresh Data** controls with an accessible `role="status"` (`aria-live="polite"`) readiness banner.
+- **Acceptance Readiness Overview (`grid-4`):** Summarizes Overall Status badge (`in_progress`, `blocked`, `ready_for_signoff`, `accepted`), Workflows Passed count (`X / 14`), Open Blockers count, and Staff Feedback count.
+- **14-Domain Operational Workflow Verification Table:** Tracks all 14 Big Bear Food Bank operational domains (operational requirements, org config, household intake, assistance management, inventory, food safety, distribution, volunteer operations, donor operations, referrals, communications, reporting, AI assistant permissions, administrative controls).
+- **Staff Feedback, Blocker Tracker & Organizational Sign-Off:** Side-by-side forms for recording staff feedback and formal Big Bear Food Bank organizational acceptance sign-off (blocked until all 14 domains pass and zero blockers remain open), plus an Acceptance Blockers table.
+
 
 ### Onboarding & Documentation Portal (`/onboarding`, `/ui/onboarding`) — PR QA-41
 - **User Documentation Guide Grid:** Card grid displaying all 8 role-specific Big Bear Food Bank user guides (`docs/user/*.md`) with availability badges, target audience, primary routes, and direct JSON API links (`/api/v1/onboarding/guides/{slug}`).
 - **Role Onboarding Checklists:** Ordered step-by-step checklists for Administrator, Staff, Intake, Inventory, Distribution, and Volunteer onboarding.
 - **Navigation Header:** Dark slate header (`#0f172a`) with quick links to Home (`/`), Intake (`/intake`), Distributions (`/distributions`), Training (`/training`), Monitoring (`/monitoring`), and Disaster Recovery (`/disaster-recovery`).
+
+
+## 10. Controlled Production Pilot View (PR QA-44 — `/pilot`, `/ui/pilot`)
+- **Theme Alignment:** Reuses the shared dark operational design tokens (`--bg: #0f172a`, `--surface: #1e293b`, `--border: #475569`, `--primary: #38bdf8`, `--success: #22c55e`, `--warning: #f59e0b`, `--danger: #ef4444`).
+- **Parallel Pilot Safeguard Banner:** Persistent warning banner confirming Harborlight is in controlled parallel pilot mode and is NOT automatically the organization's sole system of record.
+- **Pilot Governance KPI Grid (`grid-4`):** Displays Pilot Stage, Prerequisites Verified, Legacy Match Rate (%), and Management Decision (`pending`, `continue`, `expand`, `pause`).
+- **Action Grid (`grid-2`):** Side-by-side **Organizational Authorization** (with Launch Controlled Pilot action) and **Management Pilot Decision** cards.
+- **Operational Tables:** Displays Prerequisites status, Parallel Record Comparisons (Harborlight vs. Existing Process), and Tracked Errors & Usability Issues.
+
+
+---
+
+## Pantry-Day Simulation View (`/simulation`, `/ui/simulation`) — PR QA-43
+- **Purpose:** Provides Big Bear Food Bank leadership and QA reviewers with a live, integrated 28-step Pantry-Day Simulation dashboard.
+- **Layout:** Summary KPI strip (Workflow Steps, Assertions, Audit Entries, Backup & Recovery), Database/Inventory/Audit Assertions table, and 28-Step Integrated Execution Log table.
+- **Tokens:** Uses the Harborlight Slate/Navy palette (`#1e3a5f`, `#0f172a`, `#f8fafc`, `#e2e8f0`) with high-contrast pass/fail status pills (`#dcfce7`/`#166534` and `#fee2e2`/`#991b1b`).
