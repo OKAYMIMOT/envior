@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.intake_routes import router as intake_router
+from app.intake_ui import intake_ui_router
 from app.ui import ui_router
 
 
@@ -25,6 +26,7 @@ def create_app() -> FastAPI:
     )
 
     application.include_router(intake_router)
+    application.include_router(intake_ui_router)
     application.include_router(ui_router)
 
     try:
@@ -38,6 +40,13 @@ def create_app() -> FastAPI:
         from app.inventory_routes import router as inventory_router
 
         application.include_router(inventory_router)
+    except Exception:
+        pass
+
+    try:
+        from app.discovery_routes import router as discovery_router
+
+        application.include_router(discovery_router)
     except Exception:
         pass
 
