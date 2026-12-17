@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from fastapi import FastAPI, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
 from app.ci_security import evaluate_security_checks, router as ci_security_router
@@ -103,6 +104,14 @@ def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> Fas
         title="Harborlight Big Bear Food Pantry",
         version="0.1.4",
         description="Harborlight Big Bear Food Pantry production API and UI.",
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["*"],
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
     )
 
     @app.middleware("http")
