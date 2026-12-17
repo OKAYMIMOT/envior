@@ -101,14 +101,14 @@ code, pre {
   background: transparent;
   border: 1px solid transparent;
   color: var(--text-secondary);
-  padding: 8px 10px;
-  border-radius: 7px;
+  padding: 9px 12px;
+  border-radius: 9px;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   text-align: left;
-  transition: all 0.12s ease;
-  margin-bottom: 2px;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+  margin-bottom: 3px;
 }
 
 .nav-item:hover {
@@ -118,8 +118,8 @@ code, pre {
 
 .nav-item.active {
   background: var(--accent-soft);
+  color: var(--accent);
   border-color: var(--accent-border);
-  color: var(--text-primary);
   font-weight: 600;
 }
 
