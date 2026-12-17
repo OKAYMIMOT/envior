@@ -54,3 +54,17 @@ Operational web UI for **Harborlight Big Bear Food Bank**, starting with **PR QA
   - **Log Training Record Card:** Records training title, category (`food_safety`, `civil_rights`, `intake_privacy`, `inventory_fefo`, `safety_emergency`, `orientation`), completion date, and optional expiration date.
   - **Personnel Directory Table:** Privacy-minimized table of active/inactive staff and volunteers.
   - **Training Reminders Table:** Color-coded badges (`expired` danger, `expiring_soon` / `missing_required` warning) for operational readiness monitoring.
+
+## 5. AI Operations Assistant View (PR QA-34 — `/ai`, `/ui/ai`)
+- **Theme Alignment:** Uses the dark operational design tokens (`--bg: #0f172a`, `--surface: #1e293b`, `--primary: #38bdf8`, `--success: #22c55e`, `--warning: #f59e0b`, `--danger: #ef4444`).
+- **Role Selector & Safety Banner:** Header RBAC role selector (`staff`, `admin`, `case_manager`, `intake_worker`, `volunteer`, `readonly`) and persistent governance banner confirming the AI cannot independently approve assistance, distribute resources, modify inventory, or send external communications.
+- **Action Grid (`grid-2`):** Side-by-side **Operational Query Assistant** (read-only inventory, distribution, staff task, and operational report queries) and **Intake Extraction & Missing Info** (with automatic PII minimization prior to model processing).
+- **Human-Approval Action Proposals Table:** Lists proposed operational mutations awaiting explicit human staff/admin approval or rejection.
+- **AI Operations Audit Trail Table:** Displays reverse-chronological audit records including actor, action, outcome badge, PII redaction count, and sanitized details.
+
+## 5. Communication & Notification Center View (PR QA-33 — `/communications`, `/ui/communications`)
+- **Theme Alignment:** Uses the shared dark operational design tokens (`--bg`, `--surface`, `--border`, `--primary`, `--success`, `--warning`, `--danger`).
+- **Role Selector & Refresh Header:** Supports RBAC testing/operation (`admin`, `staff`, `case_manager`, `volunteer`, `readonly`).
+- **Send Communication Card:** Supports `email`, `sms`, and `internal` channels with explicit `Test Mode` toggle to prevent unintended external provider calls.
+- **Provider Configuration Table:** Displays channel approval, enabled status, provider name, and test mode state.
+- **Communication History & Delivery Tracking Table:** Lists delivery status badges (`sent`, `delivered`, `test_sent`, `failed`, `suppressed`), attempt counts, and inline **Retry** actions for failed deliveries.

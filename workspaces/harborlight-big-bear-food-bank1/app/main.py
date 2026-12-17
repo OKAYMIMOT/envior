@@ -102,6 +102,24 @@ def create_app() -> FastAPI:
     except Exception:
         pass
 
+    try:
+        from app.ai_routes import router as ai_router
+        from app.ai_ui import ai_ui_router
+
+        application.include_router(ai_router)
+        application.include_router(ai_ui_router)
+    except Exception:
+        pass
+
+    try:
+        from app.communication_routes import router as communication_router
+        from app.communication_ui import communication_ui_router
+
+        application.include_router(communication_router)
+        application.include_router(communication_ui_router)
+    except Exception:
+        pass
+
     @application.get("/health")
     def root_health() -> dict[str, str]:
         return {"status": "ok", "service": "harborlight-big-bear-food-bank"}
