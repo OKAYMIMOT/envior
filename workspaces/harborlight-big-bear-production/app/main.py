@@ -24,6 +24,7 @@ from app.routes_distribution import (
     router as distribution_router,
 )
 from app.routes_director import router as director_router
+from app.routes_donation_receiving import create_donation_receiving_router
 from app.routes_donations_purchasing import (
     router as donations_purchasing_router,
     ui_router as donations_purchasing_ui_router,
@@ -46,6 +47,10 @@ from app.routes_phase1_identity_intake_case import (
 from app.routes_phase2_inventory_safety_donations import (
     router as phase2_inventory_safety_donations_router,
 )
+from app.routes_phase3_distribution_fulfillment import (
+    router as phase3_distribution_fulfillment_router,
+)
+from app.routes_purchasing_restocking import router as purchasing_restocking_router
 from app.routes_referrals import create_referrals_routers
 from app.routes_test_architecture import router as test_architecture_router
 from app.routes_ux_accessibility import (
@@ -78,12 +83,17 @@ from app.ui_phase1_identity_intake_case import (
 from app.ui_phase2_inventory_safety_donations import (
     router as phase2_inventory_safety_donations_ui_router,
 )
+from app.ui_phase3_distribution_fulfillment import (
+    router as phase3_distribution_fulfillment_ui_router,
+)
+from app.ui_purchasing_restocking import router as purchasing_restocking_ui_router
 from app.ui_test_architecture import router as test_architecture_ui_router
 from app.routes_ci_recovery import router as ci_recovery_router
 from app.ui_ci_recovery import router as ci_recovery_ui_router
 from app.ui_volunteers import router as volunteers_ui_router
 from app.ui_workflow_discovery import router as workflow_discovery_ui_router
 from app.ui_household_identity import router as household_identity_ui_router
+from app.ui_donation_receiving import create_donation_receiving_ui_router
 from app.ui_inventory_integrity import create_inventory_integrity_ui_router
 from app.ui_intake_workflow import router as intake_workflow_ui_router
 
@@ -144,6 +154,14 @@ def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> Fas
     )
     app.state.inventory_integrity_service = inventory_integrity_service
 
+    donation_receiving_router, donation_receiving_service = (
+        create_donation_receiving_router(inventory_ledger)
+    )
+    donation_receiving_ui_router = create_donation_receiving_ui_router(
+        donation_receiving_service
+    )
+    app.state.donation_receiving_service = donation_receiving_service
+
     referrals_router, referrals_ui_router, referral_store = create_referrals_routers()
     app.state.referral_store = referral_store
 
@@ -163,6 +181,8 @@ def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> Fas
     app.include_router(distribution_ui_router)
     app.include_router(donations_purchasing_router)
     app.include_router(donations_purchasing_ui_router)
+    app.include_router(donation_receiving_router)
+    app.include_router(donation_receiving_ui_router)
     app.include_router(volunteers_router)
     app.include_router(volunteers_ui_router)
     app.include_router(communications_router)
@@ -199,6 +219,10 @@ def create_app(rate_limit_max: int = 30, rate_limit_window: float = 60.0) -> Fas
     app.include_router(phase1_identity_intake_case_ui_router)
     app.include_router(phase2_inventory_safety_donations_router)
     app.include_router(phase2_inventory_safety_donations_ui_router)
+    app.include_router(phase3_distribution_fulfillment_router)
+    app.include_router(phase3_distribution_fulfillment_ui_router)
+    app.include_router(purchasing_restocking_router)
+    app.include_router(purchasing_restocking_ui_router)
     app.include_router(execution_rules_router)
     app.include_router(execution_rules_ui_router)
     app.include_router(workflow_discovery_router)
