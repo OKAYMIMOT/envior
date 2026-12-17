@@ -76,6 +76,12 @@ Operational web UI for **Harborlight Big Bear Food Bank**, starting with **PR QA
 - **Provider Configuration Table:** Displays channel approval, enabled status, provider name, and test mode state.
 - **Communication History & Delivery Tracking Table:** Lists delivery status badges (`sent`, `delivered`, `test_sent`, `failed`, `suppressed`), attempt counts, and inline **Retry** actions for failed deliveries.
 
+## 6. Disaster Recovery & Operational Continuity View (PR QA-37 — `/disaster-recovery`, `/ui/disaster-recovery`)
+- **Theme Alignment:** Reuses the shared dark operational design tokens (`--bg`, `--surface`, `--border`, `--primary`, `--success`, `--warning`, `--danger`).
+- **Header Actions:** One-click **Create Encrypted Backup**, **Run Isolated Recovery Drill**, and **Refresh Data** controls with accessible `role="status"` feedback banner.
+- **Recovery Objectives & Escalation Grid (`grid-2`):** Displays proposed RTO/RPO/retention targets with organizational approval badge (`pending_org_approval` vs `approved`) alongside the 3-tier Incident Escalation Matrix.
+- **Encrypted Backups, Drills & Fallback Tables:** Lists encrypted backup artifacts and integrity statuses, isolated recovery drill results (actual RTO vs target), and manual operational fallback procedures.
+
 
 ## Reporting & Management Dashboard UI (PR QA-35 — `/ui/reporting`)
 
