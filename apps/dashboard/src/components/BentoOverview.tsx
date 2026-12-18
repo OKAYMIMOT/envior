@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { API_BASE } from "../api/client";
 import { ArrowUpRight, CheckCircle2, Cpu, Download, FolderGit2, Globe, Layers, Plus } from "lucide-react";
 import type { Environment, Project } from "../api/client";
 
@@ -28,7 +29,7 @@ export function BentoOverview({ projects, environments, onNavigate }: BentoOverv
     let mounted = true;
     async function load() {
       try {
-        const res = await fetch("http://localhost:8787/inbox/status");
+        const res = await fetch(`${API_BASE}/api/v1/inbox/status`);
         if (res.ok && mounted) setRunner(await res.json());
       } catch {
         // bridge optional

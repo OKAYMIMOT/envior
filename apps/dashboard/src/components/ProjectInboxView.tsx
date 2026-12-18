@@ -19,21 +19,9 @@ interface RunnerStatus {
   logs: string[];
 }
 
-const BRIDGE = "http://localhost:8787";
 const API_INBOX = `${API_BASE}/api/v1/inbox`;
 
 async function inboxFetch(path: string, init?: RequestInit): Promise<Response> {
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 2500);
-    const res = await fetch(`${BRIDGE}/inbox${path}`, { ...init, signal: controller.signal });
-    clearTimeout(timeoutId);
-    if (res.ok || res.status < 500) {
-      return res;
-    }
-  } catch {
-    // Local bridge offline — fall back to control-plane API
-  }
   return fetch(`${API_INBOX}${path}`, init);
 }
 
@@ -88,17 +76,17 @@ export function ProjectInboxView() {
   async function handleGo() {
     setStatusMsg("Launching ENVIOR Autonomous PR Builder...");
     try {
-      const res = await fetch(`${BRIDGE}/inbox/go`, { method: "POST" });
+      const res = await inboxFetch("/go", { method: "POST" });
       const data = await res.json();
       setStatusMsg(`Autonomous Runner: ${data.status} (PID ${data.pid ?? "-"})`);
       await refreshStatus();
     } catch {
-      setStatusMsg("Could not reach local bridge at http://localhost:8787");
+      setStatusMsg("Could not reach control-plane inbox API (/api/v1/inbox/go).");
     }
   }
 
   async function handleStop() {
-    await fetch(`${BRIDGE}/inbox/stop`, { method: "POST" });
+    await inboxFetch("/stop", { method: "POST" });
     setStatusMsg("Autonomous Runner stopped.");
     await refreshStatus();
   }
@@ -106,14 +94,14 @@ export function ProjectInboxView() {
   async function autoPopulateTopDiscovery() {
     setStatusMsg("Loading highest-impact Discovery project...");
     try {
-      const res = await fetch(`${BRIDGE}/inbox/auto-populate`, { method: "POST" });
+      const res = await inboxFetch("/auto-populate", { method: "POST" });
       if (res.ok) {
         const data = (await res.json()) as { project?: string; impact_score?: number };
         setStatusMsg(`Auto-loaded top Discovery project: ${data.project ?? "AtlasDesk"} (Impact ${data.impact_score ?? 98}/100)`);
         await refresh();
       }
     } catch {
-      setStatusMsg("Could not reach local bridge at http://localhost:8787");
+      setStatusMsg("Could not reach control-plane inbox API (/api/v1/inbox/auto-populate).");
     }
   }
 
@@ -176,7 +164,7 @@ export function ProjectInboxView() {
       }
       await refresh();
     } catch {
-      setStatusMsg("Upload failed — neither local bridge (localhost:8787) nor control-plane API (/api/v1/inbox) responded.");
+      setStatusMsg("Upload failed — could not reach control-plane API (/api/v1/inbox/upload).");
     }
   }
 

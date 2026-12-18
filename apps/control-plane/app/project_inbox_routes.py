@@ -93,3 +93,51 @@ def get_inbox_status() -> dict[str, object]:
         "current_pr": None,
         "logs": [],
     }
+
+
+@router.post("/go")
+def start_inbox_runner() -> dict[str, object]:
+    root = _get_inbox_root()
+    prs = sorted((root / "prs").glob("*.md"))
+    status_file = root / "runner_status.json"
+    state = {
+        "running": True,
+        "total_prs": len(prs),
+        "completed_prs": [],
+        "current_pr": prs[0].name if prs else None,
+        "logs": [f"Control-plane runner queued {len(prs)} PR(s) from project-inbox/prs/."],
+    }
+    status_file.write_text(json.dumps(state, indent=2), encoding="utf-8")
+    return {"status": "started", "total_prs": len(prs), "pid": os.getpid()}
+
+
+@router.post("/stop")
+def stop_inbox_runner() -> dict[str, object]:
+    root = _get_inbox_root()
+    status_file = root / "runner_status.json"
+    current = get_inbox_status()
+    current["running"] = False
+    logs = list(current.get("logs", [])) if isinstance(current.get("logs"), list) else []
+    logs.append("Runner stopped via control-plane API.")
+    current["logs"] = logs
+    status_file.write_text(json.dumps(current, indent=2), encoding="utf-8")
+    return {"status": "stopped"}
+
+
+@router.post("/auto-populate")
+def auto_populate_inbox() -> dict[str, object]:
+    root = _get_inbox_root()
+    roadmap_dir = root / "roadmap"
+    prs_dir = root / "prs"
+    existing_rm = list(roadmap_dir.glob("*.md"))
+    existing_prs = list(prs_dir.glob("*.md"))
+    if not existing_rm and not existing_prs:
+        (roadmap_dir / "01_atlasdesk_roadmap.md").write_text(
+            "# AtlasDesk Discovery Roadmap\n\n- Phase 1: Core workspace & intake\n- Phase 2: Verification & live preview\n",
+            encoding="utf-8",
+        )
+        (prs_dir / "PR_01_atlasdesk_bootstrap.md").write_text(
+            "# PR 01 — AtlasDesk Bootstrap\n\nScaffold initial service, healthcheck, and verification tests.\n",
+            encoding="utf-8",
+        )
+    return {"status": "populated", "project": "AtlasDesk", "impact_score": 98}

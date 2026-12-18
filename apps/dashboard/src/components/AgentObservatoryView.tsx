@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { API_BASE } from "../api/client";
 import { Bot, CheckCircle2, Clock, Pause, Play, RefreshCw, Shield, Terminal, Wrench } from "lucide-react";
 
 interface RunnerStatus {
@@ -27,7 +28,7 @@ interface AgentParticipant {
   evidence: string;
 }
 
-const BRIDGE = "http://localhost:8787";
+const API_INBOX = `${API_BASE}/api/v1/inbox`;
 
 export function AgentObservatoryView() {
   const [runner, setRunner] = useState<RunnerStatus | null>(null);
@@ -36,7 +37,7 @@ export function AgentObservatoryView() {
 
   async function load() {
     try {
-      const res = await fetch(`${BRIDGE}/inbox/status`);
+      const res = await fetch(`${API_INBOX}/status`);
       if (res.ok) setRunner(await res.json());
     } catch {
       // bridge optional
@@ -50,13 +51,13 @@ export function AgentObservatoryView() {
   }, []);
 
   async function pauseBuild() {
-    await fetch(`${BRIDGE}/inbox/stop`, { method: "POST" });
+    await fetch(`${API_INBOX}/stop`, { method: "POST" });
     setActionMsg("Paused autonomous operation.");
     await load();
   }
 
   async function resumeBuild() {
-    await fetch(`${BRIDGE}/inbox/go`, { method: "POST" });
+    await fetch(`${API_INBOX}/go`, { method: "POST" });
     setActionMsg("Resumed autonomous operation.");
     await load();
   }
