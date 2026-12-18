@@ -43,8 +43,19 @@ def _write_status(state: dict[str, object]) -> None:
 
 def _extract_prs(md_text: str) -> list[str]:
     """Extract all actionable PR items from roadmap/PR markdown without truncating at 12."""
+    # 0. Explicit "**PR Title:** `...`" single-PR specification declarations
+    explicit_pr_titles = [
+        f"PR SPEC-{idx:02d} — {m.strip().strip('`')}"
+        for idx, m in enumerate(
+            re.findall(r"^\*\*PR Title:\*\*\s+`?([^\r\n`]+)`?", md_text, flags=re.MULTILINE),
+            start=1,
+        )
+        if m.strip()
+    ]
     # 1. Explicit "PR X.Y — Title" headings
     found = re.findall(r"^#{2,4}\s+(PR\s+[A-Za-z0-9._-]+\s+[—:-]\s+.+)$", md_text, flags=re.MULTILINE)
+    if explicit_pr_titles:
+        found = list(dict.fromkeys([*found, *explicit_pr_titles]))
     # 2. Explicit coded PR headings like "LM-01 — ...", "P0-01 — ...", "UI-01 — ...", "IA-02 — ..."
     if not found:
         coded = re.findall(
@@ -956,28 +967,8 @@ def main() -> None:
     else:
         git_log = ""
 
-    # Check if inbox specs were updated more recently than the latest workspace commit
+    # Only force-rebuild already-merged PRs when explicitly requested via ENVIOR_FORCE_REBUILD=1
     force_rebuild = os.environ.get("ENVIOR_FORCE_REBUILD", "").strip().lower() in {"1", "true", "yes"}
-    if not force_rebuild and (workspace_path / ".git").exists():
-        last_commit_raw = subprocess.run(
-            ["git", "log", "-1", "--format=%ct"],
-            cwd=str(workspace_path),
-            capture_output=True,
-            text=True,
-        ).stdout.strip()
-        try:
-            last_commit_ts = float(last_commit_raw) if last_commit_raw else 0.0
-        except ValueError:
-            last_commit_ts = 0.0
-        latest_inbox_mtime = max(
-            (p.stat().st_mtime for p in (*roadmap_files, *pr_files) if p.exists()),
-            default=0.0,
-        )
-        if latest_inbox_mtime > last_commit_ts:
-            force_rebuild = True
-            state["logs"].append(  # type: ignore[attr-defined]
-                "[REBUILD] Inbox roadmap/PR files are newer than latest git commit — applying updated specs."
-            )
 
     # Execute phase-by-phase; delegate pending PRs within each phase to parallel subagents
     for phase, phase_prs in _group_prs_by_phase(prs, combined):
