@@ -772,6 +772,30 @@ def update_project(
     return project
 
 
+@app.delete("/api/v1/projects/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_project(
+    project_id: str,
+    db: DbSession,
+    _role: ProjectCreateRole,
+) -> None:
+    """Delete a project and its dependent workspace records from the registry."""
+    project = db.get(Project, project_id)
+    if project is None:
+        raise HTTPException(status_code=404, detail="Project not found.")
+    for env in list(db.scalars(select(Environment).where(Environment.project_id == project_id))):
+        db.delete(env)
+    db.delete(project)
+    db.add(
+        AuditEvent(
+            actor="system",
+            action="project.deleted",
+            resource_type="project",
+            resource_id=project_id,
+        )
+    )
+    db.commit()
+
+
 @app.post(
     "/api/v1/environments",
     response_model=EnvironmentRead,

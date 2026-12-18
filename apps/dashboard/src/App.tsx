@@ -26,6 +26,7 @@ import {
 import {
   createEnvironment,
   createProject,
+  deleteProject,
   ensureFreshApiSession,
   fetchAuditEvents,
   fetchEnvironments,
@@ -1022,11 +1023,13 @@ export function App() {
                               onClick={async () => {
                                 if (!window.confirm(`Delete project "${p.name}" (${p.slug})?`)) return;
                                 try {
-                                  await fetch(`http://127.0.0.1:8787/projects/${encodeURIComponent(p.slug)}`, { method: "DELETE" });
-                                } catch {
-                                  // ignore if local bridge offline
+                                  await deleteProject(p.id);
+                                  setProjects((prev) => prev.filter((item) => item.id !== p.id));
+                                  if (activeProjectId === p.id) setActiveProjectId("");
+                                  notify(`Deleted project "${p.name}" from registry.`);
+                                } catch (e: unknown) {
+                                  setError(e instanceof Error ? e.message : `Failed to delete ${p.name}`);
                                 }
-                                setProjects((prev) => prev.filter((item) => item.id !== p.id));
                               }}
                               title={`Delete ${p.slug}`}
                             >

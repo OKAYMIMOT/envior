@@ -353,6 +353,12 @@ export const createProject = (payload: {
   description?: string;
 }) => req<Project>("/api/v1/projects", { method: "POST", headers: ADMIN_HEADERS, body: JSON.stringify(payload) });
 
+export const deleteProject = (projectId: string) =>
+  req<void>(`/api/v1/projects/${encodeURIComponent(projectId)}`, {
+    method: "DELETE",
+    headers: ADMIN_HEADERS,
+  });
+
 export const createEnvironment = (payload: {
   project_id: string;
   name: string;
