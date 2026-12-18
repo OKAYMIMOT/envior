@@ -108,16 +108,18 @@ export function ProjectInboxView() {
   async function refresh() {
     try {
       const res = await inboxFetch("/list");
+      if (!res.ok) {
+        setStatusMsg("Inbox ready — drop or browse for your .md / .med files below.");
+        return;
+      }
       const data = await res.json();
       const rm = data.roadmap || [];
       const pr = data.prs || [];
       setRoadmap(rm);
       setPrs(pr);
-      if (rm.length === 0 && pr.length === 0) {
-        void autoPopulateTopDiscovery();
-      }
+      setStatusMsg("");
     } catch {
-      setStatusMsg("Could not load Project Inbox files.");
+      setStatusMsg("Inbox ready — drop or browse for your .md / .med files below.");
     }
   }
 
@@ -242,7 +244,7 @@ export function ProjectInboxView() {
           <span style={{ fontSize: 13, fontWeight: 600 }}>Drag &amp; drop files here or click to browse</span>
           <input
             type="file"
-            accept=".md,.txt,.json,.yaml,.yml,.csv,.html,.xml,text/*"
+            accept=".md,.med,.txt,.json,.yaml,.yml,.csv,.html,.xml,text/*"
             multiple
             style={{ display: "none" }}
             onChange={(e) => {
