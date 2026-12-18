@@ -958,10 +958,10 @@ def main() -> None:
 
     # Check if inbox specs were updated more recently than the latest workspace commit
     force_rebuild = os.environ.get("ENVIOR_FORCE_REBUILD", "").strip().lower() in {"1", "true", "yes"}
-    if not force_rebuild and (workspace_dir / ".git").exists():
+    if not force_rebuild and (workspace_path / ".git").exists():
         last_commit_raw = subprocess.run(
             ["git", "log", "-1", "--format=%ct"],
-            cwd=str(workspace_dir),
+            cwd=str(workspace_path),
             capture_output=True,
             text=True,
         ).stdout.strip()
