@@ -39,3 +39,14 @@ Canonical root changelog reconciling all recent milestones on `main` (`https://g
   - Saved all 24 ENVIOR UI/UX capabilities (`UI-01`–`UI-24`) as `L3` reusable assets in `knowledge/ingestion/envior-uiux-system/capabilities.json` (`242` total local L3 capabilities) and synced `DESIGN.md` across all 12 created `workspaces/*` projects.
 - **Harborlight Existing-Repo Upgrade (`89c1b2d`)**:
   - Removed obsolete `C:\Users\miles\harborlight-nonprofit-ops`, ran all 17 Harborlight roadmap PRs + Phase Stitcher + POC Lab (`APPROVED`, readiness `99.0`) + Stitch Canvas sync directly in `C:\Users\miles\harborlight`, and pushed to `OKAYMIMOT/harborlight`.
+
+
+## 2026-12-18 — Dashboard 404 Sweep (20 Views), Bridge-Free Project Inbox & Harborlight Production Launch
+
+- **Dashboard API_BASE Sweep (`5ee6097`)**:
+  - Audited all 34 ENVIOR dashboard views against the control-plane OpenAPI schema (`1,004` registered routes); found 20 frontend views bypassing `API_BASE` with hardcoded relative `/api/v1/...` paths (causing `HTTP 404` on separate origins / Vite dev).
+  - Routed all 20 views (`EvidenceOverOptimismView`, `AiSafetyReliabilityView`, `AssemblyFloorView`, `DatabaseChangesView`, `DonationInventoryRulesView`, `HomePortfolioWorkspace`, `IntegrationDesignView`, `IntelligenceCommandCenterView`, `IntelligenceLibraryView`, `ModularMonolithView`, `PlatformArchitectureView`, `ProductionCertificationView`, `ProjectInboxView`, `ProjectPreviewWorkspace`, `RepoTruthView`, `ResourceNetworkView`, `SecurityCorrectnessView`, `SoftwareGalaxyView`, `StabilizationCenterView`, `TenantOwnershipView`) through `API_BASE` and added `apps/dashboard/vite.config.ts` with `/api` and `/health` dev proxies.
+- **Bridge-Free Project Inbox (`ea8107f`)**:
+  - Added `/api/v1/inbox/go`, `/api/v1/inbox/stop`, and `/api/v1/inbox/auto-populate` to `apps/control-plane/app/project_inbox_routes.py`.
+  - Removed all `http://localhost:8787` local bridge dependencies from `ProjectInboxView`, `AgentObservatoryView`, and `BentoOverview` so drag-and-drop roadmap/PR uploads and runner actions work directly against the control-plane API.
+- **Live CD Verification**: Both commits pushed to `origin/main` and deployed via `CD - Build & Push to ECR`.
