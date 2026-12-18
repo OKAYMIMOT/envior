@@ -8,6 +8,7 @@ import {
   RefreshCw,
   ShieldAlert,
 } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 export type VerificationRollupStatus = "PASS" | "FAIL" | "PARTIAL" | "NOT_RUN";
 
@@ -170,7 +171,7 @@ export function HomePortfolioPanel({ onSelectProject }: HomePortfolioPanelProps)
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/v1/ux/home-portfolio");
+      const res = await fetch(`${API_BASE}/api/v1/ux/home-portfolio`);
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }
@@ -427,8 +428,7 @@ export function ProjectWorkspaceShellHeader({
   const loadShell = useCallback(async () => {
     setError(null);
     try {
-      const res = await fetch(
-        `/api/v1/ux/projects/${encodeURIComponent(projectId)}/workspace-shell?mode=${encodeURIComponent(experienceMode)}`
+      const res = await fetch(`${API_BASE}/api/v1/ux/projects/${encodeURIComponent(projectId)}/workspace-shell?mode=${encodeURIComponent(experienceMode)}`
       );
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
@@ -445,8 +445,7 @@ export function ProjectWorkspaceShellHeader({
 
   const handleSelectTab = async (tab: ProjectWorkspaceTab) => {
     try {
-      const res = await fetch(
-        `/api/v1/ux/projects/${encodeURIComponent(projectId)}/workspace-shell/tab`,
+      const res = await fetch(`${API_BASE}/api/v1/ux/projects/${encodeURIComponent(projectId)}/workspace-shell/tab`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },

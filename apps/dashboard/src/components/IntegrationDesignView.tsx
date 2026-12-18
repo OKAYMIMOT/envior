@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { API_BASE } from "../api/client";
 
 interface IntegrationEventRecord {
   event_id: string;
@@ -42,7 +43,7 @@ interface IntegrationSummary {
   recent_boundary_checks: BoundaryCheckResult[];
 }
 
-const API_BASE = "/api/v1/integration-design";
+const ENDPOINT_BASE = `${API_BASE}/api/v1/integration-design`;
 
 export const IntegrationDesignView: React.FC = () => {
   const [summary, setSummary] = useState<IntegrationSummary | null>(null);
@@ -56,7 +57,7 @@ export const IntegrationDesignView: React.FC = () => {
   const loadSummary = useCallback(async () => {
     try {
       setError(null);
-      const res = await fetch(`${API_BASE}/summary`);
+      const res = await fetch(`${ENDPOINT_BASE}/summary`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data: IntegrationSummary = await res.json();
       setSummary(data);
@@ -74,7 +75,7 @@ export const IntegrationDesignView: React.FC = () => {
   const sendSignedEvent = async () => {
     try {
       setFeedback(null);
-      const signRes = await fetch(`${API_BASE}/sign`, {
+      const signRes = await fetch(`${ENDPOINT_BASE}/sign`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -90,7 +91,7 @@ export const IntegrationDesignView: React.FC = () => {
       if (!signRes.ok) throw new Error(`Sign failed: HTTP ${signRes.status}`);
       const signed = await signRes.json();
 
-      const ingestRes = await fetch(`${API_BASE}/events/ingest`, {
+      const ingestRes = await fetch(`${ENDPOINT_BASE}/events/ingest`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -111,7 +112,7 @@ export const IntegrationDesignView: React.FC = () => {
 
   const reconcileDlq = async (eventId: string, action: "replay" | "mark_resolved") => {
     try {
-      const res = await fetch(`${API_BASE}/dlq/${eventId}/reconcile`, {
+      const res = await fetch(`${ENDPOINT_BASE}/dlq/${eventId}/reconcile`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -130,7 +131,7 @@ export const IntegrationDesignView: React.FC = () => {
 
   const runBoundaryCheck = async () => {
     try {
-      const res = await fetch(`${API_BASE}/boundary/verify`, {
+      const res = await fetch(`${ENDPOINT_BASE}/boundary/verify`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

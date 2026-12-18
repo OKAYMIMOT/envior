@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Database, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 interface MigrationItem {
   version: string;
@@ -57,7 +58,7 @@ interface DDLScanResult {
   violations: Array<{ line_number: number; pattern: string; snippet: string }>;
 }
 
-const API_BASE = "/api/v1/database-changes";
+const ENDPOINT_BASE = `${API_BASE}/api/v1/database-changes`;
 
 export function DatabaseChangesView() {
   const [summary, setSummary] = useState<SummaryData | null>(null);
@@ -75,9 +76,9 @@ export function DatabaseChangesView() {
     setError(null);
     try {
       const [sRes, mRes, tRes] = await Promise.all([
-        fetch(`${API_BASE}/summary`),
-        fetch(`${API_BASE}/migrations`),
-        fetch(`${API_BASE}/tables`),
+        fetch(`${ENDPOINT_BASE}/summary`),
+        fetch(`${ENDPOINT_BASE}/migrations`),
+        fetch(`${ENDPOINT_BASE}/tables`),
       ]);
       if (!sRes.ok || !mRes.ok || !tRes.ok) {
         throw new Error("Failed to load database governance telemetry.");
@@ -99,7 +100,7 @@ export function DatabaseChangesView() {
 
   const handleVerifyPostgres = async (version: string) => {
     try {
-      const res = await fetch(`${API_BASE}/migrations/${encodeURIComponent(version)}/verify-postgres`, {
+      const res = await fetch(`${ENDPOINT_BASE}/migrations/${encodeURIComponent(version)}/verify-postgres`, {
         method: "POST",
       });
       if (!res.ok) throw new Error("Failed to verify migration on PostgreSQL");
@@ -112,7 +113,7 @@ export function DatabaseChangesView() {
   const handleRunDDLScan = async (ev: React.FormEvent) => {
     ev.preventDefault();
     try {
-      const res = await fetch(`${API_BASE}/scan-runtime-ddl`, {
+      const res = await fetch(`${ENDPOINT_BASE}/scan-runtime-ddl`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ file_path: scanPath, source_code: scanCode }),

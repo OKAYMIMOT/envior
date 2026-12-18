@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, RefreshCw, ShieldCheck, XCircle } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 interface CICheckItem {
   suite: string;
@@ -75,7 +76,7 @@ export function StabilizationCenterView() {
     setLoading(true);
     setError(null);
     try {
-      const resp = await fetch("/api/v1/stabilization/snapshot");
+      const resp = await fetch(`${API_BASE}/api/v1/stabilization/snapshot`);
       if (!resp.ok) {
         throw new Error(`HTTP ${resp.status}`);
       }

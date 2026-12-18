@@ -10,6 +10,7 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 type WorkspaceRole = "admin" | "operations_staff" | "volunteer" | "external_partner";
 
@@ -71,7 +72,7 @@ const ROLES: { id: WorkspaceRole; label: string }[] = [
   { id: "external_partner", label: "External Partner" },
 ];
 
-const API_BASE = "/api/v1/intelligence-ux";
+const ENDPOINT_BASE = `${API_BASE}/api/v1/intelligence-ux`;
 
 export function IntelligenceCommandCenterView() {
   const [role, setRole] = useState<WorkspaceRole>("operations_staff");
@@ -92,7 +93,7 @@ export function IntelligenceCommandCenterView() {
     setError(null);
     try {
       const res = await fetch(
-        `${API_BASE}/command-center?org_id=org-harborlight-pilot&role=${encodeURIComponent(activeRole)}`
+        `${ENDPOINT_BASE}/command-center?org_id=org-harborlight-pilot&role=${encodeURIComponent(activeRole)}`
       );
       if (!res.ok) {
         throw new Error(`Command center request failed (${res.status})`);
@@ -116,7 +117,7 @@ export function IntelligenceCommandCenterView() {
     setAiBusy(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/classify-donation`, {
+      const res = await fetch(`${ENDPOINT_BASE}/classify-donation`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -146,7 +147,7 @@ export function IntelligenceCommandCenterView() {
     setAiBusy(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/staff-qa`, {
+      const res = await fetch(`${ENDPOINT_BASE}/staff-qa`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -167,7 +168,7 @@ export function IntelligenceCommandCenterView() {
   async function handleHumanDecision(recId: string, decision: "APPROVED" | "REJECTED") {
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/recommendations/${recId}/decision`, {
+      const res = await fetch(`${ENDPOINT_BASE}/recommendations/${recId}/decision`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

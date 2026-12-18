@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, History, Package, Plus, RefreshCw, ShieldCheck } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 interface Rule {
   rule_id: string;
@@ -58,7 +59,7 @@ interface Summary {
   violations_blocked: number;
 }
 
-const API_BASE = "/api/v1/donation-inventory-rules";
+const ENDPOINT_BASE = `${API_BASE}/api/v1/donation-inventory-rules`;
 
 export function DonationInventoryRulesView() {
   const [summary, setSummary] = useState<Summary | null>(null);
@@ -80,9 +81,9 @@ export function DonationInventoryRulesView() {
     setError(null);
     try {
       const [sumRes, rulesRes, itemsRes] = await Promise.all([
-        fetch(`${API_BASE}/summary`),
-        fetch(`${API_BASE}/rules`),
-        fetch(`${API_BASE}/items`),
+        fetch(`${ENDPOINT_BASE}/summary`),
+        fetch(`${ENDPOINT_BASE}/rules`),
+        fetch(`${ENDPOINT_BASE}/items`),
       ]);
       if (!sumRes.ok || !rulesRes.ok || !itemsRes.ok) {
         throw new Error("Failed to load Donation & Inventory Rules telemetry.");
@@ -105,7 +106,7 @@ export function DonationInventoryRulesView() {
 
   async function loadHistory(id: string) {
     try {
-      const res = await fetch(`${API_BASE}/items/${id}/history`);
+      const res = await fetch(`${ENDPOINT_BASE}/items/${id}/history`);
       if (!res.ok) return;
       const data = await res.json();
       setHistory(data.history ?? []);
@@ -130,7 +131,7 @@ export function DonationInventoryRulesView() {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/items`, {
+      const res = await fetch(`${ENDPOINT_BASE}/items`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

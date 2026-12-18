@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Building2, Layers, RefreshCw, ShieldCheck, Users } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 interface OrgSummary {
   org_id: string;
@@ -38,7 +39,7 @@ export function PlatformArchitectureView() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/v1/platform-architecture/snapshot");
+      const res = await fetch(`${API_BASE}/api/v1/platform-architecture/snapshot`);
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }
@@ -61,7 +62,7 @@ export function PlatformArchitectureView() {
     setCreating(true);
     setError(null);
     try {
-      const res = await fetch("/api/v1/platform-architecture/organizations", {
+      const res = await fetch(`${API_BASE}/api/v1/platform-architecture/organizations`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

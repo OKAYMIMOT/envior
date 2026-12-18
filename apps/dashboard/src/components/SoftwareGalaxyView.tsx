@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { GitBranch, Layers, Maximize2, RefreshCw, Search, ShieldAlert, Zap } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 type OverlayMode = "all" | "dependency" | "compatibility";
 type VisualStyle = "verified" | "unverified" | "quarantined";
@@ -176,7 +177,7 @@ export function SoftwareGalaxyView() {
     if (licenseFilter) params.set("license", licenseFilter);
     if (validationFilter) params.set("validated", validationFilter);
 
-    const res = await fetch(`/api/v1/galaxy/graph?${params.toString()}`).catch(() => null);
+    const res = await fetch(`${API_BASE}/api/v1/galaxy/graph?${params.toString()}`).catch(() => null);
     if (res?.ok) {
       const data: GalaxyGraphResponse = await res.json();
       setGraph(data);
@@ -195,13 +196,13 @@ export function SoftwareGalaxyView() {
       return;
     }
     const encoded = encodeURIComponent(selectedId);
-    fetch(`/api/v1/galaxy/nodes/${encoded}`)
+    fetch(`${API_BASE}/api/v1/galaxy/nodes/${encoded}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => setInspection(d))
       .catch(() => setInspection(null));
 
     if (showImpact) {
-      fetch(`/api/v1/galaxy/nodes/${encoded}/impact?max_depth=4`)
+      fetch(`${API_BASE}/api/v1/galaxy/nodes/${encoded}/impact?max_depth=4`)
         .then((r) => (r.ok ? r.json() : null))
         .then((d) => setImpact(d))
         .catch(() => setImpact(null));
@@ -213,7 +214,7 @@ export function SoftwareGalaxyView() {
   async function runCompare() {
     if (!selectedId || !compareTargetId || selectedId === compareTargetId) return;
     const params = new URLSearchParams({ left_id: selectedId, right_id: compareTargetId });
-    const res = await fetch(`/api/v1/galaxy/compare?${params.toString()}`).catch(() => null);
+    const res = await fetch(`${API_BASE}/api/v1/galaxy/compare?${params.toString()}`).catch(() => null);
     if (res?.ok) {
       setComparison(await res.json());
     }

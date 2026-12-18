@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Boxes, CheckCircle2, AlertTriangle, ShieldCheck, Play, GitBranch } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 interface InternalModule {
   module_id: string;
@@ -76,7 +77,7 @@ export const ModularMonolithView: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/v1/modular-monolith/overview");
+      const res = await fetch(`${API_BASE}/api/v1/modular-monolith/overview`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data: OverviewResponse = await res.json();
       setOverview(data);
@@ -96,7 +97,7 @@ export const ModularMonolithView: React.FC = () => {
     setAuditing(true);
     setError(null);
     try {
-      const res = await fetch("/api/v1/modular-monolith/audit", {
+      const res = await fetch(`${API_BASE}/api/v1/modular-monolith/audit`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({}),
@@ -114,7 +115,7 @@ export const ModularMonolithView: React.FC = () => {
   const handleEvaluateSplit = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await fetch("/api/v1/modular-monolith/check-split", {
+      const res = await fetch(`${API_BASE}/api/v1/modular-monolith/check-split`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

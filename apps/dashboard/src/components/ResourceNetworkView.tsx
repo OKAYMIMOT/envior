@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { CheckCircle2, Handshake, Package, RefreshCw, Truck } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 interface ResourceItem {
   id: string;
@@ -111,7 +112,7 @@ export function ResourceNetworkView() {
     setLoading(true);
     setError(null);
     try {
-      const resp = await fetch("/api/v1/resource-network/snapshot?tenant_id=org-harborlight-demo");
+      const resp = await fetch(`${API_BASE}/api/v1/resource-network/snapshot?tenant_id=org-harborlight-demo`);
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = (await resp.json()) as NetworkSnapshot;
       setSnapshot(data);
@@ -129,7 +130,7 @@ export function ResourceNetworkView() {
   const handleApproveMatch = async (matchId: string) => {
     setActionNotice(null);
     try {
-      const resp = await fetch(`/api/v1/resource-network/matches/${matchId}/approve`, {
+      const resp = await fetch(`${API_BASE}/api/v1/resource-network/matches/${matchId}/approve`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ tenant_id: "org-harborlight-demo", approver: "ops-reviewer" }),

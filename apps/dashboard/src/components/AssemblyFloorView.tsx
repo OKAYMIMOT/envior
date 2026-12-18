@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Cpu, Download, Play, Plus, Trash2 } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 interface ArchNode {
   id: string;
@@ -100,11 +101,11 @@ export function AssemblyFloorView() {
   async function analyzeArchitecture() {
     setLoading(true);
     try {
-      const capsRes = await fetch("/api/v1/capabilities?limit=1000");
+      const capsRes = await fetch(`${API_BASE}/api/v1/capabilities?limit=1000`);
       const caps = capsRes.ok ? await capsRes.json() : [];
       const token = localStorage.getItem("envior_api_token") || "";
       const summary = nodes.map((n) => `${n.title} (${n.subtitle})`).join(", ");
-      const res = await fetch("/api/v1/compositions/plan", {
+      const res = await fetch(`${API_BASE}/api/v1/compositions/plan`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { API_BASE } from "../api/client";
 
 interface AntiOptimismRule {
   rule_id: string;
@@ -55,7 +56,7 @@ export const EvidenceOverOptimismView: React.FC = () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/v1/evidence-over-optimism/summary");
+      const res = await fetch(`${API_BASE}/api/v1/evidence-over-optimism/summary`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data: EvidenceSummary = await res.json();
       setSummary(data);
@@ -75,7 +76,7 @@ export const EvidenceOverOptimismView: React.FC = () => {
     setSubmitting(true);
     setError(null);
     try {
-      const res = await fetch("/api/v1/evidence-over-optimism/records", {
+      const res = await fetch(`${API_BASE}/api/v1/evidence-over-optimism/records`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

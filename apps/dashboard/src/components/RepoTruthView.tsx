@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, FileSearch, GitBranch, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 interface CommitSummary {
   sha: string;
@@ -66,7 +67,7 @@ export function RepoTruthView() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/v1/repo-truth/report");
+      const res = await fetch(`${API_BASE}/api/v1/repo-truth/report`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data: TruthReport = await res.json();
       setReport(data);
@@ -85,7 +86,7 @@ export function RepoTruthView() {
     if (!featureName.trim() || !expectedFile.trim()) return;
     setAuditing(true);
     try {
-      const res = await fetch("/api/v1/repo-truth/audit-feature", {
+      const res = await fetch(`${API_BASE}/api/v1/repo-truth/audit-feature`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

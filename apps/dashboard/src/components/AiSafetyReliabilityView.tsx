@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, RefreshCw, Shield, XCircle } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 interface AiSafetySummary {
   pr_code: string;
@@ -76,9 +77,9 @@ export function AiSafetyReliabilityView() {
     setError(null);
     try {
       const [sumRes, evalRes, provRes] = await Promise.all([
-        fetch("/api/v1/ai-safety/summary"),
-        fetch("/api/v1/ai-safety/evaluations"),
-        fetch("/api/v1/ai-safety/provenance"),
+        fetch(`${API_BASE}/api/v1/ai-safety/summary`),
+        fetch(`${API_BASE}/api/v1/ai-safety/evaluations`),
+        fetch(`${API_BASE}/api/v1/ai-safety/provenance`),
       ]);
       if (!sumRes.ok || !evalRes.ok || !provRes.ok) {
         throw new Error("Failed to load AI Safety & Reliability telemetry.");
@@ -110,7 +111,7 @@ export function AiSafetyReliabilityView() {
     if (actionType === "forecast") rawOutput.projected_value = 42;
 
     try {
-      const res = await fetch("/api/v1/ai-safety/evaluate", {
+      const res = await fetch(`${API_BASE}/api/v1/ai-safety/evaluate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -145,7 +146,7 @@ export function AiSafetyReliabilityView() {
     setActionMessage(null);
     setError(null);
     try {
-      const res = await fetch(`/api/v1/ai-safety/evaluations/${evaluationId}/approve`, {
+      const res = await fetch(`${API_BASE}/api/v1/ai-safety/evaluations/${evaluationId}/approve`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

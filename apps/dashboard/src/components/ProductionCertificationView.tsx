@@ -9,6 +9,7 @@ import {
   Server,
   AlertTriangle,
 } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 interface CertificationSummary {
   phase: string;
@@ -78,7 +79,7 @@ interface CertificationSummary {
   };
 }
 
-const API_BASE = "/api/v1/production-certification";
+const ENDPOINT_BASE = `${API_BASE}/api/v1/production-certification`;
 
 export function ProductionCertificationView() {
   const [summary, setSummary] = useState<CertificationSummary | null>(null);
@@ -91,7 +92,7 @@ export function ProductionCertificationView() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}/summary`);
+      const res = await fetch(`${ENDPOINT_BASE}/summary`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as CertificationSummary;
       setSummary(data);
@@ -110,7 +111,7 @@ export function ProductionCertificationView() {
     setBusyAction(label);
     setError(null);
     try {
-      const res = await fetch(`${API_BASE}${path}`, {
+      const res = await fetch(`${ENDPOINT_BASE}${path}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),

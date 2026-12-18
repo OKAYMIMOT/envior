@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { API_BASE } from "../api/client";
 
 export interface PreviewActionCapability {
   action: "refresh" | "restart" | "recheck_health";
@@ -78,8 +79,7 @@ export function ProjectPreviewWorkspace({
   const loadPreview = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(
-        `/api/v1/ux/preview/projects/${encodeURIComponent(projectId)}?mode=${encodeURIComponent(mode)}`
+      const res = await fetch(`${API_BASE}/api/v1/ux/preview/projects/${encodeURIComponent(projectId)}?mode=${encodeURIComponent(mode)}`
       );
       if (!res.ok) {
         throw new Error(`Failed to load preview (${res.status})`);
@@ -100,8 +100,7 @@ export function ProjectPreviewWorkspace({
   const setViewport = async (preset: "desktop" | "tablet" | "mobile") => {
     setBusyAction(preset);
     try {
-      const res = await fetch(
-        `/api/v1/ux/preview/projects/${encodeURIComponent(projectId)}/viewport`,
+      const res = await fetch(`${API_BASE}/api/v1/ux/preview/projects/${encodeURIComponent(projectId)}/viewport`,
         {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -122,8 +121,7 @@ export function ProjectPreviewWorkspace({
   const triggerAction = async (action: "refresh" | "restart" | "recheck_health") => {
     setBusyAction(action);
     try {
-      const res = await fetch(
-        `/api/v1/ux/preview/projects/${encodeURIComponent(projectId)}/actions`,
+      const res = await fetch(`${API_BASE}/api/v1/ux/preview/projects/${encodeURIComponent(projectId)}/actions`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

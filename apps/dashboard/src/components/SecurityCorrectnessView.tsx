@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Shield, Lock, KeyRound, EyeOff, RefreshCw, CheckCircle2, AlertTriangle } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 interface SecurityCorrectnessSummary {
   pr: string;
@@ -25,7 +26,7 @@ interface SecurityAuditEvent {
   created_at: string;
 }
 
-const API_BASE = "/api/v1/security-correctness";
+const ENDPOINT_BASE = `${API_BASE}/api/v1/security-correctness`;
 
 export function SecurityCorrectnessView() {
   const [summary, setSummary] = useState<SecurityCorrectnessSummary | null>(null);
@@ -44,8 +45,8 @@ export function SecurityCorrectnessView() {
     setError(null);
     try {
       const [sumRes, audRes] = await Promise.all([
-        fetch(`${API_BASE}/summary`),
-        fetch(`${API_BASE}/audit?limit=15`),
+        fetch(`${ENDPOINT_BASE}/summary`),
+        fetch(`${ENDPOINT_BASE}/audit?limit=15`),
       ]);
       if (!sumRes.ok) throw new Error(`Summary failed (${sumRes.status})`);
       if (!audRes.ok) throw new Error(`Audit failed (${audRes.status})`);
@@ -65,7 +66,7 @@ export function SecurityCorrectnessView() {
 
   async function handleScrubLog() {
     try {
-      const res = await fetch(`${API_BASE}/logs/scrub`, {
+      const res = await fetch(`${ENDPOINT_BASE}/logs/scrub`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message: sampleLog }),
@@ -80,7 +81,7 @@ export function SecurityCorrectnessView() {
 
   async function handleTestCrossTenantDeny() {
     try {
-      const res = await fetch(`${API_BASE}/tenant-access/evaluate`, {
+      const res = await fetch(`${ENDPOINT_BASE}/tenant-access/evaluate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

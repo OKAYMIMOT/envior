@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { FileText, Play, Square, Trash2, Upload } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 interface InboxFile {
   name: string;
@@ -19,7 +20,7 @@ interface RunnerStatus {
 }
 
 const BRIDGE = "http://localhost:8787";
-const API_INBOX = "/api/v1/inbox";
+const API_INBOX = `${API_BASE}/api/v1/inbox`;
 
 async function inboxFetch(path: string, init?: RequestInit): Promise<Response> {
   try {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Building2, CheckCircle2, Lock, Play, RefreshCw, ShieldAlert, ShieldCheck } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 interface TablePolicy {
   table_name: string;
@@ -88,7 +89,7 @@ export function TenantOwnershipView() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/v1/tenant-ownership/summary");
+      const res = await fetch(`${API_BASE}/api/v1/tenant-ownership/summary`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as TenantOwnershipSummary;
       setSummary(data);
@@ -103,7 +104,7 @@ export function TenantOwnershipView() {
     setRunningSuite(true);
     setError(null);
     try {
-      const res = await fetch("/api/v1/tenant-ownership/isolation-suite", { method: "POST" });
+      const res = await fetch(`${API_BASE}/api/v1/tenant-ownership/isolation-suite`, { method: "POST" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = (await res.json()) as IsolationSuiteResult;
       setSuite(data);

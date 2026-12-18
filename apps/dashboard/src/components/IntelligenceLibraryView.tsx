@@ -8,6 +8,7 @@ import {
   Search,
   ShieldAlert,
 } from "lucide-react";
+import { API_BASE } from "../api/client";
 
 interface MaturityDefinition {
   level: string;
@@ -235,7 +236,7 @@ export function IntelligenceLibraryView() {
     }
 
     try {
-      const res = await fetch("/api/v1/capabilities?limit=1000");
+      const res = await fetch(`${API_BASE}/api/v1/capabilities?limit=1000`);
       if (res.ok) {
         const raw = await res.json();
         const mapped: CapabilityCard[] = (raw || []).map((item: Record<string, unknown>) => ({
@@ -304,7 +305,7 @@ export function IntelligenceLibraryView() {
       ? `?target_language=${encodeURIComponent(targetLanguage.trim())}`
       : "";
     try {
-      const res = await fetch(`/api/v1/ux/capability-explorer/${encodeURIComponent(capabilityId)}${qs}`);
+      const res = await fetch(`${API_BASE}/api/v1/ux/capability-explorer/${encodeURIComponent(capabilityId)}${qs}`);
       if (res.ok) {
         setSelectedDetail(await res.json());
       }
@@ -327,7 +328,7 @@ export function IntelligenceLibraryView() {
     if (compareIds.length < 2) return;
     setStatusMessage(null);
     try {
-      const res = await fetch("/api/v1/ux/capability-explorer/compare", {
+      const res = await fetch(`${API_BASE}/api/v1/ux/capability-explorer/compare`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -349,7 +350,7 @@ export function IntelligenceLibraryView() {
   async function attachToBlueprint(capabilityId: string) {
     setStatusMessage(null);
     try {
-      const res = await fetch("/api/v1/ux/capability-explorer/attach-blueprint", {
+      const res = await fetch(`${API_BASE}/api/v1/ux/capability-explorer/attach-blueprint`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
