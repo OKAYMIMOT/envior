@@ -4,6 +4,18 @@ Canonical root changelog reconciling all recent milestones on `main` (`https://g
 
 ---
 
+## 2026-12-18 — Canonical 4-Project Registry Cleanup & Control-Plane Delete Fix
+
+- **Control-Plane `delete_project` Fix (`d129fa5`)**:
+  - Updated `DELETE /api/v1/projects/{project_id}` in `apps/control-plane/app/main.py` to flush dependent child records (`ProvisioningJob`, `TestRun`, `SimulationRun`, `SecurityFinding`, `ValidationReport`) before deleting `Environment`, resolving HTTP 500 foreign-key errors on PostgreSQL.
+  - Deployed live via `CD - Build & Push to ECR` (`50399612244`, succeeded).
+- **Canonical Project Cleanup (Capabilities 100% Preserved)**:
+  - Removed all 17 test/duplicate projects from live ENVIOR (`https://enviorlab.app`), local `workspaces/`, test inbox files, and `envior_app.db`.
+  - Registered `movingon` and `filmbrain` so ENVIOR's project registry contains **only the 4 canonical projects**: `harborlight`, `movingon`, `envior`, and `filmbrain`.
+  - Verified all **201 catalog capabilities** remain intact (`201` before -> `201` after).
+
+---
+
 ## 2026-12-14 — Full Phase 0–7 (PR 0–17) Completion & 100% Green CI
 
 - **CI Stabilization (`b836b14`, `5cee6f9`, `e570a73`)**:
