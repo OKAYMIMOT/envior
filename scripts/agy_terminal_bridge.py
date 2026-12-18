@@ -74,6 +74,7 @@ def upload_inbox_file(body: InboxUpload) -> dict[str, str]:
     if not safe_name.lower().endswith(".md"):
         safe_name += ".md"
     dest = INBOX_ROOT / body.folder / safe_name
+    dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(body.content, encoding="utf-8")
     return {"status": "saved", "folder": body.folder, "filename": safe_name, "path": str(dest)}
 

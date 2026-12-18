@@ -16,7 +16,7 @@ import hmac
 import json
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 SUPPORTED_SCHEMA_VERSIONS: frozenset[str] = frozenset({"1.0", "1.1", "2.0"})
@@ -25,7 +25,7 @@ DEFAULT_MAX_RETRIES = 3
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _iso(dt: datetime) -> str:
@@ -259,7 +259,7 @@ class IntegrationDesignEngine:
         try:
             event_dt = datetime.fromisoformat(occurred_at.replace("Z", "+00:00"))
             if event_dt.tzinfo is None:
-                event_dt = event_dt.replace(tzinfo=timezone.utc)
+                event_dt = event_dt.replace(tzinfo=UTC)
         except ValueError as exc:
             raise ValueError(f"Invalid occurred_at ISO-8601 timestamp: {occurred_at}") from exc
 

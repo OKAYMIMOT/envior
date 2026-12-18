@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.donation_inventory_rules_engine import donation_inventory_rules_engine
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
+
+from app.donation_inventory_rules_engine import donation_inventory_rules_engine
 
 router = APIRouter(
     prefix="/api/v1/donation-inventory-rules",

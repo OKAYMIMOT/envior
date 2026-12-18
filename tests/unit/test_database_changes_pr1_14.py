@@ -20,6 +20,7 @@ from app.database_changes_engine import (  # noqa: E402
     DialectVerification,
     RollbackSafety,
 )
+
 from app.main import app  # noqa: E402
 
 

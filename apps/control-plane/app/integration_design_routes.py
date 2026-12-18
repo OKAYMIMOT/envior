@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.integration_design_engine import get_integration_design_engine
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
+
+from app.integration_design_engine import get_integration_design_engine
 
 router = APIRouter(prefix="/api/v1/integration-design", tags=["integration-design"])
 

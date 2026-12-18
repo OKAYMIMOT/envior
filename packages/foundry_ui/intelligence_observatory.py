@@ -119,7 +119,8 @@ def _dump_item(obj: Any) -> dict[str, Any]:
     if isinstance(obj, dict):
         return dict(obj)
     if hasattr(obj, "model_dump"):
-        return obj.model_dump(mode="json")
+        dumped = obj.model_dump(mode="json")
+        return dict(dumped) if isinstance(dumped, dict) else {"value": dumped}
     if hasattr(obj, "__dict__"):
         return {k: v for k, v in vars(obj).items() if not k.startswith("_")}
     return {"value": str(obj)}

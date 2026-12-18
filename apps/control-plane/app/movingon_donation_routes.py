@@ -24,7 +24,7 @@ import json
 import secrets
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any, Literal
 
 from fastapi import APIRouter, Header, HTTPException, Query
@@ -44,7 +44,7 @@ DEFAULT_RATE_LIMIT_PER_MIN = 60
 
 
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _hash_secret(secret: str) -> str:
@@ -53,7 +53,7 @@ def _hash_secret(secret: str) -> str:
 
 def compute_hmac_signature(secret: str, timestamp: str, payload_bytes: bytes) -> str:
     """Compute HMAC-SHA256 signature over '<timestamp>.<payload>'."""
-    msg = f"{timestamp}.".encode("utf-8") + payload_bytes
+    msg = f"{timestamp}.".encode() + payload_bytes
     return hmac.new(secret.encode("utf-8"), msg, hashlib.sha256).hexdigest()
 
 

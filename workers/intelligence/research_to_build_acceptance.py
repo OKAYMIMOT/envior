@@ -17,7 +17,6 @@ operates as one end-to-end system:
 from __future__ import annotations
 
 import hashlib
-import json
 import subprocess
 import sys
 import tempfile
@@ -49,7 +48,6 @@ from workers.security.execution_isolation import (
     ExecutionIsolationEnforcer,
     WorkspaceBoundaryError,
 )
-
 
 _FORBIDDEN_SECURITY_PATTERNS = (
     "eval(",
@@ -331,7 +329,7 @@ class AutonomousResearchToBuildWorkflow:
         ]
         evidence_sources: list[SourceEvidence] = []
         for idx, (uri, title, excerpt) in enumerate(raw_sources, start=1):
-            digest = hashlib.sha256(f"{uri}|{excerpt}".encode("utf-8")).hexdigest()
+            digest = hashlib.sha256(f"{uri}|{excerpt}".encode()).hexdigest()
             evidence_sources.append(
                 SourceEvidence(
                     evidence_id=f"ev-{idx:02d}-{digest[:8]}",
@@ -362,7 +360,7 @@ class AutonomousResearchToBuildWorkflow:
             audits=tool_audits,
         )
         for ev in evidence_sources:
-            expected = hashlib.sha256(f"{ev.source_uri}|{ev.excerpt}".encode("utf-8")).hexdigest()
+            expected = hashlib.sha256(f"{ev.source_uri}|{ev.excerpt}".encode()).hexdigest()
             ev.verified = ev.content_sha256 == expected
         state["evidence_ids"] = [e.evidence_id for e in evidence_sources]
         ckpt = _record_stage(

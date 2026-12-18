@@ -9,9 +9,8 @@ from __future__ import annotations
 
 import uuid
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
-
 
 DESTRUCTIVE_DB_OPERATIONS = frozenset(
     {
@@ -59,7 +58,7 @@ class CompatibilityLayer:
     sunset_policy: str
     status: str = "active"  # "active" | "retired"
     created_at: str = field(
-        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+        default_factory=lambda: datetime.now(UTC).isoformat()
     )
     retired_at: str | None = None
 
@@ -223,7 +222,7 @@ class PreserveBeforeReplacingEngine:
             has_planned_migration=has_planned_migration,
             violations=[asdict(v) for v in violations],
             recommendations=recommendations,
-            created_at=datetime.now(timezone.utc).isoformat(),
+            created_at=datetime.now(UTC).isoformat(),
         )
         self._evaluations.insert(0, record)
         return asdict(record)
@@ -266,7 +265,7 @@ class PreserveBeforeReplacingEngine:
                 "Cannot retire compatibility layer without migration_verified=True"
             )
         layer.status = "retired"
-        layer.retired_at = datetime.now(timezone.utc).isoformat()
+        layer.retired_at = datetime.now(UTC).isoformat()
         return asdict(layer)
 
     def summary(self) -> dict[str, Any]:

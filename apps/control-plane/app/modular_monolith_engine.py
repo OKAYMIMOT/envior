@@ -12,7 +12,7 @@ from __future__ import annotations
 import ast
 import re
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -388,7 +388,7 @@ class ModularMonolithEngine:
 
         report = ModularMonolithAuditReport(
             audit_id=f"mm-audit-{len(self._audit_history) + 1}",
-            timestamp=datetime.now(timezone.utc).isoformat(),
+            timestamp=datetime.now(UTC).isoformat(),
             target_path=str(root),
             status=status,
             compliance_score=score,

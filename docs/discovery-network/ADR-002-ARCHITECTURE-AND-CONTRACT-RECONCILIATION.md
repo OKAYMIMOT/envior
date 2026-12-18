@@ -61,3 +61,5 @@ This ADR reconciles the **actual implemented codebase** with the roadmap target,
 
 - `causal` (`packages/causal`): Causal modeling and attribution utilities for Discovery & Foundry verification.
 - `command_orchestration` (`packages/command_orchestration`): Unified command registry, job state machine, and orchestration router for dashboard, CLI, MCP, and local agents.
+- `platform_architecture` (`packages/platform_architecture`): Core platform module topology, organization/user ownership, and modular-monolith architecture metadata.
+- `production_certification` (`packages/production_certification`): Production readiness, security posture, and deployment certification scoring and evidence checks.

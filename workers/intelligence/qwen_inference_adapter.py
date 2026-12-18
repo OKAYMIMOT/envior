@@ -223,8 +223,9 @@ class OllamaQwenAdapter:
             headers={"Accept": "application/json"},
             method="GET",
         )
+        discovery_timeout = min(self._config.timeout_seconds, 2.5)
         try:
-            with self._opener(req, timeout=self._config.timeout_seconds) as resp:
+            with self._opener(req, timeout=discovery_timeout) as resp:
                 raw = json.loads(resp.read().decode("utf-8"))
         except Exception as exc:
             raise LocalInferenceException(self._normalize_error(exc)) from exc

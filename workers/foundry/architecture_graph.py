@@ -117,10 +117,10 @@ def build_architecture_graph(
 
     # 3. Wire capability dependencies.
     for cap_name in list(nodes_by_id):
-        cap = cap_by_name.get(cap_name)
-        if not cap:
+        cap_entry = cap_by_name.get(cap_name)
+        if not cap_entry:
             continue
-        for dep in cap.get("dependencies", []):
+        for dep in cap_entry.get("dependencies", []):
             if dep not in nodes_by_id:
                 dep_cap = cap_by_name.get(dep, {"name": dep, "kind": "module"})
                 _add_node(dep, _infer_node_type(dep_cap))

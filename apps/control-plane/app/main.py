@@ -9,6 +9,23 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from typing import Annotated
 
+from fastapi import (
+    BackgroundTasks,
+    Depends,
+    FastAPI,
+    Header,
+    HTTPException,
+    Query,
+    Request,
+    Response,
+    status,
+)
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from sqlalchemy import Engine, inspect, select, text
+from sqlalchemy.orm import Session
+
 from app.adapter_synthesis_routes import router as adapter_synthesis_router
 from app.agent_contracts_routes import router as agent_contracts_router
 from app.agent_evaluation_routes import router as agent_evaluation_router
@@ -22,6 +39,7 @@ from app.ai_safety_reliability_routes import router as ai_safety_reliability_rou
 from app.architecture_routes import router as architecture_router
 from app.architecture_sandbox_routes import router as architecture_sandbox_router
 from app.auth import require_permission
+from app.auth_routes import router as auth_router
 from app.autonomy_approval_routes import router as autonomy_approval_router
 from app.browser_verification_routes import router as browser_verification_router
 from app.builder_routes import router as builder_router
@@ -41,6 +59,8 @@ from app.counterfactual_simulator_routes import (
     router as counterfactual_simulator_router,
 )
 from app.data_architecture_routes import router as data_architecture_router
+from app.database_changes_routes import router as database_changes_router
+from app.db import Base, engine, get_db
 from app.dependency_scheduler_routes import router as dependency_scheduler_router
 from app.deployment_provider_routes import router as deployment_provider_router
 from app.digital_twin_routes import router as digital_twin_router
@@ -76,6 +96,7 @@ from app.home_portfolio_workspace_routes import (
 from app.independent_evaluation_routes import (
     router as independent_evaluation_router,
 )
+from app.integration_design_routes import router as integration_design_router
 from app.intelligence_environment_routes import (
     router as intelligence_environment_router,
 )
@@ -94,6 +115,17 @@ from app.migration_completion_routes import router as migration_completion_route
 from app.model_observatory_routes import router as model_observatory_router
 from app.model_session_manager_routes import router as model_session_manager_router
 from app.model_tool_cost_routes import router as model_tool_cost_router
+from app.models import (
+    AuditEvent,
+    Environment,
+    Project,
+    ProjectTemplate,
+    ProvisioningJob,
+    SecurityFinding,
+    SimulationRun,
+    TestRun,
+    ValidationReport,
+)
 from app.modular_monolith_routes import router as modular_monolith_router
 from app.movingon_donation_routes import router as movingon_donation_router
 from app.observatory_routes import router as observatory_router
@@ -106,6 +138,9 @@ from app.plugin_contracts_routes import router as plugin_contracts_router
 from app.portfolio_capability_transfer_routes import (
     router as portfolio_capability_transfer_router,
 )
+from app.preserve_before_replacing_routes import (
+    router as preserve_before_replacing_router,
+)
 from app.product_pattern_intelligence_routes import (
     router as product_pattern_intelligence_router,
 )
@@ -116,10 +151,12 @@ from app.project_brief_studio_routes import (
     router as project_brief_studio_router,
 )
 from app.project_history_routes import router as project_history_router
+from app.project_inbox_routes import router as project_inbox_router
 from app.project_maintenance_routes import router as project_maintenance_router
 from app.qwen_local_runtime_routes import router as qwen_local_runtime_router
 from app.qwen_model_registry_routes import router as qwen_model_registry_router
 from app.release_dossier_routes import router as release_dossier_router
+from app.repo_truth_routes import router as repo_truth_router
 from app.repository_explorer_routes import (
     router as repository_explorer_router,
 )
@@ -127,9 +164,6 @@ from app.requirements_traceability_routes import (
     router as requirements_traceability_router,
 )
 from app.research_quality_routes import router as research_quality_router
-from app.preserve_before_replacing_routes import (
-    router as preserve_before_replacing_router,
-)
 from app.resource_network_routes import router as resource_network_router
 from app.runtime_isolation_routes import router as runtime_isolation_router
 from app.schemas import (
@@ -144,10 +178,7 @@ from app.schemas import (
     TemplateCreate,
     TemplateRead,
 )
-from app.database_changes_routes import router as database_changes_router
-from app.project_inbox_routes import router as project_inbox_router
 from app.security_correctness_routes import router as security_correctness_router
-from app.tenant_ownership_routes import router as tenant_ownership_router
 from app.security_reliability_ops_routes import (
     router as security_reliability_ops_router,
 )
@@ -176,6 +207,7 @@ from app.supply_chain_intelligence_routes import (
 )
 from app.task_context_engineering_routes import router as task_context_engineering_router
 from app.tenant_governance_routes import router as tenant_governance_router
+from app.tenant_ownership_routes import router as tenant_ownership_router
 from app.tool_broker_routes import router as tool_broker_router
 from app.ui_hardening_routes import router as ui_hardening_router
 from app.unified_observability_routes import router as unified_observability_router
@@ -187,31 +219,10 @@ from app.ux_design_tokens_routes import router as ux_design_tokens_router
 from app.ux_ia_routes import router as ux_ia_router
 from app.ux_modes_routes import router as ux_modes_router
 from app.ux_preview_routes import router as ux_preview_router
-from app.repo_truth_routes import router as repo_truth_router
-from app.integration_design_routes import router as integration_design_router
 from app.verification_center_routes import router as verification_center_router
 from app.workflow_durability_routes import router as workflow_durability_router
 from app.workshop_routes import router as workshop_router
 from app.workspace_shell_routes import router as workspace_shell_router
-from fastapi import (
-    BackgroundTasks,
-    Depends,
-    FastAPI,
-    Header,
-    HTTPException,
-    Query,
-    Request,
-    Response,
-    status,
-)
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi.openapi.docs import get_swagger_ui_html
-from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
-from sqlalchemy import Engine, inspect, select, text
-from sqlalchemy.orm import Session
-
-from app.db import Base, engine, get_db
-from app.models import AuditEvent, Environment, Project, ProjectTemplate
 from packages.common_models import (
     EnvironmentState,
     InvalidStateTransitionError,
@@ -600,7 +611,6 @@ app.include_router(repo_truth_router)
 app.include_router(production_certification_router)
 app.include_router(integration_design_router)
 app.include_router(ai_safety_reliability_router)
-from app.auth_routes import router as auth_router
 app.include_router(project_inbox_router)
 app.include_router(auth_router)
 _CORS_ORIGINS = [
@@ -782,6 +792,12 @@ def delete_project(
     project = db.get(Project, project_id)
     if project is None:
         raise HTTPException(status_code=404, detail="Project not found.")
+    env_ids = list(db.scalars(select(Environment.id).where(Environment.project_id == project_id)))
+    if env_ids:
+        for job in list(
+            db.scalars(select(ProvisioningJob).where(ProvisioningJob.environment_id.in_(env_ids)))
+        ):
+            db.delete(job)
     for model in (TestRun, SimulationRun, SecurityFinding, ValidationReport, Environment):
         for row in list(db.scalars(select(model).where(model.project_id == project_id))):
             db.delete(row)

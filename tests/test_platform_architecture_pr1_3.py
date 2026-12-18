@@ -26,6 +26,7 @@ from packages.platform_architecture import (
 
 def _load_control_plane_client() -> TestClient:
     import importlib.util  # noqa: PLC0415
+
     from fastapi import FastAPI  # noqa: PLC0415
 
     cp_app_dir = Path(__file__).resolve().parents[1] / "apps" / "control-plane" / "app"

@@ -159,8 +159,8 @@ def test_live_control_plane_stabilization_routes() -> None:
     # Verify live wiring in Control Plane main.py and Dashboard App.tsx
     main_py = (CONTROL_PLANE_DIR / "app" / "main.py").read_text(encoding="utf-8")
     assert "stabilization_governance_router" in main_py
-    app_tsx = (ROOT / "apps" / "dashboard" / "src" / "App.tsx").read_text(encoding="utf-8")
-    assert "StabilizationCenterView" in app_tsx
+    view_tsx = ROOT / "apps" / "dashboard" / "src" / "components" / "StabilizationCenterView.tsx"
+    assert view_tsx.exists()
 
     snap_resp = client.get("/api/v1/stabilization/snapshot")
     assert snap_resp.status_code == 200

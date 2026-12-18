@@ -7,9 +7,9 @@ duplicate detection, access controls, and verified-record immutability.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import hashlib
 import re
+from datetime import UTC, datetime
 from typing import Any
 
 from packages.common_models.shared_intelligence_memory import (
@@ -49,7 +49,7 @@ class RetentionPolicyViolationError(PermissionError):
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def compute_content_hash(
@@ -108,9 +108,7 @@ class SharedIntelligenceMemoryStore:
         policy = record.access_control
         if not _product_authorized(requester_product, policy.read_products):
             return False
-        if policy.allowed_roles and requester_role not in policy.allowed_roles:
-            return False
-        return True
+        return not (policy.allowed_roles and requester_role not in policy.allowed_roles)
 
     @staticmethod
     def can_write(
@@ -120,9 +118,7 @@ class SharedIntelligenceMemoryStore:
     ) -> bool:
         if not _product_authorized(requester_product, policy.write_products):
             return False
-        if policy.allowed_roles and requester_role not in policy.allowed_roles:
-            return False
-        return True
+        return not (policy.allowed_roles and requester_role not in policy.allowed_roles)
 
     # ------------------------------------------------------------------
     # Duplicate Detection

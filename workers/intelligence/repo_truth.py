@@ -11,13 +11,13 @@ from __future__ import annotations
 import subprocess
 import uuid
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
 
-class FeatureVerificationStatus(str, Enum):
+class FeatureVerificationStatus(StrEnum):
     IMPLEMENTED = "implemented"
     PARTIAL = "partial"
     SIMULATED = "simulated"
@@ -27,7 +27,7 @@ class FeatureVerificationStatus(str, Enum):
     BLOCKED = "blocked"
 
 
-class ClaimActionType(str, Enum):
+class ClaimActionType(StrEnum):
     INSPECTED = "inspected"
     EXECUTED = "executed"
     DEPLOYED = "deployed"
@@ -113,7 +113,7 @@ class ClaimVerificationResult:
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _run_git(repo_path: Path, args: list[str]) -> tuple[int, str]:
@@ -200,9 +200,10 @@ class RepoTruthEngine:
                     py_count += 1
                     if path.name.startswith("test_") or "/tests/" in f"/{rel_posix}":
                         test_count += 1
-                if "migrations/" in rel_posix or "alembic/versions/" in rel_posix:
-                    if path.suffix in {".py", ".sql"}:
-                        migration_count += 1
+                if (
+                    "migrations/" in rel_posix or "alembic/versions/" in rel_posix
+                ) and path.suffix in {".py", ".sql"}:
+                    migration_count += 1
                 if rel_posix.startswith(".github/workflows/") and path.suffix in {".yml", ".yaml"}:
                     workflow_count += 1
                 if rel_posix.startswith("apps/dashboard/src/components/") and path.suffix in {".tsx", ".ts"}:

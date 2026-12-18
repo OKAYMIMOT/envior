@@ -11,10 +11,11 @@ CONTROL_PLANE_DIR = Path(__file__).resolve().parents[1] / "apps" / "control-plan
 if str(CONTROL_PLANE_DIR) not in sys.path:
     sys.path.insert(0, str(CONTROL_PLANE_DIR))
 
-from app.main import app  # noqa: E402
 from app.preserve_before_replacing_engine import (  # noqa: E402
     PreserveBeforeReplacingEngine,
 )
+
+from app.main import app  # noqa: E402
 
 client = TestClient(app)
 

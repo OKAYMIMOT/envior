@@ -11,8 +11,9 @@ CONTROL_PLANE_DIR = Path(__file__).resolve().parents[1] / "apps" / "control-plan
 if str(CONTROL_PLANE_DIR) not in sys.path:
     sys.path.insert(0, str(CONTROL_PLANE_DIR))
 
-from app.main import app  # noqa: E402
 from app.modular_monolith_engine import ModularMonolithEngine  # noqa: E402
+
+from app.main import app  # noqa: E402
 
 client = TestClient(app)
 

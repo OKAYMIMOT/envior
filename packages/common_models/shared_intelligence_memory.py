@@ -7,23 +7,23 @@ status, versioning, supersession, and access control contracts.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
-from typing import Any
 import uuid
+from datetime import UTC, datetime
+from enum import StrEnum
+from typing import Any
 
 from pydantic import BaseModel, Field
 
 
 def _utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _new_record_id() -> str:
     return f"mem_{uuid.uuid4().hex[:16]}"
 
 
-class MemoryDomain(str, Enum):
+class MemoryDomain(StrEnum):
     """Seven required shared intelligence memory domains."""
 
     RESEARCH = "research"
@@ -35,7 +35,7 @@ class MemoryDomain(str, Enum):
     EVALUATION = "evaluation"
 
 
-class ProductScope(str, Enum):
+class ProductScope(StrEnum):
     """Logical product boundary for memory ownership and authorization."""
 
     ENVIOR = "envior"
@@ -43,7 +43,7 @@ class ProductScope(str, Enum):
     SHARED = "shared"
 
 
-class KnowledgeClass(str, Enum):
+class KnowledgeClass(StrEnum):
     """Epistemic classification distinguishing trust levels of memory records."""
 
     MODEL_SUGGESTION = "model_suggestion"
@@ -53,7 +53,7 @@ class KnowledgeClass(str, Enum):
     VERIFIED_CAPABILITY = "verified_capability"
 
 
-class VerificationStatus(str, Enum):
+class VerificationStatus(StrEnum):
     """Verification lifecycle state of a memory record."""
 
     UNVERIFIED = "unverified"
@@ -64,7 +64,7 @@ class VerificationStatus(str, Enum):
     REMOVED = "removed"
 
 
-class RetentionPolicy(str, Enum):
+class RetentionPolicy(StrEnum):
     """Data-retention policy governing correction and removal."""
 
     STANDARD = "standard"

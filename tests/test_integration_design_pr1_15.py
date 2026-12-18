@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -13,8 +13,9 @@ CONTROL_PLANE_DIR = Path(__file__).resolve().parents[1] / "apps" / "control-plan
 if str(CONTROL_PLANE_DIR) not in sys.path:
     sys.path.insert(0, str(CONTROL_PLANE_DIR))
 
-from app.integration_design_engine import IntegrationDesignEngine
-from app.main import app
+from app.integration_design_engine import IntegrationDesignEngine  # noqa: E402
+
+from app.main import app  # noqa: E402
 
 
 def test_signed_event_ingest_and_idempotent_duplicate_suppression() -> None:
@@ -64,7 +65,7 @@ def test_invalid_signature_and_unsupported_schema_rejected() -> None:
 
 def test_replay_protection_rejects_stale_timestamp() -> None:
     engine = IntegrationDesignEngine(replay_window_seconds=60)
-    stale_ts = (datetime.now(timezone.utc) - timedelta(minutes=10)).isoformat()
+    stale_ts = (datetime.now(UTC) - timedelta(minutes=10)).isoformat()
     signed = engine.sign_event(
         source_system="movingon",
         target_system="harborlight",

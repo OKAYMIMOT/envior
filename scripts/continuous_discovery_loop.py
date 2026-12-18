@@ -67,6 +67,29 @@ def run_discovery_iteration(state: dict[str, Any]) -> dict[str, Any]:
     state["questions_found"] = int(state.get("questions_found", 0)) + 1
     if build_state.stop_reason == "verified_success":
         state["answers_verified"] = int(state.get("answers_verified", 0)) + 1
+        roadmap_dir = REPO_ROOT / "project-inbox" / "roadmap"
+        roadmap_dir.mkdir(parents=True, exist_ok=True)
+        PRS_DIR.mkdir(parents=True, exist_ok=True)
+        roadmap_file = roadmap_dir / f"{project_id}.md"
+        prs_file = PRS_DIR / f"{project_id}.md"
+        if not roadmap_file.exists():
+            roadmap_file.write_text(
+                f"# {project_id} Roadmap\n\n"
+                f"## Objective\n{project_goal}\n\n"
+                f"## Verification\n- Run ID: `{build_state.run_id}`\n"
+                f"- Stage: `{build_state.current_stage}`\n"
+                f"- Stop Reason: `{build_state.stop_reason}`\n",
+                encoding="utf-8",
+            )
+        if not prs_file.exists():
+            prs_file.write_text(
+                f"# {project_id} PR Specifications\n\n"
+                f"## PR 1.1 — Core Platform & Verification\n"
+                f"- Goal: {project_goal}\n"
+                f"- Verified Run: `{build_state.run_id}`\n"
+                f"- Acceptance: All unit, API, and health checks pass.\n",
+                encoding="utf-8",
+            )
     state["prs_generated"] = len(list(PRS_DIR.glob("*.md"))) if PRS_DIR.exists() else 0
     state["last_error"] = None
     return state

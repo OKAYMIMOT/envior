@@ -146,7 +146,8 @@ def build_capability_detail(
     version = str(raw_capability.get("version") or "1.0.0")
     level = str(raw_capability.get("level") or "component")
     summary = str(raw_capability.get("summary") or "")
-    source = raw_capability.get("source") if isinstance(raw_capability.get("source"), dict) else {}
+    raw_source = raw_capability.get("source")
+    source: dict[str, Any] = raw_source if isinstance(raw_source, dict) else {}
     source_repo = str(raw_capability.get("source_repo") or source.get("repository") or "")
     source_commit = str(raw_capability.get("source_commit") or source.get("commit") or "")
     license_name = str(raw_capability.get("license") or source.get("license") or "unknown")
@@ -176,11 +177,8 @@ def build_capability_detail(
     else:
         contract_dict = dict(raw_contract)
 
-    verification = (
-        contract_dict.get("verification")
-        if isinstance(contract_dict.get("verification"), dict)
-        else {}
-    )
+    raw_verif = contract_dict.get("verification")
+    verification: dict[str, Any] = raw_verif if isinstance(raw_verif, dict) else {}
     tests_passed = bool(
         raw_capability.get("tests_passed", verification.get("tests_passed", False))
     )
@@ -197,11 +195,8 @@ def build_capability_detail(
     confidence = float(verification.get("confidence") or 0.0)
     validation_date = verification.get("validation_date")
 
-    runtime_cfg = (
-        contract_dict.get("runtime_constraints")
-        if isinstance(contract_dict.get("runtime_constraints"), dict)
-        else {}
-    )
+    raw_rcfg = contract_dict.get("runtime_constraints")
+    runtime_cfg: dict[str, Any] = raw_rcfg if isinstance(raw_rcfg, dict) else {}
     languages = [str(x) for x in (runtime_cfg.get("languages") or [])]
     frameworks = [str(x) for x in (runtime_cfg.get("frameworks") or [])]
     supported_stacks = list(
@@ -217,11 +212,8 @@ def build_capability_detail(
         str(k): str(v) for k, v in (runtime_cfg.get("version_constraints") or {}).items()
     }
 
-    prov_dict = (
-        contract_dict.get("provenance")
-        if isinstance(contract_dict.get("provenance"), dict)
-        else {}
-    )
+    raw_prov = contract_dict.get("provenance")
+    prov_dict: dict[str, Any] = raw_prov if isinstance(raw_prov, dict) else {}
     source_files: list[SourceSymbolRef] = []
     for item in prov_dict.get("source_files") or []:
         if isinstance(item, SourceSymbolRef):
@@ -262,11 +254,8 @@ def build_capability_detail(
         else SetupProfile()
     )
 
-    adaptation_raw = (
-        contract_dict.get("adaptation")
-        if isinstance(contract_dict.get("adaptation"), dict)
-        else {}
-    )
+    raw_adapt = contract_dict.get("adaptation")
+    adaptation_raw: dict[str, Any] = raw_adapt if isinstance(raw_adapt, dict) else {}
     adaptation_points = [str(x) for x in (adaptation_raw.get("adaptation_points") or [])]
     required_adapters = [str(x) for x in (adaptation_raw.get("required_adapters") or [])]
 
@@ -284,11 +273,13 @@ def build_capability_detail(
         else PerformanceProfile()
     )
 
-    ops_raw = (
-        contract_dict.get("operations")
-        if isinstance(contract_dict.get("operations"), dict)
-        else contract_dict.get("operational")
-        if isinstance(contract_dict.get("operational"), dict)
+    raw_ops = contract_dict.get("operations")
+    raw_op_alt = contract_dict.get("operational")
+    ops_raw: dict[str, Any] = (
+        raw_ops
+        if isinstance(raw_ops, dict)
+        else raw_op_alt
+        if isinstance(raw_op_alt, dict)
         else {}
     )
     try:

@@ -16,9 +16,8 @@ import hashlib
 import re
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
-
 
 SENSITIVE_KEY_PATTERN = re.compile(
     r"(authorization|bearer|token|secret|password|passwd|api[_-]?key|private[_-]?key|cookie|session[_-]?id|ssn|credit[_-]?card)",
@@ -39,7 +38,7 @@ REQUIRED_INVARIANTS = ("rls_enforced", "auth_required", "mfa_enforced", "csrf_pr
 
 
 def _utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def scrub_log_text(text: str) -> tuple[str, int]:

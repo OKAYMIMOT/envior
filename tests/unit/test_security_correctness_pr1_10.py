@@ -12,12 +12,13 @@ CONTROL_PLANE_DIR = Path(__file__).resolve().parents[2] / "apps" / "control-plan
 if str(CONTROL_PLANE_DIR) not in sys.path:
     sys.path.insert(0, str(CONTROL_PLANE_DIR))
 
-from app.main import app  # noqa: E402
 from app.security_correctness_engine import (  # noqa: E402
     scrub_log_payload,
     scrub_log_text,
     security_correctness_engine,
 )
+
+from app.main import app  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

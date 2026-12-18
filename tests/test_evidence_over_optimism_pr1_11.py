@@ -12,6 +12,7 @@ if str(CONTROL_PLANE_DIR) not in sys.path:
     sys.path.insert(0, str(CONTROL_PLANE_DIR))
 
 from app.evidence_over_optimism_engine import EvidenceOverOptimismEngine  # noqa: E402
+
 from app.main import app  # noqa: E402
 
 client = TestClient(app)

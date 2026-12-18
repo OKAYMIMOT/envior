@@ -23,8 +23,10 @@ def evaluate_compatibility(
             "adapters_required": [],
         }
 
-    source = capability.get("source") if isinstance(capability.get("source"), dict) else {}
-    contract = capability.get("contract") if isinstance(capability.get("contract"), dict) else {}
+    raw_source = capability.get("source")
+    source: dict[str, Any] = raw_source if isinstance(raw_source, dict) else {}
+    raw_contract = capability.get("contract")
+    contract: dict[str, Any] = raw_contract if isinstance(raw_contract, dict) else {}
 
     license_name = (
         str(capability.get("license") or source.get("license") or "unknown").strip().lower()

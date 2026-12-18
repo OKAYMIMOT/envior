@@ -16,8 +16,9 @@ for _mod_name in list(sys.modules):
     if _mod_name == "app" or _mod_name.startswith("app."):
         del sys.modules[_mod_name]
 
-from app.main import app  # noqa: E402
 from app.resource_network_engine import ResourceNetworkEngine  # noqa: E402
+
+from app.main import app  # noqa: E402
 
 
 def test_pr26_universal_resource_lots_assets_and_reconciliation() -> None:

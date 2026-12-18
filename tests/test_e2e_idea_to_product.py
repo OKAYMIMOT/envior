@@ -33,23 +33,35 @@ INBOX_DIR = ENVIOR_ROOT / "project-inbox"
 def _load_workspace_app():
     """Dynamically load the built product's FastAPI app from its isolated workspace."""
     ws_str = str(WORKSPACE_DIR)
-    if ws_str not in sys.path:
+    saved_path = list(sys.path)
+    saved_app_modules = {
+        k: v for k, v in sys.modules.items() if k == "app" or k.startswith("app.")
+    }
+    try:
+        if ws_str in sys.path:
+            sys.path.remove(ws_str)
         sys.path.insert(0, ws_str)
-    # Clear cached `app.*` modules if another workspace was imported earlier
-    for mod_name in list(sys.modules):
-        if mod_name == "app" or mod_name.startswith("app."):
-            mod = sys.modules[mod_name]
-            mod_file = getattr(mod, "__file__", "") or ""
-            if ws_str.lower() not in mod_file.lower():
+        for mod_name in list(sys.modules):
+            if mod_name == "app" or mod_name.startswith("app."):
                 del sys.modules[mod_name]
-    from app.config import Settings
-    from app.main import create_app
+        from app.config import Settings
 
-    return create_app(Settings(db_path=":memory:"))
+        from app.main import create_app
+
+        return create_app(Settings(db_path=":memory:"))
+    finally:
+        for mod_name in list(sys.modules):
+            if mod_name == "app" or mod_name.startswith("app."):
+                del sys.modules[mod_name]
+        sys.modules.update(saved_app_modules)
+        sys.path[:] = saved_path
 
 
 def test_stage1_idea_to_dscvrysrch_discovery_and_specs():
     """Stage 1: Starting from an idea, DscvrySrch verifies the problem and queues roadmap + PRs."""
+    stale_state = INBOX_DIR / "builder_state" / f"{PROJECT_SLUG}.json"
+    if stale_state.exists():
+        stale_state.unlink()
     proc = subprocess.run(
         [
             sys.executable,

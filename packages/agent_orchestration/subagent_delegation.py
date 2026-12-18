@@ -23,7 +23,7 @@ from concurrent.futures import ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FuturesTimeoutError
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, Literal
 
 from packages.agent_orchestration.agent_contracts import (
     L3_VERIFIED_CAPABILITIES,
@@ -1111,6 +1111,7 @@ class DynamicSubagentDelegator:
             optional_cancelled = sum(
                 1 for sid in cancelled if state.plan.subtasks[sid].optional
             )
+            agg_status: Literal["completed", "partially_completed", "failed", "cancelled"]
             if len(completed) + optional_cancelled == total and len(completed) > 0:
                 agg_status = "completed"
             elif len(cancelled) == total:

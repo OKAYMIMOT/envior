@@ -173,7 +173,7 @@ class ModelToolCostInspectionService:
                 f"Role '{role.value}' is not authorized to modify budget policies."
             )
         saved = self._cost_service.set_budget_policy(policy)
-        key = (saved.scope, saved.scope_id)
+        key = (saved.scope, saved.scope_id or "")
         self._budget_policies[key] = saved
         self._warning_thresholds[key] = max(1.0, min(100.0, float(warning_threshold_pct)))
         return saved
@@ -375,7 +375,7 @@ class ModelToolCostInspectionService:
             count = len(recs)
             failures = sum(1 for r in recs if r.failed)
             retries = sum(r.retries for r in recs)
-            fallbacks = sum(1 for r in recs if r.fallback_from_model)
+            fallback_count = sum(1 for r in recs if r.fallback_from_model)
             cache_hits = sum(1 for r in recs if r.cache_hit)
             in_tok = sum(r.input_tokens for r in recs)
             out_tok = sum(r.output_tokens for r in recs)
@@ -390,7 +390,7 @@ class ModelToolCostInspectionService:
                     failures=failures,
                     failure_rate=round(failures / count, 4) if count else 0.0,
                     retries=retries,
-                    fallbacks_to_model=fallbacks,
+                    fallbacks_to_model=fallback_count,
                     cache_hits=cache_hits,
                     cache_hit_rate=round(cache_hits / count, 4) if count else 0.0,
                     input_tokens=in_tok,

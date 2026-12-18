@@ -214,8 +214,8 @@ def _derive_visual_style(
 
 
 def _maturity_rank(maturity: str | None) -> int:
-    if maturity in MATURITY_ORDER:
-        return MATURITY_ORDER[maturity]  # type: ignore[index]
+    if maturity is not None and maturity in MATURITY_ORDER:
+        return MATURITY_ORDER[maturity]
     return 0
 
 
@@ -571,11 +571,11 @@ class SoftwareGalaxyService:
                     q_down.append((nxt, depth + 1))
 
         all_affected_ids = (seen_up | seen_down) - {node_id}
-        affected_repos = sorted(
+        affected_repos: list[str] = sorted(
             {
-                self._nodes[nid].repository_id
+                repo_id
                 for nid in all_affected_ids
-                if self._nodes[nid].repository_id
+                if (repo_id := self._nodes[nid].repository_id) is not None and repo_id
             }
         )
         unverified_risks = sorted(
@@ -795,7 +795,7 @@ class SoftwareGalaxyService:
                         lint_clean=bool(dna_raw.get("lint_clean", validated)),
                         security_scan_passed=bool(dna_raw.get("security_scan_passed", validated)),
                     ),
-                    maturity_level=maturity if maturity in MATURITY_ORDER else "L0",  # type: ignore[arg-type]
+                    maturity_level=maturity if maturity in MATURITY_ORDER else "L0",
                 )
             )
 
@@ -807,8 +807,10 @@ class SoftwareGalaxyService:
             cap_id = str(cap["id"])
             cap_name = str(cap.get("name") or cap_id)
             level = str(cap.get("level") or "capability").lower()
-            source_obj = cap.get("source") if isinstance(cap.get("source"), dict) else {}
-            contract = cap.get("contract") if isinstance(cap.get("contract"), dict) else {}
+            raw_source_obj = cap.get("source")
+            source_obj: dict[str, Any] = raw_source_obj if isinstance(raw_source_obj, dict) else {}
+            raw_contract_obj = cap.get("contract")
+            contract: dict[str, Any] = raw_contract_obj if isinstance(raw_contract_obj, dict) else {}
 
             source_repo = str(cap.get("source_repo") or source_obj.get("repository") or "")
             source_commit = str(cap.get("source_commit") or source_obj.get("commit") or "")
@@ -947,7 +949,7 @@ class SoftwareGalaxyService:
                             capability_id=cap_name,
                             name=cap_name,
                             category=level,
-                            maturity_level=maturity if maturity in MATURITY_ORDER else "L0",  # type: ignore[arg-type]
+                            maturity_level=maturity if maturity in MATURITY_ORDER else "L0",
                             quality_score=95.0 if validated else 50.0,
                             verified=validated,
                         )
@@ -955,8 +957,9 @@ class SoftwareGalaxyService:
 
         # 3. Wire explicit contract dependencies (DEPENDS_ON) with provenance
         for c_node, cap in cap_nodes:
-            contract = cap.get("contract") if isinstance(cap.get("contract"), dict) else {}
-            deps = _normalize_str_list(cap.get("dependencies") or contract.get("dependencies") or [])
+            raw_c_contract = cap.get("contract")
+            contract_map: dict[str, Any] = raw_c_contract if isinstance(raw_c_contract, dict) else {}
+            deps = _normalize_str_list(cap.get("dependencies") or contract_map.get("dependencies") or [])
             for dep_name in deps:
                 target_node = cap_node_by_name.get(dep_name.lower())
                 if target_node and target_node.node_id != c_node.node_id:

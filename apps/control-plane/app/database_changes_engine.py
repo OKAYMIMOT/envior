@@ -14,22 +14,22 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
-class RollbackSafety(str, Enum):
+class RollbackSafety(StrEnum):
     REVERSIBLE = "reversible"
     DATA_LOSS_RISK = "data_loss_risk"
     IRREVERSIBLE = "irreversible"
 
 
-class DialectVerification(str, Enum):
+class DialectVerification(StrEnum):
     UNVERIFIED = "unverified"
     SQLITE_ONLY = "sqlite_only"
     POSTGRES_VERIFIED = "postgres_verified"
@@ -273,7 +273,7 @@ class DatabaseChangesEngine:
                 "Not yet verified on PostgreSQL (SQLite behavior does not prove PostgreSQL correctness)."
             )
 
-        checksum = hashlib.sha256(f"{clean_version}:{name}:{up_sql}".encode("utf-8")).hexdigest()[:16]
+        checksum = hashlib.sha256(f"{clean_version}:{name}:{up_sql}".encode()).hexdigest()[:16]
         record = MigrationRecord(
             version=clean_version,
             name=name.strip(),

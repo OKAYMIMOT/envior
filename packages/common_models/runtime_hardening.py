@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from enum import Enum
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 
-class HardeningCategory(str, Enum):
+class HardeningCategory(StrEnum):
     """Categories of reliability, resilience, and regression hardening checks."""
 
     REPEATED_WORKFLOW = "repeated_workflow"
@@ -78,7 +78,7 @@ class HardeningReport(BaseModel):
     """Complete evidence-backed hardening and regression report for PR IA-24."""
 
     run_id: str
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     scenarios: list[ScenarioOutcome] = Field(default_factory=list)
     benchmarks: list[BenchmarkMetric] = Field(default_factory=list)
     baselines: list[PerformanceBaseline] = Field(default_factory=list)

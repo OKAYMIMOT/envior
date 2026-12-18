@@ -804,8 +804,8 @@ def build_verification_center_snapshot(
         msg = f"Mandatory independent gate '{gid}' has not been run."
         if msg not in blocking_reasons:
             blocking_reasons.append(msg)
-    for d in critical_defects:
-        msg = f"Critical defect [{d.defect_id}]: {d.title} (remediation: {d.remediation_link})"
+    for defect in critical_defects:
+        msg = f"Critical defect [{defect.defect_id}]: {defect.title} (remediation: {defect.remediation_link})"
         if msg not in blocking_reasons:
             blocking_reasons.append(msg)
 
@@ -917,8 +917,8 @@ def build_verification_center_snapshot(
     )
 
     next_actions: list[str] = []
-    for d in critical_defects[:5]:
-        next_actions.append(f"Fix critical defect {d.defect_id}: {d.remediation_summary} ({d.remediation_link})")
+    for defect in critical_defects[:5]:
+        next_actions.append(f"Fix critical defect {defect.defect_id}: {defect.remediation_summary} ({defect.remediation_link})")
     for gid in blocked_mandatory_gates[:5]:
         next_actions.append(f"Resolve blocker for gate '{gid}': {gate_summary_map[gid].blocked_reason}")
     for gid in stale_mandatory_gates[:5]:
@@ -1026,7 +1026,7 @@ def build_snapshot_from_contract_report(
         requirements=list(requirements or []),
         gate_results=list(report.gate_results.values()),
         waivers=list(waivers or []),
-        builder_claims=list(report.builder_claims),
+        builder_claims=list(report.untrusted_builder_claims),
     )
     return build_verification_center_snapshot(payload)
 

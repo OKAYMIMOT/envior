@@ -29,14 +29,14 @@ def test_dashboard_requests_full_capability_catalog() -> None:
     intel_view = (ROOT / "apps" / "dashboard" / "src" / "components" / "IntelligenceLibraryView.tsx").read_text(
         encoding="utf-8"
     )
-    assert 'fetch("/api/v1/capabilities?limit=1000")' in intel_view
+    assert '/api/v1/capabilities?limit=1000' in intel_view
     assert 'fetch("/api/v1/capabilities")' not in intel_view
     assert "mergeWithLocal" in intel_view
 
     assembly_view = (ROOT / "apps" / "dashboard" / "src" / "components" / "AssemblyFloorView.tsx").read_text(
         encoding="utf-8"
     )
-    assert 'fetch("/api/v1/capabilities?limit=1000")' in assembly_view
+    assert '/api/v1/capabilities?limit=1000' in assembly_view
     assert 'fetch("/api/v1/capabilities")' not in assembly_view
 
 

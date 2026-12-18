@@ -333,18 +333,18 @@ def validate_capability_contract(
             contract=None,
         )
 
-    errors: list[str] = []
+    validation_errors: list[str] = []
     if strict and contract.missing_fields:
-        errors.append(
+        validation_errors.append(
             f"Incomplete capability contract; missing fields: {', '.join(contract.missing_fields)}"
         )
 
     return CapabilityContractValidationReport(
-        valid=len(errors) == 0,
+        valid=len(validation_errors) == 0,
         schema_version=contract.schema_version,
         completeness_status=contract.completeness_status,
         missing_fields=list(contract.missing_fields),
-        errors=errors,
+        errors=validation_errors,
         contract=contract,
     )
 
@@ -355,9 +355,12 @@ def migrate_legacy_capability_record(record: dict[str, Any]) -> CapabilityContra
     Preserves all available metadata and explicitly marks incomplete records
     with `completeness_status='incomplete'` and `missing_fields`.
     """
-    raw_contract = record.get("contract") if isinstance(record.get("contract"), dict) else {}
-    source_block = record.get("source") if isinstance(record.get("source"), dict) else {}
-    prov_block = record.get("provenance") if isinstance(record.get("provenance"), dict) else {}
+    raw_c = record.get("contract")
+    raw_contract: dict[str, Any] = raw_c if isinstance(raw_c, dict) else {}
+    raw_s = record.get("source")
+    source_block: dict[str, Any] = raw_s if isinstance(raw_s, dict) else {}
+    raw_p = record.get("provenance")
+    prov_block: dict[str, Any] = raw_p if isinstance(raw_p, dict) else {}
 
     source_repo = str(
         prov_block.get("source_repo")

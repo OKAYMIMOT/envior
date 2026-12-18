@@ -9,16 +9,12 @@ Verifies the Phase 2 exit gate:
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
-
 from packages.common_models.efficient_model_execution import (
     EfficientExecutionRequest,
     ExecutionOutcomeStatus,
     PrivacyClassification,
 )
 from packages.common_models.hardware_scheduler import (
-    AcceleratorInfo,
-    AcceleratorType,
     HardwareSnapshot,
     HardwareThresholds,
     MemoryPressureLevel,

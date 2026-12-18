@@ -307,15 +307,19 @@ def _load_isolated_fastapi_app(workspace_dir: Path) -> Any | None:
     if not app_main.exists():
         return None
     ws_str = str(workspace_dir.resolve())
-    # Remove any cached `app` modules so each workspace loads cleanly in isolation.
-    for mod_name in list(sys.modules):
-        if mod_name == "app" or mod_name.startswith("app."):
-            del sys.modules[mod_name]
-    if ws_str in sys.path:
-        sys.path.remove(ws_str)
-    sys.path.insert(0, ws_str)
-    importlib.invalidate_caches()
+    saved_path = list(sys.path)
+    saved_app_modules = {
+        k: v for k, v in sys.modules.items() if k == "app" or k.startswith("app.")
+    }
     try:
+        # Remove any cached `app` modules so each workspace loads cleanly in isolation.
+        for mod_name in list(sys.modules):
+            if mod_name == "app" or mod_name.startswith("app."):
+                del sys.modules[mod_name]
+        if ws_str in sys.path:
+            sys.path.remove(ws_str)
+        sys.path.insert(0, ws_str)
+        importlib.invalidate_caches()
         main_mod = importlib.import_module("app.main")
         return (
             main_mod.create_app()
@@ -324,6 +328,13 @@ def _load_isolated_fastapi_app(workspace_dir: Path) -> Any | None:
         )
     except Exception:
         return None
+    finally:
+        for mod_name in list(sys.modules):
+            if mod_name == "app" or mod_name.startswith("app."):
+                del sys.modules[mod_name]
+        sys.modules.update(saved_app_modules)
+        sys.path[:] = saved_path
+        importlib.invalidate_caches()
 
 
 def _read_app_py_files(workspace_dir: Path) -> dict[str, str]:

@@ -13,6 +13,7 @@ if str(CONTROL_PLANE_DIR) not in sys.path:
     sys.path.insert(0, str(CONTROL_PLANE_DIR))
 
 from app.donation_inventory_rules_engine import DonationInventoryRulesEngine  # noqa: E402
+
 from app.main import app  # noqa: E402
 
 

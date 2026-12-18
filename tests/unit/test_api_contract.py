@@ -31,26 +31,26 @@ def test_openapi_contract_exposes_core_v1_routes() -> None:
 
 
 def test_project_idempotency_and_pagination() -> None:
-    client = TestClient(app)
-    headers = {**ADMIN, "X-Idempotency-Key": "idem-phase1-key"}
-    r1 = client.post(
-        "/api/v1/projects",
-        headers=headers,
-        json={"slug": "idem-proj-p1", "name": "Idem Proj", "owner_team": "alpha"},
-    )
-    assert r1.status_code == 201
-    r2 = client.post(
-        "/api/v1/projects",
-        headers=headers,
-        json={"slug": "idem-proj-p1", "name": "Idem Proj", "owner_team": "alpha"},
-    )
-    assert r2.status_code == 201
-    assert r2.json()["id"] == r1.json()["id"]
+    with TestClient(app) as client:
+        headers = {**ADMIN, "X-Idempotency-Key": "idem-phase1-key"}
+        r1 = client.post(
+            "/api/v1/projects",
+            headers=headers,
+            json={"slug": "idem-proj-p1", "name": "Idem Proj", "owner_team": "alpha"},
+        )
+        assert r1.status_code == 201
+        r2 = client.post(
+            "/api/v1/projects",
+            headers=headers,
+            json={"slug": "idem-proj-p1", "name": "Idem Proj", "owner_team": "alpha"},
+        )
+        assert r2.status_code == 201
+        assert r2.json()["id"] == r1.json()["id"]
 
-    page = client.get("/api/v1/projects?limit=1&offset=0&owner_team=alpha")
-    assert page.status_code == 200
-    assert len(page.json()) == 1
-    assert page.json()[0]["owner_team"] == "alpha"
+        page = client.get("/api/v1/projects?limit=1&offset=0&owner_team=alpha")
+        assert page.status_code == 200
+        assert len(page.json()) == 1
+        assert page.json()[0]["owner_team"] == "alpha"
 
 
 def test_cli_quiet_and_json_flags(

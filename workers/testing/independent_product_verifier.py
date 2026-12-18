@@ -108,18 +108,33 @@ class _SimpleUIParser(HTMLParser):
 
 def _load_workspace_fastapi_app(workspace_dir: Path) -> Any | None:
     ws_str = str(workspace_dir.resolve())
-    if ws_str not in sys.path:
-        sys.path.insert(0, ws_str)
-    for mod_name in list(sys.modules):
-        if mod_name == "app" or mod_name.startswith("app."):
-            mod_file = getattr(sys.modules[mod_name], "__file__", "") or ""
-            if ws_str.lower() not in mod_file.lower():
-                del sys.modules[mod_name]
+    saved_path = list(sys.path)
+    saved_app_modules = {
+        k: v for k, v in sys.modules.items() if k == "app" or k.startswith("app.")
+    }
     try:
+        if ws_str in sys.path:
+            sys.path.remove(ws_str)
+        sys.path.insert(0, ws_str)
+        for mod_name in list(sys.modules):
+            if mod_name == "app" or mod_name.startswith("app."):
+                del sys.modules[mod_name]
+        importlib.invalidate_caches()
         main_mod = importlib.import_module("app.main")
-        return main_mod.create_app() if hasattr(main_mod, "create_app") else getattr(main_mod, "app", None)
+        return (
+            main_mod.create_app()
+            if hasattr(main_mod, "create_app")
+            else getattr(main_mod, "app", None)
+        )
     except Exception:
         return None
+    finally:
+        for mod_name in list(sys.modules):
+            if mod_name == "app" or mod_name.startswith("app."):
+                del sys.modules[mod_name]
+        sys.modules.update(saved_app_modules)
+        sys.path[:] = saved_path
+        importlib.invalidate_caches()
 
 
 class IndependentProductVerifier:

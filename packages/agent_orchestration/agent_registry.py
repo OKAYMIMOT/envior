@@ -286,7 +286,7 @@ class AgentContractRegistry:
             boundary = PermissionBoundary(
                 actor_id=contract.agent_id,
                 actor_type=ActorType.AGENT,
-                allowed_capabilities=set(scope.allowed_capabilities),
+                allowed_capabilities=frozenset(scope.allowed_capabilities),
             )
             enforce_capability(boundary, capability)
 

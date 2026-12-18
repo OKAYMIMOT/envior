@@ -274,7 +274,7 @@ class DynamicSubagentCoordinator:
                     required_capabilities=list(spec.required_capabilities),
                     depends_on=list(spec.depends_on),
                     owned_paths=list(spec.owned_paths),
-                    workspace_mode=spec.workspace_mode,
+                    isolation_mode=spec.workspace_mode,
                     conflict_policy=spec.conflict_policy,
                     input_payload=input_payload,
                     scoped_context=enriched_context,

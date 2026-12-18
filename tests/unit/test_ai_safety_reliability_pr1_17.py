@@ -8,8 +8,9 @@ from app.ai_safety_reliability_engine import (
     AiSafetyReliabilityEngine,
     validate_structured_output,
 )
-from app.main import app
 from fastapi.testclient import TestClient
+
+from app.main import app
 
 
 def test_allowed_action_records_provenance_and_completes() -> None:

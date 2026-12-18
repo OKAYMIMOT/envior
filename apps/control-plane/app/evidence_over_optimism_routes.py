@@ -4,9 +4,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.evidence_over_optimism_engine import evidence_over_optimism_engine
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
+
+from app.evidence_over_optimism_engine import evidence_over_optimism_engine
 
 router = APIRouter(
     prefix="/api/v1/evidence-over-optimism",

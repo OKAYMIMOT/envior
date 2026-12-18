@@ -604,9 +604,10 @@ class ClaimEvidenceGraph:
                     matched_cluster = cluster
                     match_reason = f"same_canonical_url:{url_key}"
                     break
-                if edge_fp in cluster["fingerprints"] or (
-                    source_fp and source_fp in cluster["fingerprints"]
-                ):  # type: ignore[operator]
+                fingerprints = cluster["fingerprints"]
+                if isinstance(fingerprints, set) and (
+                    edge_fp in fingerprints or (source_fp and source_fp in fingerprints)
+                ):
                     matched_cluster = cluster
                     match_reason = f"duplicate_content_fingerprint:{edge_fp}"
                     break
@@ -648,8 +649,10 @@ class ClaimEvidenceGraph:
                 cluster_key=str(c["cluster_key"]),
                 reason=str(c["reason"]),
                 relation=relation,
-                edge_ids=list(c["edge_ids"]),  # type: ignore[arg-type]
-                source_ids=list(c["source_ids"]),  # type: ignore[arg-type]
+                edge_ids=[str(e) for e in c["edge_ids"]] if isinstance(c["edge_ids"], list) else [],
+                source_ids=[str(s) for s in c["source_ids"]]
+                if isinstance(c["source_ids"], list)
+                else [],
                 effective_weight=float(c["effective_weight"]),  # type: ignore[arg-type]
             )
             for c in clusters

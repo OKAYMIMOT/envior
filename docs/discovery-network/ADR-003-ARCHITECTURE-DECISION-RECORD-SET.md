@@ -41,6 +41,7 @@ Each domain package owns its state and exposes only explicit, versioned contract
 | **Network & Agent Orchestration** | Workflow state, task routing, agent task assignment, centralized approval queue, capability registry | `packages/discovery_contracts`, `packages/dscvrysrch` | `packages/network_orchestration/`, `packages/agent_orchestration/` |
 | **Thin UI Surfaces** | Read/view models for Discovery Observatory and ENVIOR Foundry UIs | `packages/discovery_contracts`, `packages/common_models` | `packages/discovery_ui/`, `packages/foundry_ui/`, `apps/dashboard/` |
 | **Evaluation & Benchmarks** | Reproducible discovery, engineering, collaboration, and pilot benchmark suites | `packages/discovery_contracts`, `packages/network_orchestration`, `packages/envior_integration` | `packages/benchmarks/` |
+| **Platform Architecture & Production Certification** | Platform module ownership, multi-tenant org/user topology, and production deployment/security certification gates | `packages/common_models`, `apps/control-plane` | `packages/platform_architecture/`, `packages/production_certification/` |
 
 ---
 

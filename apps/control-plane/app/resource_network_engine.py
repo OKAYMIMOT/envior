@@ -10,11 +10,10 @@ Implements:
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
-from typing import Any
 import uuid
-
+from dataclasses import asdict, dataclass, field
+from datetime import UTC, datetime
+from typing import Any
 
 CONDITION_RANK: dict[str, int] = {
     "needs_repair": 1,
@@ -25,7 +24,7 @@ CONDITION_RANK: dict[str, int] = {
 
 
 def _now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def _new_id(prefix: str) -> str:

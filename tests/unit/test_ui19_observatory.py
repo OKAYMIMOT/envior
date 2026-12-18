@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 from app.observatory_routes import (
+    get_observatory_engine,
     reset_observatory_engine,
 )
 from app.observatory_routes import (
@@ -163,8 +164,6 @@ def test_workflow_dependency_graph_layers_retry_branch_and_table_view(
     assert t2.status_code == 201
 
     # Record a retry on task-code via the reused base service
-    from app.observatory_routes import get_observatory_engine
-
     get_observatory_engine().base_service.record_retry(
         "task-code",
         "Transient flake with Bearer sk-secret1234567890abcdef",

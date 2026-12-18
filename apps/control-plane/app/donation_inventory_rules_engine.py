@@ -12,13 +12,13 @@ Enforces strict Harborlight donation-to-inventory invariants:
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 from uuid import uuid4
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 VALID_STAGES = (
@@ -534,12 +534,13 @@ class DonationInventoryRulesEngine:
                 violations.append({"rule_id": "DI-004", "reason": "Only physically received and accepted quantities may enter available inventory."})
             if quantity > received_qty:
                 violations.append({"rule_id": "DI-004", "reason": f"Requested quantity ({quantity}) exceeds physically received quantity ({received_qty})."})
-        elif proposed_action in INVENTORY_MUTATION_EVENTS:
-            if current_stage != "inspected" or available_inventory_qty < quantity:
-                violations.append({
-                    "rule_id": "DI-004",
-                    "reason": f"Cannot execute '{proposed_action}' for {quantity} units with available_inventory_qty={available_inventory_qty} at stage '{current_stage}'.",
-                })
+        elif proposed_action in INVENTORY_MUTATION_EVENTS and (
+            current_stage != "inspected" or available_inventory_qty < quantity
+        ):
+            violations.append({
+                "rule_id": "DI-004",
+                "reason": f"Cannot execute '{proposed_action}' for {quantity} units with available_inventory_qty={available_inventory_qty} at stage '{current_stage}'.",
+            })
 
         return {
             "allowed": len(violations) == 0,

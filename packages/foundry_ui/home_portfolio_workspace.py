@@ -131,7 +131,7 @@ def _derive_progress(snap: FoundryHomeSnapshot | None) -> ProgressCalculation:
             source="requirements_and_milestones",
         )
 
-    if milestone_bonus > 0:
+    if milestone_bonus > 0 and snap.last_verified_milestone is not None:
         return ProgressCalculation(
             completed_units=1,
             total_units=1,
@@ -279,8 +279,8 @@ class HomePortfolioWorkspaceEngine:
         """Aggregate canonical projects, runs, blockers, actions, notices, and decisions."""
         snapshots_by_id: dict[str, FoundryHomeSnapshot] = {}
         if command_center is not None:
-            for snap in command_center.list_foundry_homes():
-                snapshots_by_id[snap.project_id] = snap
+            for home_snap in command_center.list_foundry_homes():
+                snapshots_by_id[home_snap.project_id] = home_snap
 
         db_by_id: dict[str, Any] = {}
         for proj in db_projects:
@@ -294,7 +294,7 @@ class HomePortfolioWorkspaceEngine:
         decisions: list[RecentDecisionItem] = []
 
         for pid in all_ids:
-            snap = snapshots_by_id.get(pid)
+            snap: FoundryHomeSnapshot | None = snapshots_by_id.get(pid)
             db_proj = db_by_id.get(pid)
 
             name = (

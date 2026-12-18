@@ -8,6 +8,7 @@ from scripts.envior_autonomous_runner import (
     _detect_target_mode,
     _extract_pr_code,
     _extract_prs,
+    _find_existing_external_repo,
     _group_prs_by_phase,
     _is_pr_already_merged,
 )
@@ -54,3 +55,13 @@ def test_pr_already_merged_precision() -> None:
     assert _is_pr_already_merged("LM-08 — Agent-to-Specialist Binding", git_log) is False
     # Generic fallback PR 1.1 must not falsely match unrelated commits
     assert _is_pr_already_merged("PR 1.1 — Brand New Feature", "abc123 PR 1.1 old stuff") is False
+
+
+def test_prefixed_slug_resolves_to_real_project_repo() -> None:
+    harborlight_repo = Path(r"C:\Users\miles\harborlight")
+    if harborlight_repo.is_dir() and (harborlight_repo / ".git").exists():
+        assert _find_existing_external_repo("harborlight-big-bear-food-bank1") == harborlight_repo
+        assert _find_existing_external_repo("harborlight") == harborlight_repo
+    filmbrain_repo = Path(r"C:\Users\miles\filmbrain")
+    if filmbrain_repo.is_dir() and (filmbrain_repo / ".git").exists():
+        assert _find_existing_external_repo("filmbrain-mac-fix") == filmbrain_repo
