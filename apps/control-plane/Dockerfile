@@ -14,7 +14,7 @@ COPY apps/control-plane ./apps/control-plane
 COPY templates ./templates
 
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir . uvicorn boto3 && \
+    pip install --no-cache-dir . uvicorn boto3 httpx && \
     useradd -m appuser && \
     chown -R appuser:appuser /app
 

@@ -21,7 +21,10 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
-from fastapi.testclient import TestClient
+try:
+    from fastapi.testclient import TestClient
+except (ImportError, RuntimeError):  # pragma: no cover - optional in production runtime
+    TestClient = None  # type: ignore[assignment,misc]
 from pydantic import BaseModel, ConfigDict, Field
 
 from workers.testing.evidence_contract_verifier import (
