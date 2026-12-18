@@ -798,9 +798,12 @@ def delete_project(
             db.scalars(select(ProvisioningJob).where(ProvisioningJob.environment_id.in_(env_ids)))
         ):
             db.delete(job)
-    for model in (TestRun, SimulationRun, SecurityFinding, ValidationReport, Environment):
+    for model in (TestRun, SimulationRun, SecurityFinding, ValidationReport):
         for row in list(db.scalars(select(model).where(model.project_id == project_id))):
             db.delete(row)
+    db.flush()
+    for env in list(db.scalars(select(Environment).where(Environment.project_id == project_id))):
+        db.delete(env)
     db.flush()
     db.delete(project)
     db.add(
