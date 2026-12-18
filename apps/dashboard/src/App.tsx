@@ -50,32 +50,15 @@ import {
   type TestRun,
   type ValidationReport,
 } from "./api/client";
-import { Cpu, Database, GitCommit, Globe, Inbox, Library, Monitor, Rocket } from "lucide-react";
+import { Cpu, Globe, Inbox, Library, Monitor } from "lucide-react";
 import { AgentObservatoryView } from "./components/AgentObservatoryView";
-import { ModelObservatoryView } from "./components/ModelObservatoryView";
-import { PreserveBeforeReplacingView } from "./components/PreserveBeforeReplacingView";
-import { ModularMonolithView } from "./components/ModularMonolithView";
-import { ResourceNetworkView } from "./components/ResourceNetworkView";
-import { ProductionCertificationView } from "./components/ProductionCertificationView";
-import { MovingOnLifecycleView } from "./components/MovingOnLifecycleView";
-import { PlatformArchitectureView } from "./components/PlatformArchitectureView";
-import { StabilizationCenterView } from "./components/StabilizationCenterView";
-import { RepoTruthView } from "./components/RepoTruthView";
-import { EvidenceOverOptimismView } from "./components/EvidenceOverOptimismView";
-import { DonationInventoryRulesView } from "./components/DonationInventoryRulesView";
-import { IntelligenceCommandCenterView } from "./components/IntelligenceCommandCenterView";
-import { DatabaseChangesView } from "./components/DatabaseChangesView";
-import { SecurityCorrectnessView } from "./components/SecurityCorrectnessView";
-import { TenantOwnershipView } from "./components/TenantOwnershipView";
 import { AssemblyFloorView } from "./components/AssemblyFloorView";
 import { AssistantDrawer } from "./components/AssistantDrawer";
 import { BentoOverview } from "./components/BentoOverview";
 import { BlueprintView } from "./components/BlueprintView";
 import { CommandPalette, type PaletteItem } from "./components/CommandPalette";
-import { EvolutionTimelineView } from "./components/EvolutionTimelineView";
 import { HomePortfolioPanel, type ProjectWorkspaceTab } from "./components/HomePortfolioWorkspace";
 import { IntelligenceLibraryView } from "./components/IntelligenceLibraryView";
-import { PreviewsView } from "./components/PreviewsView";
 import { ProductViewerView } from "./components/ProductViewerView";
 import { ProjectBriefStudioView } from "./components/ProjectBriefStudioView";
 import { ProjectHistoryView } from "./components/ProjectHistoryView";
@@ -86,53 +69,28 @@ import { SoftwareGalaxyView } from "./components/SoftwareGalaxyView";
 import {
   ObservabilityView,
   ReportsView,
-  SecurityView,
   SettingsView,
   SimulationsView,
   TestRunsView,
 } from "./components/SecondaryViews";
 import { EnvironmentTopology } from "./components/TopologyView";
-import { VerificationCenterView } from "./components/VerificationCenterView";
-import { IntegrationDesignView } from "./components/IntegrationDesignView";
-import { AiSafetyReliabilityView } from "./components/AiSafetyReliabilityView";
 import { BottomActivityDrawer, ContextInspectorPanel } from "./components/WorkspaceShellPanels";
 import { getProjectIconDataUrl, updateBrowserTabIdentity } from "./utils/favicon";
 
 type Section =
   | "overview"
   | "projects"
-  | "environments"
-  | "tests"
-  | "simulations"
-  | "security"
-  | "observability"
-  | "reports"
-  | "settings"
-  | "previews"
-  | "product-viewer"
   | "project-inbox"
-  | "software-galaxy"
+  | "product-viewer"
+  | "environments"
+  | "simulations"
+  | "reports"
   | "intelligence-library"
+  | "software-galaxy"
   | "assembly-floor"
-  | "evolution-timeline"
   | "agent-observatory"
-  | "model-observatory"
-  | "movingon-lifecycle"
-  | "platform-architecture"
-  | "stabilization-center"
-  | "repo-truth"
-  | "intelligence-ux"
-  | "security-correctness"
-  | "database-changes"
-  | "tenant-ownership"
-  | "resource-network"
-  | "production-certification"
-  | "preserve-before-replacing"
-  | "modular-monolith"
-  | "evidence-over-optimism"
-  | "donation-inventory-rules"
-  | "integration-design"
-  | "ai-safety-reliability";
+  | "observability"
+  | "settings";
 
 const NEXT_STATE: Record<string, string> = {
   REQUESTED: "VALIDATING",
@@ -144,7 +102,7 @@ const NEXT_STATE: Record<string, string> = {
   HEALTH_CHECK: "READY",
 };
 
-type NavGroup = "Workspace" | "Build & Verify" | "Intelligence" | "Observatory & Evolution";
+type NavGroup = "Workspace" | "PoC Lab & Testing" | "Intelligence" | "System";
 
 const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; icon: typeof LayoutDashboard }[] = [
   // Workspace
@@ -152,51 +110,29 @@ const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; ico
   { id: "projects", num: "02", label: "Projects", group: "Workspace", icon: FolderKanban },
   { id: "project-inbox", num: "03", label: "Project Inbox", group: "Workspace", icon: Inbox },
   { id: "product-viewer", num: "04", label: "Product Viewer", group: "Workspace", icon: Monitor },
-  { id: "resource-network", num: "05", label: "Resource Network", group: "Workspace", icon: Globe },
-  { id: "production-certification", num: "06", label: "Production Certification", group: "Workspace", icon: CheckCircle2 },
-  { id: "preserve-before-replacing", num: "07", label: "Preserve Before Replacing", group: "Workspace", icon: Shield },
-  { id: "movingon-lifecycle", num: "08", label: "MovingOn Lifecycle", group: "Workspace", icon: Box },
-  // Build & Verify
-  { id: "environments", num: "09", label: "Project Studio", group: "Build & Verify", icon: Server },
-  { id: "tests", num: "10", label: "Verification Center", group: "Build & Verify", icon: FlaskConical },
-  { id: "previews", num: "11", label: "Previews", group: "Build & Verify", icon: Rocket },
-  { id: "reports", num: "12", label: "Reports & Evidence", group: "Build & Verify", icon: FileText },
-  { id: "stabilization-center", num: "13", label: "Stabilization Gate", group: "Build & Verify", icon: CheckCircle2 },
-  { id: "repo-truth", num: "14", label: "Repository Truth", group: "Build & Verify", icon: Shield },
-  { id: "evidence-over-optimism", num: "15", label: "Evidence Over Optimism", group: "Build & Verify", icon: CheckCircle2 },
-  { id: "donation-inventory-rules", num: "16", label: "Donation & Inventory Rules", group: "Build & Verify", icon: Box },
-  { id: "intelligence-ux", num: "17", label: "Intelligence & UX", group: "Build & Verify", icon: Bot },
-  { id: "integration-design", num: "18", label: "Integration Design", group: "Build & Verify", icon: Shield },
-  { id: "ai-safety-reliability", num: "19", label: "AI Safety & Reliability", group: "Build & Verify", icon: Shield },
+  // PoC Lab & Testing
+  { id: "environments", num: "05", label: "PoC Lab", group: "PoC Lab & Testing", icon: FlaskConical },
+  { id: "simulations", num: "06", label: "Simulations", group: "PoC Lab & Testing", icon: Zap },
+  { id: "reports", num: "07", label: "Reports & Evidence", group: "PoC Lab & Testing", icon: FileText },
   // Intelligence
-  { id: "intelligence-library", num: "20", label: "Intelligence Library", group: "Intelligence", icon: Library },
-  { id: "software-galaxy", num: "21", label: "Software Galaxy", group: "Intelligence", icon: Globe },
-  { id: "assembly-floor", num: "22", label: "Assembly Floor", group: "Intelligence", icon: Cpu },
-  // Observatory & Evolution
-  { id: "agent-observatory", num: "23", label: "Agent Observatory", group: "Observatory & Evolution", icon: Bot },
-  { id: "model-observatory", num: "24", label: "Model Observatory", group: "Observatory & Evolution", icon: Cpu },
-  { id: "modular-monolith", num: "25", label: "Modular Monolith", group: "Observatory & Evolution", icon: Box },
-  { id: "platform-architecture", num: "26", label: "Platform Architecture", group: "Observatory & Evolution", icon: Server },
-  { id: "evolution-timeline", num: "27", label: "Evolution Timeline", group: "Observatory & Evolution", icon: GitCommit },
-  { id: "simulations", num: "28", label: "Simulations", group: "Observatory & Evolution", icon: Zap },
-  { id: "security", num: "29", label: "Security", group: "Observatory & Evolution", icon: Shield },
-  { id: "security-correctness", num: "30", label: "Security Correctness", group: "Observatory & Evolution", icon: Shield },
-  { id: "tenant-ownership", num: "31", label: "Tenant Ownership", group: "Observatory & Evolution", icon: Shield },
-  { id: "database-changes", num: "32", label: "Database Changes", group: "Observatory & Evolution", icon: Database },
-  { id: "observability", num: "33", label: "Observability", group: "Observatory & Evolution", icon: Activity },
-  { id: "settings", num: "34", label: "Settings & Team", group: "Observatory & Evolution", icon: Settings },
+  { id: "intelligence-library", num: "08", label: "Intelligence Library", group: "Intelligence", icon: Library },
+  { id: "software-galaxy", num: "09", label: "Software Galaxy", group: "Intelligence", icon: Globe },
+  { id: "assembly-floor", num: "10", label: "Assembly Floor", group: "Intelligence", icon: Cpu },
+  // System
+  { id: "agent-observatory", num: "11", label: "Agent Observatory", group: "System", icon: Bot },
+  { id: "observability", num: "12", label: "Observability", group: "System", icon: Activity },
+  { id: "settings", num: "13", label: "Settings & Team", group: "System", icon: Settings },
 ];
 
 const MODE_VISIBLE_SECTIONS: Record<ExperienceMode, Section[]> = {
-  guided: ["overview", "projects", "previews", "reports"],
+  guided: ["overview", "projects", "environments", "reports"],
   builder: [
     "overview",
     "projects",
     "project-inbox",
     "product-viewer",
     "environments",
-    "tests",
-    "previews",
+    "simulations",
     "reports",
     "intelligence-library",
     "software-galaxy",
@@ -280,7 +216,7 @@ export function App() {
   const [projectsSubTab, setProjectsSubTab] = useState<
     "registry" | "portfolio" | "brief-studio" | "requirements" | "blueprint" | "preview" | "history"
   >("brief-studio");
-  const [verificationSubTab, setVerificationSubTab] = useState<"center" | "test-runs">("center");
+  const [pocLabSubTab, setPocLabSubTab] = useState<"sandboxes" | "test-runs">("sandboxes");
   const [experienceMode, setExperienceMode] = useState<ExperienceMode>("builder");
   const [selectedTopoEnvId, setSelectedTopoEnvId] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -649,7 +585,7 @@ export function App() {
           </button>
         </div>
 
-        {(["Workspace", "Build & Verify", "Intelligence", "Observatory & Evolution"] as NavGroup[]).map((group) => {
+        {(["Workspace", "PoC Lab & Testing", "Intelligence", "System"] as NavGroup[]).map((group) => {
           const groupItems = visibleNavItems.filter((item) => item.group === group);
           if (groupItems.length === 0) return null;
           return (
@@ -831,7 +767,7 @@ export function App() {
                   <button className="btn btn-primary btn-sm" onClick={() => setSection("environments")}>
                     <Plus size={13} /> New Environment
                   </button>
-                  <button className="btn btn-sm" onClick={() => setSection("tests")}>
+                  <button className="btn btn-sm" onClick={() => { setPocLabSubTab("test-runs"); setSection("environments"); }}>
                     <FlaskConical size={13} /> Run Tests
                   </button>
                   <button className="btn btn-sm" onClick={() => setSection("simulations")}>
@@ -965,7 +901,10 @@ export function App() {
                     else if (tab === "blueprint") setProjectsSubTab("blueprint");
                     else if (tab === "preview") setProjectsSubTab("preview");
                     else if (tab === "history") setProjectsSubTab("history");
-                    else if (tab === "verification") setSection("tests");
+                    else if (tab === "verification") {
+                      setPocLabSubTab("test-runs");
+                      setSection("environments");
+                    }
                     else if (tab === "settings") setSection("settings");
                     else setProjectsSubTab("brief-studio");
                   }}
@@ -1087,13 +1026,42 @@ export function App() {
 
           {section === "environments" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-              <div>
-                <h1 style={{ margin: 0, fontSize: 22 }}>Environments — The Laboratory</h1>
-                <p style={{ margin: "4px 0 0", color: "var(--text-secondary)", fontSize: 13 }}>
-                  Provision isolated AWS sandboxes from templates without manually operating Terraform, Docker, or ECS.
-                </p>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
+                <div>
+                  <h1 style={{ margin: 0, fontSize: 22 }}>PoC Lab — Sandboxes &amp; Production Testing</h1>
+                  <p style={{ margin: "4px 0 0", color: "var(--text-secondary)", fontSize: 13 }}>
+                    Provision isolated sandboxes and run professional-grade automated tests on any new project or update.
+                  </p>
+                </div>
+                <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${pocLabSubTab === "sandboxes" ? "btn-primary" : ""}`}
+                    onClick={() => setPocLabSubTab("sandboxes")}
+                  >
+                    <Server size={13} /> Sandboxes &amp; Topology ({scopedEnvs.length})
+                  </button>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${pocLabSubTab === "test-runs" ? "btn-primary" : ""}`}
+                    onClick={() => setPocLabSubTab("test-runs")}
+                  >
+                    <FlaskConical size={13} /> Automated Test Suite ({scopedTests.length})
+                  </button>
+                </div>
               </div>
 
+              {pocLabSubTab === "test-runs" ? (
+                <TestRunsView
+                  environments={scopedEnvs}
+                  projects={projects}
+                  testRuns={scopedTests}
+                  onRefresh={loadAll}
+                  onNotify={notify}
+                  onError={setError}
+                />
+              ) : (
+              <>
               <div className="grid-2">
                 <div className="card">
                   <strong style={{ fontSize: 14, display: "block", marginBottom: 12 }}>Create Isolated Environment</strong>
@@ -1214,45 +1182,7 @@ export function App() {
                   </tbody>
                 </table>
               </div>
-            </div>
-          )}
-
-          {section === "tests" && (
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <button
-                  type="button"
-                  className={`btn btn-sm ${verificationSubTab === "center" ? "btn-primary" : ""}`}
-                  onClick={() => setVerificationSubTab("center")}
-                >
-                  Verification Center
-                </button>
-                <button
-                  type="button"
-                  className={`btn btn-sm ${verificationSubTab === "test-runs" ? "btn-primary" : ""}`}
-                  onClick={() => setVerificationSubTab("test-runs")}
-                >
-                  Test Runs ({scopedTests.length})
-                </button>
-              </div>
-              {verificationSubTab === "center" ? (
-                <VerificationCenterView
-                  projectId={activeProjectId || projects[0]?.id || "default-project"}
-                  projectName={
-                    projects.find((p) => p.id === (activeProjectId || projects[0]?.id))?.name
-                  }
-                  onNotify={notify}
-                  onError={setError}
-                />
-              ) : (
-                <TestRunsView
-                  environments={scopedEnvs}
-                  projects={projects}
-                  testRuns={scopedTests}
-                  onRefresh={loadAll}
-                  onNotify={notify}
-                  onError={setError}
-                />
+              </>
               )}
             </div>
           )}
@@ -1262,16 +1192,6 @@ export function App() {
               environments={scopedEnvs}
               projects={projects}
               simulations={scopedSims}
-              onRefresh={loadAll}
-              onNotify={notify}
-              onError={setError}
-            />
-          )}
-
-          {section === "security" && (
-            <SecurityView
-              projects={scopedProjects}
-              findings={scopedFindings}
               onRefresh={loadAll}
               onNotify={notify}
               onError={setError}
@@ -1293,7 +1213,6 @@ export function App() {
           )}
 
           {section === "settings" && <SettingsView />}
-          {section === "previews" && <PreviewsView onNotify={notify} onError={setError} />}
           {section === "product-viewer" && (
             <ProductViewerView
               activeProject={projects.find((p) => p.id === activeProjectId) ?? null}
@@ -1305,25 +1224,7 @@ export function App() {
           {section === "software-galaxy" && <SoftwareGalaxyView />}
           {section === "intelligence-library" && <IntelligenceLibraryView />}
           {section === "assembly-floor" && <AssemblyFloorView />}
-          {section === "evolution-timeline" && <EvolutionTimelineView events={auditEvents} />}
           {section === "agent-observatory" && <AgentObservatoryView />}
-          {section === "model-observatory" && <ModelObservatoryView />}
-          {section === "resource-network" && <ResourceNetworkView />}
-          {section === "production-certification" && <ProductionCertificationView />}
-          {section === "preserve-before-replacing" && <PreserveBeforeReplacingView />}
-          {section === "modular-monolith" && <ModularMonolithView />}
-          {section === "movingon-lifecycle" && <MovingOnLifecycleView />}
-          {section === "platform-architecture" && <PlatformArchitectureView />}
-          {section === "stabilization-center" && <StabilizationCenterView />}
-          {section === "repo-truth" && <RepoTruthView />}
-          {section === "evidence-over-optimism" && <EvidenceOverOptimismView />}
-          {section === "donation-inventory-rules" && <DonationInventoryRulesView />}
-          {section === "intelligence-ux" && <IntelligenceCommandCenterView />}
-          {section === "security-correctness" && <SecurityCorrectnessView />}
-          {section === "integration-design" && <IntegrationDesignView />}
-          {section === "ai-safety-reliability" && <AiSafetyReliabilityView />}
-          {section === "tenant-ownership" && <TenantOwnershipView />}
-          {section === "database-changes" && <DatabaseChangesView />}
         </main>
 
         <ContextInspectorPanel

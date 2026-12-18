@@ -144,9 +144,9 @@ export function ContextInspectorPanel({
               type="button"
               className="btn btn-sm"
               style={{ justifyContent: "flex-start" }}
-              onClick={() => onNavigate("tests")}
+              onClick={() => onNavigate("environments")}
             >
-              <FileCode2 size={13} /> Inspect Verification Evidence
+              <FileCode2 size={13} /> Open PoC Lab &amp; Tests
             </button>
             <button
               type="button"
@@ -211,7 +211,7 @@ export function BottomActivityDrawer({
           actor: "poc-lab-runner",
           status: t.status,
           summary: `${t.category} tests (${t.suite}): ${t.passed_count} passed, ${t.failed_count} failed`,
-          target: "tests",
+          target: "environments",
         })),
         ...simulations.slice(0, 5).map((s) => ({
           id: s.id,
