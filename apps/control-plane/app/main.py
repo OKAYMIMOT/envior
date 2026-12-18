@@ -782,8 +782,10 @@ def delete_project(
     project = db.get(Project, project_id)
     if project is None:
         raise HTTPException(status_code=404, detail="Project not found.")
-    for env in list(db.scalars(select(Environment).where(Environment.project_id == project_id))):
-        db.delete(env)
+    for model in (TestRun, SimulationRun, SecurityFinding, ValidationReport, Environment):
+        for row in list(db.scalars(select(model).where(model.project_id == project_id))):
+            db.delete(row)
+    db.flush()
     db.delete(project)
     db.add(
         AuditEvent(
