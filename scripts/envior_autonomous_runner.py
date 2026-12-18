@@ -679,13 +679,50 @@ def _allocate_free_port(start_port: int = 8091, end_port: int = 8199) -> int:
 
 
 def _find_existing_external_repo(project_slug: str) -> Path | None:
-    """Locate an already-built project repo under C:\\Users\\miles\\<slug> or workspaces/<slug>."""
-    if project_slug in {"filmbrain", "movingon"}:
-        return None
-    for base in (Path(r"C:\Users\miles"), Path(r"C:\Users\miles\projects"), WORKSPACES_DIR):
+    """Locate an already-built project repo under C:\\Users\\miles\\<slug> or workspaces/<slug>.
+
+    Matches both exact repo names (e.g. 'harborlight') and prefixed roadmap slugs
+    (e.g. 'harborlight-big-bear-food-bank1' -> C:\\Users\\miles\\harborlight) so ENVIOR
+    always applies edits directly to the real project repo instead of an isolated workspace.
+    """
+    slug_low = project_slug.strip().lower()
+    repo_bases = (Path(r"C:\Users\miles"), Path(r"C:\Users\miles\projects"))
+
+    # 1. Exact match in real project directories first
+    for base in repo_bases:
         candidate = base / project_slug
         if candidate.is_dir() and ((candidate / ".git").exists() or (candidate / "app").exists()):
             return candidate
+
+    # 2. Prefix match against real git repos (e.g. 'harborlight-big-bear-food-bank1' -> 'harborlight')
+    best_match: Path | None = None
+    best_len = 0
+    for base in repo_bases:
+        if not base.is_dir():
+            continue
+        for entry in base.iterdir():
+            if entry.name.startswith(".") or entry.name.lower() == "envior":
+                continue
+            try:
+                if not entry.is_dir() or not (entry / ".git").exists():
+                    continue
+            except OSError:
+                continue
+            name_low = entry.name.lower()
+            if (
+                slug_low == name_low
+                or slug_low.startswith(f"{name_low}-")
+                or slug_low.startswith(f"{name_low}_")
+            ) and len(name_low) > best_len:
+                best_match = entry
+                best_len = len(name_low)
+    if best_match is not None:
+        return best_match
+
+    # 3. Fallback to an existing workspace under ENVIOR/workspaces
+    ws_candidate = WORKSPACES_DIR / project_slug
+    if ws_candidate.is_dir() and ((ws_candidate / ".git").exists() or (ws_candidate / "app").exists()):
+        return ws_candidate
     return None
 
 
@@ -919,11 +956,34 @@ def main() -> None:
     else:
         git_log = ""
 
+    # Check if inbox specs were updated more recently than the latest workspace commit
+    force_rebuild = os.environ.get("ENVIOR_FORCE_REBUILD", "").strip().lower() in {"1", "true", "yes"}
+    if not force_rebuild and (workspace_dir / ".git").exists():
+        last_commit_raw = subprocess.run(
+            ["git", "log", "-1", "--format=%ct"],
+            cwd=str(workspace_dir),
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        try:
+            last_commit_ts = float(last_commit_raw) if last_commit_raw else 0.0
+        except ValueError:
+            last_commit_ts = 0.0
+        latest_inbox_mtime = max(
+            (p.stat().st_mtime for p in (*roadmap_files, *pr_files) if p.exists()),
+            default=0.0,
+        )
+        if latest_inbox_mtime > last_commit_ts:
+            force_rebuild = True
+            state["logs"].append(  # type: ignore[attr-defined]
+                "[REBUILD] Inbox roadmap/PR files are newer than latest git commit — applying updated specs."
+            )
+
     # Execute phase-by-phase; delegate pending PRs within each phase to parallel subagents
     for phase, phase_prs in _group_prs_by_phase(prs, combined):
         pending_prs: list[str] = []
         for pr_title in phase_prs:
-            if _is_pr_already_merged(pr_title, git_log):
+            if not force_rebuild and _is_pr_already_merged(pr_title, git_log):
                 state["completed_prs"].append(pr_title)  # type: ignore[attr-defined]
                 state["logs"].append(f"[SKIP - ALREADY MERGED] {pr_title}")  # type: ignore[attr-defined]
             else:
