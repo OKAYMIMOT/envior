@@ -102,24 +102,158 @@ export const API_BASE =
     : "");
 
 const TOKEN_KEY = "envior_api_token";
+const TOKEN_EXP_KEY = "envior_api_token_expires_at";
+
+export interface AuthStatus {
+  auth_mode: string;
+  authenticated: boolean;
+  role?: string | null;
+  expires_at?: number | null;
+}
+
+export interface AuthSessionResponse {
+  access_token: string;
+  expires_at: number;
+  role: string;
+  auth_mode: string;
+}
 
 export function getApiToken(): string {
   try {
-    return window.sessionStorage.getItem(TOKEN_KEY) ?? "";
+    const local = window.localStorage.getItem(TOKEN_KEY);
+    if (local) return local;
+    // Migrate legacy sessionStorage token into localStorage for persistence
+    const legacy = window.sessionStorage.getItem(TOKEN_KEY);
+    if (legacy) {
+      window.localStorage.setItem(TOKEN_KEY, legacy);
+      window.sessionStorage.removeItem(TOKEN_KEY);
+      return legacy;
+    }
+    return "";
   } catch {
     return "";
   }
 }
 
-export function setApiToken(token: string): void {
+export function getApiTokenExpiresAt(): number | null {
   try {
-    if (token.trim()) {
-      window.sessionStorage.setItem(TOKEN_KEY, token.trim());
+    const raw = window.localStorage.getItem(TOKEN_EXP_KEY);
+    if (!raw) return null;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setApiToken(token: string, expiresAt?: number | null): void {
+  try {
+    const trimmed = token.trim();
+    if (trimmed) {
+      window.localStorage.setItem(TOKEN_KEY, trimmed);
+      window.sessionStorage.removeItem(TOKEN_KEY);
+      if (typeof expiresAt === "number" && Number.isFinite(expiresAt)) {
+        window.localStorage.setItem(TOKEN_EXP_KEY, String(expiresAt));
+      } else {
+        window.localStorage.removeItem(TOKEN_EXP_KEY);
+      }
     } else {
+      window.localStorage.removeItem(TOKEN_KEY);
+      window.localStorage.removeItem(TOKEN_EXP_KEY);
       window.sessionStorage.removeItem(TOKEN_KEY);
     }
   } catch {
     // Ignore storage errors in restricted environments
+  }
+}
+
+// Automatically attach the Bearer token to every /api/ fetch across all dashboard views.
+let _authFetchInstalled = false;
+export function installGlobalAuthFetch(): void {
+  if (_authFetchInstalled || typeof window === "undefined" || typeof window.fetch !== "function") {
+    return;
+  }
+  _authFetchInstalled = true;
+  const nativeFetch = window.fetch.bind(window);
+  window.fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+    const urlStr =
+      typeof input === "string"
+        ? input
+        : input instanceof URL
+          ? input.toString()
+          : input.url;
+    const isEnviorApi =
+      urlStr.startsWith("/api/") ||
+      (API_BASE !== "" && urlStr.startsWith(`${API_BASE}/api/`));
+    if (isEnviorApi) {
+      const token = getApiToken();
+      if (token) {
+        const headers = new Headers(
+          init?.headers ?? (input instanceof Request ? input.headers : undefined)
+        );
+        if (!headers.has("Authorization")) {
+          headers.set("Authorization", `Bearer ${token}`);
+        }
+        return nativeFetch(input, { ...init, headers });
+      }
+    }
+    return nativeFetch(input, init);
+  };
+}
+
+installGlobalAuthFetch();
+
+export async function fetchAuthStatus(): Promise<AuthStatus> {
+  return req<AuthStatus>("/api/v1/auth/status");
+}
+
+export async function exchangeApiTokenForSession(rawToken: string): Promise<AuthSessionResponse> {
+  const session = await req<AuthSessionResponse>("/api/v1/auth/session", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token: rawToken.trim() }),
+  });
+  setApiToken(session.access_token, session.expires_at);
+  return session;
+}
+
+export async function refreshApiSession(): Promise<AuthSessionResponse> {
+  const session = await req<AuthSessionResponse>("/api/v1/auth/refresh", {
+    method: "POST",
+  });
+  setApiToken(session.access_token, session.expires_at);
+  return session;
+}
+
+export async function ensureFreshApiSession(): Promise<AuthStatus | null> {
+  const token = getApiToken();
+  if (!token) {
+    try {
+      return await fetchAuthStatus();
+    } catch {
+      return null;
+    }
+  }
+  const expiresAt = getApiTokenExpiresAt();
+  const nowSec = Math.floor(Date.now() / 1000);
+  // Refresh proactively if no expiry recorded yet or within 1 hour of expiring
+  if (expiresAt === null || expiresAt - nowSec < 3600) {
+    try {
+      const refreshed = await refreshApiSession();
+      return {
+        auth_mode: refreshed.auth_mode,
+        authenticated: true,
+        role: refreshed.role,
+        expires_at: refreshed.expires_at,
+      };
+    } catch {
+      // Fall back to status check if refresh fails (e.g. token revoked)
+    }
+  }
+  try {
+    return await fetchAuthStatus();
+  } catch {
+    return null;
   }
 }
 

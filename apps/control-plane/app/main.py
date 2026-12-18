@@ -600,7 +600,9 @@ app.include_router(repo_truth_router)
 app.include_router(production_certification_router)
 app.include_router(integration_design_router)
 app.include_router(ai_safety_reliability_router)
+from app.auth_routes import router as auth_router
 app.include_router(project_inbox_router)
+app.include_router(auth_router)
 _CORS_ORIGINS = [
     o.strip()
     for o in os.environ.get(

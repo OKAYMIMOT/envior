@@ -26,6 +26,7 @@ import {
 import {
   createEnvironment,
   createProject,
+  ensureFreshApiSession,
   fetchAuditEvents,
   fetchEnvironments,
   fetchProjects,
@@ -40,6 +41,7 @@ import {
   transitionEnvironmentState,
   updateWorkspaceShellState,
   type AuditEvent,
+  type AuthStatus,
   type Environment,
   type ExperienceMode,
   type Project,
@@ -160,6 +162,7 @@ function parseSectionFromHash(): Section {
 export function App() {
   const [section, setSectionState] = useState<Section>(() => parseSectionFromHash());
   const [connectionState, setConnectionState] = useState<"connecting" | "connected" | "degraded" | "offline">("connecting");
+  const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
 
   const setSection = (next: Section) => {
     setSectionState(next);
@@ -293,6 +296,20 @@ export function App() {
     loadAll();
     const timer = window.setInterval(loadAll, 5000);
     return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    const syncAuth = async () => {
+      const status = await ensureFreshApiSession();
+      if (active) setAuthStatus(status);
+    };
+    void syncAuth();
+    const refreshTimer = window.setInterval(() => void syncAuth(), 15 * 60 * 1000);
+    return () => {
+      active = false;
+      window.clearInterval(refreshTimer);
+    };
   }, []);
 
   useEffect(() => {
@@ -651,6 +668,17 @@ export function App() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            {authStatus && !authStatus.authenticated && (
+              <button
+                type="button"
+                className="btn btn-sm"
+                style={{ borderColor: "var(--amber)", color: "var(--amber)" }}
+                onClick={() => setSection("settings")}
+                title="API Bearer token required for write actions — click to connect"
+              >
+                <Shield size={13} /> Unlock API
+              </button>
+            )}
             <CommandPalette items={paletteItems} />
             <button
               type="button"

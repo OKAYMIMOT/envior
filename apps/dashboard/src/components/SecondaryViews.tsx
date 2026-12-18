@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Activity,
   CheckCircle2,
@@ -18,12 +18,16 @@ import {
   createSecurityFinding,
   createSimulation,
   createTestRun,
+  exchangeApiTokenForSession,
+  fetchAuthStatus,
   generateReport,
   getApiToken,
+  refreshApiSession,
   runRepoSecurityScan,
   setApiToken,
   updateSecurityFinding,
   type AuditEvent,
+  type AuthStatus,
   type Environment,
   type Project,
   type SecurityFinding,
@@ -820,12 +824,62 @@ export function ReportsView({
 export function SettingsView() {
   const [tokenInput, setTokenInput] = useState(getApiToken());
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const handleSaveToken = (ev: React.FormEvent) => {
+  const loadAuthStatus = async () => {
+    try {
+      const status = await fetchAuthStatus();
+      setAuthStatus(status);
+    } catch {
+      setAuthStatus(null);
+    }
+  };
+
+  useEffect(() => {
+    void loadAuthStatus();
+  }, []);
+
+  const handleSaveToken = async (ev: React.FormEvent) => {
     ev.preventDefault();
-    setApiToken(tokenInput);
-    setSavedMsg(tokenInput.trim() ? "Bearer token saved for this browser session." : "Bearer token cleared.");
-    setTimeout(() => setSavedMsg(null), 4000);
+    const trimmed = tokenInput.trim();
+    if (!trimmed) {
+      setApiToken("");
+      setSavedMsg("Bearer token cleared.");
+      await loadAuthStatus();
+      return;
+    }
+    setBusy(true);
+    try {
+      const session = await exchangeApiTokenForSession(trimmed);
+      setTokenInput(session.access_token);
+      setSavedMsg(`Authenticated as ${session.role} — persistent auto-refreshing session active.`);
+      await loadAuthStatus();
+    } catch (err) {
+      setApiToken(trimmed);
+      setSavedMsg(
+        err instanceof Error
+          ? `Saved token locally (${err.message}).`
+          : "Saved token locally."
+      );
+      await loadAuthStatus();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRefreshSession = async () => {
+    setBusy(true);
+    try {
+      const session = await refreshApiSession();
+      setTokenInput(session.access_token);
+      setSavedMsg(`Session refreshed (role: ${session.role}).`);
+      await loadAuthStatus();
+    } catch (err) {
+      setSavedMsg(err instanceof Error ? `Refresh failed: ${err.message}` : "Refresh failed.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -871,19 +925,38 @@ export function SettingsView() {
             <div><strong>SQS &amp; S3:</strong> <code>envior-prod-jobs</code> (+ DLQ) · <code>envior-artifacts-528965473467</code></div>
           </div>
 
-          <form onSubmit={handleSaveToken} style={{ display: "flex", flexDirection: "column", gap: 8, paddingTop: 8, borderTop: "1px solid var(--border-subtle)" }}>
-            <strong style={{ fontSize: 13 }}>API Bearer Token (Session Only)</strong>
+          <form onSubmit={(e) => void handleSaveToken(e)} style={{ display: "flex", flexDirection: "column", gap: 8, paddingTop: 8, borderTop: "1px solid var(--border-subtle)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <strong style={{ fontSize: 13 }}>API Bearer Token (Persistent &amp; Auto-Refreshing)</strong>
+              {authStatus && (
+                <span className={`badge ${authStatus.authenticated ? "badge-emerald" : "badge-amber"}`}>
+                  {authStatus.authenticated
+                    ? `Authenticated (${authStatus.role || authStatus.auth_mode})`
+                    : `Auth Required (${authStatus.auth_mode})`}
+                </span>
+              )}
+            </div>
             <div style={{ display: "flex", gap: 8 }}>
               <input
                 type="password"
                 className="input"
-                placeholder="Paste envior/prod/api-token for write actions"
+                placeholder="Paste envior/prod/api-token once — auto-refreshes across tabs"
                 value={tokenInput}
                 onChange={(e) => setTokenInput(e.target.value)}
                 style={{ flex: 1 }}
               />
-              <button type="submit" className="btn btn-primary btn-sm">Save</button>
+              <button type="submit" className="btn btn-primary btn-sm" disabled={busy}>
+                {busy ? "Verifying..." : "Connect"}
+              </button>
+              <button type="button" className="btn btn-sm" disabled={busy || !getApiToken()} onClick={() => void handleRefreshSession()}>
+                Refresh
+              </button>
             </div>
+            {authStatus?.expires_at && (
+              <span style={{ fontSize: 11.5, color: "var(--text-muted)" }}>
+                Session auto-refreshes before expiry ({new Date(authStatus.expires_at * 1000).toLocaleString()}).
+              </span>
+            )}
             {savedMsg && <span style={{ fontSize: 12, color: "var(--accent)" }}>{savedMsg}</span>}
           </form>
         </div>

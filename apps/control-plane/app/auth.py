@@ -20,6 +20,26 @@ def _b64url_decode(segment: str) -> bytes:
     return base64.urlsafe_b64decode(segment + padding)
 
 
+def _b64url_encode(raw: bytes) -> str:
+    return base64.urlsafe_b64encode(raw).rstrip(b"=").decode("ascii")
+
+
+def sign_hs256_jwt(payload: dict[str, object], secret: str) -> str:
+    """Sign an HS256 JWT token using standard library primitives."""
+    header_b64 = _b64url_encode(
+        json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode("utf-8")
+    )
+    payload_b64 = _b64url_encode(
+        json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    )
+    sig = hmac.new(
+        secret.encode("utf-8"),
+        f"{header_b64}.{payload_b64}".encode(),
+        hashlib.sha256,
+    ).digest()
+    return f"{header_b64}.{payload_b64}.{_b64url_encode(sig)}"
+
+
 def verify_hs256_jwt(token: str, secret: str) -> dict[str, object]:
     """Verify an HS256 JWT token and return its payload."""
     parts = token.split(".")
@@ -79,13 +99,20 @@ def require_permission(
                     detail="Missing Bearer API token.",
                 )
             provided = authorization.removeprefix("Bearer ").strip()
-            if not hmac.compare_digest(provided, expected_token):
+            if hmac.compare_digest(provided, expected_token):
+                # Never allow X-User-Role header to escalate privileges in token mode.
+                role_value = os.getenv("ENVIOR_API_TOKEN_ROLE", Role.PLATFORM_ADMIN.value)
+            elif provided.count(".") == 2:
+                claims = verify_hs256_jwt(provided, expected_token)
+                role_value = str(
+                    claims.get("role")
+                    or os.getenv("ENVIOR_API_TOKEN_ROLE", Role.PLATFORM_ADMIN.value)
+                )
+            else:
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail="Invalid API token.",
                 )
-            # Never allow X-User-Role header to escalate privileges in token mode.
-            role_value = os.getenv("ENVIOR_API_TOKEN_ROLE", Role.PLATFORM_ADMIN.value)
         elif auth_mode in {"jwt", "oidc"} or (
             authorization and authorization.startswith("Bearer ")
         ):
