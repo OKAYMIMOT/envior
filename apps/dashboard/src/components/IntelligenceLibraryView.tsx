@@ -220,19 +220,26 @@ export function IntelligenceLibraryView() {
 
     try {
       const qs = params.toString();
-      const url = qs ? `/api/v1/ux/capability-explorer?${qs}` : "/api/v1/ux/capability-explorer";
+      const url = qs ? `${API_BASE}/api/v1/ux/capability-explorer?${qs}` : `${API_BASE}/api/v1/ux/capability-explorer`;
       const res = await fetch(url);
       if (res.ok) {
         const data = await res.json();
-        setCaps(mergeWithLocal(data.capabilities || [], localCaps));
-        setMaturityDefs(data.maturity_definitions || []);
-        const lics = new Set<string>(data.available_licenses || []);
-        localCaps.forEach((c) => { if (c.license) lics.add(c.license); });
-        setAvailableLicenses(Array.from(lics).sort());
-        return;
+        const explorerCaps = Array.isArray(data.capabilities) ? data.capabilities : [];
+        if (data.maturity_definitions) {
+          setMaturityDefs(data.maturity_definitions);
+        }
+        // Only short-circuit if the explorer actually returned capabilities;
+        // otherwise fall through to the canonical PostgreSQL /api/v1/capabilities catalog.
+        if (explorerCaps.length > 0) {
+          setCaps(mergeWithLocal(explorerCaps, localCaps));
+          const lics = new Set<string>(data.available_licenses || []);
+          localCaps.forEach((c) => { if (c.license) lics.add(c.license); });
+          setAvailableLicenses(Array.from(lics).sort());
+          return;
+        }
       }
     } catch {
-      // fall back to legacy catalog route if explorer endpoint unavailable
+      // fall back to canonical catalog route if explorer endpoint unavailable
     }
 
     try {
