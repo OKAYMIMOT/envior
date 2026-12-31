@@ -74,11 +74,7 @@ def patch_shell_state(
     workspace_id: str = Query(default="default", max_length=120),
 ) -> dict[str, Any]:
     """Update panel collapse/open state, project context, inspector selection, or activity tab."""
-    return (
-        get_workspace_shell_engine()
-        .update_state(workspace_id, payload)
-        .model_dump(mode="json")
-    )
+    return get_workspace_shell_engine().update_state(workspace_id, payload).model_dump(mode="json")
 
 
 @router.post("/inspector/resolve")

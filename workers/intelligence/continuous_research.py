@@ -135,9 +135,7 @@ class ContinuousResearchEngine:
         """Retrieve a tracked capability profile by ID."""
         profile = self._capabilities.get(capability_id)
         if profile is None:
-            raise ContinuousResearchNotFoundError(
-                f"tracked capability '{capability_id}' not found"
-            )
+            raise ContinuousResearchNotFoundError(f"tracked capability '{capability_id}' not found")
         return profile
 
     # ------------------------------------------------------------------
@@ -197,9 +195,7 @@ class ContinuousResearchEngine:
 
         return change, proposals
 
-    def list_changes(
-        self, domain: ResearchDomain | None = None
-    ) -> list[TechnicalChangeEvent]:
+    def list_changes(self, domain: ResearchDomain | None = None) -> list[TechnicalChangeEvent]:
         """List recorded technical changes, optionally filtered by domain."""
         changes = list(self._changes.values())
         if domain is not None:
@@ -210,9 +206,7 @@ class ContinuousResearchEngine:
         """Retrieve a technical change event by ID."""
         change = self._changes.get(change_id)
         if change is None:
-            raise ContinuousResearchNotFoundError(
-                f"technical change '{change_id}' not found"
-            )
+            raise ContinuousResearchNotFoundError(f"technical change '{change_id}' not found")
         return change
 
     # ------------------------------------------------------------------
@@ -271,9 +265,7 @@ class ContinuousResearchEngine:
         proposal.updated_at = _utcnow()
         return proposal
 
-    def apply_approved_proposal(
-        self, proposal_id: str, applied_by: str
-    ) -> CatalogUpdateProposal:
+    def apply_approved_proposal(self, proposal_id: str, applied_by: str) -> CatalogUpdateProposal:
         """Apply an explicitly human-approved proposal to the tracked catalog capability."""
         reviewer = _validate_human_actor(applied_by)
         proposal = self.get_proposal(proposal_id)
@@ -361,7 +353,11 @@ class ContinuousResearchEngine:
         matched: list[str] = []
         for item in primary:
             norm_item = _norm(item)
-            if norm_item == subject or norm_item.startswith(f"{subject}==") or norm_item.startswith(f"{subject}-"):
+            if (
+                norm_item == subject
+                or norm_item.startswith(f"{subject}==")
+                or norm_item.startswith(f"{subject}-")
+            ):
                 matched.append(item)
         if not matched:
             for tag in profile.tags:
@@ -392,7 +388,11 @@ class ContinuousResearchEngine:
         matched_subjects: list[str],
     ) -> RelevanceExplanation:
         action = _DOMAIN_ACTION_MAP[change.domain]
-        if change.breaking and change.severity == SeverityLevel.CRITICAL and change.domain == ResearchDomain.DEPENDENCY:
+        if (
+            change.breaking
+            and change.severity == SeverityLevel.CRITICAL
+            and change.domain == ResearchDomain.DEPENDENCY
+        ):
             action = CatalogUpdateAction.DEPRECATE_CAPABILITY
 
         score = cls._score_relevance(change.evidence, change.severity, change.breaking)

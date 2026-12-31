@@ -80,7 +80,9 @@ def _build_full_workflow(obs: UnifiedIntelligenceObservability, wf_id: str = "wf
             routing_reason="Local coding task routed to shared Qwen inference",
             model_latency_ms=420.5,
             tokens=TokenUsage(prompt_tokens=1200, completion_tokens=350, cached_tokens=200),
-            resource_use=ResourceUsage(cpu_ms=150.0, memory_mb=512.0, gpu_mb=8192.0, estimated_cost_usd=0.0025),
+            resource_use=ResourceUsage(
+                cpu_ms=150.0, memory_mb=512.0, gpu_mb=8192.0, estimated_cost_usd=0.0025
+            ),
         )
     )
     obs.record_tool_call(
@@ -161,7 +163,10 @@ def test_complete_workflow_trace_relationships_and_fields() -> None:
 
     # Required exposed telemetry
     assert summary.selected_models == ["qwen2.5-coder:14b"]
-    assert summary.routing_reasons[0]["routing_reason"] == "Local coding task routed to shared Qwen inference"
+    assert (
+        summary.routing_reasons[0]["routing_reason"]
+        == "Local coding task routed to shared Qwen inference"
+    )
     assert summary.total_model_latency_ms == 420.5
     assert summary.avg_model_latency_ms == 420.5
     assert summary.token_consumption.prompt_tokens == 1200
@@ -239,7 +244,10 @@ def test_failure_diagnosis_for_model_tool_and_explicit_errors() -> None:
 
 
 def test_hidden_chain_of_thought_is_strictly_redacted(tmp_path: Path) -> None:
-    assert sanitize_text("Visible <think>secret reasoning</think> output") == "Visible [REDACTED_COT] output"
+    assert (
+        sanitize_text("Visible <think>secret reasoning</think> output")
+        == "Visible [REDACTED_COT] output"
+    )
     cleaned = sanitize_metadata(
         {
             "safe": "ok",

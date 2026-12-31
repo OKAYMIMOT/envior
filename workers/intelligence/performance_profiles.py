@@ -242,14 +242,10 @@ class PerformanceProfileStore:
             self._persist()
         return list(updated.values())
 
-    def get_profile(
-        self, subject_type: SubjectType, subject_id: str
-    ) -> PerformanceProfile | None:
+    def get_profile(self, subject_type: SubjectType, subject_id: str) -> PerformanceProfile | None:
         return self._profiles.get(_profile_key(subject_type, subject_id))
 
-    def list_profiles(
-        self, subject_type: SubjectType | None = None
-    ) -> list[PerformanceProfile]:
+    def list_profiles(self, subject_type: SubjectType | None = None) -> list[PerformanceProfile]:
         profiles = list(self._profiles.values())
         if subject_type is not None:
             profiles = [p for p in profiles if p.subject_type == subject_type]
@@ -352,10 +348,7 @@ class PerformanceProfileStore:
                 and entry.metrics.cost_per_verified_outcome > max_cost_per_verified_outcome
             ):
                 continue
-            if (
-                max_avg_latency_ms is not None
-                and entry.metrics.avg_latency_ms > max_avg_latency_ms
-            ):
+            if max_avg_latency_ms is not None and entry.metrics.avg_latency_ms > max_avg_latency_ms:
                 continue
             eligible.append(entry)
 
@@ -389,9 +382,7 @@ class PerformanceProfileStore:
             fallback_required=False,
         )
 
-    def list_poor_performers(
-        self, include_degraded: bool = False
-    ) -> list[PoorPerformanceAlert]:
+    def list_poor_performers(self, include_degraded: bool = False) -> list[PoorPerformanceAlert]:
         """Return visible alerts for all poor (and optionally degraded) profiles and slices."""
         target_statuses = {PerformanceStatus.POOR}
         if include_degraded:
@@ -502,9 +493,7 @@ class PerformanceProfileStore:
                 key: [r.model_dump(mode="json") for r in items]
                 for key, items in self._records.items()
             },
-            "profiles": {
-                key: p.model_dump(mode="json") for key, p in self._profiles.items()
-            },
+            "profiles": {key: p.model_dump(mode="json") for key, p in self._profiles.items()},
         }
         tmp_path = self.storage_path.with_suffix(self.storage_path.suffix + ".tmp")
         tmp_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")

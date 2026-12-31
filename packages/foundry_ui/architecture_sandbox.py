@@ -189,11 +189,7 @@ def _build_dependency_view(
             if edge.source not in reverse_adjacency[edge.target]:
                 reverse_adjacency[edge.target].append(edge.source)
 
-    orphans = [
-        n.id
-        for n in nodes
-        if not adjacency[n.id] and not reverse_adjacency[n.id]
-    ]
+    orphans = [n.id for n in nodes if not adjacency[n.id] and not reverse_adjacency[n.id]]
     cycles = _detect_cycles(nodes, edges)
 
     lines = ["graph TD"]
@@ -370,7 +366,8 @@ class ArchitectureSandboxService:
                 source = {
                     "project_id": project_id,
                     "project_name": project_name,
-                    "requirements": requirements or [
+                    "requirements": requirements
+                    or [
                         "structured llm extraction api",
                         "vector search models",
                         "billing webhooks",
@@ -380,9 +377,8 @@ class ArchitectureSandboxService:
                 }
             option_set = generate_architecture_options(source, min_maturity=min_maturity)
 
-        active_id = (
-            option_set.recommended_option_id
-            or (option_set.options[0].option_id if option_set.options else "")
+        active_id = option_set.recommended_option_id or (
+            option_set.options[0].option_id if option_set.options else ""
         )
         if not active_id:
             raise ValueError("ArchitectureOptionSet contains no architecture alternatives.")
@@ -726,9 +722,7 @@ class ArchitectureSandboxService:
             if target is None:
                 errors.append(f"Component '{comp_id}' does not exist in the diagram.")
             if not cap_id or cap_id not in L3_VERIFIED_CAPABILITIES:
-                errors.append(
-                    f"Capability '{cap_id}' is not an L3-verified ENVIOR capability."
-                )
+                errors.append(f"Capability '{cap_id}' is not an L3-verified ENVIOR capability.")
             if not errors and target is not None:
                 target.capability_name = cap_id
                 target.source = "catalog_reuse"
@@ -852,28 +846,31 @@ def render_architecture_sandbox_html(session: SandboxSession) -> str:
     """Render a Stitch-aligned HTML view for the Architecture Sandbox & Assembly Floor."""
     alt_cards = "".join(
         f"""
-        <div class="alt-card {'active' if alt.option_id == session.active_option_id else ''}">
+        <div class="alt-card {"active" if alt.option_id == session.active_option_id else ""}">
           <div class="alt-title">{html.escape(alt.name)}</div>
           <div class="alt-meta">{html.escape(alt.style.value)} · score {alt.score:.1f} · {alt.component_count} components</div>
         </div>"""
         for alt in session.alternatives
     )
-    warning_rows = "".join(
-        f"""
+    warning_rows = (
+        "".join(
+            f"""
         <li class="warn-{html.escape(w.severity)}">
           <strong>{html.escape(w.severity.upper())}</strong> [{html.escape(w.source_id)} → {html.escape(w.target_id)}]:
           {html.escape(w.reason)}
         </li>"""
-        for w in session.compatibility_warnings
-    ) or '<li class="warn-ok">No compatibility warnings detected.</li>'
+            for w in session.compatibility_warnings
+        )
+        or '<li class="warn-ok">No compatibility warnings detected.</li>'
+    )
 
     link_rows = "".join(
         f"""
         <tr>
           <td><code>{html.escape(link.component_id)}</code></td>
           <td><span class="badge badge-{html.escape(link.origin.value)}">{html.escape(link.origin.value)}</span></td>
-          <td><code>{html.escape(', '.join(link.source_files) or '—')}</code></td>
-          <td><code>{html.escape(', '.join(link.generated_files) or '—')}</code></td>
+          <td><code>{html.escape(", ".join(link.source_files) or "—")}</code></td>
+          <td><code>{html.escape(", ".join(link.generated_files) or "—")}</code></td>
         </tr>"""
         for link in session.file_links
     )

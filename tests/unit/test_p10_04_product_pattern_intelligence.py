@@ -199,7 +199,9 @@ def test_builtin_catalog_covers_all_10_domain_patterns_and_l3_capabilities() -> 
     reused_across_catalog: set[str] = set()
     for pattern in patterns:
         completeness = evaluate_pattern_completeness(pattern)
-        assert completeness.complete, f"{pattern.pattern_id} missing {completeness.missing_dimensions}"
+        assert completeness.complete, (
+            f"{pattern.pattern_id} missing {completeness.missing_dimensions}"
+        )
         scan = scan_hidden_assumptions(pattern)
         assert scan.sanitized_ready, f"{pattern.pattern_id} has blocking leakage: {scan.findings}"
         reused_across_catalog.update(pattern.reused_capabilities)

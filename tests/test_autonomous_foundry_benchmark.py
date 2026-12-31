@@ -52,8 +52,19 @@ def test_three_distinct_projects_pass_all_14_independent_gates(tmp_path: Path):
             opportunity_id=opp_id,
             problem_statement=f"Benchmark: {opp_id}",
             research_questions=[f"How to architect {opp_id}?"],
-            evidence_refs=[{"evidence_id": "ev-1", "source_id": "src-1", "uri": "https://github.com/temporalio/temporal", "reliability_score": 0.92}],
-            validation={"confidence_score": 0.9, "triangulated_sources": 2, "uncertainty_notes": ["verified"]},
+            evidence_refs=[
+                {
+                    "evidence_id": "ev-1",
+                    "source_id": "src-1",
+                    "uri": "https://github.com/temporalio/temporal",
+                    "reliability_score": 0.92,
+                }
+            ],
+            validation={
+                "confidence_score": 0.9,
+                "triangulated_sources": 2,
+                "uncertainty_notes": ["verified"],
+            },
             affected_users=["engineering-teams"],
             requirements=reqs,
             architecture_docs={"overview": f"Architecture for {opp_id}"},

@@ -217,9 +217,7 @@ def test_excludes_unqualified_models_unless_experimental_mode() -> None:
     assert normal.selected_model_id is None
 
     exp = router.route(
-        SpecialistRoutingRequest(
-            task_category="review", prompt="Review PR", experimental_mode=True
-        )
+        SpecialistRoutingRequest(task_category="review", prompt="Review PR", experimental_mode=True)
     )
     assert exp.status == RoutingStatus.SELECTED
     assert exp.experimental is True

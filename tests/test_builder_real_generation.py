@@ -15,8 +15,19 @@ def _make_handoff(inv_id: str, opp_id: str, reqs: list[str]) -> DiscoveryHandoff
         opportunity_id=opp_id,
         problem_statement=f"Solve {opp_id}",
         research_questions=[f"How to solve {opp_id}?"],
-        evidence_refs=[{"evidence_id": "ev-1", "source_id": "src-1", "uri": "https://github.com/temporalio/temporal", "reliability_score": 0.92}],
-        validation={"confidence_score": 0.9, "triangulated_sources": 2, "uncertainty_notes": ["verified"]},
+        evidence_refs=[
+            {
+                "evidence_id": "ev-1",
+                "source_id": "src-1",
+                "uri": "https://github.com/temporalio/temporal",
+                "reliability_score": 0.92,
+            }
+        ],
+        validation={
+            "confidence_score": 0.9,
+            "triangulated_sources": 2,
+            "uncertainty_notes": ["verified"],
+        },
         affected_users=["operations-engineers"],
         requirements=reqs,
         architecture_docs={"overview": "Modular FastAPI + SQLite"},
@@ -29,11 +40,15 @@ def test_builder_generates_distinct_domain_models_and_sqlite_persistence(tmp_pat
     builder = ProjectAwareEnviorBuilder(workspaces_root=tmp_path)
 
     ev_a = builder.build_from_handoff(
-        _make_handoff("inv-a", "opp-inventory", ["Multi-warehouse inventory tracking with tenant isolation"]),
+        _make_handoff(
+            "inv-a", "opp-inventory", ["Multi-warehouse inventory tracking with tenant isolation"]
+        ),
         project_slug="warehouse-ops",
     )
     ev_b = builder.build_from_handoff(
-        _make_handoff("inv-b", "opp-research", ["AI research source ingestion and citation retrieval"]),
+        _make_handoff(
+            "inv-b", "opp-research", ["AI research source ingestion and citation retrieval"]
+        ),
         project_slug="research-citations",
     )
 
@@ -52,7 +67,11 @@ def test_builder_generates_distinct_domain_models_and_sqlite_persistence(tmp_pat
     assert "inventory_records" in store_a and "/api/v1/inventory" in main_a
     assert "research_sources" in store_b and "/api/v1/sources" in main_b
 
-    manifest_a = json.loads((Path(ev_a.workspace_path) / "assembly.manifest.json").read_text(encoding="utf-8"))
-    manifest_b = json.loads((Path(ev_b.workspace_path) / "assembly.manifest.json").read_text(encoding="utf-8"))
+    manifest_a = json.loads(
+        (Path(ev_a.workspace_path) / "assembly.manifest.json").read_text(encoding="utf-8")
+    )
+    manifest_b = json.loads(
+        (Path(ev_b.workspace_path) / "assembly.manifest.json").read_text(encoding="utf-8")
+    )
     assert manifest_a["archetype"] == "business_operations"
     assert manifest_b["archetype"] == "ai_research"

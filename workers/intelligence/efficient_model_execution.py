@@ -135,9 +135,7 @@ class EfficientModelExecutionEngine:
         )
 
         # 3. Resolve candidate models (SpecialistProfileRegistry + TaskBasedModelRouter)
-        candidates, execution_tier, routing_reason = self._resolve_candidates(
-            request, hw_snapshot
-        )
+        candidates, execution_tier, routing_reason = self._resolve_candidates(request, hw_snapshot)
         trace.append(
             ExecutionTraceStep(
                 stage="routing",
@@ -240,9 +238,7 @@ class EfficientModelExecutionEngine:
             eligible = self._profile_registry.get_eligible_models(request.profile_id)
             if eligible:
                 candidates.extend(eligible)
-                reason_parts.append(
-                    f"profile {request.profile_id} eligible={eligible}"
-                )
+                reason_parts.append(f"profile {request.profile_id} eligible={eligible}")
 
         resources = ResourceAvailabilitySnapshot(
             available_ram_gb=hw_snapshot.available_ram_gb,
@@ -410,9 +406,7 @@ class EfficientModelExecutionEngine:
         except Exception as exc:  # noqa: BLE001
             err_msg = str(exc)
             latency_ms = round((time.perf_counter() - start_time) * 1000.0, 3)
-            self._session_manager.complete_request(
-                session_req.request_id, error=err_msg
-            )
+            self._session_manager.complete_request(session_req.request_id, error=err_msg)
             self._hardware_scheduler.complete_request(
                 sched_req.request_id,
                 success=False,

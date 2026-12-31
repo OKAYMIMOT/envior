@@ -109,9 +109,7 @@ class _SimpleUIParser(HTMLParser):
 def _load_workspace_fastapi_app(workspace_dir: Path) -> Any | None:
     ws_str = str(workspace_dir.resolve())
     saved_path = list(sys.path)
-    saved_app_modules = {
-        k: v for k, v in sys.modules.items() if k == "app" or k.startswith("app.")
-    }
+    saved_app_modules = {k: v for k, v in sys.modules.items() if k == "app" or k.startswith("app.")}
     try:
         if ws_str in sys.path:
             sys.path.remove(ws_str)
@@ -210,7 +208,9 @@ class IndependentProductVerifier:
         build_ok = manifest_ok and ws_app is not None
         evidence["build_and_dependency_integrity"] = GateEvidence(
             passed=build_ok,
-            evidence_summary=manifest_msg if build_ok else f"{manifest_msg}; app import={'ok' if ws_app else 'failed'}",
+            evidence_summary=manifest_msg
+            if build_ok
+            else f"{manifest_msg}; app import={'ok' if ws_app else 'failed'}",
         )
 
         # 2. License & provenance checks (reject copyleft / missing sha256)
@@ -361,7 +361,11 @@ class IndependentProductVerifier:
         a11y_ok = (
             ui_status == 200
             and ("<h1" in ui_html.lower() or "<main" in ui_html.lower())
-            and ("viewport" in ui_html.lower() or "grid" in ui_html.lower() or "@media" in ui_html.lower())
+            and (
+                "viewport" in ui_html.lower()
+                or "grid" in ui_html.lower()
+                or "@media" in ui_html.lower()
+            )
         )
         evidence["accessibility_and_responsive_ui"] = GateEvidence(
             passed=a11y_ok,
@@ -398,7 +402,9 @@ class IndependentProductVerifier:
                 if not href or href == "#":
                     broken_links.append(f"link#{idx}")
 
-        controls_ok = ui_status == 200 and buttons_count >= 1 and not dead_buttons and not broken_links
+        controls_ok = (
+            ui_status == 200 and buttons_count >= 1 and not dead_buttons and not broken_links
+        )
         evidence["ui_controls_navigation_and_forms"] = GateEvidence(
             passed=controls_ok,
             evidence_summary=(
@@ -452,7 +458,11 @@ class IndependentProductVerifier:
         corpus = (app_sources + "\n" + ui_html).lower()
         verified_criteria: set[str] = set()
         for crit in criteria:
-            tokens = [t for t in re.findall(r"[a-z0-9_]{4,}", crit.lower()) if t not in {"must", "with", "that", "from", "have", "this"}]
+            tokens = [
+                t
+                for t in re.findall(r"[a-z0-9_]{4,}", crit.lower())
+                if t not in {"must", "with", "that", "from", "have", "this"}
+            ]
             if tokens and any(t in corpus for t in tokens):
                 verified_criteria.add(crit)
         req_ok = len(verified_criteria) == len(criteria) and pytest_ok

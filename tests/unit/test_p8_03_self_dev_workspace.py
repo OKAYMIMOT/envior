@@ -316,7 +316,9 @@ def test_cleanup_occurs_after_success_failure_and_cancellation(tmp_path: Path) -
     ) as ws_ok:
         ok_id = ws_ok.workspace_id
         ok_path = Path(ws_ok.workspace_path)
-        manager.apply_change(ok_id, file_path="src/calc.py", content="# ok\n", proposal_id="prop-ok")
+        manager.apply_change(
+            ok_id, file_path="src/calc.py", content="# ok\n", proposal_id="prop-ok"
+        )
 
     rec_ok = manager.get_workspace(ok_id)
     assert rec_ok is not None

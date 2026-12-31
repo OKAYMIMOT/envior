@@ -105,7 +105,9 @@ def _seed_memory(
         return rec.id
 
 
-def test_l3_verified_capabilities_reused(isolated_client: tuple[TestClient, sessionmaker[Session]]) -> None:
+def test_l3_verified_capabilities_reused(
+    isolated_client: tuple[TestClient, sessionmaker[Session]],
+) -> None:
     client, _ = isolated_client
     assert REQUIRED_L3_CAPABILITIES.issubset(set(L3_VERIFIED_CAPABILITIES.keys()))
     resp = client.get("/api/v1/ux/engineering-memory/capabilities/l3")

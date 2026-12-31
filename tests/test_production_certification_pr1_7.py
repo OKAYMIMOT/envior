@@ -53,8 +53,12 @@ def test_engine_full_certification_lifecycle() -> None:
     assert remediated["retest_passed"] is True
 
     # PR 38: Verify remaining deployment & recovery controls
-    engine.verify_deployment_control("DEP-04", "Restored encrypted backup in disposable env.", "sre-lead")
-    engine.verify_deployment_control("DEP-05", "Rollback drill & alert escalation verified.", "sre-lead")
+    engine.verify_deployment_control(
+        "DEP-04", "Restored encrypted backup in disposable env.", "sre-lead"
+    )
+    engine.verify_deployment_control(
+        "DEP-05", "Rollback drill & alert escalation verified.", "sre-lead"
+    )
 
     ready = engine.get_certification_summary()
     assert ready["authorization_status"] == "READY_FOR_SIGNOFF"

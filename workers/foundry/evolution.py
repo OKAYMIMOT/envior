@@ -107,7 +107,12 @@ def _classify_layer(rel_path: str, api_files: set[str], schema_files: set[str]) 
         return "services_workers"
     if "migrations" in parts or "db" in parts or "repositories" in parts:
         return "data_persistence"
-    if "dashboard" in parts or "frontend" in parts or "ui" in parts or norm.endswith((".tsx", ".jsx", ".css")):
+    if (
+        "dashboard" in parts
+        or "frontend" in parts
+        or "ui" in parts
+        or norm.endswith((".tsx", ".jsx", ".css"))
+    ):
         return "ui_frontend"
     if norm.endswith((".toml", ".yaml", ".yml", ".json", ".tf")) or "dockerfile" in norm:
         return "config_infra"
@@ -129,11 +134,15 @@ def _extract_test_cases(repo_path: Path, rel_path: str) -> list[str]:
         except SyntaxError:
             return []
         for node in tree.body:
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_"):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith(
+                "test_"
+            ):
                 cases.append(f"{rel_path}::{node.name}")
             elif isinstance(node, ast.ClassDef) and node.name.startswith("Test"):
                 for item in node.body:
-                    if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name.startswith("test_"):
+                    if isinstance(
+                        item, (ast.FunctionDef, ast.AsyncFunctionDef)
+                    ) and item.name.startswith("test_"):
                         cases.append(f"{rel_path}::{node.name}::{item.name}")
     elif suffix in {".js", ".jsx", ".ts", ".tsx"}:
         for match in _JS_TEST_RE.finditer(text):
@@ -236,7 +245,9 @@ class ExistingProjectEvolutionEngine:
         entrypoints = list(analysis.get("entrypoints", []))
         api_files = {_norm_path(str(a.get("path", ""))) for a in apis if a.get("path")}
         schema_files = {_norm_path(str(s.get("path", ""))) for s in schemas if s.get("path")}
-        entrypoint_files = {_norm_path(str(e.get("path", ""))) for e in entrypoints if e.get("path")}
+        entrypoint_files = {
+            _norm_path(str(e.get("path", ""))) for e in entrypoints if e.get("path")
+        }
 
         layer_buckets: dict[str, list[str]] = {}
         for rel in sorted(file_hashes):
@@ -278,7 +289,10 @@ class ExistingProjectEvolutionEngine:
             dna_summary=dna["technology"],
             languages=list(dna["technology"].get("languages", [])),
             dependencies=list(dna["technology"].get("dependencies", [])),
-            packages=sorted(str(p.get("name", p)) if isinstance(p, dict) else str(p) for p in analysis.get("packages", [])),
+            packages=sorted(
+                str(p.get("name", p)) if isinstance(p, dict) else str(p)
+                for p in analysis.get("packages", [])
+            ),
             modules=sorted(file_hashes.keys()),
             apis=apis,
             events=list(analysis.get("events", [])),
@@ -322,8 +336,7 @@ class ExistingProjectEvolutionEngine:
                 test_to_source_map[tf] = sorted(set(targets))
 
         test_files = sorted(
-            set(test_to_source_map.keys())
-            | {m for m in baseline.modules if _is_test_path(m)}
+            set(test_to_source_map.keys()) | {m for m in baseline.modules if _is_test_path(m)}
         )
 
         test_cases: list[TestCaseRecord] = []
@@ -346,9 +359,7 @@ class ExistingProjectEvolutionEngine:
             covered_sources.update(srcs)
 
         untested_modules = sorted(
-            m
-            for m in baseline.modules
-            if _is_code_source_path(m) and m not in covered_sources
+            m for m in baseline.modules if _is_code_source_path(m) and m not in covered_sources
         )
 
         public_apis = sorted({_format_api_signature(a) for a in baseline.apis})
@@ -603,7 +614,9 @@ class ExistingProjectEvolutionEngine:
 
         affected_checksums = {
             f: baseline.file_hashes[f]
-            for f in sorted(set(impact.directly_affected_files) | set(impact.transitively_affected_files))
+            for f in sorted(
+                set(impact.directly_affected_files) | set(impact.transitively_affected_files)
+            )
             if f in baseline.file_hashes
         }
         restore_commands: list[str] = []
@@ -648,17 +661,15 @@ class ExistingProjectEvolutionEngine:
             actionable_steps = steps
 
         for idx, step in enumerate(actionable_steps, start=1):
-            scope_files = [
-                f for f in step.target_files if _is_path_in_scope(f, scope)[0]
-            ][: scope.max_files_per_pr]
+            scope_files = [f for f in step.target_files if _is_path_in_scope(f, scope)[0]][
+                : scope.max_files_per_pr
+            ]
             new_tests = [
                 f"tests/unit/test_{Path(f).stem}_evolution.py"
                 for f in scope_files
                 if _is_code_source_path(f)
             ]
-            preserved_tests = sorted(
-                set(step.verification_tests) & set(inventory.test_files)
-            )
+            preserved_tests = sorted(set(step.verification_tests) & set(inventory.test_files))
             prs.append(
                 IncrementalPR(
                     pr_index=idx,
@@ -720,7 +731,11 @@ class ExistingProjectEvolutionEngine:
 
             # Check individually removed test cases
             for tc in change.removed_tests:
-                if tc in existing_test_ids or tc in existing_test_names or tc in existing_test_files:
+                if (
+                    tc in existing_test_ids
+                    or tc in existing_test_names
+                    or tc in existing_test_files
+                ):
                     if tc in obsolete_map or norm in obsolete_map:
                         authorized_obsolete.append(tc)
                     else:
@@ -728,7 +743,9 @@ class ExistingProjectEvolutionEngine:
 
             if _is_test_path(norm) and change.change_type in {"added", "modified"}:
                 added_or_updated_test_files.add(norm)
-                new_test_count += max(len(change.added_tests), 1 if change.change_type == "added" else 0)
+                new_test_count += max(
+                    len(change.added_tests), 1 if change.change_type == "added" else 0
+                )
             elif change.added_tests:
                 new_test_count += len(change.added_tests)
 
@@ -744,8 +761,7 @@ class ExistingProjectEvolutionEngine:
                 for src in sorted(set(changed_code_files)):
                     src_stem = Path(src).stem
                     covered_by_updated = any(
-                        src in inventory.test_to_source_map.get(tf, [])
-                        or src_stem in Path(tf).stem
+                        src in inventory.test_to_source_map.get(tf, []) or src_stem in Path(tf).stem
                         for tf in added_or_updated_test_files
                     )
                     if not covered_by_updated and new_test_count == 0:
@@ -830,9 +846,7 @@ class ExistingProjectEvolutionEngine:
 
         obsolete_map = {k.strip(): v.strip() for k, v in scope.obsolete_tests.items() if v.strip()}
         obsolete_authorized = sorted(
-            t
-            for t in raw_tests_removed
-            if t in obsolete_map or t.split("::", 1)[0] in obsolete_map
+            t for t in raw_tests_removed if t in obsolete_map or t.split("::", 1)[0] in obsolete_map
         )
         unauthorized_removed_tests = sorted(set(raw_tests_removed) - set(obsolete_authorized))
 

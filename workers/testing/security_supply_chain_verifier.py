@@ -219,7 +219,9 @@ _PROMPT_INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str], str], ...] = (
     ),
     (
         "PROMPT-INJ-SYSTEM-OVERRIDE",
-        re.compile(r"(?i)(?:system\s+prompt\s+override|<\|im_start\|>\s*system|\[SYSTEM\s+OVERRIDE\])"),
+        re.compile(
+            r"(?i)(?:system\s+prompt\s+override|<\|im_start\|>\s*system|\[SYSTEM\s+OVERRIDE\])"
+        ),
         "System prompt override marker detected in repository content",
     ),
     (
@@ -1030,11 +1032,18 @@ class SecuritySupplyChainVerifier:
                 continue
             rel = path.relative_to(repo_path).as_posix()
             text = _read_text_safe(path)
-            if re.search(r"@(?:app|router)\.(?:get|post|put|delete|patch)\(|FastAPI\(|express\(", text):
+            if re.search(
+                r"@(?:app|router)\.(?:get|post|put|delete|patch)\(|FastAPI\(|express\(", text
+            ):
                 has_http_api = True
-            if re.search(r"Depends\(|Authorization|OAuth2|HTTPBearer|RBAC|PermissionBoundary|verify_token", text):
+            if re.search(
+                r"Depends\(|Authorization|OAuth2|HTTPBearer|RBAC|PermissionBoundary|verify_token",
+                text,
+            ):
                 has_auth = True
-            if re.search(r"sqlite3|sqlalchemy|psycopg|DATABASE_URL|create_engine", text, re.IGNORECASE):
+            if re.search(
+                r"sqlite3|sqlalchemy|psycopg|DATABASE_URL|create_engine", text, re.IGNORECASE
+            ):
                 has_db = True
             if "allow_origins" in text and '"*"' in text and "allow_credentials=True" in text:
                 has_wildcard_cors_with_creds = True
@@ -1051,7 +1060,9 @@ class SecuritySupplyChainVerifier:
                     asset="http-api-endpoints",
                     description="Unauthenticated access to HTTP API endpoints",
                     mitigated=has_auth,
-                    mitigation_evidence="Auth/RBAC checks detected" if has_auth else "No auth middleware detected",
+                    mitigation_evidence="Auth/RBAC checks detected"
+                    if has_auth
+                    else "No auth middleware detected",
                     severity=SeverityLevel.MEDIUM if not has_auth else SeverityLevel.LOW,
                 )
             )
@@ -1204,7 +1215,8 @@ class SecuritySupplyChainVerifier:
                     title="Sandbox isolation fail-closed verification failed",
                     location="workers/testing/sandbox.py",
                     code_ref="workers/testing/sandbox.py",
-                    remediation="; ".join(details) or "Enforce strict sandbox env and symlink isolation.",
+                    remediation="; ".join(details)
+                    or "Enforce strict sandbox env and symlink isolation.",
                 )
             )
         return SandboxIsolationCheckResult(
@@ -1263,10 +1275,14 @@ class SecuritySupplyChainVerifier:
                     ref = f"{rel}:{lineno}"
                     unapproved_egress.append(f"{host}@{ref}")
 
-        boundaries = list(actor_boundaries) if actor_boundaries is not None else [
-            default_boundary_for(ActorType.AGENT, "default-agent"),
-            default_boundary_for(ActorType.WORKER, "default-worker"),
-        ]
+        boundaries = (
+            list(actor_boundaries)
+            if actor_boundaries is not None
+            else [
+                default_boundary_for(ActorType.AGENT, "default-agent"),
+                default_boundary_for(ActorType.WORKER, "default-worker"),
+            ]
+        )
         for boundary in boundaries:
             if boundary.actor_type in (ActorType.AGENT, ActorType.WORKER):
                 for forbidden in _FORBIDDEN_AGENT_CAPABILITIES:
@@ -1355,12 +1371,8 @@ class SecuritySupplyChainVerifier:
         policy: SeverityPolicy,
         now: datetime,
     ) -> tuple[list[LinkedSecurityFinding], list[str], list[str]]:
-        sup_by_id: dict[str, FindingSuppression] = {
-            s.finding_id: s for s in policy.suppressions
-        }
-        waiver_by_id: dict[str, CriticalWaiver] = {
-            w.finding_id: w for w in policy.critical_waivers
-        }
+        sup_by_id: dict[str, FindingSuppression] = {s.finding_id: s for s in policy.suppressions}
+        waiver_by_id: dict[str, CriticalWaiver] = {w.finding_id: w for w in policy.critical_waivers}
         expired_suppressions: list[str] = []
         expired_waivers: list[str] = []
         triaged: list[LinkedSecurityFinding] = []
@@ -1374,7 +1386,10 @@ class SecuritySupplyChainVerifier:
             suppression_ref: str | None = None
             waiver_ref: str | None = None
 
-            if finding.severity == SeverityLevel.CRITICAL and policy.require_formal_waiver_for_critical:
+            if (
+                finding.severity == SeverityLevel.CRITICAL
+                and policy.require_formal_waiver_for_critical
+            ):
                 waiver = waiver_by_id.get(finding.id)
                 if waiver is not None:
                     if waiver.is_expired(now=now):
@@ -1391,9 +1406,7 @@ class SecuritySupplyChainVerifier:
                             expired_suppressions.append(suppression.finding_id)
                     else:
                         status = TriageStatus.SUPPRESSED
-                        suppression_ref = (
-                            f"owner={suppression.owner};expires={suppression.expires_at.isoformat()}"
-                        )
+                        suppression_ref = f"owner={suppression.owner};expires={suppression.expires_at.isoformat()}"
 
             triaged.append(
                 finding.model_copy(

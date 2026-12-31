@@ -28,7 +28,9 @@ from packages.foundry_ui.requirements_traceability import (
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-VIEW_TSX = REPO_ROOT / "apps" / "dashboard" / "src" / "components" / "RequirementsTraceabilityView.tsx"
+VIEW_TSX = (
+    REPO_ROOT / "apps" / "dashboard" / "src" / "components" / "RequirementsTraceabilityView.tsx"
+)
 DESIGN_MD = REPO_ROOT / "DESIGN.md"
 
 EXPECTED_L3_CAPABILITIES = {

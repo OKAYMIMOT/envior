@@ -233,7 +233,9 @@ class IndependentModelEvaluator:
             matched = sum(1 for kw in task.expected_keywords if kw.lower() in lower_output)
             correctness_score = round(matched / len(task.expected_keywords), 4)
         else:
-            correctness_score = 1.0 if submission.raw_output.strip() or submission.parsed_json else 0.0
+            correctness_score = (
+                1.0 if submission.raw_output.strip() or submission.parsed_json else 0.0
+            )
         dimension_scores.append(correctness_score)
 
         # 2. Schema compliance
@@ -332,13 +334,19 @@ class IndependentModelEvaluator:
                 f"{task.memory_budget_mb}MB)."
             )
 
-        composite = round(sum(dimension_scores) / len(dimension_scores), 4) if dimension_scores else 0.0
+        composite = (
+            round(sum(dimension_scores) / len(dimension_scores), 4) if dimension_scores else 0.0
+        )
 
         # Determine independent verdict
         hard_fail = (
             schema_compliant is False
             or bool(unsupported_found)
-            or (coding_test_pass_rate is not None and coding_test_pass_rate < 1.0 and task.requires_coding_tests)
+            or (
+                coding_test_pass_rate is not None
+                and coding_test_pass_rate < 1.0
+                and task.requires_coding_tests
+            )
         )
         if composite >= pass_threshold and not hard_fail and within_budget:
             verdict = EvaluationVerdict.PASSED
@@ -417,18 +425,22 @@ class IndependentModelEvaluator:
 
         schema_vals = [v.schema_compliant for v in verdicts if v.schema_compliant is not None]
         schema_rate = (
-            round(sum(1 for s in schema_vals if s) / len(schema_vals), 4)
-            if schema_vals
-            else None
+            round(sum(1 for s in schema_vals if s) / len(schema_vals), 4) if schema_vals else None
         )
 
-        tool_vals = [v.tool_use_success_rate for v in verdicts if v.tool_use_success_rate is not None]
+        tool_vals = [
+            v.tool_use_success_rate for v in verdicts if v.tool_use_success_rate is not None
+        ]
         avg_tool = round(sum(tool_vals) / len(tool_vals), 4) if tool_vals else None
 
-        code_vals = [v.coding_test_pass_rate for v in verdicts if v.coding_test_pass_rate is not None]
+        code_vals = [
+            v.coding_test_pass_rate for v in verdicts if v.coding_test_pass_rate is not None
+        ]
         avg_code = round(sum(code_vals) / len(code_vals), 4) if code_vals else None
 
-        defect_vals = [v.defect_detection_score for v in verdicts if v.defect_detection_score is not None]
+        defect_vals = [
+            v.defect_detection_score for v in verdicts if v.defect_detection_score is not None
+        ]
         avg_defect = round(sum(defect_vals) / len(defect_vals), 4) if defect_vals else None
 
         latencies = sorted(v.latency_ms for v in verdicts)
@@ -460,7 +472,11 @@ class IndependentModelEvaluator:
         # Run-level verdict
         if any(v.verdict == EvaluationVerdict.ERROR for v in verdicts):
             run_verdict = EvaluationVerdict.FAILED
-        elif composite_score >= request.pass_threshold and failed_tasks == 0 and not regression_detected:
+        elif (
+            composite_score >= request.pass_threshold
+            and failed_tasks == 0
+            and not regression_detected
+        ):
             run_verdict = EvaluationVerdict.PASSED
         elif composite_score >= request.pass_threshold and all(
             v.verdict in {EvaluationVerdict.PASSED, EvaluationVerdict.DEGRADED} for v in verdicts
@@ -553,9 +569,7 @@ class IndependentModelEvaluator:
             "total_suites": len(self._suites),
             "total_runs": len(runs),
             "verdict_counts": verdict_counts,
-            "total_self_report_discrepancies": sum(
-                r.self_report_discrepancy_count for r in runs
-            ),
+            "total_self_report_discrepancies": sum(r.self_report_discrepancy_count for r in runs),
             "regressions_detected": sum(1 for r in runs if r.regression_detected),
             "evaluated_profiles": sorted({r.profile_id.value for r in runs}),
             "evaluated_models": sorted({r.model_id for r in runs}),

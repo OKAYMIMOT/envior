@@ -45,8 +45,14 @@ def search_capabilities(
         score = 0.0
 
         contract = cap.get("contract") if isinstance(cap.get("contract"), dict) else {}
-        rc = contract.get("runtime_constraints") if isinstance(contract.get("runtime_constraints"), dict) else {}
-        tp = contract.get("trust_profile") if isinstance(contract.get("trust_profile"), dict) else {}
+        rc = (
+            contract.get("runtime_constraints")
+            if isinstance(contract.get("runtime_constraints"), dict)
+            else {}
+        )
+        tp = (
+            contract.get("trust_profile") if isinstance(contract.get("trust_profile"), dict) else {}
+        )
         prov = contract.get("provenance") if isinstance(contract.get("provenance"), dict) else {}
         ver = contract.get("verification") if isinstance(contract.get("verification"), dict) else {}
         ad = contract.get("adaptation") if isinstance(contract.get("adaptation"), dict) else {}
@@ -55,22 +61,21 @@ def search_capabilities(
         frameworks = {str(x).lower() for x in (cap.get("frameworks") or rc.get("frameworks") or [])}
         level = str(cap.get("level", "")).lower()
         raw_deps = cap.get("dependency_closure") or contract.get("dependencies") or []
-        deps = {
-            str(x.get("name") if isinstance(x, dict) else x).lower()
-            for x in raw_deps
-            if x
-        }
+        deps = {str(x.get("name") if isinstance(x, dict) else x).lower() for x in raw_deps if x}
         workflows = {str(x).lower() for x in cap.get("workflows", [])}
         cap_license = str(cap.get("license") or prov.get("license") or "unknown")
         interfaces_text = " ".join(str(i) for i in cap.get("interfaces", [])).lower()
         cap_runtime = str(cap.get("runtime") or rc.get("runtime") or "").lower()
-        cap_permissions = {str(x).lower() for x in (cap.get("permissions") or tp.get("permissions") or [])}
+        cap_permissions = {
+            str(x).lower() for x in (cap.get("permissions") or tp.get("permissions") or [])
+        }
         cap_maturity = str(cap.get("maturity") or ver.get("maturity") or "").upper()
         cap_completeness = str(
             cap.get("completeness_status") or contract.get("completeness_status") or "incomplete"
         ).lower()
         cap_adapters = {
-            str(x).lower() for x in (cap.get("required_adapters") or ad.get("required_adapters") or [])
+            str(x).lower()
+            for x in (cap.get("required_adapters") or ad.get("required_adapters") or [])
         }
         cap_conflicts = {
             str(x).lower() for x in (cap.get("conflicts") or contract.get("conflicts") or [])
@@ -136,7 +141,9 @@ def search_capabilities(
             reasons_match.append(f"declares permission '{permission}'")
 
         if maturity and maturity.upper() != cap_maturity:
-            reasons_reject.append(f"maturity mismatch: expected '{maturity.upper()}', got '{cap_maturity}'")
+            reasons_reject.append(
+                f"maturity mismatch: expected '{maturity.upper()}', got '{cap_maturity}'"
+            )
         elif maturity:
             score += 2.5
             reasons_match.append(f"matches maturity '{maturity.upper()}'")

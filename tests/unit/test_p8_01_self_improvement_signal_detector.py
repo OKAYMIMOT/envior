@@ -225,9 +225,7 @@ def test_healthy_observations_do_not_trigger_false_signals() -> None:
         ),
     ]
 
-    report = detector.detect(
-        DetectionRequest(run_label="healthy-run", observations=healthy)
-    )
+    report = detector.detect(DetectionRequest(run_label="healthy-run", observations=healthy))
     assert report.signals_detected_count == 0
     assert report.clusters_count == 0
     assert report.proposals == []
@@ -453,9 +451,7 @@ def test_control_plane_api_routes_end_to_end() -> None:
     assert get_resp.status_code == 200
     assert get_resp.json()["report_id"] == report_id
 
-    clusters_resp = client.get(
-        f"/api/v1/self-improvement/signals/reports/{report_id}/clusters"
-    )
+    clusters_resp = client.get(f"/api/v1/self-improvement/signals/reports/{report_id}/clusters")
     assert clusters_resp.status_code == 200
     assert len(clusters_resp.json()) == 8
 

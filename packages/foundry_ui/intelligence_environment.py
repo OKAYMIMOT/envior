@@ -211,9 +211,7 @@ class IntelligenceEnvironmentEngine:
                 "without explicit maturity_evidence (score alone is insufficient)."
             )
         self._capabilities[cap.capability_id] = cap
-        prov_id = self._entity_to_provenance.get(
-            cap.capability_id, f"prov-cap-{cap.capability_id}"
-        )
+        prov_id = self._entity_to_provenance.get(cap.capability_id, f"prov-cap-{cap.capability_id}")
         linked: list[str] = []
         if cap.source_repository_id:
             linked.append(cap.source_repository_id)
@@ -278,9 +276,7 @@ class IntelligenceEnvironmentEngine:
             exact_version_or_commit=disc.source_freshness,
             evidence_and_tests=list(disc.corroborating_evidence),
             outcomes_and_failures=list(disc.contradictory_evidence),
-            projects_using=(
-                [disc.linked_brief_project_id] if disc.linked_brief_project_id else []
-            ),
+            projects_using=([disc.linked_brief_project_id] if disc.linked_brief_project_id else []),
             actor_or_agent="discovery-workbench",
         )
         self._entity_to_provenance[disc.opportunity_id] = prov_id
@@ -352,9 +348,7 @@ class IntelligenceEnvironmentEngine:
         """Trace an entity (e.g. architecture node or capability) to source and evidence."""
         root_prov_id = self._entity_to_provenance.get(entity_id)
         if root_prov_id is None or root_prov_id not in self._provenance:
-            raise IntelligenceNotFoundError(
-                f"No provenance record found for entity '{entity_id}'."
-            )
+            raise IntelligenceNotFoundError(f"No provenance record found for entity '{entity_id}'.")
 
         visited_entities: set[str] = set()
         queue: list[str] = [entity_id]
@@ -378,9 +372,7 @@ class IntelligenceEnvironmentEngine:
                         f"Entity '{current_id}' lacks a pinned commit or immutable version."
                     )
                 if not rec.evidence_and_tests:
-                    warnings.append(
-                        f"Entity '{current_id}' has no linked verification evidence."
-                    )
+                    warnings.append(f"Entity '{current_id}' has no linked verification evidence.")
                 for linked_id in rec.linked_entity_ids:
                     if linked_id not in visited_entities:
                         queue.append(linked_id)
@@ -418,12 +410,16 @@ class IntelligenceEnvironmentEngine:
     def search(self, request: IntelligenceSearchRequest) -> IntelligenceSearchResponse:
         """Unified cross-catalog search across all four Intelligence sub-views."""
         q = request.query.strip().lower()
-        selected_tabs = set(request.tabs) if request.tabs else {
-            IntelligenceTab.REPOSITORIES,
-            IntelligenceTab.CAPABILITIES,
-            IntelligenceTab.MEMORY,
-            IntelligenceTab.DISCOVERY,
-        }
+        selected_tabs = (
+            set(request.tabs)
+            if request.tabs
+            else {
+                IntelligenceTab.REPOSITORIES,
+                IntelligenceTab.CAPABILITIES,
+                IntelligenceTab.MEMORY,
+                IntelligenceTab.DISCOVERY,
+            }
+        )
         hits: list[IntelligenceSearchHit] = []
 
         if IntelligenceTab.REPOSITORIES in selected_tabs:
@@ -512,7 +508,8 @@ class IntelligenceEnvironmentEngine:
                         entity_id=mem.memory_id,
                         entity_kind=ProvenanceEntityKind.MEMORY,
                         title=mem.statement[:90],
-                        subtitle=mem.context_and_applicability or f"Confidence {mem.confidence:.2f}",
+                        subtitle=mem.context_and_applicability
+                        or f"Confidence {mem.confidence:.2f}",
                         status_badge=mem.validation_state.value.upper(),
                         is_stale_or_conflicted=mem.validation_state
                         in {MemoryValidationState.CONTRADICTED, MemoryValidationState.STALE},
@@ -598,9 +595,7 @@ class IntelligenceEnvironmentEngine:
             ),
             capabilities_total=len(caps),
             capabilities_l3_plus=sum(
-                1
-                for c in caps
-                if c.maturity in _VERIFIED_MATURITY_LEVELS and not c.quarantined
+                1 for c in caps if c.maturity in _VERIFIED_MATURITY_LEVELS and not c.quarantined
             ),
             capabilities_quarantined=sum(1 for c in caps if c.quarantined),
             memories_total=len(mems),
@@ -657,15 +652,13 @@ def render_intelligence_environment_html(state: IntelligenceEnvironmentState) ->
         (IntelligenceTab.PROVENANCE, "Shared Provenance"),
     ]
     project_q = (
-        f"&amp;project_id={_esc(state.active_project_id)}"
-        if state.active_project_id
-        else ""
+        f"&amp;project_id={_esc(state.active_project_id)}" if state.active_project_id else ""
     )
     aria_current = ' aria-current="page"'
     nav_html = "".join(
         f'<a class="tab-btn{" active" if t == state.active_tab else ""}" '
         f'href="?tab={t.value}&amp;mode={state.experience_mode.value}{project_q}"'
-        f'{aria_current if t == state.active_tab else ""}>{label}</a>'
+        f"{aria_current if t == state.active_tab else ''}>{label}</a>"
         for t, label in tab_items
     )
 
@@ -676,50 +669,62 @@ def render_intelligence_environment_html(state: IntelligenceEnvironmentState) ->
         f"</div>"
         if state.active_project_id
         else f'<div class="context-banner" role="status">'
-        f'Global Intelligence Scope · Mode: '
+        f"Global Intelligence Scope · Mode: "
         f'<span class="pill pill-accent">{_esc(state.experience_mode.value.upper())}</span>'
         f"</div>"
     )
 
-    repo_rows = "".join(
-        f'<li class="item-row">'
-        f'<div><strong>{_esc(r.name)}</strong> '
-        f'<span class="mono muted">{_esc(r.source_host)} · {_esc(r.pinned_commit or "unpinned")}</span></div>'
-        f'<span class="pill {"pill-emerald" if r.analysis_state == RepositoryAnalysisState.ANALYZED else "pill-amber"}">'
-        f'{_esc(r.analysis_state.value.upper())}</span>'
-        f"</li>"
-        for r in state.repositories
-    ) or '<li class="empty-row">No repositories registered yet.</li>'
+    repo_rows = (
+        "".join(
+            f'<li class="item-row">'
+            f"<div><strong>{_esc(r.name)}</strong> "
+            f'<span class="mono muted">{_esc(r.source_host)} · {_esc(r.pinned_commit or "unpinned")}</span></div>'
+            f'<span class="pill {"pill-emerald" if r.analysis_state == RepositoryAnalysisState.ANALYZED else "pill-amber"}">'
+            f"{_esc(r.analysis_state.value.upper())}</span>"
+            f"</li>"
+            for r in state.repositories
+        )
+        or '<li class="empty-row">No repositories registered yet.</li>'
+    )
 
-    cap_rows = "".join(
-        f'<li class="item-row">'
-        f'<div><strong>{_esc(c.name)}</strong> '
-        f'<span class="mono muted">{_esc(c.license)} · evidence={len(c.maturity_evidence)}</span></div>'
-        f'<span class="pill {"pill-rose" if c.quarantined else ("pill-emerald" if c.maturity in _VERIFIED_MATURITY_LEVELS else "pill-amber")}">'
-        f'{_esc(c.maturity.value)}{" · QUARANTINED" if c.quarantined else ""}</span>'
-        f"</li>"
-        for c in state.capabilities
-    ) or '<li class="empty-row">No capabilities registered yet.</li>'
+    cap_rows = (
+        "".join(
+            f'<li class="item-row">'
+            f"<div><strong>{_esc(c.name)}</strong> "
+            f'<span class="mono muted">{_esc(c.license)} · evidence={len(c.maturity_evidence)}</span></div>'
+            f'<span class="pill {"pill-rose" if c.quarantined else ("pill-emerald" if c.maturity in _VERIFIED_MATURITY_LEVELS else "pill-amber")}">'
+            f"{_esc(c.maturity.value)}{' · QUARANTINED' if c.quarantined else ''}</span>"
+            f"</li>"
+            for c in state.capabilities
+        )
+        or '<li class="empty-row">No capabilities registered yet.</li>'
+    )
 
-    mem_rows = "".join(
-        f'<li class="item-row">'
-        f'<div><strong>{_esc(m.statement)}</strong> '
-        f'<span class="mono muted">conf={m.confidence:.2f} · conflicts={len(m.contradictions)}</span></div>'
-        f'<span class="pill {"pill-rose" if m.validation_state in {MemoryValidationState.CONTRADICTED, MemoryValidationState.STALE} else "pill-sky"}">'
-        f'{_esc(m.validation_state.value.upper())}</span>'
-        f"</li>"
-        for m in state.memories
-    ) or '<li class="empty-row">No engineering memory entries recorded yet.</li>'
+    mem_rows = (
+        "".join(
+            f'<li class="item-row">'
+            f"<div><strong>{_esc(m.statement)}</strong> "
+            f'<span class="mono muted">conf={m.confidence:.2f} · conflicts={len(m.contradictions)}</span></div>'
+            f'<span class="pill {"pill-rose" if m.validation_state in {MemoryValidationState.CONTRADICTED, MemoryValidationState.STALE} else "pill-sky"}">'
+            f"{_esc(m.validation_state.value.upper())}</span>"
+            f"</li>"
+            for m in state.memories
+        )
+        or '<li class="empty-row">No engineering memory entries recorded yet.</li>'
+    )
 
-    disc_rows = "".join(
-        f'<li class="item-row">'
-        f'<div><strong>{_esc(d.title)}</strong> '
-        f'<span class="mono muted">sources={d.source_count} · freshness={_esc(d.source_freshness)}</span></div>'
-        f'<span class="pill {"pill-amber" if d.source_mode == DiscoverySourceMode.SIMULATED else ("pill-emerald" if d.source_mode == DiscoverySourceMode.LIVE else "pill-muted")}">'
-        f'{_esc(d.source_mode.value.upper())}</span>'
-        f"</li>"
-        for d in state.discoveries
-    ) or '<li class="empty-row">No discovery opportunities recorded yet.</li>'
+    disc_rows = (
+        "".join(
+            f'<li class="item-row">'
+            f"<div><strong>{_esc(d.title)}</strong> "
+            f'<span class="mono muted">sources={d.source_count} · freshness={_esc(d.source_freshness)}</span></div>'
+            f'<span class="pill {"pill-amber" if d.source_mode == DiscoverySourceMode.SIMULATED else ("pill-emerald" if d.source_mode == DiscoverySourceMode.LIVE else "pill-muted")}">'
+            f"{_esc(d.source_mode.value.upper())}</span>"
+            f"</li>"
+            for d in state.discoveries
+        )
+        or '<li class="empty-row">No discovery opportunities recorded yet.</li>'
+    )
 
     maturity_rows = "".join(
         f'<tr><td class="mono">{_esc(d.level.value)}</td>'

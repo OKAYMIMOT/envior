@@ -61,7 +61,9 @@ def client() -> TestClient:
     return TestClient(app)
 
 
-def _source_evidence(ev_id: str, path: str = "app/main.py", ts: datetime | None = None) -> TwinEvidenceLink:
+def _source_evidence(
+    ev_id: str, path: str = "app/main.py", ts: datetime | None = None
+) -> TwinEvidenceLink:
     return TwinEvidenceLink(
         evidence_id=ev_id,
         evidence_kind=EvidenceKind.SOURCE_CODE,
@@ -404,7 +406,9 @@ def test_change_impact_identifies_components_tests_and_stale_relationships(
     ] in impact.impact_paths
 
     # Stale edge must be explicitly visible in the impact result
-    stale_edge_ids = [s.fact_id for s in impact.stale_relationships_in_scope if s.fact_type == "edge"]
+    stale_edge_ids = [
+        s.fact_id for s in impact.stale_relationships_in_scope if s.fact_type == "edge"
+    ]
     assert "stripe-python-api-subsystem--depends_on-->qdrant-client-data-models" in stale_edge_ids
     assert impact.risk_level in {RiskLevel.MEDIUM, RiskLevel.HIGH, RiskLevel.CRITICAL}
 
@@ -462,10 +466,7 @@ def test_runtime_observation_and_bottleneck_ranking(
             observed_at=now,
         ),
     )
-    assert any(
-        ev.evidence_kind == EvidenceKind.RUNTIME_TELEMETRY
-        for ev in updated.evidence_links
-    )
+    assert any(ev.evidence_kind == EvidenceKind.RUNTIME_TELEMETRY for ev in updated.evidence_links)
 
     bottlenecks = engine.identify_bottlenecks(pid, top_n=3)
     assert len(bottlenecks.bottlenecks) == 3

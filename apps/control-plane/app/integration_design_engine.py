@@ -232,8 +232,12 @@ class IntegrationDesignEngine:
         tgt = target_system.strip().lower()
 
         if schema_version not in SUPPORTED_SCHEMA_VERSIONS:
-            self._record_audit("event.rejected.unsupported_schema", event_id, {"schema_version": schema_version})
-            raise ValueError(f"Unsupported schema_version '{schema_version}'. Supported: {sorted(SUPPORTED_SCHEMA_VERSIONS)}")
+            self._record_audit(
+                "event.rejected.unsupported_schema", event_id, {"schema_version": schema_version}
+            )
+            raise ValueError(
+                f"Unsupported schema_version '{schema_version}'. Supported: {sorted(SUPPORTED_SCHEMA_VERSIONS)}"
+            )
 
         secret = self._secrets.get(src)
         if not secret:
@@ -280,7 +284,9 @@ class IntegrationDesignEngine:
             existing = self._events_by_id[existing_id]
             if existing.status in {"processed", "reconciled"}:
                 self._duplicates_ignored += 1
-                self._record_audit("event.duplicate_ignored", event_id, {"idempotency_key": idempotency_key})
+                self._record_audit(
+                    "event.duplicate_ignored", event_id, {"idempotency_key": idempotency_key}
+                )
                 return {
                     "accepted": True,
                     "duplicate": True,
@@ -300,7 +306,9 @@ class IntegrationDesignEngine:
 
         if simulate_failure:
             status_val = "dead_letter" if self.max_retries <= 1 else "retrying"
-            next_retry = None if status_val == "dead_letter" else _iso(_utc_now() + timedelta(seconds=30))
+            next_retry = (
+                None if status_val == "dead_letter" else _iso(_utc_now() + timedelta(seconds=30))
+            )
             record = IntegrationEventRecord(
                 event_id=event_id,
                 event_type=event_type,
@@ -321,8 +329,15 @@ class IntegrationDesignEngine:
             )
             self._events_by_id[event_id] = record
             self._idempotency_index[idempotency_key] = event_id
-            self._record_audit(f"event.{status_val}", event_id, {"attempts": 1, "error": record.last_error})
-            return {"accepted": True, "duplicate": False, "status": status_val, "event": record.to_dict()}
+            self._record_audit(
+                f"event.{status_val}", event_id, {"attempts": 1, "error": record.last_error}
+            )
+            return {
+                "accepted": True,
+                "duplicate": False,
+                "status": status_val,
+                "event": record.to_dict(),
+            }
 
         record = IntegrationEventRecord(
             event_id=event_id,
@@ -342,8 +357,17 @@ class IntegrationDesignEngine:
         )
         self._events_by_id[event_id] = record
         self._idempotency_index[idempotency_key] = event_id
-        self._record_audit("event.processed", event_id, {"reordered": reordered, "sequence_number": sequence_number})
-        return {"accepted": True, "duplicate": False, "status": "processed", "event": record.to_dict()}
+        self._record_audit(
+            "event.processed",
+            event_id,
+            {"reordered": reordered, "sequence_number": sequence_number},
+        )
+        return {
+            "accepted": True,
+            "duplicate": False,
+            "status": "processed",
+            "event": record.to_dict(),
+        }
 
     def _handle_retry_attempt(
         self,
@@ -357,7 +381,9 @@ class IntegrationDesignEngine:
             if record.attempts >= record.max_retries:
                 record.status = "dead_letter"
                 record.next_retry_at = None
-                self._record_audit("event.dead_letter", record.event_id, {"attempts": record.attempts})
+                self._record_audit(
+                    "event.dead_letter", record.event_id, {"attempts": record.attempts}
+                )
             else:
                 backoff_secs = 30 * (2 ** (record.attempts - 1))
                 record.next_retry_at = _iso(_utc_now() + timedelta(seconds=backoff_secs))
@@ -366,8 +392,15 @@ class IntegrationDesignEngine:
             record.status = "processed"
             record.last_error = None
             record.next_retry_at = None
-            self._record_audit("event.processed_after_retry", record.event_id, {"attempts": record.attempts})
-        return {"accepted": True, "duplicate": False, "status": record.status, "event": record.to_dict()}
+            self._record_audit(
+                "event.processed_after_retry", record.event_id, {"attempts": record.attempts}
+            )
+        return {
+            "accepted": True,
+            "duplicate": False,
+            "status": record.status,
+            "event": record.to_dict(),
+        }
 
     def reconcile_dead_letter(
         self,
@@ -383,7 +416,9 @@ class IntegrationDesignEngine:
         if record is None:
             raise KeyError(f"Event '{event_id}' not found.")
         if record.status != "dead_letter":
-            raise ValueError(f"Event '{event_id}' is in state '{record.status}', not 'dead_letter'.")
+            raise ValueError(
+                f"Event '{event_id}' is in state '{record.status}', not 'dead_letter'."
+            )
 
         record.reconciled_by = operator
         record.reconciliation_action = action
@@ -431,11 +466,17 @@ class IntegrationDesignEngine:
         self._record_audit(
             "boundary.check.passed" if result.isolated else "boundary.check.failed",
             result.check_id,
-            {"source_system": source_system, "target_system": target_system, "violations": violations},
+            {
+                "source_system": source_system,
+                "target_system": target_system,
+                "violations": violations,
+            },
         )
         return result.to_dict()
 
-    def list_events(self, *, status: str | None = None, organization_id: str | None = None) -> list[dict[str, Any]]:
+    def list_events(
+        self, *, status: str | None = None, organization_id: str | None = None
+    ) -> list[dict[str, Any]]:
         records = list(self._events_by_id.values())
         if status:
             records = [r for r in records if r.status == status]
@@ -462,7 +503,9 @@ class IntegrationDesignEngine:
             "replay_window_seconds": self.replay_window_seconds,
             "recent_events": [r.to_dict() for r in list(reversed(records))[:15]],
             "dead_letter_queue": self.list_dlq(),
-            "recent_boundary_checks": [b.to_dict() for b in list(reversed(self._boundary_checks))[:10]],
+            "recent_boundary_checks": [
+                b.to_dict() for b in list(reversed(self._boundary_checks))[:10]
+            ],
             "audit_log": list(reversed(self._audit_log))[:20],
         }
 

@@ -518,7 +518,10 @@ class AdaptiveModelRouter:
             if request.structured_output is not None and not profile.supports_structured_output:
                 reasons.append("structured_output_unsupported")
 
-            if request.max_latency_ms is not None and est.estimated_latency_ms > request.max_latency_ms:
+            if (
+                request.max_latency_ms is not None
+                and est.estimated_latency_ms > request.max_latency_ms
+            ):
                 reasons.append(
                     f"latency_exceeded:{est.estimated_latency_ms}>{request.max_latency_ms}"
                 )
@@ -826,7 +829,9 @@ class AdaptiveModelRouter:
                 ver_passed: bool | None = None
                 if request.verification_required and verifier is not None:
                     ver_executed = True
-                    ver_passed = bool(verifier(parsed_output if parsed_output is not None else raw_output))
+                    ver_passed = bool(
+                        verifier(parsed_output if parsed_output is not None else raw_output)
+                    )
                     if not ver_passed:
                         attempts.append(
                             ExecutionAttempt(

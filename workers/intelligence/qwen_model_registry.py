@@ -325,7 +325,9 @@ class QwenModelRegistry:
                     )
                 except Exception as exc:
                     profile.structured_output.status = CapabilityVerificationStatus.FAILED
-                    profile.structured_output.evidence = f"Local structured-output test error: {exc}"
+                    profile.structured_output.evidence = (
+                        f"Local structured-output test error: {exc}"
+                    )
                 profile.structured_output.verified_at = now
 
         if self._base_registry is not None:

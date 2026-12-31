@@ -518,7 +518,10 @@ def test_retry_semantics_transient_success_and_non_retryable_dead_letter() -> No
         assert "X-Idempotency-Key" in request.headers
         if call_count == 1:
             return httpx.Response(
-                503, json={"detail": {"error_code": "service_unavailable", "message": "Temporary outage"}}
+                503,
+                json={
+                    "detail": {"error_code": "service_unavailable", "message": "Temporary outage"}
+                },
             )
         if call_count == 2:
             return httpx.Response(

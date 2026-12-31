@@ -98,7 +98,10 @@ _DURABLE_BACKEND_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 _IN_MEMORY_STORE_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("sqlite_in_memory", re.compile(r"sqlite:///:memory:|sqlite3\.connect\(\s*['\"]:memory:['\"]", re.IGNORECASE)),
+    (
+        "sqlite_in_memory",
+        re.compile(r"sqlite:///:memory:|sqlite3\.connect\(\s*['\"]:memory:['\"]", re.IGNORECASE),
+    ),
     (
         "process_memory_dict_or_list",
         re.compile(
@@ -188,7 +191,9 @@ def select_database_engine(
         "Supports transactional DDL migrations, point-in-time recovery (PITR), and JSONB extensibility.",
     ]
     if needs_multi_tenant:
-        rationale.append("Multi-tenant isolation is enforced via tenant_id scoping and PostgreSQL RLS policies.")
+        rationale.append(
+            "Multi-tenant isolation is enforced via tenant_id scoping and PostgreSQL RLS policies."
+        )
     rejected[DatabaseEngine.SQLITE_FILE.value] = (
         "Rejected for production multi-tenant/concurrent workloads due to single-writer locking and lack of RLS."
     )
@@ -207,7 +212,9 @@ def select_database_engine(
     )
 
 
-def _default_domain_entities(multi_tenant: bool) -> tuple[list[DomainEntitySpec], list[RelationshipSpec]]:
+def _default_domain_entities(
+    multi_tenant: bool,
+) -> tuple[list[DomainEntitySpec], list[RelationshipSpec]]:
     entities = [
         DomainEntitySpec(
             name="workspaces",
@@ -220,7 +227,9 @@ def _default_domain_entities(multi_tenant: bool) -> tuple[list[DomainEntitySpec]
                 EntityFieldSpec(name="id", data_type="TEXT", primary_key=True),
                 EntityFieldSpec(name="name", data_type="TEXT", nullable=False, indexed=True),
                 EntityFieldSpec(name="owner_email", data_type="TEXT", nullable=False, pii=True),
-                EntityFieldSpec(name="status", data_type="TEXT", nullable=False, default="'active'"),
+                EntityFieldSpec(
+                    name="status", data_type="TEXT", nullable=False, default="'active'"
+                ),
             ],
         ),
         DomainEntitySpec(
@@ -232,7 +241,9 @@ def _default_domain_entities(multi_tenant: bool) -> tuple[list[DomainEntitySpec]
             reused_capability="openai-swarm-data-models",
             fields=[
                 EntityFieldSpec(name="id", data_type="TEXT", primary_key=True),
-                EntityFieldSpec(name="workspace_id", data_type="TEXT", nullable=False, indexed=True),
+                EntityFieldSpec(
+                    name="workspace_id", data_type="TEXT", nullable=False, indexed=True
+                ),
                 EntityFieldSpec(name="actor_id", data_type="TEXT", nullable=False, pii=True),
                 EntityFieldSpec(name="action", data_type="TEXT", nullable=False),
                 EntityFieldSpec(name="payload", data_type="JSONB", nullable=False, default="'{}'"),
@@ -343,9 +354,7 @@ def design_domain_entities_and_relationships(
                 f"Relationship '{rel.name}' references unknown column '{rel.target_column}' on '{tgt}'."
             )
         validate_identifier(rel.name)
-        normalized_rels.append(
-            rel.model_copy(update={"source_entity": src, "target_entity": tgt})
-        )
+        normalized_rels.append(rel.model_copy(update={"source_entity": src, "target_entity": tgt}))
 
     return normalized_entities, normalized_rels
 
@@ -432,7 +441,9 @@ def plan_indexes_and_constraints(
             if field.unique and not field.primary_key:
                 uq_cols = (
                     ["tenant_id", field.name]
-                    if entity.tenant_scoped and "tenant_id" in field_names and field.name != "tenant_id"
+                    if entity.tenant_scoped
+                    and "tenant_id" in field_names
+                    and field.name != "tenant_id"
                     else [field.name]
                 )
                 constraints.append(
@@ -489,7 +500,9 @@ def build_tenant_and_ownership_policy(
 ) -> TenantBoundaryPolicy:
     """Build data ownership, tenant isolation, and entity-level RBAC authorization boundaries."""
     resolved_mode = isolation_mode or (
-        TenantIsolationMode.ROW_LEVEL_SECURITY if multi_tenant else TenantIsolationMode.SINGLE_TENANT
+        TenantIsolationMode.ROW_LEVEL_SECURITY
+        if multi_tenant
+        else TenantIsolationMode.SINGLE_TENANT
     )
     ownership: list[DataOwnershipSpec] = []
     auth_rules: list[AuthorizationRule] = []
@@ -511,13 +524,17 @@ def build_tenant_and_ownership_policy(
                 AuthorizationRule(
                     entity=entity.name,
                     role="admin",
-                    allowed_actions=["read", "create"] if is_audit else ["read", "create", "update", "delete", "export"],
+                    allowed_actions=["read", "create"]
+                    if is_audit
+                    else ["read", "create", "update", "delete", "export"],
                     require_same_tenant=entity.tenant_scoped,
                 ),
                 AuthorizationRule(
                     entity=entity.name,
                     role="operator",
-                    allowed_actions=["read", "create"] if is_audit else ["read", "create", "update"],
+                    allowed_actions=["read", "create"]
+                    if is_audit
+                    else ["read", "create", "update"],
                     require_same_tenant=entity.tenant_scoped,
                 ),
                 AuthorizationRule(
@@ -559,8 +576,12 @@ def build_data_lifecycle_plan(
         retention_policies.append(
             RetentionPolicy(
                 entity=entity.name,
-                active_retention_days=max(default_retention_days, 730) if is_audit else default_retention_days,
-                archive_after_days=max(default_retention_days, 730) if is_audit else default_retention_days,
+                active_retention_days=max(default_retention_days, 730)
+                if is_audit
+                else default_retention_days,
+                archive_after_days=max(default_retention_days, 730)
+                if is_audit
+                else default_retention_days,
                 purge_after_days=2555 if is_audit else 1825,
                 legal_hold_supported=True,
             )
@@ -657,7 +678,10 @@ def check_migration_compatibility(
                     )
                 )
 
-        if _ADD_NOT_NULL_WITHOUT_DEFAULT.search(step.up_sql) and "DEFAULT" not in step.up_sql.upper():
+        if (
+            _ADD_NOT_NULL_WITHOUT_DEFAULT.search(step.up_sql)
+            and "DEFAULT" not in step.up_sql.upper()
+        ):
             step_is_destructive = True
             findings.append(
                 MigrationCompatibilityFinding(
@@ -705,10 +729,16 @@ def check_migration_compatibility(
                 )
 
         if existing_schema_tables is not None:
-            for match in re.finditer(r"\bREFERENCES\s+([a-zA-Z_][a-zA-Z0-9_]*)", step.up_sql, re.IGNORECASE):
+            for match in re.finditer(
+                r"\bREFERENCES\s+([a-zA-Z_][a-zA-Z0-9_]*)", step.up_sql, re.IGNORECASE
+            ):
                 ref_table = match.group(1)
                 if ref_table not in existing_schema_tables and not any(
-                    re.search(rf"\bCREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?{re.escape(ref_table)}\b", m.up_sql, re.IGNORECASE)
+                    re.search(
+                        rf"\bCREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?{re.escape(ref_table)}\b",
+                        m.up_sql,
+                        re.IGNORECASE,
+                    )
                     for m in migrations
                 ):
                     findings.append(
@@ -786,7 +816,11 @@ def verify_migrations_on_sqlite(
     prev_conn = sqlite3.connect(":memory:")
     try:
         prev_conn.execute("PRAGMA foreign_keys = ON;")
-        baseline = list(previous_version_migrations) if previous_version_migrations is not None else list(migrations[:1])
+        baseline = (
+            list(previous_version_migrations)
+            if previous_version_migrations is not None
+            else list(migrations[:1])
+        )
         baseline_versions = {m.version for m in baseline}
         for step in baseline:
             prev_conn.executescript(_adapt_sql_for_sqlite(step.up_sql))
@@ -904,7 +938,11 @@ def verify_tenant_and_auth_boundaries(
     """Verify tenant row isolation on a real SQLite DB and check role authorization rules."""
     violations: list[str] = []
     target_entity = next(
-        (e for e in plan.entities if (entity_name is None and e.tenant_scoped) or e.name == entity_name),
+        (
+            e
+            for e in plan.entities
+            if (entity_name is None and e.tenant_scoped) or e.name == entity_name
+        ),
         None,
     )
     if target_entity is None:
@@ -949,8 +987,12 @@ def verify_tenant_and_auth_boundaries(
 
         col_list = ", ".join(cols)
         placeholders = ", ".join(["?"] * len(cols))
-        conn.execute(f"INSERT INTO {target_entity.name} ({col_list}) VALUES ({placeholders})", vals_a)
-        conn.execute(f"INSERT INTO {target_entity.name} ({col_list}) VALUES ({placeholders})", vals_b)
+        conn.execute(
+            f"INSERT INTO {target_entity.name} ({col_list}) VALUES ({placeholders})", vals_a
+        )
+        conn.execute(
+            f"INSERT INTO {target_entity.name} ({col_list}) VALUES ({placeholders})", vals_b
+        )
         conn.commit()
 
         # Tenant-scoped read as tenant-a trying to access tenant-b's record id
@@ -990,7 +1032,9 @@ def verify_tenant_and_auth_boundaries(
         and viewer_rule.require_same_tenant
     )
     if not unauthorized_role_blocked:
-        violations.append(f"Viewer role on '{target_entity.name}' is over-privileged or missing tenant boundary.")
+        violations.append(
+            f"Viewer role on '{target_entity.name}' is over-privileged or missing tenant boundary."
+        )
 
     authorized_role_allowed = (
         admin_rule is not None
@@ -999,7 +1043,9 @@ def verify_tenant_and_auth_boundaries(
         and admin_rule.require_same_tenant
     )
     if not authorized_role_allowed:
-        violations.append(f"Admin role on '{target_entity.name}' is missing required permissions or tenant boundary.")
+        violations.append(
+            f"Admin role on '{target_entity.name}' is missing required permissions or tenant boundary."
+        )
 
     return TenantBoundaryTestResult(
         passed=cross_read_blocked

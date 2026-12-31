@@ -461,8 +461,12 @@ class SoftwareGalaxyService:
         evidence = node.source_evidence or SourceEvidence(
             catalog_record_id=node.catalog_record_id or node.node_id,
             catalog_record_type=node.catalog_record_type or node.kind.value,
-            source_repo=str(node.metadata.get("source_url") or node.metadata.get("source_repo") or ""),
-            commit_sha=str(node.metadata.get("commit_sha") or node.metadata.get("source_commit") or ""),
+            source_repo=str(
+                node.metadata.get("source_url") or node.metadata.get("source_repo") or ""
+            ),
+            commit_sha=str(
+                node.metadata.get("commit_sha") or node.metadata.get("source_commit") or ""
+            ),
             license=node.license,
             maturity=node.maturity or "L0",
             tests_passed=node.validated,
@@ -669,9 +673,7 @@ class SoftwareGalaxyService:
                 f"'{right.label}' is an L3-verified ENVIOR capability ready for direct reuse."
             )
         if compat["outcome"] == "blocked":
-            recommendations.append(
-                f"Compatibility blocked: {'; '.join(compat.get('reasons', []))}"
-            )
+            recommendations.append(f"Compatibility blocked: {'; '.join(compat.get('reasons', []))}")
 
         return NodeComparison(
             left_node=left,
@@ -736,7 +738,9 @@ class SoftwareGalaxyService:
                 )
             )
             architecture_style = str(dna_raw.get("architecture_style") or "modular")
-            maturity = str(dna_raw.get("maturity_level") or ("L2" if status_val == "ANALYZED" else "L0"))
+            maturity = str(
+                dna_raw.get("maturity_level") or ("L2" if status_val == "ANALYZED" else "L0")
+            )
             validated = status_val == "ANALYZED" and maturity in {"L2", "L3", "L4", "L5"}
 
             evidence = SourceEvidence(
@@ -810,7 +814,9 @@ class SoftwareGalaxyService:
             raw_source_obj = cap.get("source")
             source_obj: dict[str, Any] = raw_source_obj if isinstance(raw_source_obj, dict) else {}
             raw_contract_obj = cap.get("contract")
-            contract: dict[str, Any] = raw_contract_obj if isinstance(raw_contract_obj, dict) else {}
+            contract: dict[str, Any] = (
+                raw_contract_obj if isinstance(raw_contract_obj, dict) else {}
+            )
 
             source_repo = str(cap.get("source_repo") or source_obj.get("repository") or "")
             source_commit = str(cap.get("source_commit") or source_obj.get("commit") or "")
@@ -839,9 +845,7 @@ class SoftwareGalaxyService:
 
             raw_files = contract.get("source_files") or cap.get("source_files") or []
             source_files = [
-                str(f.get("path") if isinstance(f, dict) else f)
-                for f in raw_files
-                if f
+                str(f.get("path") if isinstance(f, dict) else f) for f in raw_files if f
             ]
 
             validated = (
@@ -935,9 +939,12 @@ class SoftwareGalaxyService:
                         provenance=EdgeProvenance(
                             source_record_id=cap_id,
                             derivation="repository_extraction",
-                            commit_sha=source_commit or str(parent_repo.metadata.get("commit_sha", "")),
+                            commit_sha=source_commit
+                            or str(parent_repo.metadata.get("commit_sha", "")),
                             evidence_refs=evidence_refs,
-                            reasons=[f"Capability '{cap_name}' extracted from repository '{parent_repo.label}'."],
+                            reasons=[
+                                f"Capability '{cap_name}' extracted from repository '{parent_repo.label}'."
+                            ],
                         ),
                     )
                 )
@@ -958,8 +965,12 @@ class SoftwareGalaxyService:
         # 3. Wire explicit contract dependencies (DEPENDS_ON) with provenance
         for c_node, cap in cap_nodes:
             raw_c_contract = cap.get("contract")
-            contract_map: dict[str, Any] = raw_c_contract if isinstance(raw_c_contract, dict) else {}
-            deps = _normalize_str_list(cap.get("dependencies") or contract_map.get("dependencies") or [])
+            contract_map: dict[str, Any] = (
+                raw_c_contract if isinstance(raw_c_contract, dict) else {}
+            )
+            deps = _normalize_str_list(
+                cap.get("dependencies") or contract_map.get("dependencies") or []
+            )
             for dep_name in deps:
                 target_node = cap_node_by_name.get(dep_name.lower())
                 if target_node and target_node.node_id != c_node.node_id:
@@ -978,7 +989,9 @@ class SoftwareGalaxyService:
                                     if c_node.source_evidence
                                     else []
                                 ),
-                                reasons=[f"Declared dependency '{dep_name}' in capability contract."],
+                                reasons=[
+                                    f"Declared dependency '{dep_name}' in capability contract."
+                                ],
                             ),
                         )
                     )

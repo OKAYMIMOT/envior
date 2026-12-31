@@ -66,7 +66,10 @@ def client() -> TestClient:
 
 def test_router_wired_into_control_plane_main() -> None:
     main_source = Path("apps/control-plane/app/main.py").read_text(encoding="utf-8")
-    assert "from app.migration_completion_routes import router as migration_completion_router" in main_source
+    assert (
+        "from app.migration_completion_routes import router as migration_completion_router"
+        in main_source
+    )
     assert "app.include_router(migration_completion_router)" in main_source
 
 
@@ -377,7 +380,9 @@ def test_api_rbac_and_fail_closed_signoff(client: TestClient) -> None:
     assert early_approve.status_code == 409
 
     # Capability matrix endpoint returns all 24 UI slices
-    cap_resp = client.get("/api/v1/ux/migration-completion/capability-matrix", headers=INFRA_HEADERS)
+    cap_resp = client.get(
+        "/api/v1/ux/migration-completion/capability-matrix", headers=INFRA_HEADERS
+    )
     assert cap_resp.status_code == 200
     assert len(cap_resp.json()) == 24
     functional_resp = client.get(

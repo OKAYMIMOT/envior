@@ -168,7 +168,9 @@ def _make_base_input(
         risks=risks or [],
         waivers=waivers or [],
         provenance=_make_provenance(),
-        deployment_rollback_proof=(proof if proof is not None else (_make_proof() if include_proof else None)),
+        deployment_rollback_proof=(
+            proof if proof is not None else (_make_proof() if include_proof else None)
+        ),
         known_limitations=limitations
         or [
             KnownLimitation(

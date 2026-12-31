@@ -275,7 +275,9 @@ class OpportunityValidationTracker:
             reason = f"High-coverage competitor '{solution.name}' ({solution.coverage_score:.2f})"
         else:
             delta = 0.02 * (1.0 - solution.coverage_score)
-            reason = f"Competitor '{solution.name}' leaves clear gap ({solution.coverage_score:.2f})"
+            reason = (
+                f"Competitor '{solution.name}' leaves clear gap ({solution.coverage_score:.2f})"
+            )
         self._apply_confidence_delta(record, delta=delta, reason=reason)
         return record
 
@@ -351,7 +353,9 @@ class OpportunityValidationTracker:
             summary=outcome.summary,
             source_ref=f"outcome://{outcome.outcome_id}",
             polarity=polarity,
-            reliability=0.95 if outcome.status in {OutcomeStatus.VERIFIED, OutcomeStatus.FAILED} else 0.65,
+            reliability=0.95
+            if outcome.status in {OutcomeStatus.VERIFIED, OutcomeStatus.FAILED}
+            else 0.65,
             sample_size=max(1, len(outcome.observed_metrics)),
             participant_segment="outcome_cohort",
             metadata={
@@ -460,7 +464,9 @@ class OpportunityValidationTracker:
         """Revise a hypothesis/finding without erasing any prior history."""
         record = self.get(hypothesis_id)
         target_status = new_status or (
-            FindingStatus.REVISED if record.status == FindingStatus.VERIFIED_FINDING else record.status
+            FindingStatus.REVISED
+            if record.status == FindingStatus.VERIFIED_FINDING
+            else record.status
         )
 
         if target_status == FindingStatus.VERIFIED_FINDING:
@@ -476,7 +482,9 @@ class OpportunityValidationTracker:
         prev_opp = record.opportunity_statement
         prev_conf = record.confidence
 
-        updated_problem = new_problem_statement if new_problem_statement is not None else prev_problem
+        updated_problem = (
+            new_problem_statement if new_problem_statement is not None else prev_problem
+        )
         updated_opp = (
             new_opportunity_statement if new_opportunity_statement is not None else prev_opp
         )
@@ -534,9 +542,7 @@ class OpportunityValidationTracker:
             )
             for ev in record.evidence
         ]
-        max_comp_cov = (
-            max((c.coverage_score for c in record.competing_solutions), default=0.25)
-        )
+        max_comp_cov = max((c.coverage_score for c in record.competing_solutions), default=0.25)
         feas = record.feasibility
         tech_feas = feas.technical_feasibility if feas else 0.65
         build_cost = feas.estimated_build_cost_usd if feas else 10000.0

@@ -17,7 +17,9 @@ def test_stitch_cli_version_and_design_flow_status():
     if not stitch_bin:
         pytest.skip("stitch CLI not installed in PATH")
 
-    ver = subprocess.run([stitch_bin, "--version"], capture_output=True, text=True, timeout=15, check=False)
+    ver = subprocess.run(
+        [stitch_bin, "--version"], capture_output=True, text=True, timeout=15, check=False
+    )
     assert ver.returncode == 0
     assert ver.stdout.strip().startswith("0.")
 

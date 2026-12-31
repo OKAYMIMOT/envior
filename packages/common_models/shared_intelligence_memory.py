@@ -76,7 +76,9 @@ class SourceReference(BaseModel):
     """Immutable provenance reference for a memory record."""
 
     source_id: str = Field(..., min_length=1)
-    source_type: str = Field(..., min_length=1)  # e.g. repo_commit, url, test_run, benchmark, human_review
+    source_type: str = Field(
+        ..., min_length=1
+    )  # e.g. repo_commit, url, test_run, benchmark, human_review
     uri: str = ""
     commit_sha: str | None = None
     excerpt: str = ""
@@ -87,9 +89,15 @@ class AccessControlPolicy(BaseModel):
     """Access control policy enforcing product separation and shared authorization."""
 
     owner_product: ProductScope = ProductScope.SHARED
-    read_products: list[ProductScope] = Field(default_factory=lambda: [ProductScope.ENVIOR, ProductScope.DSCVRYSRCH])
-    write_products: list[ProductScope] = Field(default_factory=lambda: [ProductScope.ENVIOR, ProductScope.DSCVRYSRCH])
-    allowed_roles: list[str] = Field(default_factory=list)  # empty means any role within authorized product
+    read_products: list[ProductScope] = Field(
+        default_factory=lambda: [ProductScope.ENVIOR, ProductScope.DSCVRYSRCH]
+    )
+    write_products: list[ProductScope] = Field(
+        default_factory=lambda: [ProductScope.ENVIOR, ProductScope.DSCVRYSRCH]
+    )
+    allowed_roles: list[str] = Field(
+        default_factory=list
+    )  # empty means any role within authorized product
 
 
 class MemoryRecord(BaseModel):

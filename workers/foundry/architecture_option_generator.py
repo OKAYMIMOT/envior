@@ -229,8 +229,12 @@ def _normalize_input(contract_or_spec: ProjectContract | dict[str, Any]) -> dict
                 }
                 for i in contract_or_spec.integrations
             ],
-            "security_requirements": list(contract_or_spec.security_compliance.security_requirements),
-            "compliance_frameworks": list(contract_or_spec.security_compliance.compliance_frameworks),
+            "security_requirements": list(
+                contract_or_spec.security_compliance.security_requirements
+            ),
+            "compliance_frameworks": list(
+                contract_or_spec.security_compliance.compliance_frameworks
+            ),
         }
 
     constraints = contract_or_spec.get("constraints", {})
@@ -249,8 +253,12 @@ def _normalize_input(contract_or_spec: ProjectContract | dict[str, Any]) -> dict
 
     return {
         "project_id": str(contract_or_spec.get("project_id", "proj-default")),
-        "project_name": str(contract_or_spec.get("name", contract_or_spec.get("project_name", "Untitled Project"))),
-        "requirements": [str(r) for r in contract_or_spec.get("requirements", []) if str(r).strip()],
+        "project_name": str(
+            contract_or_spec.get("name", contract_or_spec.get("project_name", "Untitled Project"))
+        ),
+        "requirements": [
+            str(r) for r in contract_or_spec.get("requirements", []) if str(r).strip()
+        ],
         "preferred_stack": [str(s) for s in constraints.get("preferred_stack", [])],
         "forbidden_stack": [str(s) for s in constraints.get("forbidden_stack", [])],
         "hosting_target": str(constraints.get("hosting_target") or "container_platform"),
@@ -355,7 +363,9 @@ def _build_diagram_and_boundaries(
 
     mermaid_lines = ["flowchart LR"]
     for zone_name in sorted(zones):
-        mermaid_lines.append(f'    subgraph zone_{_safe_mermaid_id(zone_name)}["Trust Zone: {zone_name}"]')
+        mermaid_lines.append(
+            f'    subgraph zone_{_safe_mermaid_id(zone_name)}["Trust Zone: {zone_name}"]'
+        )
         for node in sorted(zones[zone_name], key=lambda n: n.id):
             tag = "L3" if node.source == "catalog_reuse" else "custom"
             mermaid_lines.append(f'        {_safe_mermaid_id(node.id)}["{node.name} ({tag})"]')
@@ -377,7 +387,9 @@ def _build_diagram_and_boundaries(
     for edge in edges:
         if edge.crosses_trust_boundary:
             pair = (node_zone.get(edge.source, "internal"), node_zone.get(edge.target, "internal"))
-            boundary_edges.setdefault(pair, []).append(f"{edge.source} -> {edge.target} ({edge.relation})")
+            boundary_edges.setdefault(pair, []).append(
+                f"{edge.source} -> {edge.target} ({edge.relation})"
+            )
 
     trust_boundaries: list[TrustBoundary] = []
     for (src_z, tgt_z), crossing in sorted(boundary_edges.items()):
@@ -543,7 +555,11 @@ def _build_deployment_topology(
     profile = _STYLE_PROFILES[style]
     hosting = spec.get("hosting_target") or "container_platform"
     if hosting == "unspecified":
-        hosting = "aws_ecs_fargate" if style != ArchitectureStyle.MONOLITH_FIRST else "single_container_vm"
+        hosting = (
+            "aws_ecs_fargate"
+            if style != ArchitectureStyle.MONOLITH_FIRST
+            else "single_container_vm"
+        )
 
     if style == ArchitectureStyle.MONOLITH_FIRST:
         units = [{"name": "app-monolith", "replicas": 1, "kind": "container"}]
@@ -621,7 +637,9 @@ def _estimate_cost_complexity(
     cost_max = round(float(profile["base_cost_max"]) + extra_max, 2)
     cost_tier = "low" if cost_max <= 250 else ("medium" if cost_max <= 750 else "high")
     complexity = min(10, int(profile["complexity_score"]) + (1 if len(custom_work) >= 3 else 0))
-    delivery_days = max(3, int(profile["base_delivery_days"]) + len(custom_work) * 2 - min(3, len(reused)))
+    delivery_days = max(
+        3, int(profile["base_delivery_days"]) + len(custom_work) * 2 - min(3, len(reused))
+    )
 
     return CostComplexityEstimate(
         monthly_cost_usd_min=cost_min,
@@ -656,9 +674,7 @@ def _evaluate_constraints(
             stack.container_base.lower(),
             *(pkg.lower() for pkg in stack.packages),
         }
-        violated = [
-            f for f in forbidden if any(f in tok for tok in stack_tokens)
-        ]
+        violated = [f for f in forbidden if any(f in tok for tok in stack_tokens)]
         checks.append(
             ConstraintCheckResult(
                 constraint_id="constraint-forbidden-stack",
@@ -712,7 +728,11 @@ def _evaluate_constraints(
         )
 
     # 4. Security / compliance trust-boundary isolation check (mandatory when sensitive/compliance present).
-    if spec.get("has_sensitive_data") or spec.get("compliance_frameworks") or spec.get("security_requirements"):
+    if (
+        spec.get("has_sensitive_data")
+        or spec.get("compliance_frameworks")
+        or spec.get("security_requirements")
+    ):
         has_boundaries = len(trust_boundaries) >= 1 and all(
             len(tb.controls) >= 2 for tb in trust_boundaries
         )
@@ -776,7 +796,9 @@ def generate_architecture_options(
     ``build_architecture_graph``, and ``select_architecture``.
     """
     spec = _normalize_input(contract_or_spec)
-    cap_pool = verified_capabilities if verified_capabilities is not None else L3_VERIFIED_CAPABILITIES
+    cap_pool = (
+        verified_capabilities if verified_capabilities is not None else L3_VERIFIED_CAPABILITIES
+    )
     base = generate_architecture_alternatives(
         requirements=spec["requirements"],
         verified_capabilities=cap_pool,
@@ -901,8 +923,7 @@ def generate_architecture_options(
             for opt in options
         ]
         no_viable_explanation = (
-            "No architecture option satisfied all mandatory constraints. "
-            + " | ".join(reasons)
+            "No architecture option satisfied all mandatory constraints. " + " | ".join(reasons)
         )
 
     # Record Architecture Decision Records (ADRs).
@@ -927,7 +948,9 @@ def generate_architecture_options(
                     f"Operational overhead: {rec.cost_complexity.operational_overhead}; target availability: {rec.reliability.target_availability_pct:.2f}%.",
                     "Requires explicit user approval before code composition begins.",
                 ],
-                alternatives_considered=[o.option_id for o in options if o.option_id != recommended_id],
+                alternatives_considered=[
+                    o.option_id for o in options if o.option_id != recommended_id
+                ],
                 linked_option_id=recommended_id,
             )
         )
@@ -938,8 +961,11 @@ def generate_architecture_options(
                 title=f"Blocked architecture selection for {spec['project_name']}",
                 status="proposed",
                 context="All generated architecture options violated one or more mandatory constraints.",
-                decision=no_viable_explanation or "No viable option available; user must relax constraints.",
-                consequences=["Code generation is blocked until constraints are adjusted or overridden."],
+                decision=no_viable_explanation
+                or "No viable option available; user must relax constraints.",
+                consequences=[
+                    "Code generation is blocked until constraints are adjusted or overridden."
+                ],
                 alternatives_considered=[o.option_id for o in options],
                 linked_option_id=None,
             )
@@ -999,7 +1025,9 @@ def approve_architecture_option(
     """Record user approval of a selected architecture option and emit an accepted ADR."""
     target = next((o for o in option_set.options if o.option_id == option_id), None)
     if target is None:
-        raise KeyError(f"Architecture option {option_id!r} not found in option set {option_set.option_set_id!r}")
+        raise KeyError(
+            f"Architecture option {option_id!r} not found in option set {option_set.option_set_id!r}"
+        )
     if not target.viable and not allow_non_viable_override:
         failed = [c.reason for c in target.constraint_checks if c.mandatory and not c.satisfied]
         raise ValueError(
@@ -1030,7 +1058,9 @@ def approve_architecture_option(
                 f"Proceed to constraint solving and source-aware composition for {target.option_id}.",
                 *(["Approval notes: " + notes] if notes else []),
             ],
-            alternatives_considered=[o.option_id for o in option_set.options if o.option_id != option_id],
+            alternatives_considered=[
+                o.option_id for o in option_set.options if o.option_id != option_id
+            ],
             linked_option_id=target.option_id,
             decided_by=approver,
             decided_at=now,

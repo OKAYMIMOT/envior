@@ -63,16 +63,12 @@ def evaluate_preservation_proposal(
 
 @router.get("/evaluations")
 def list_preservation_evaluations(limit: int = 50) -> dict[str, Any]:
-    return {
-        "evaluations": preserve_before_replacing_engine.list_evaluations(limit=limit)
-    }
+    return {"evaluations": preserve_before_replacing_engine.list_evaluations(limit=limit)}
 
 
 @router.get("/compatibility-layers")
 def list_compatibility_layers() -> dict[str, Any]:
-    return {
-        "compatibility_layers": preserve_before_replacing_engine.list_compatibility_layers()
-    }
+    return {"compatibility_layers": preserve_before_replacing_engine.list_compatibility_layers()}
 
 
 @router.post("/compatibility-layers")

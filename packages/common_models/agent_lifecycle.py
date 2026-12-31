@@ -280,7 +280,9 @@ class AgentExecutionRecord(BaseModel):
     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     completed_at: datetime | None = None
 
-    @field_validator("deadline", "created_at", "started_at", "updated_at", "completed_at", mode="before")
+    @field_validator(
+        "deadline", "created_at", "started_at", "updated_at", "completed_at", mode="before"
+    )
     @classmethod
     def _ensure_utc(cls, value: datetime | None) -> datetime | None:
         if isinstance(value, datetime) and value.tzinfo is None:

@@ -163,7 +163,9 @@ class RuntimeHardeningSuite:
         t0 = time.perf_counter()
         manager = ModelSessionManager(SessionManagerPolicy(max_loaded_models=2))
         req1 = manager.submit_request(agent_id="agent-interrupt", model_id="qwen2.5-coder:14b")
-        failed_req = manager.complete_request(req1.request_id, error="ConnectionResetError: stream interrupted")
+        failed_req = manager.complete_request(
+            req1.request_id, error="ConnectionResetError: stream interrupted"
+        )
 
         req2 = manager.submit_request(agent_id="agent-interrupt", model_id="qwen2.5-coder:14b")
         retry_req = manager.complete_request(req2.request_id)
@@ -204,7 +206,10 @@ class RuntimeHardeningSuite:
             passed=passed,
             duration_ms=(time.perf_counter() - t0) * 1000.0,
             recovery_verified=True,
-            details={"token_cancelled": token.is_cancelled, "request_status": cancelled.state.value},
+            details={
+                "token_cancelled": token.is_cancelled,
+                "request_status": cancelled.state.value,
+            },
         )
 
     def run_resource_exhaustion_check(self) -> ScenarioOutcome:
@@ -243,13 +248,17 @@ class RuntimeHardeningSuite:
         t0 = time.perf_counter()
         router = IntelligentRouter(default_candidates(), RoutingPolicy())
         manager = ModelSessionManager(
-            SessionManagerPolicy(max_loaded_models=2, max_concurrent_requests_per_session=concurrency)
+            SessionManagerPolicy(
+                max_loaded_models=2, max_concurrent_requests_per_session=concurrency
+            )
         )
         task = TaskProfile(task_type="code_review", required_capabilities=("coding",))
 
         def _worker(idx: int) -> bool:
             decision = router.select(task)
-            req = manager.submit_request(agent_id=f"concurrent-agent-{idx}", model_id=decision.selected_model)
+            req = manager.submit_request(
+                agent_id=f"concurrent-agent-{idx}", model_id=decision.selected_model
+            )
             done = manager.complete_request(req.request_id)
             return done.state == QueuedRequestState.COMPLETED
 
@@ -297,7 +306,9 @@ class RuntimeHardeningSuite:
             ),
         ]
         router = IntelligentRouter(candidates, RoutingPolicy())
-        decision = router.select(TaskProfile(task_type="code_generation", required_capabilities=("coding",)))
+        decision = router.select(
+            TaskProfile(task_type="code_generation", required_capabilities=("coding",))
+        )
         passed = decision.selected_model == "qwen2.5:7b"
         return ScenarioOutcome(
             scenario_id="ia24-provider-unavailability",
@@ -491,7 +502,11 @@ class RuntimeHardeningSuite:
             duration_ms=(time.perf_counter() - t0) * 1000.0,
             recovery_verified=True,
             resource_limit_respected=len(sessions) <= 2,
-            details={"cycles": cycles, "active_sessions": len(sessions), "completed": metrics.completed_requests},
+            details={
+                "cycles": cycles,
+                "active_sessions": len(sessions),
+                "completed": metrics.completed_requests,
+            },
         )
 
     # ------------------------------------------------------------------
@@ -530,7 +545,9 @@ class RuntimeHardeningSuite:
         t_start = time.perf_counter()
         for idx in range(requests):
             t0 = time.perf_counter()
-            req = manager.submit_request(agent_id=f"bench-agent-{idx}", model_id="qwen2.5-coder:14b")
+            req = manager.submit_request(
+                agent_id=f"bench-agent-{idx}", model_id="qwen2.5-coder:14b"
+            )
             manager.complete_request(req.request_id)
             samples_ms.append((time.perf_counter() - t0) * 1000.0)
         total_ms = (time.perf_counter() - t_start) * 1000.0

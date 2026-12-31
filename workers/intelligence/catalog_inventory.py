@@ -160,9 +160,7 @@ def _infer_languages_and_frameworks(
             if lang:
                 lang_counts[lang] += 1
 
-    languages = [
-        lang for lang, _ in sorted(lang_counts.items(), key=lambda kv: (-kv[1], kv[0]))
-    ]
+    languages = [lang for lang, _ in sorted(lang_counts.items(), key=lambda kv: (-kv[1], kv[0]))]
 
     frameworks_set: set[str] = set()
     if isinstance(runtime_report, dict):
@@ -255,8 +253,10 @@ def inspect_ingestion_dir(
         dep_closure = [str(d) for d in (cap.get("dependency_closure") or []) if str(d).strip()]
         unique_deps.update(dep_closure)
 
-        evidence_count = (1 if has_commit_provenance else 0) + (1 if source_paths else 0) + (
-            1 if tests_passed else 0
+        evidence_count = (
+            (1 if has_commit_provenance else 0)
+            + (1 if source_paths else 0)
+            + (1 if tests_passed else 0)
         )
         scorecard = compute_scorecard(
             license_name=primary_license,
@@ -415,9 +415,7 @@ def reconcile_catalog(
         for child in sorted(ingestion_root.iterdir(), key=lambda p: p.name.lower()):
             if child.is_dir() and not child.name.startswith("."):
                 records.append(
-                    inspect_ingestion_dir(
-                        child, stale_after_days=stale_after_days, now=now_dt
-                    )
+                    inspect_ingestion_dir(child, stale_after_days=stale_after_days, now=now_dt)
                 )
 
     # Detect duplicate ingested repos by canonical repo_key
@@ -481,10 +479,7 @@ def reconcile_catalog(
             elif primary["ingestion_status"] == "failed":
                 status = "failed"
                 reason = "; ".join(primary["errors"]) or "Snapshot missing or unreadable."
-            elif (
-                primary["has_commit_provenance"]
-                and primary["validated_capabilities_count"] > 0
-            ):
+            elif primary["has_commit_provenance"] and primary["validated_capabilities_count"] > 0:
                 status = "present_verified"
                 reason = (
                     f"Commit-pinned ({primary['commit_sha'][:12]}) with "
@@ -534,9 +529,7 @@ def reconcile_catalog(
             "total_reconciliation_targets": len(targets),
             "reconciliation_status_counts": status_counts,
             "total_capabilities_extracted": sum(r["capabilities_count"] for r in records),
-            "total_validated_capabilities": sum(
-                r["validated_capabilities_count"] for r in records
-            ),
+            "total_validated_capabilities": sum(r["validated_capabilities_count"] for r in records),
             "capability_clusters_count": len(clusters),
             "overlap_relationships_count": len(overlaps),
             "duplicate_repositories_count": len(duplicate_map),
@@ -556,9 +549,7 @@ def export_inventory(inventory: dict[str, Any], output_dir: Path) -> dict[str, P
     csv_path = output_dir / "catalog_inventory.csv"
     md_path = output_dir / "CATALOG_INVENTORY_REPORT.md"
 
-    json_path.write_text(
-        json.dumps(inventory, indent=2, sort_keys=False), encoding="utf-8"
-    )
+    json_path.write_text(json.dumps(inventory, indent=2, sort_keys=False), encoding="utf-8")
 
     csv_fields = [
         "target",
@@ -622,7 +613,9 @@ def export_inventory(inventory: dict[str, Any], output_dir: Path) -> dict[str, P
         )
 
     clusters = inventory.get("capability_clusters") or []
-    lines.extend(["", "## Top Capability Overlap Clusters (Distinct Implementations Preserved)", ""])
+    lines.extend(
+        ["", "## Top Capability Overlap Clusters (Distinct Implementations Preserved)", ""]
+    )
     if not clusters:
         lines.append("_No cross-repository capability overlaps detected._")
     else:

@@ -663,7 +663,9 @@ class CapabilityMaturityEngine:
 
             current = contribution_by_type.get(ev.evidence_type, 0.0)
             cap = EVIDENCE_TYPE_CAPS[ev.evidence_type]
-            contribution_by_type[ev.evidence_type] = min(cap, current + base_weight * freshness_factor)
+            contribution_by_type[ev.evidence_type] = min(
+                cap, current + base_weight * freshness_factor
+            )
 
         raw_weighted_score = min(1.0, sum(contribution_by_type.values()))
 
@@ -719,9 +721,13 @@ class CapabilityMaturityEngine:
             if has_blocked_license:
                 blockers.append(f"Blocked license '{state.license}' is not eligible.")
             if entry.requires_permissive_license and not has_permissive_license:
-                blockers.append(f"License '{state.license}' is not in approved permissive licenses.")
+                blockers.append(
+                    f"License '{state.license}' is not in approved permissive licenses."
+                )
             if entry.requires_zero_critical_findings and fresh_critical_findings > 0:
-                blockers.append(f"{fresh_critical_findings} unresolved critical security finding(s).")
+                blockers.append(
+                    f"{fresh_critical_findings} unresolved critical security finding(s)."
+                )
             if entry.verified and only_documentation:
                 blockers.append("A capability cannot become verified from documentation alone.")
             if entry.requires_independent_tests and not has_independent_test:
@@ -768,9 +774,7 @@ class CapabilityMaturityEngine:
 
         # 5. Calibrate confidence conservatively.
         avg_age_ratio = sum(age_ratios) / len(age_ratios) if age_ratios else 1.0
-        staleness_penalty = round(
-            min(0.45, 0.25 * avg_age_ratio + (0.05 * len(stale_evidence))), 4
-        )
+        staleness_penalty = round(min(0.45, 0.25 * avg_age_ratio + (0.05 * len(stale_evidence))), 4)
         integrity_penalty = round(min(0.50, 0.15 * len(violations)), 4)
         diversity_factor = round(min(1.0, len(distinct_types) / 4.0), 4)
 
@@ -1080,7 +1084,9 @@ class CapabilityMaturityEngine:
 
     def export_rubric(self) -> dict[str, dict[str, Any]]:
         """Export the explicit maturity rubric as a serializable dictionary."""
-        return {level.value: entry.model_dump(mode="json") for level, entry in MATURITY_RUBRIC.items()}
+        return {
+            level.value: entry.model_dump(mode="json") for level, entry in MATURITY_RUBRIC.items()
+        }
 
     def _append_event(
         self,

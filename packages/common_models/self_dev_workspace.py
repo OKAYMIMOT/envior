@@ -164,9 +164,7 @@ class WorkspaceCreateRequest(BaseModel):
     target_branch: str = Field(..., min_length=1, max_length=128)
     isolation_mode: WorkspaceIsolationMode = WorkspaceIsolationMode.EPHEMERAL_CLONE
     scoped_secret_names: list[str] = Field(default_factory=list)
-    restrictions: ResourceNetworkRestrictions = Field(
-        default_factory=ResourceNetworkRestrictions
-    )
+    restrictions: ResourceNetworkRestrictions = Field(default_factory=ResourceNetworkRestrictions)
     actor: str = Field(default="envior-self-dev", min_length=1, max_length=128)
     reproducibility_seed: str | None = Field(default=None, max_length=128)
 

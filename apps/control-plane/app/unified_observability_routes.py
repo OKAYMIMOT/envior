@@ -40,9 +40,7 @@ def reset_unified_observability(
 ) -> None:
     """Reset the in-process UnifiedIntelligenceObservability engine (used in tests)."""
     global _OBSERVABILITY
-    _OBSERVABILITY = instance or UnifiedIntelligenceObservability(
-        persist_dir=_DEFAULT_PERSIST_DIR
-    )
+    _OBSERVABILITY = instance or UnifiedIntelligenceObservability(persist_dir=_DEFAULT_PERSIST_DIR)
 
 
 class WorkflowStartRequest(BaseModel):
@@ -135,12 +133,8 @@ def record_failure(record: ExecutionFailureRecord) -> dict[str, Any]:
     return saved.model_dump(mode="json")
 
 
-@router.post(
-    "/workflows/{workflow_id}/verification", status_code=status.HTTP_201_CREATED
-)
-def record_verification(
-    workflow_id: str, req: VerificationRecordRequest
-) -> dict[str, Any]:
+@router.post("/workflows/{workflow_id}/verification", status_code=status.HTTP_201_CREATED)
+def record_verification(workflow_id: str, req: VerificationRecordRequest) -> dict[str, Any]:
     """Record final or intermediate verification status for a workflow."""
     node = get_unified_observability().record_verification(
         workflow_id=workflow_id,

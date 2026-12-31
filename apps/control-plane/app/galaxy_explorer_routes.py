@@ -5,13 +5,13 @@ from __future__ import annotations
 import json
 from typing import Annotated, Any
 
-from app.capability_routes import CapabilityRecord
-from app.intelligence_routes import RepositoryRecord, SoftwareDnaRecord
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.capability_routes import CapabilityRecord
 from app.db import get_db
+from app.intelligence_routes import RepositoryRecord, SoftwareDnaRecord
 from packages.foundry_ui.software_galaxy import (
     NodeKind,
     OverlayMode,
@@ -23,7 +23,9 @@ router = APIRouter(prefix="/api/v1/galaxy", tags=["software-galaxy-dna-explorer"
 DbSession = Annotated[Session, Depends(get_db)]
 
 
-def _build_galaxy_from_db(db: Session, *, include_compatibility: bool = True) -> SoftwareGalaxyService:
+def _build_galaxy_from_db(
+    db: Session, *, include_compatibility: bool = True
+) -> SoftwareGalaxyService:
     """Hydrate SoftwareGalaxyService directly from real SQLAlchemy catalog tables."""
     repos = db.scalars(select(RepositoryRecord).order_by(RepositoryRecord.created_at.desc())).all()
     caps = db.scalars(select(CapabilityRecord).order_by(CapabilityRecord.created_at.desc())).all()

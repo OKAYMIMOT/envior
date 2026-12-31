@@ -224,9 +224,7 @@ class AdapterSynthesisRequest(BaseModel):
         if not cleaned:
             return ""
         if not _ENV_VAR_RE.match(cleaned):
-            raise ValueError(
-                f"base_url_env_var '{cleaned}' must be an uppercase env var name."
-            )
+            raise ValueError(f"base_url_env_var '{cleaned}' must be an uppercase env var name.")
         return cleaned
 
 

@@ -248,9 +248,7 @@ def test_equivalent_task_comparison_excludes_non_equivalent_subjects() -> None:
 
 
 def test_routing_recommendation_and_poor_performance_visibility() -> None:
-    store = PerformanceProfileStore(
-        thresholds=PerformanceThresholds(min_samples_for_evaluation=3)
-    )
+    store = PerformanceProfileStore(thresholds=PerformanceThresholds(min_samples_for_evaluation=3))
 
     # Poor model: fails 2/3, low quality, high human correction
     for i, success in enumerate([False, False, True]):
@@ -289,10 +287,7 @@ def test_routing_recommendation_and_poor_performance_visibility() -> None:
     # Poor performance is visible
     alerts = store.list_poor_performers()
     assert any(a.subject_id == "poor-model" and a.scope == "overall" for a in alerts)
-    assert any(
-        a.subject_id == "poor-model" and a.scope == "code_generation:medium"
-        for a in alerts
-    )
+    assert any(a.subject_id == "poor-model" and a.scope == "code_generation:medium" for a in alerts)
     assert all(a.status == PerformanceStatus.POOR for a in alerts)
     assert all(len(a.reasons) > 0 for a in alerts)
 

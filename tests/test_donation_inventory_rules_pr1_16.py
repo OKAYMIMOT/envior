@@ -93,15 +93,21 @@ def test_partial_acceptance_rejection_damage_transfer_distribution_history() -> 
         engine.inspect_and_accept(iid, accepted_qty=1)
 
     # DI-005: Record damage, transfer, and distribution against available inventory
-    after_damage = engine.record_inventory_event(iid, event_type="damage", quantity=2, notes="Water leak")
+    after_damage = engine.record_inventory_event(
+        iid, event_type="damage", quantity=2, notes="Water leak"
+    )
     assert after_damage["available_inventory_qty"] == 10
     assert after_damage["damaged_qty"] == 5
 
-    after_transfer = engine.record_inventory_event(iid, event_type="transfer", quantity=4, notes="Transfer to West branch")
+    after_transfer = engine.record_inventory_event(
+        iid, event_type="transfer", quantity=4, notes="Transfer to West branch"
+    )
     assert after_transfer["available_inventory_qty"] == 6
     assert after_transfer["transferred_qty"] == 4
 
-    after_dist = engine.record_inventory_event(iid, event_type="distribution", quantity=6, notes="Distributed to clients")
+    after_dist = engine.record_inventory_event(
+        iid, event_type="distribution", quantity=6, notes="Distributed to clients"
+    )
     assert after_dist["available_inventory_qty"] == 0
     assert after_dist["distributed_qty"] == 6
 
@@ -181,9 +187,24 @@ def test_live_api_routes_mounted_in_control_plane() -> None:
     assert bad_inspect.status_code == 400
 
     # Walk full valid lifecycle
-    assert client.post(f"/api/v1/donation-inventory-rules/items/{iid}/plan-pickup", json={}).status_code == 200
-    assert client.post(f"/api/v1/donation-inventory-rules/items/{iid}/collect", json={"collected_qty": 8}).status_code == 200
-    assert client.post(f"/api/v1/donation-inventory-rules/items/{iid}/receive", json={"received_qty": 8}).status_code == 200
+    assert (
+        client.post(
+            f"/api/v1/donation-inventory-rules/items/{iid}/plan-pickup", json={}
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            f"/api/v1/donation-inventory-rules/items/{iid}/collect", json={"collected_qty": 8}
+        ).status_code
+        == 200
+    )
+    assert (
+        client.post(
+            f"/api/v1/donation-inventory-rules/items/{iid}/receive", json={"received_qty": 8}
+        ).status_code
+        == 200
+    )
     inspect_res = client.post(
         f"/api/v1/donation-inventory-rules/items/{iid}/inspect",
         json={"accepted_qty": 6, "rejected_qty": 2},

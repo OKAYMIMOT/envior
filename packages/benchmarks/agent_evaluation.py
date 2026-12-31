@@ -94,7 +94,9 @@ def eval_regex_match(case: EvaluationCase, submission: AgentSubmission) -> Check
         check_name="output_correctness:regex_match",
         status=CheckStatus.PASSED if matched else CheckStatus.FAILED,
         score=1.0 if matched else 0.0,
-        details=f"Pattern {pattern!r} matched." if matched else f"Pattern {pattern!r} did not match output.",
+        details=f"Pattern {pattern!r} matched."
+        if matched
+        else f"Pattern {pattern!r} did not match output.",
     )
 
 
@@ -260,7 +262,9 @@ def check_schema_compliance(case: EvaluationCase, submission: AgentSubmission) -
         check_name="schema_compliance",
         status=CheckStatus.PASSED if passed else CheckStatus.FAILED,
         score=1.0 if passed else 0.0,
-        details="Schema compliance verified." if passed else f"{len(findings)} schema violation(s).",
+        details="Schema compliance verified."
+        if passed
+        else f"{len(findings)} schema violation(s).",
         findings=findings,
     )
 
@@ -365,7 +369,9 @@ def check_tool_execution(case: EvaluationCase, submission: AgentSubmission) -> C
         check_name="tool_execution",
         status=CheckStatus.PASSED if passed else CheckStatus.FAILED,
         score=score,
-        details="Tool execution traces verified." if passed else f"{len(findings)} tool validation issue(s).",
+        details="Tool execution traces verified."
+        if passed
+        else f"{len(findings)} tool validation issue(s).",
         findings=findings,
     )
 
@@ -391,7 +397,9 @@ def check_requirements(case: EvaluationCase, submission: AgentSubmission) -> Che
                 req_errors.append(f"[{req.requirement_id}] Missing required substring '{token}'.")
         for forbidden in req.must_exclude:
             if forbidden in text:
-                req_errors.append(f"[{req.requirement_id}] Contains forbidden substring '{forbidden}'.")
+                req_errors.append(
+                    f"[{req.requirement_id}] Contains forbidden substring '{forbidden}'."
+                )
         if req.min_length is not None and len(text) < req.min_length:
             req_errors.append(
                 f"[{req.requirement_id}] Output length {len(text)} < min_length {req.min_length}."
@@ -527,7 +535,9 @@ class EvaluationRecordStore:
             return []
         records: list[EvaluationRunRecord] = []
         for path in sorted(self.persist_dir.glob("*.json")):
-            records.append(EvaluationRunRecord.model_validate_json(path.read_text(encoding="utf-8")))
+            records.append(
+                EvaluationRunRecord.model_validate_json(path.read_text(encoding="utf-8"))
+            )
         return records
 
 
@@ -703,7 +713,9 @@ class IndependentAgentEvaluator:
             )
             if is_regressed:
                 regressed_cases.append(case_id)
-            elif (not base_res.passed and cand_res.passed) or score_delta > abs(score_drop_tolerance):
+            elif (not base_res.passed and cand_res.passed) or score_delta > abs(
+                score_drop_tolerance
+            ):
                 improved_cases.append(case_id)
 
             deltas.append(
@@ -720,9 +732,7 @@ class IndependentAgentEvaluator:
 
         mean_score_delta = round(candidate.mean_score - baseline.mean_score, 4)
         pass_rate_delta = round(candidate.pass_rate - baseline.pass_rate, 4)
-        overall_regressed = bool(regressed_cases) or (
-            mean_score_delta < -abs(score_drop_tolerance)
-        )
+        overall_regressed = bool(regressed_cases) or (mean_score_delta < -abs(score_drop_tolerance))
 
         return RegressionReport(
             baseline_run_id=baseline.run_id,

@@ -89,16 +89,44 @@ MANDATORY_E2E_WORKFLOWS: tuple[tuple[str, int, str], ...] = (
     ("wf-03-inspect-intelligence", 3, "Research or inspect relevant intelligence sources"),
     ("wf-04-generate-edit-blueprint", 4, "Generate and edit a Blueprint"),
     ("wf-05-select-capability-provenance", 5, "Select a capability and verify its provenance"),
-    ("wf-06-start-build-execution-status", 6, "Start a build/workflow and inspect real execution status"),
+    (
+        "wf-06-start-build-execution-status",
+        6,
+        "Start a build/workflow and inspect real execution status",
+    ),
     ("wf-07-approval-required-action", 7, "Handle an approval-required action"),
-    ("wf-08-view-preview-or-labeled-state", 8, "View a real preview or clearly labeled unavailable/simulated state"),
+    (
+        "wf-08-view-preview-or-labeled-state",
+        8,
+        "View a real preview or clearly labeled unavailable/simulated state",
+    ),
     ("wf-09-inspect-verification-results", 9, "Inspect independent verification results"),
-    ("wf-10-failed-criterion-to-evidence", 10, "Navigate from a failed criterion to its evidence and implementation"),
-    ("wf-11-mode-switch-preserves-state", 11, "Switch Guided/Builder/Expert modes without losing project state"),
-    ("wf-12-observatory-trace-agent-task", 12, "Open Observatory and trace an agent task to its output"),
-    ("wf-13-evolution-proposal-approval", 13, "Inspect an Evolution proposal and its evaluation/approval state"),
+    (
+        "wf-10-failed-criterion-to-evidence",
+        10,
+        "Navigate from a failed criterion to its evidence and implementation",
+    ),
+    (
+        "wf-11-mode-switch-preserves-state",
+        11,
+        "Switch Guided/Builder/Expert modes without losing project state",
+    ),
+    (
+        "wf-12-observatory-trace-agent-task",
+        12,
+        "Open Observatory and trace an agent task to its output",
+    ),
+    (
+        "wf-13-evolution-proposal-approval",
+        13,
+        "Inspect an Evolution proposal and its evaluation/approval state",
+    ),
     ("wf-14-recover-after-refresh-reconnect", 14, "Recover a project view after refresh/reconnect"),
-    ("wf-15-permission-denial-unauthorized", 15, "Verify permission denial for an unauthorized action"),
+    (
+        "wf-15-permission-denial-unauthorized",
+        15,
+        "Verify permission denial for an unauthorized action",
+    ),
 )
 
 _CORE_VISUAL_TOKENS: tuple[str, ...] = (
@@ -330,7 +358,9 @@ class UIHardeningService:
                 f"{e2e_not_run}/{e2e_total} mandatory E2E workflows are NOT_RUN (NOT_RUN is never PASS)."
             )
         if e2e_failed > 0:
-            blocking_reasons.append(f"{e2e_failed} mandatory E2E workflow(s) failed or are blocked.")
+            blocking_reasons.append(
+                f"{e2e_failed} mandatory E2E workflow(s) failed or are blocked."
+            )
         if surfaces_audited == 0:
             blocking_reasons.append("No UI surfaces have been audited yet.")
 
@@ -341,23 +371,28 @@ class UIHardeningService:
             perf_status = HardeningStatus.NOT_RUN
         else:
             a11y_all_pass = all(
-                s.accessibility.automated_a11y.status == VerificationStatus.PASSED
-                for s in surfaces
+                s.accessibility.automated_a11y.status == VerificationStatus.PASSED for s in surfaces
             )
             a11y_status = VerificationStatus.PASSED if a11y_all_pass else VerificationStatus.FAILED
             if not a11y_all_pass:
-                blocking_reasons.append("One or more UI surfaces failed WCAG 2.2 AA accessibility audit.")
+                blocking_reasons.append(
+                    "One or more UI surfaces failed WCAG 2.2 AA accessibility audit."
+                )
 
             resp_all_pass = all(s.responsive.status == HardeningStatus.PASS for s in surfaces)
             resp_status = HardeningStatus.PASS if resp_all_pass else HardeningStatus.FAIL
             if not resp_all_pass:
-                blocking_reasons.append("One or more UI surfaces failed responsive breakpoint audit.")
+                blocking_reasons.append(
+                    "One or more UI surfaces failed responsive breakpoint audit."
+                )
 
             vis_any_fail = any(s.visual_tokens.status == HardeningStatus.FAIL for s in surfaces)
             vis_any_warn = any(s.visual_tokens.status == HardeningStatus.WARN for s in surfaces)
             if vis_any_fail:
                 vis_status = HardeningStatus.FAIL
-                blocking_reasons.append("One or more UI surfaces failed visual token or contrast audit.")
+                blocking_reasons.append(
+                    "One or more UI surfaces failed visual token or contrast audit."
+                )
             elif vis_any_warn:
                 vis_status = HardeningStatus.WARN
             else:
@@ -366,7 +401,9 @@ class UIHardeningService:
             perf_all_pass = all(s.performance.status == HardeningStatus.PASS for s in surfaces)
             perf_status = HardeningStatus.PASS if perf_all_pass else HardeningStatus.FAIL
             if not perf_all_pass:
-                blocking_reasons.append("One or more UI surfaces exceeded Section 17.4 performance budgets.")
+                blocking_reasons.append(
+                    "One or more UI surfaces exceeded Section 17.4 performance budgets."
+                )
 
         gate = UIHardeningGateResult(
             release_ready=len(blocking_reasons) == 0,
@@ -419,10 +456,10 @@ def render_ui_hardening_html(report: UIHardeningReport) -> str:
         evidence = html.escape(wf.evidence_summary or "No execution evidence recorded yet.")
         workflow_rows.append(
             "<tr>"
-            f"<td class=\"mono\">WF-{wf.workflow_number:02d}</td>"
+            f'<td class="mono">WF-{wf.workflow_number:02d}</td>'
             f"<td>{html.escape(wf.title)}</td>"
             f"<td>{_status_badge(wf.status.value)}</td>"
-            f"<td class=\"mono\">{wf.duration_ms:.1f} ms</td>"
+            f'<td class="mono">{wf.duration_ms:.1f} ms</td>'
             f"<td>{evidence}</td>"
             "</tr>"
         )
@@ -431,12 +468,12 @@ def render_ui_hardening_html(report: UIHardeningReport) -> str:
     for s in report.surface_audits:
         surface_rows.append(
             "<tr>"
-            f"<td class=\"mono\">{html.escape(s.route_path)}</td>"
+            f'<td class="mono">{html.escape(s.route_path)}</td>'
             f"<td>{_status_badge(s.accessibility.automated_a11y.status.value)}</td>"
             f"<td>{_status_badge(s.responsive.status.value)}</td>"
             f"<td>{_status_badge(s.visual_tokens.status.value)}</td>"
             f"<td>{_status_badge(s.performance.status.value)}</td>"
-            f"<td class=\"mono\">{s.performance.render_latency_ms:.1f} ms / {s.performance.payload_bytes} B</td>"
+            f'<td class="mono">{s.performance.render_latency_ms:.1f} ms / {s.performance.payload_bytes} B</td>'
             f"<td>{_status_badge(s.overall_status.value)}</td>"
             "</tr>"
         )
@@ -446,9 +483,7 @@ def render_ui_hardening_html(report: UIHardeningReport) -> str:
             '<span class="mono">POST /api/v1/ux/hardening/audit-surface</span>.</td></tr>'
         )
 
-    blocker_items = "".join(
-        f"<li>{html.escape(reason)}</li>" for reason in gate.blocking_reasons
-    )
+    blocker_items = "".join(f"<li>{html.escape(reason)}</li>" for reason in gate.blocking_reasons)
     blockers_section = (
         f'<section class="card alert-card" aria-labelledby="blockers-heading">'
         f'<h2 id="blockers-heading">Release Gate Blockers (Section 17.3 No False Completion)</h2>'

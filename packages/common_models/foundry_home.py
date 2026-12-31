@@ -455,7 +455,9 @@ def project_foundry_home(
                 work_type=str(data.get("work_type", "build")),
                 status=WorkItemStatus(data.get("status", WorkItemStatus.QUEUED.value)),
                 progress_pct=data.get("progress_pct"),
-                progress_source="canonical_event" if data.get("progress_pct") is not None else "unreported",
+                progress_source="canonical_event"
+                if data.get("progress_pct") is not None
+                else "unreported",
                 is_simulated=False,
                 supports_pause=bool(data.get("supports_pause", True)),
                 supports_cancel=bool(data.get("supports_cancel", True)),
@@ -471,7 +473,9 @@ def project_foundry_home(
                 blockers_by_id[auto_blk_id] = BlockerItem(
                     blocker_id=auto_blk_id,
                     title=f"Blocked work: {item.title}",
-                    category=BlockerCategory(data.get("blocker_category", BlockerCategory.DEPENDENCY.value)),
+                    category=BlockerCategory(
+                        data.get("blocker_category", BlockerCategory.DEPENDENCY.value)
+                    ),
                     severity=str(data.get("severity", "high")),
                     reason=item.blocker_reason or "",
                     resolution_steps=[item.resolution_hint or "Resolve blocking dependency."],
@@ -529,7 +533,9 @@ def project_foundry_home(
                     requirement_id=str(raw_req["requirement_id"]),
                     title=str(raw_req["title"]),
                     priority=str(raw_req.get("priority", "must")),
-                    status=RequirementStatus(raw_req.get("status", RequirementStatus.APPROVED.value)),
+                    status=RequirementStatus(
+                        raw_req.get("status", RequirementStatus.APPROVED.value)
+                    ),
                 )
                 requirements_by_id[req.requirement_id] = req
 
@@ -563,7 +569,9 @@ def project_foundry_home(
                     update={
                         "recovery_state": RecoveryState(data["recovery_state"]),
                         "recovery_action_hint": str(
-                            data.get("recovery_action_hint", failures_by_id[fid].recovery_action_hint)
+                            data.get(
+                                "recovery_action_hint", failures_by_id[fid].recovery_action_hint
+                            )
                         ),
                     }
                 )
@@ -572,7 +580,13 @@ def project_foundry_home(
     active_work = [
         w
         for w in all_work
-        if w.status in {WorkItemStatus.RUNNING, WorkItemStatus.PAUSED, WorkItemStatus.BLOCKED, WorkItemStatus.AWAITING_APPROVAL}
+        if w.status
+        in {
+            WorkItemStatus.RUNNING,
+            WorkItemStatus.PAUSED,
+            WorkItemStatus.BLOCKED,
+            WorkItemStatus.AWAITING_APPROVAL,
+        }
     ]
     queued_work = [w for w in all_work if w.status == WorkItemStatus.QUEUED]
     active_blockers = [b for b in blockers_by_id.values() if not b.resolved]

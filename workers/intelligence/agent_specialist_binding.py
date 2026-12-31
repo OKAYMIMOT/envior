@@ -364,10 +364,7 @@ class AgentSpecialistBindingEngine:
             candidate_profiles = list(binding.allowed_specialist_profiles)
 
         # Deterministic-first short-circuit for tool-driven agents on deterministic categories
-        if (
-            binding.deterministic_first
-            and request.task_category in DETERMINISTIC_TASK_CATEGORIES
-        ):
+        if binding.deterministic_first and request.task_category in DETERMINISTIC_TASK_CATEGORIES:
             decision = SpecialistRoutingDecision(
                 decision_id=f"det-{uuid.uuid4().hex[:10]}",
                 task_id=request.task_id,

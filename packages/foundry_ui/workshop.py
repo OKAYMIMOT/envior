@@ -142,10 +142,7 @@ class WorkshopEngine:
         for task in ws.tasks:
             # Truthful active agent invariant: never active unless backend run is running.
             if task.agent is not None:
-                is_active = (
-                    task.status == WorkshopTaskStatus.RUNNING
-                    and bool(task.backend_run_id)
-                )
+                is_active = task.status == WorkshopTaskStatus.RUNNING and bool(task.backend_run_id)
                 task.agent.backend_run_id = task.backend_run_id if is_active else None
                 task.agent.is_backend_active = is_active
                 if is_active:
@@ -154,10 +151,7 @@ class WorkshopEngine:
             unmet: list[str] = []
             for dep_id in task.depends_on:
                 dep_task = task_map.get(dep_id)
-                satisfied = (
-                    dep_task is not None
-                    and dep_task.status == WorkshopTaskStatus.COMPLETED
-                )
+                satisfied = dep_task is not None and dep_task.status == WorkshopTaskStatus.COMPLETED
                 edges.append(
                     WorkshopDependencyEdge(
                         source_task_id=dep_id,
@@ -208,9 +202,7 @@ class WorkshopEngine:
                     queue.append(nxt)
 
         if len(order) != len(tasks):
-            raise WorkshopValidationError(
-                "Dependency cycle detected in Workshop task graph."
-            )
+            raise WorkshopValidationError("Dependency cycle detected in Workshop task graph.")
         return order
 
     def _project_for_mode(
@@ -250,9 +242,7 @@ class WorkshopEngine:
                 f"Task '{req.task_id}' already exists in project '{project_id}'."
             )
         if req.task_id in req.depends_on:
-            raise WorkshopValidationError(
-                f"Task '{req.task_id}' cannot depend on itself."
-            )
+            raise WorkshopValidationError(f"Task '{req.task_id}' cannot depend on itself.")
 
         agent: AgentAssignment | None = None
         if req.agent_id:
@@ -319,9 +309,7 @@ class WorkshopEngine:
         for task in ws.tasks:
             if task.task_id == task_id:
                 return task
-        raise WorkshopNotFoundError(
-            f"Task '{task_id}' not found in project '{ws.project_id}'."
-        )
+        raise WorkshopNotFoundError(f"Task '{task_id}' not found in project '{ws.project_id}'.")
 
     def control_task(
         self,
@@ -359,7 +347,9 @@ class WorkshopEngine:
         elif req.action == WorkshopControlAction.PAUSE:
             task.status = WorkshopTaskStatus.PAUSED
         elif req.action == WorkshopControlAction.RESUME:
-            task.backend_run_id = req.backend_run_id or task.backend_run_id or f"run-{uuid4().hex[:8]}"
+            task.backend_run_id = (
+                req.backend_run_id or task.backend_run_id or f"run-{uuid4().hex[:8]}"
+            )
             task.status = WorkshopTaskStatus.RUNNING
         elif req.action == WorkshopControlAction.CANCEL:
             task.status = WorkshopTaskStatus.CANCELLED
@@ -386,9 +376,7 @@ class WorkshopEngine:
     ) -> WorkshopApprovalItem:
         ws = self._ensure_workspace(project_id)
         if req.decision == ApprovalDecision.PENDING:
-            raise WorkshopValidationError(
-                "Approval decision must be 'approved' or 'rejected'."
-            )
+            raise WorkshopValidationError("Approval decision must be 'approved' or 'rejected'.")
 
         approval = next(
             (a for a in ws.approvals if a.approval_id == approval_id),
@@ -409,9 +397,7 @@ class WorkshopEngine:
         approval.decided_at = datetime.now(UTC).isoformat()
 
         task = self._find_task(ws, approval.task_id)
-        task.blockers = [
-            b for b in task.blockers if b.blocker_id != f"blk-{approval.approval_id}"
-        ]
+        task.blockers = [b for b in task.blockers if b.blocker_id != f"blk-{approval.approval_id}"]
         if req.decision == ApprovalDecision.APPROVED:
             if task.status == WorkshopTaskStatus.WAITING_FOR_APPROVAL:
                 task.status = WorkshopTaskStatus.QUEUED
@@ -506,7 +492,7 @@ def render_workshop_html(workspace: WorkshopWorkspace) -> str:
                 <span class="pill" style="border-color:{color};color:{color};">{escape(label)}</span>
               </div>
               <p class="muted mono">{escape(task.task_id)} · {escape(task.requirement_id)}</p>
-              <p>{escape(task.description or 'Implementation task')}</p>
+              <p>{escape(task.description or "Implementation task")}</p>
               <dl class="meta-grid">
                 <div><dt>Agent</dt><dd>{agent_txt}</dd></div>
                 <div><dt>Dependencies</dt><dd class="mono">{deps_txt}</dd></div>
@@ -521,25 +507,31 @@ def render_workshop_html(workspace: WorkshopWorkspace) -> str:
         '<p class="muted">No tasks scheduled in this Workshop yet.</p>'
     )
 
-    approval_rows = "".join(
-        f"""
+    approval_rows = (
+        "".join(
+            f"""
         <li class="list-row">
           <span><strong>{escape(a.title)}</strong> <span class="mono muted">({escape(a.approval_id)})</span></span>
           <span class="pill">{escape(a.status.value.upper())}</span>
         </li>
         """
-        for a in workspace.approvals
-    ) or '<li class="muted">No pending approvals.</li>'
+            for a in workspace.approvals
+        )
+        or '<li class="muted">No pending approvals.</li>'
+    )
 
-    run_rows = "".join(
-        f"""
+    run_rows = (
+        "".join(
+            f"""
         <li class="list-row">
           <span class="mono">{escape(r.kind.value.upper())}: {escape(r.command)}</span>
           <span class="pill">{escape(r.status.value.upper())}</span>
         </li>
         """
-        for r in workspace.build_test_runs
-    ) or '<li class="muted">NOT_RUN — No build or test runs recorded yet.</li>'
+            for r in workspace.build_test_runs
+        )
+        or '<li class="muted">NOT_RUN — No build or test runs recorded yet.</li>'
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="en" data-theme="dark">
@@ -624,7 +616,7 @@ def render_workshop_html(workspace: WorkshopWorkspace) -> str:
       </div>
       <div class="mono">
         Budget: ${workspace.budget.spent_usd:.2f} / ${workspace.budget.budget_limit_usd:.2f} {escape(workspace.budget.currency)}
-        {' · OVER BUDGET' if workspace.budget.over_budget else ''}
+        {" · OVER BUDGET" if workspace.budget.over_budget else ""}
       </div>
     </header>
 

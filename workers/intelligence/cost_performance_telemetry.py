@@ -80,9 +80,7 @@ def sanitize_telemetry_text(value: str | None) -> tuple[str | None, bool]:
         return value, False
 
     redacted, changed = redact_sensitive_text(value)
-    new_val, count = _INLINE_PROMPT_PATTERN.subn(
-        rf"\1\2 {REDACTED_PLACEHOLDER}", redacted
-    )
+    new_val, count = _INLINE_PROMPT_PATTERN.subn(rf"\1\2 {REDACTED_PLACEHOLDER}", redacted)
     if count > 0:
         redacted = new_val
         changed = True
@@ -159,9 +157,7 @@ class CostPerformanceTelemetryService:
         self._policies[(policy.scope, scope_id)] = policy
         return policy
 
-    def get_budget_policy(
-        self, scope: str, scope_id: str | None = None
-    ) -> BudgetPolicy | None:
+    def get_budget_policy(self, scope: str, scope_id: str | None = None) -> BudgetPolicy | None:
         key_id = None if scope == "global" else scope_id
         return self._policies.get((scope, key_id))
 
@@ -297,11 +293,7 @@ class CostPerformanceTelemetryService:
         clean_provider, prov_redacted = sanitize_telemetry_text(event.provider)
         clean_model, model_redacted = sanitize_telemetry_text(event.model_id)
         was_redacted = bool(
-            event.redacted
-            or reason_redacted
-            or meta_redacted
-            or prov_redacted
-            or model_redacted
+            event.redacted or reason_redacted or meta_redacted or prov_redacted or model_redacted
         )
 
         sanitized = event.model_copy(
@@ -397,29 +389,19 @@ class CostPerformanceTelemetryService:
         total_in = sum(e.input_tokens for e in events)
         total_out = sum(e.output_tokens for e in events)
 
-        verified_outcomes = sum(
-            1 for e in events if e.outcome_status == OutcomeStatus.VERIFIED
-        )
-        failed_outcomes = sum(
-            1 for e in events if e.outcome_status == OutcomeStatus.FAILED
-        )
+        verified_outcomes = sum(1 for e in events if e.outcome_status == OutcomeStatus.VERIFIED)
+        failed_outcomes = sum(1 for e in events if e.outcome_status == OutcomeStatus.FAILED)
         rework_events = [
-            e
-            for e in events
-            if e.rework_required or e.outcome_status == OutcomeStatus.REWORK
+            e for e in events if e.rework_required or e.outcome_status == OutcomeStatus.REWORK
         ]
         rework_count = len(rework_events)
         rework_cost = sum(e.actual_cost_usd for e in rework_events)
 
         qualities = [e.accepted_quality for e in events if e.accepted_quality is not None]
-        avg_quality = (
-            round(sum(qualities) / len(qualities), 4) if qualities else None
-        )
+        avg_quality = round(sum(qualities) / len(qualities), 4) if qualities else None
 
         cost_per_verified = (
-            round(total_actual / verified_outcomes, 6)
-            if verified_outcomes > 0
-            else None
+            round(total_actual / verified_outcomes, 6) if verified_outcomes > 0 else None
         )
 
         # Latency and retries
@@ -444,18 +426,12 @@ class CostPerformanceTelemetryService:
             tot_est = sum(e.estimated_cost_usd or 0.0 for e in estimated_events)
             tot_act_est = sum(e.actual_cost_usd for e in estimated_events)
             variance_usd = tot_act_est - tot_est
-            variance_pct = (
-                round((variance_usd / tot_est) * 100.0, 2) if tot_est > 0 else None
-            )
+            variance_pct = round((variance_usd / tot_est) * 100.0, 2) if tot_est > 0 else None
             over_est = sum(
-                1
-                for e in estimated_events
-                if (e.estimated_cost_usd or 0.0) > e.actual_cost_usd
+                1 for e in estimated_events if (e.estimated_cost_usd or 0.0) > e.actual_cost_usd
             )
             under_est = sum(
-                1
-                for e in estimated_events
-                if (e.estimated_cost_usd or 0.0) < e.actual_cost_usd
+                1 for e in estimated_events if (e.estimated_cost_usd or 0.0) < e.actual_cost_usd
             )
             estimate_comparison = EstimateComparison(
                 compared_events=len(estimated_events),
@@ -498,9 +474,7 @@ class CostPerformanceTelemetryService:
                     share_of_total_cost=(
                         round(cat_actual / total_actual, 4) if total_actual > 0 else 0.0
                     ),
-                    avg_latency_ms=round(
-                        sum(i.latency_ms for i in items) / len(items), 2
-                    ),
+                    avg_latency_ms=round(sum(i.latency_ms for i in items) / len(items), 2),
                     total_retries=sum(i.retries for i in items),
                 )
             )
@@ -548,9 +522,7 @@ class CostPerformanceTelemetryService:
             task_id=task_id,
         )
 
-    def get_budget_statuses(
-        self, *, project_id: str | None = None
-    ) -> list[dict[str, Any]]:
+    def get_budget_statuses(self, *, project_id: str | None = None) -> list[dict[str, Any]]:
         """Return live budget utilization and overrun status for configured policies."""
         statuses: list[dict[str, Any]] = []
         for (scope, scope_id), policy in sorted(
@@ -566,18 +538,9 @@ class CostPerformanceTelemetryService:
                 else None
             )
             exceeded = bool(
-                (
-                    policy.max_spend_usd is not None
-                    and usage.spend_usd > policy.max_spend_usd
-                )
-                or (
-                    policy.max_tokens is not None
-                    and usage.tokens > policy.max_tokens
-                )
-                or (
-                    policy.max_requests is not None
-                    and usage.requests > policy.max_requests
-                )
+                (policy.max_spend_usd is not None and usage.spend_usd > policy.max_spend_usd)
+                or (policy.max_tokens is not None and usage.tokens > policy.max_tokens)
+                or (policy.max_requests is not None and usage.requests > policy.max_requests)
             )
             statuses.append(
                 {
@@ -596,29 +559,21 @@ class CostPerformanceTelemetryService:
             )
         return statuses
 
-    def get_dashboard(
-        self, *, project_id: str | None = None
-    ) -> CostQualityDashboard:
+    def get_dashboard(self, *, project_id: str | None = None) -> CostQualityDashboard:
         """Build the end-to-end cost & quality dashboard payload."""
         events = self.list_events(project_id=project_id)
         summary = self._build_attribution(events, project_id=project_id)
 
         project_ids = sorted({e.project_id for e in events})
         projects = [
-            self._build_attribution(
-                [e for e in events if e.project_id == pid], project_id=pid
-            )
+            self._build_attribution([e for e in events if e.project_id == pid], project_id=pid)
             for pid in project_ids
         ]
 
         workflow_pairs = sorted({(e.project_id, e.workflow_id) for e in events})
         workflows = [
             self._build_attribution(
-                [
-                    e
-                    for e in events
-                    if e.project_id == pid and e.workflow_id == wid
-                ],
+                [e for e in events if e.project_id == pid and e.workflow_id == wid],
                 project_id=pid,
                 workflow_id=wid,
             )

@@ -99,14 +99,26 @@ def _make_valid_contract(
         objectives=["Produce verified structured analysis"],
         input_schema=TypedContractSchema(
             schema_name="custom_input",
-            fields=[TypedFieldSpec(name="query", field_type=FieldType.STRING, required=True, min_length=1)],
+            fields=[
+                TypedFieldSpec(
+                    name="query", field_type=FieldType.STRING, required=True, min_length=1
+                )
+            ],
         ),
         output_schema=TypedContractSchema(
             schema_name="custom_output",
             fields=[
                 TypedFieldSpec(name="status", field_type=FieldType.STRING, required=True),
-                TypedFieldSpec(name="answer", field_type=FieldType.STRING, required=True, min_length=1),
-                TypedFieldSpec(name="confidence", field_type=FieldType.FLOAT, required=True, min_value=0.0, max_value=1.0),
+                TypedFieldSpec(
+                    name="answer", field_type=FieldType.STRING, required=True, min_length=1
+                ),
+                TypedFieldSpec(
+                    name="confidence",
+                    field_type=FieldType.FLOAT,
+                    required=True,
+                    min_value=0.0,
+                    max_value=1.0,
+                ),
             ],
         ),
         allowed_tools=["read_file", "search_repo"],
@@ -231,10 +243,13 @@ def test_version_tracking_and_duplicate_rejection() -> None:
 def test_input_and_output_schema_and_confidence_validation() -> None:
     registry = build_default_agent_registry()
 
-    assert registry.validate_input(
-        "core.engineer",
-        {"task_id": "t-1", "objective": "Add unit tests"},
-    ) == []
+    assert (
+        registry.validate_input(
+            "core.engineer",
+            {"task_id": "t-1", "objective": "Add unit tests"},
+        )
+        == []
+    )
 
     # Missing required field + unexpected field
     in_errs = registry.validate_input("core.engineer", {"extra": 123})

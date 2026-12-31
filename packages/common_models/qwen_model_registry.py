@@ -283,9 +283,7 @@ class QwenModelProfile(BaseModel):
             if cap.advertised and cap.status == CapabilityVerificationStatus.UNVERIFIED
         )
         failed = sorted(
-            name
-            for name, cap in caps.items()
-            if cap.status == CapabilityVerificationStatus.FAILED
+            name for name, cap in caps.items() if cap.status == CapabilityVerificationStatus.FAILED
         )
         unsupported = sorted(
             name

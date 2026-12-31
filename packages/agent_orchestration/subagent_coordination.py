@@ -224,9 +224,7 @@ class DynamicSubagentCoordinator:
                 f"Agent role '{role.value}' is not permitted to use specialist profile "
                 f"'{profile_id}'. Allowed profiles: {policy.allowed_profiles}"
             )
-        model_id = model_id_override or self._profile_model_map.get(
-            profile_id, "qwen2.5-coder:14b"
-        )
+        model_id = model_id_override or self._profile_model_map.get(profile_id, "qwen2.5-coder:14b")
         return profile_id, model_id
 
     def create_coordination_plan(

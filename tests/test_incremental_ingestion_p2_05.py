@@ -140,10 +140,7 @@ def test_interface_change_invalidates_dependent_compatibility_claims(tmp_path: P
     assert engine.compatibility_claims["claim-notif"].valid is True
 
     # Stale notifications emitted with high severity for invalidated claims
-    assert any(
-        n.capability_name == billing_cap and n.severity == "high"
-        for n in r3.notifications
-    )
+    assert any(n.capability_name == billing_cap and n.severity == "high" for n in r3.notifications)
 
 
 def test_full_and_incremental_runs_converge_on_equivalent_catalog_state(tmp_path: Path) -> None:
@@ -216,7 +213,9 @@ def test_upstream_release_and_security_checks() -> None:
         capabilities={"billing-subsystem": {"name": "billing-subsystem"}},
     )
 
-    assert any(a["type"] == "security_advisory" and a["advisory_id"] == "CVE-2025-9999" for a in alerts)
+    assert any(
+        a["type"] == "security_advisory" and a["advisory_id"] == "CVE-2025-9999" for a in alerts
+    )
     assert any(a["type"] == "upstream_release" and a["package"] == "fastapi" for a in alerts)
     assert len(notifications) == 1
     assert notifications[0].severity == "critical"

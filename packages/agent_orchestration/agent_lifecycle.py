@@ -806,9 +806,7 @@ class AgentLifecycleManager:
         """Execute a contracted task through the standard runtime with timeout, retry, and validation."""
         record = self._require_execution(task_id)
         resolved_handler = (
-            handler
-            or self._handlers.get(record.agent_id)
-            or self._handlers.get(record.role.value)
+            handler or self._handlers.get(record.agent_id) or self._handlers.get(record.role.value)
         )
         if resolved_handler is None:
             raise KeyError(
@@ -885,7 +883,9 @@ class AgentLifecycleManager:
                 task_id, ExecutionTaskState.READY, detail="requeued_for_retry"
             )
 
-        effective_timeout = timeout_seconds if timeout_seconds is not None else record.timeout_seconds
+        effective_timeout = (
+            timeout_seconds if timeout_seconds is not None else record.timeout_seconds
+        )
         now = datetime.now(UTC)
         attempt_number = record.attempt + 1
 
@@ -1079,7 +1079,9 @@ class AgentLifecycleManager:
             else ExecutionTaskState.FAILED
         )
         updated_history = (
-            [*record.retry_history, decision] if decision is not None else list(record.retry_history)
+            [*record.retry_history, decision]
+            if decision is not None
+            else list(record.retry_history)
         )
         effective_usage = usage or record.usage
         failed_record = record.model_copy(
@@ -1094,7 +1096,9 @@ class AgentLifecycleManager:
         )
         self._save_execution(
             failed_record,
-            event_type="task.failed" if target_state == ExecutionTaskState.FAILED else "task.cancelled",
+            event_type="task.failed"
+            if target_state == ExecutionTaskState.FAILED
+            else "task.cancelled",
             from_state=record.state,
             detail=f"{normalized.error_code}: {normalized.message}",
         )
@@ -1264,7 +1268,9 @@ class AgentLifecycleManager:
                 auto_retry=auto_retry,
             )
             if not result.success:
-                err_msg = result.error.message if result.error else "Unknown agent execution failure"
+                err_msg = (
+                    result.error.message if result.error else "Unknown agent execution failure"
+                )
                 err_code = result.error.error_code if result.error else "AGENT_EXECUTION_ERROR"
                 raise RuntimeError(f"[{err_code}] {err_msg}")
             return {

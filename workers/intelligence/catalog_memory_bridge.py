@@ -100,7 +100,9 @@ class CatalogMemoryBridge:
         self._outcomes: dict[str, list[CapabilityUseOutcome]] = defaultdict(list)
         self._history: dict[str, list[CapabilityConfidenceSnapshot]] = defaultdict(list)
 
-    def register_capability(self, capability_id: str, *, base_confidence: float = DEFAULT_BASE_CONFIDENCE) -> None:
+    def register_capability(
+        self, capability_id: str, *, base_confidence: float = DEFAULT_BASE_CONFIDENCE
+    ) -> None:
         """Register or update the baseline confidence for a catalog capability."""
         if not capability_id.strip():
             raise ValueError("capability_id must be non-empty")
@@ -188,7 +190,9 @@ class CatalogMemoryBridge:
             #    exist in at least one different value of the same context attribute.
             other_success_values = success_values_by_attr.get(attr, set()) - {val}
             is_repeated = failure_count >= 2 and failure_rate >= 0.6
-            is_contrastive = failure_count >= 1 and failure_rate == 1.0 and len(other_success_values) >= 1
+            is_contrastive = (
+                failure_count >= 1 and failure_rate == 1.0 and len(other_success_values) >= 1
+            )
 
             if is_repeated or is_contrastive:
                 sample_projects = sorted({o.project_context.project_id for o in failures})
@@ -243,9 +247,7 @@ class CatalogMemoryBridge:
                 matched_labels = ", ".join(
                     f"{i.context_attribute}={i.context_value}" for i in matched_incompats
                 )
-                warnings.append(
-                    f"Detected project-specific incompatibility for {matched_labels}."
-                )
+                warnings.append(f"Detected project-specific incompatibility for {matched_labels}.")
                 reasons.append(
                     ScoreChangeReason(
                         factor="context_incompatibility_penalty",
@@ -333,7 +335,9 @@ class CatalogMemoryBridge:
                 base_confidence=base,
                 updated_confidence=base,
                 confidence_delta=0.0,
-                recommendation_tier=RecommendationTier.CAUTIOUS if base < 0.6 else RecommendationTier.RECOMMENDED,
+                recommendation_tier=RecommendationTier.CAUTIOUS
+                if base < 0.6
+                else RecommendationTier.RECOMMENDED,
                 total_outcomes=0,
                 distinct_projects=0,
                 repeatable_verified_projects=0,
@@ -461,13 +465,9 @@ class CatalogMemoryBridge:
 
         # 4. Adapter effort penalty
         adapter_efforts = [
-            o.adapter_effort_hours
-            for o in outcomes
-            if o.status != CapabilityOutcomeStatus.REJECTED
+            o.adapter_effort_hours for o in outcomes if o.status != CapabilityOutcomeStatus.REJECTED
         ]
-        avg_adapter_effort = (
-            sum(adapter_efforts) / len(adapter_efforts) if adapter_efforts else 0.0
-        )
+        avg_adapter_effort = sum(adapter_efforts) / len(adapter_efforts) if adapter_efforts else 0.0
         if avg_adapter_effort > 4.0:
             effort_penalty = min(0.10, (avg_adapter_effort - 4.0) * 0.01)
             running_delta -= effort_penalty
@@ -547,7 +547,10 @@ class CatalogMemoryBridge:
 
         updated = _clamp(base + running_delta)
         if single_project_guardrail_applied:
-            floor = min(base, max(SINGLE_PROJECT_CONFIDENCE_FLOOR, base - SINGLE_PROJECT_MAX_FAILURE_PENALTY))
+            floor = min(
+                base,
+                max(SINGLE_PROJECT_CONFIDENCE_FLOOR, base - SINGLE_PROJECT_MAX_FAILURE_PENALTY),
+            )
             if updated < floor:
                 updated = floor
 
@@ -626,7 +629,9 @@ class CatalogMemoryBridge:
         verified = _is_verified_success(outcome)
         failed = _is_failure(outcome)
         # DurableEngineeringMemory forbids unverified lessons with confidence > 0.5
-        lesson_confidence = snapshot.updated_confidence if verified else min(0.45, snapshot.updated_confidence)
+        lesson_confidence = (
+            snapshot.updated_confidence if verified else min(0.45, snapshot.updated_confidence)
+        )
 
         env_reqs: dict[str, Any] = {}
         if outcome.project_context.runtime:

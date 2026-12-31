@@ -55,24 +55,37 @@ def test_all_20_repos_and_google_stitch_ingested_with_provenance():
         assert snap.get("commit_sha"), f"Missing commit_sha provenance for {slug}"
         assert snap.get("content_sha256"), f"Missing content_sha256 for {slug}"
 
-    stitch_caps = json.loads((INGESTION_ROOT / "google-stitch" / "capabilities.json").read_text(encoding="utf-8"))
+    stitch_caps = json.loads(
+        (INGESTION_ROOT / "google-stitch" / "capabilities.json").read_text(encoding="utf-8")
+    )
     assert len(stitch_caps["capabilities"]) == 10
 
 
 def test_copyleft_boundaries_enforced_and_cross_repo_composition():
     # Verify GPL/AGPL repositories are flagged as blocked for direct source reuse
     for copyleft_slug in ("semgrep", "neo4j"):
-        report = (INGESTION_ROOT / copyleft_slug / "INGESTION_REPORT.md").read_text(encoding="utf-8")
+        report = (INGESTION_ROOT / copyleft_slug / "INGESTION_REPORT.md").read_text(
+            encoding="utf-8"
+        )
         assert "BLOCKED_FOR_DIRECT_SOURCE_REUSE" in report
 
     # End-to-end cross-repo composition check: Autonomous Application Validation System
-    validation_stack = ["playwright", "browser-use", "trivy", "promptfoo", "opentelemetry-collector", "dagger"]
+    validation_stack = [
+        "playwright",
+        "browser-use",
+        "trivy",
+        "promptfoo",
+        "opentelemetry-collector",
+        "dagger",
+    ]
     composed = []
     for slug in validation_stack:
         snap = json.loads((INGESTION_ROOT / slug / "snapshot.json").read_text(encoding="utf-8"))
         report = (INGESTION_ROOT / slug / "INGESTION_REPORT.md").read_text(encoding="utf-8")
         assert "PERMISSIVE_REUSE_ELIGIBLE" in report, f"{slug} must be permissive for direct reuse"
-        composed.append({"slug": slug, "commit_sha": snap["commit_sha"], "files": snap["file_count"]})
+        composed.append(
+            {"slug": slug, "commit_sha": snap["commit_sha"], "files": snap["file_count"]}
+        )
 
     assert len(composed) == len(validation_stack)
     assert all(len(c["commit_sha"]) >= 7 for c in composed)

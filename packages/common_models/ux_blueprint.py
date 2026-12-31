@@ -156,7 +156,9 @@ class BlueprintOverlayAnnotation(BaseModel):
     entity_id: str = Field(..., min_length=1)
     entity_kind: str = Field(default="node")  # "node" | "edge"
     overlay: BlueprintOverlayKind
-    severity: str = Field(default="info")  # "info" | "verified" | "warning" | "critical" | "unknown"
+    severity: str = Field(
+        default="info"
+    )  # "info" | "verified" | "warning" | "critical" | "unknown"
     label: str = Field(..., min_length=1)
     detail: str = Field(default="")
 

@@ -143,9 +143,7 @@ def test_full_7_stage_claim_lifecycle_progression_with_independent_evidence() ->
         ),
         as_of=t0,
     )
-    c1 = graph.transition_claim(
-        "clm_life", ClaimLifecycleStage.SOURCE_SUPPORTED_FACT, as_of=t0
-    )
+    c1 = graph.transition_claim("clm_life", ClaimLifecycleStage.SOURCE_SUPPORTED_FACT, as_of=t0)
     assert c1.lifecycle_stage == ClaimLifecycleStage.SOURCE_SUPPORTED_FACT
     assert c1.is_hypothesis is False
 
@@ -170,15 +168,11 @@ def test_full_7_stage_claim_lifecycle_progression_with_independent_evidence() ->
         ),
         as_of=t0,
     )
-    verified = graph.transition_claim(
-        "clm_life", ClaimLifecycleStage.VERIFIED_FINDING, as_of=t0
-    )
+    verified = graph.transition_claim("clm_life", ClaimLifecycleStage.VERIFIED_FINDING, as_of=t0)
     assert verified.lifecycle_stage == ClaimLifecycleStage.VERIFIED_FINDING
     assert verified.verification_status == ClaimStatus.VERIFIED
 
-    outcome = graph.transition_claim(
-        "clm_life", ClaimLifecycleStage.REAL_WORLD_OUTCOME, as_of=t0
-    )
+    outcome = graph.transition_claim("clm_life", ClaimLifecycleStage.REAL_WORLD_OUTCOME, as_of=t0)
     assert outcome.lifecycle_stage == ClaimLifecycleStage.REAL_WORLD_OUTCOME
     assert len(outcome.lifecycle_history) == 6
 
@@ -243,11 +237,15 @@ def test_verbatim_content_fingerprint_collapses_untagged_copies_and_utm_urls() -
 
     # Two distinct domains with NO origin_group, but identical copied excerpt text
     graph.add_source(
-        _make_source("src_copy_a", "https://blog-a.example/post", source_class=SourceClass.COMMUNITY_REPORT),
+        _make_source(
+            "src_copy_a", "https://blog-a.example/post", source_class=SourceClass.COMMUNITY_REPORT
+        ),
         reference_date=t0,
     )
     graph.add_source(
-        _make_source("src_copy_b", "https://blog-b.example/repost", source_class=SourceClass.COMMUNITY_REPORT),
+        _make_source(
+            "src_copy_b", "https://blog-b.example/repost", source_class=SourceClass.COMMUNITY_REPORT
+        ),
         reference_date=t0,
     )
     # Same URL with different UTM parameters
@@ -286,7 +284,10 @@ def test_verbatim_content_fingerprint_collapses_untagged_copies_and_utm_urls() -
     assert ev.raw_supporting_count == 3
     assert ev.independent_supporting_count == 1
     assert ev.duplicate_sources_collapsed == 2
-    assert canonicalize_url("https://Blog-A.example/post/?utm_source=x") == "https://blog-a.example/post"
+    assert (
+        canonicalize_url("https://Blog-A.example/post/?utm_source=x")
+        == "https://blog-a.example/post"
+    )
     assert normalize_text_fingerprint("Hello,  World!") == normalize_text_fingerprint("hello world")
 
 
@@ -294,7 +295,9 @@ def test_source_quality_weights_peer_reviewed_higher_than_vendor_and_community()
     t0 = _base_time()
     graph = ClaimEvidenceGraph()
     peer = graph.add_source(
-        _make_source("s_peer", "https://acm.org/paper", source_class=SourceClass.PEER_REVIEWED_RESEARCH),
+        _make_source(
+            "s_peer", "https://acm.org/paper", source_class=SourceClass.PEER_REVIEWED_RESEARCH
+        ),
         reference_date=t0,
     )
     vendor = graph.add_source(
@@ -363,7 +366,9 @@ def test_source_level_and_cross_claim_contradictions_are_detected_and_shown() ->
             relation=EvidenceRelation.SUPPORTS,
             excerpt="Bench A recorded 30% higher vacuum throughput on Postgres 17.",
             structured_facts=[
-                StructuredFact(subject="postgres-17", predicate="vacuum_throughput_gain", value="30%")
+                StructuredFact(
+                    subject="postgres-17", predicate="vacuum_throughput_gain", value="30%"
+                )
             ],
             captured_at=t0,
         ),
@@ -389,7 +394,9 @@ def test_source_level_and_cross_claim_contradictions_are_detected_and_shown() ->
             relation=EvidenceRelation.SUPPORTS,
             excerpt="Bench C measured only a 5% gain in vacuum throughput.",
             structured_facts=[
-                StructuredFact(subject="postgres-17", predicate="vacuum_throughput_gain", value="5%")
+                StructuredFact(
+                    subject="postgres-17", predicate="vacuum_throughput_gain", value="5%"
+                )
             ],
             captured_at=t0,
         ),
@@ -406,7 +413,9 @@ def test_source_level_and_cross_claim_contradictions_are_detected_and_shown() ->
     assert ContradictionType.SOURCE_CHALLENGE in types
     assert ContradictionType.CROSS_CLAIM_CONFLICT in types
 
-    cross = [c for c in contradictions if c.contradiction_type == ContradictionType.CROSS_CLAIM_CONFLICT][0]
+    cross = [
+        c for c in contradictions if c.contradiction_type == ContradictionType.CROSS_CLAIM_CONFLICT
+    ][0]
     assert set(cross.claim_ids) == {"clm_a", "clm_b"}
     assert set(cross.conflicting_values) == {"30%", "5%"}
 
@@ -420,8 +429,12 @@ def test_freshness_expiry_decays_confidence_and_blocks_verification() -> None:
     t0 = _base_time()
     graph = ClaimEvidenceGraph(min_independent_corroboration=2)
 
-    graph.add_source(_make_source("sf1", "https://docs-1.dev/spec", published_at=t0), reference_date=t0)
-    graph.add_source(_make_source("sf2", "https://docs-2.dev/spec", published_at=t0), reference_date=t0)
+    graph.add_source(
+        _make_source("sf1", "https://docs-1.dev/spec", published_at=t0), reference_date=t0
+    )
+    graph.add_source(
+        _make_source("sf2", "https://docs-2.dev/spec", published_at=t0), reference_date=t0
+    )
     graph.add_claim(
         ClaimRecord(
             claim_id="clm_fresh",
@@ -666,7 +679,10 @@ def test_claim_graph_api_routes_end_to_end() -> None:
     assert t1.status_code == 200
     t2 = client.post(
         "/api/v1/discovery/claim-graph/claims/api_clm_1/transition",
-        json={"target_stage": "verified_finding", "reason": "Corroborated by 2 independent sources"},
+        json={
+            "target_stage": "verified_finding",
+            "reason": "Corroborated by 2 independent sources",
+        },
     )
     assert t2.status_code == 200
     assert t2.json()["lifecycle_stage"] == "verified_finding"

@@ -448,7 +448,11 @@ class OllamaQwenAdapter:
                             retryable=False,
                         )
                         raise LocalInferenceException(err)
-                    line = raw_line.decode("utf-8").strip() if isinstance(raw_line, bytes) else str(raw_line).strip()
+                    line = (
+                        raw_line.decode("utf-8").strip()
+                        if isinstance(raw_line, bytes)
+                        else str(raw_line).strip()
+                    )
                     if not line:
                         continue
                     chunk_data = json.loads(line)

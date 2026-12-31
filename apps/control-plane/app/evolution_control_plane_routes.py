@@ -4,16 +4,16 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, Field
+
 from app.auth import require_permission
 from app.engineering_benchmark_routes import get_engineering_benchmark_registry
 from app.self_dev_workspace_routes import get_workspace_manager
 from app.self_improvement_proposal_routes import get_proposal_engine_registry
 from app.self_improvement_release_gate_routes import get_release_gate_registry
 from app.self_improvement_signal_routes import get_signal_detector_registry
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from fastapi.responses import HTMLResponse
-from pydantic import BaseModel, Field
-
 from packages.common_models.evolution_control_plane import (
     L3_VERIFIED_CAPABILITIES,
     BenchmarkKind,

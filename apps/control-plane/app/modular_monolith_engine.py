@@ -118,7 +118,10 @@ DEFAULT_MODULES: list[InternalModuleSpec] = [
             "app.movingon_donation_routes.router",
         ],
         allowed_dependencies=["platform_core"],
-        owned_paths=["apps/control-plane/app/resource_network", "apps/control-plane/app/movingon_donation"],
+        owned_paths=[
+            "apps/control-plane/app/resource_network",
+            "apps/control-plane/app/movingon_donation",
+        ],
     ),
     InternalModuleSpec(
         module_id="operations_engine",
@@ -154,7 +157,10 @@ DEFAULT_MODULES: list[InternalModuleSpec] = [
             "app.plugin_contracts_routes.router",
         ],
         allowed_dependencies=["platform_core", "resource_engine", "operations_engine"],
-        owned_paths=["apps/control-plane/app/adapter_synthesis", "apps/control-plane/app/plugin_contracts"],
+        owned_paths=[
+            "apps/control-plane/app/adapter_synthesis",
+            "apps/control-plane/app/plugin_contracts",
+        ],
     ),
 ]
 
@@ -428,19 +434,29 @@ class ModularMonolithEngine:
 
         if independent_scaling_required:
             score += 30
-            reasons_for_extraction.append("Proven independent scaling bottleneck requires separate compute pool.")
+            reasons_for_extraction.append(
+                "Proven independent scaling bottleneck requires separate compute pool."
+            )
         else:
-            reasons_for_monolith.append("No proven independent scaling bottleneck; in-process module calls are simpler and faster.")
+            reasons_for_monolith.append(
+                "No proven independent scaling bottleneck; in-process module calls are simpler and faster."
+            )
 
         if hard_security_isolation_required:
             score += 35
-            reasons_for_extraction.append("Hard security/compliance boundary requires isolated process/credentials.")
+            reasons_for_extraction.append(
+                "Hard security/compliance boundary requires isolated process/credentials."
+            )
         else:
-            reasons_for_monolith.append("Security and tenant isolation can be enforced via authoritative platform_core and PostgreSQL RLS.")
+            reasons_for_monolith.append(
+                "Security and tenant isolation can be enforced via authoritative platform_core and PostgreSQL RLS."
+            )
 
         if different_runtime_required:
             score += 20
-            reasons_for_extraction.append("Requires a fundamentally different runtime/language ecosystem.")
+            reasons_for_extraction.append(
+                "Requires a fundamentally different runtime/language ecosystem."
+            )
         else:
             reasons_for_monolith.append("Shares the same runtime stack as the modular monolith.")
 
@@ -448,18 +464,30 @@ class ModularMonolithEngine:
             score += 15
             reasons_for_extraction.append("Dedicated team requires independent deployment cadence.")
         else:
-            reasons_for_monolith.append("Single coherent deployment reduces operational overhead and coordination risk.")
+            reasons_for_monolith.append(
+                "Single coherent deployment reduces operational overhead and coordination risk."
+            )
 
         if shared_database_tables:
             score = max(0, score - 25)
-            reasons_for_monolith.append("Still shares database tables with the monolith; splitting now creates a distributed monolith.")
-            prerequisites.append("Decouple database tables and establish explicit data ownership before extraction.")
+            reasons_for_monolith.append(
+                "Still shares database tables with the monolith; splitting now creates a distributed monolith."
+            )
+            prerequisites.append(
+                "Decouple database tables and establish explicit data ownership before extraction."
+            )
 
         if not stable_contract_defined:
             score = max(0, score - 15)
-            prerequisites.append("Define and version a stable service interface contract (API/event schema) first.")
+            prerequisites.append(
+                "Define and version a stable service interface contract (API/event schema) first."
+            )
 
-        decision = "justified_extraction" if score >= 70 and not shared_database_tables and stable_contract_defined else "keep_monolith"
+        decision = (
+            "justified_extraction"
+            if score >= 70 and not shared_database_tables and stable_contract_defined
+            else "keep_monolith"
+        )
 
         if decision == "keep_monolith":
             recommendation = (

@@ -143,7 +143,9 @@ def test_experiment_requires_evaluation_and_never_silently_rewrites_production()
         suggestion_id=suggestion.suggestion_id,
         baseline_config=baseline_cfg,
         candidate_config=candidate_cfg,
-        baseline_metrics=ExperimentMetrics(pass_rate=0.75, avg_score=0.72, error_rate=0.10, latency_ms=500.0),
+        baseline_metrics=ExperimentMetrics(
+            pass_rate=0.75, avg_score=0.72, error_rate=0.10, latency_ms=500.0
+        ),
     )
 
     # Production config must remain untouched before evaluation & promotion.
@@ -171,11 +173,15 @@ def test_promotes_measurable_improvement_and_supports_rollback() -> None:
         suggestion_id=suggestion.suggestion_id,
         baseline_config=baseline_cfg,
         candidate_config=candidate_cfg,
-        baseline_metrics=ExperimentMetrics(pass_rate=0.70, avg_score=0.70, error_rate=0.15, latency_ms=400.0),
+        baseline_metrics=ExperimentMetrics(
+            pass_rate=0.70, avg_score=0.70, error_rate=0.15, latency_ms=400.0
+        ),
     )
     engine.evaluate_experiment(
         exp.experiment_id,
-        candidate_metrics=ExperimentMetrics(pass_rate=0.84, avg_score=0.83, error_rate=0.05, latency_ms=420.0),
+        candidate_metrics=ExperimentMetrics(
+            pass_rate=0.84, avg_score=0.83, error_rate=0.05, latency_ms=420.0
+        ),
         evaluated_by="ia-17-evaluator",
     )
 
@@ -227,11 +233,15 @@ def test_rejects_regression_and_insignificant_gain() -> None:
         suggestion_id=suggestion.suggestion_id,
         baseline_config=baseline_cfg,
         candidate_config=candidate_cfg,
-        baseline_metrics=ExperimentMetrics(pass_rate=0.80, avg_score=0.80, error_rate=0.05, latency_ms=300.0),
+        baseline_metrics=ExperimentMetrics(
+            pass_rate=0.80, avg_score=0.80, error_rate=0.05, latency_ms=300.0
+        ),
     )
     engine.evaluate_experiment(
         exp_reg.experiment_id,
-        candidate_metrics=ExperimentMetrics(pass_rate=0.72, avg_score=0.75, error_rate=0.10, latency_ms=450.0),
+        candidate_metrics=ExperimentMetrics(
+            pass_rate=0.72, avg_score=0.75, error_rate=0.10, latency_ms=450.0
+        ),
     )
     dec_reg = engine.promote_experiment(exp_reg.experiment_id)
     assert dec_reg.promoted is False
@@ -244,12 +254,16 @@ def test_rejects_regression_and_insignificant_gain() -> None:
         suggestion_id=suggestion.suggestion_id,
         baseline_config=baseline_cfg,
         candidate_config=candidate_cfg,
-        baseline_metrics=ExperimentMetrics(pass_rate=0.80, avg_score=0.80, error_rate=0.05, latency_ms=300.0),
+        baseline_metrics=ExperimentMetrics(
+            pass_rate=0.80, avg_score=0.80, error_rate=0.05, latency_ms=300.0
+        ),
         min_improvement=0.05,
     )
     engine.evaluate_experiment(
         exp_small.experiment_id,
-        candidate_metrics=ExperimentMetrics(pass_rate=0.81, avg_score=0.81, error_rate=0.05, latency_ms=300.0),
+        candidate_metrics=ExperimentMetrics(
+            pass_rate=0.81, avg_score=0.81, error_rate=0.05, latency_ms=300.0
+        ),
     )
     dec_small = engine.promote_experiment(exp_small.experiment_id)
     assert dec_small.promoted is False

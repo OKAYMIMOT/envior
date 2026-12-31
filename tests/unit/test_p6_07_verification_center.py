@@ -448,7 +448,9 @@ def test_integration_with_p4_06_release_decision_dossier() -> None:
     assert snap.source_dossier_id == dossier.dossier_id
     assert len(snap.requirement_matrix) == 1
     assert snap.requirement_matrix[0].overall_state == VerificationGateState.PASSED
-    assert any(d.defect_id == "def-risk-RISK-1" and d.severity == DefectSeverity.HIGH for d in snap.defects)
+    assert any(
+        d.defect_id == "def-risk-RISK-1" and d.severity == DefectSeverity.HIGH for d in snap.defects
+    )
 
 
 def test_verification_center_api_and_ui_routes() -> None:

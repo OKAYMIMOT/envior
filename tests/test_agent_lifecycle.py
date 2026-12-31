@@ -55,7 +55,9 @@ def _input_schema() -> TypedContractSchema:
     return TypedContractSchema(
         schema_name="ia03_input",
         fields=[
-            TypedFieldSpec(name="spec_id", field_type=FieldType.STRING, required=True, min_length=2),
+            TypedFieldSpec(
+                name="spec_id", field_type=FieldType.STRING, required=True, min_length=2
+            ),
             TypedFieldSpec(name="priority", field_type=FieldType.INTEGER, required=False),
         ],
         strict=True,
@@ -67,7 +69,9 @@ def _output_schema() -> TypedContractSchema:
         schema_name="ia03_output",
         fields=[
             TypedFieldSpec(name="status", field_type=FieldType.STRING, required=True),
-            TypedFieldSpec(name="summary", field_type=FieldType.STRING, required=True, min_length=3),
+            TypedFieldSpec(
+                name="summary", field_type=FieldType.STRING, required=True, min_length=3
+            ),
         ],
         strict=True,
     )
@@ -403,7 +407,12 @@ def test_error_normalization_covers_all_error_classes() -> None:
         (ContractValidationError("v"), "CONTRACT_VALIDATION_ERROR", "validation_retry", True),
         (BudgetExceededError("b"), "BUDGET_EXCEEDED", "budget_exceeded", False),
         (ScopeViolationError("s"), "SCOPE_VIOLATION", "permission_violation", False),
-        (PermissionBoundaryError("p"), "PERMISSION_BOUNDARY_VIOLATION", "security_violation", False),
+        (
+            PermissionBoundaryError("p"),
+            "PERMISSION_BOUNDARY_VIOLATION",
+            "security_violation",
+            False,
+        ),
         (FileConflictError("f", []), "FILE_OWNERSHIP_CONFLICT", "file_conflict", False),
         (ValueError("x"), "AGENT_EXECUTION_ERROR", "transient_error", True),
     ]

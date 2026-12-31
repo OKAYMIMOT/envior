@@ -57,9 +57,7 @@ class CompatibilityLayer:
     migration_id: str | None
     sunset_policy: str
     status: str = "active"  # "active" | "retired"
-    created_at: str = field(
-        default_factory=lambda: datetime.now(UTC).isoformat()
-    )
+    created_at: str = field(default_factory=lambda: datetime.now(UTC).isoformat())
     retired_at: str | None = None
 
 
@@ -132,9 +130,7 @@ class PreserveBeforeReplacingEngine:
                     ),
                 )
             )
-            recommendations.append(
-                "Break large replacement into incremental strangler-fig steps."
-            )
+            recommendations.append("Break large replacement into incremental strangler-fig steps.")
 
         # Rule 2: Preserve API contracts
         if removed_endpoints and not has_compatibility_layer:
@@ -153,9 +149,7 @@ class PreserveBeforeReplacingEngine:
                     ),
                 )
             )
-            recommendations.append(
-                "Register a compatibility layer for removed endpoints."
-            )
+            recommendations.append("Register a compatibility layer for removed endpoints.")
 
         # Rule 3: Preserve database behavior unless planned migration exists
         if destructive_ops and not has_planned_migration:
@@ -261,9 +255,7 @@ class PreserveBeforeReplacingEngine:
         if layer is None:
             raise KeyError(f"Compatibility layer not found: {layer_id}")
         if not migration_verified:
-            raise ValueError(
-                "Cannot retire compatibility layer without migration_verified=True"
-            )
+            raise ValueError("Cannot retire compatibility layer without migration_verified=True")
         layer.status = "retired"
         layer.retired_at = datetime.now(UTC).isoformat()
         return asdict(layer)
@@ -271,12 +263,8 @@ class PreserveBeforeReplacingEngine:
     def summary(self) -> dict[str, Any]:
         total = len(self._evaluations)
         passed = sum(1 for e in self._evaluations if e.verdict == "PRESERVE_PASS")
-        requires_compat = sum(
-            1 for e in self._evaluations if e.verdict == "REQUIRES_COMPAT_LAYER"
-        )
-        blocked = sum(
-            1 for e in self._evaluations if e.verdict == "BLOCKED_REWRITE_RISK"
-        )
+        requires_compat = sum(1 for e in self._evaluations if e.verdict == "REQUIRES_COMPAT_LAYER")
+        blocked = sum(1 for e in self._evaluations if e.verdict == "BLOCKED_REWRITE_RISK")
         active_layers = sum(
             1 for layer in self._compatibility_layers.values() if layer.status == "active"
         )

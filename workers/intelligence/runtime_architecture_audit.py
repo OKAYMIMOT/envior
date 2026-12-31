@@ -651,25 +651,139 @@ def _build_gaps() -> list[ArchitectureGap]:
 
 def _build_pr_dependency_graph() -> list[PRDependencyNode]:
     return [
-        PRDependencyNode(pr_id="IA-01", title="Existing Intelligence Architecture Audit", phase="Phase 0", priority="Critical", dependencies=[]),
-        PRDependencyNode(pr_id="IA-02", title="Standardized Agent Contract System", phase="Phase 1", priority="Critical", dependencies=["IA-01"]),
-        PRDependencyNode(pr_id="IA-03", title="Agent Lifecycle and Execution Manager", phase="Phase 1", priority="Critical", dependencies=["IA-02"]),
-        PRDependencyNode(pr_id="IA-04", title="Dynamic Subagent Delegation", phase="Phase 1", priority="Critical", dependencies=["IA-02", "IA-03"]),
-        PRDependencyNode(pr_id="IA-05", title="Qwen Model Registry and Capability Profiles", phase="Phase 2", priority="Critical", dependencies=["IA-01"]),
-        PRDependencyNode(pr_id="IA-06", title="Local Qwen Inference Adapter", phase="Phase 2", priority="Critical", dependencies=["IA-05"]),
-        PRDependencyNode(pr_id="IA-07", title="Local Model Benchmark Harness", phase="Phase 2", priority="High", dependencies=["IA-06"]),
-        PRDependencyNode(pr_id="IA-08", title="Model Session Manager", phase="Phase 2", priority="Critical", dependencies=["IA-06", "IA-07"]),
-        PRDependencyNode(pr_id="IA-09", title="Hardware-Aware Resource Scheduler", phase="Phase 2", priority="High", dependencies=["IA-08"]),
-        PRDependencyNode(pr_id="IA-10", title="Task-Based Model Routing", phase="Phase 3", priority="Critical", dependencies=["IA-05", "IA-07", "IA-08"]),
-        PRDependencyNode(pr_id="IA-11", title="Context Retrieval and Assembly Engine", phase="Phase 3", priority="Critical", dependencies=["IA-02", "IA-10"]),
-        PRDependencyNode(pr_id="IA-12", title="Shared Intelligence Memory Integration", phase="Phase 3", priority="Critical", dependencies=["IA-11"]),
-        PRDependencyNode(pr_id="IA-13", title="Centralized Tool Broker", phase="Phase 4", priority="Critical", dependencies=["IA-02", "IA-03"]),
-        PRDependencyNode(pr_id="IA-14", title="Execution Isolation and Permission Enforcement", phase="Phase 4", priority="Critical", dependencies=["IA-13"]),
-        PRDependencyNode(pr_id="IA-15", title="Shared Intelligence Service Integration", phase="Phase 5", priority="Critical", dependencies=["IA-03", "IA-10", "IA-11", "IA-12", "IA-13"]),
-        PRDependencyNode(pr_id="IA-16", title="Research-to-Engineering Handoff", phase="Phase 5", priority="Critical", dependencies=["IA-15"]),
-        PRDependencyNode(pr_id="IA-17", title="Independent Agent Evaluation Framework", phase="Phase 6", priority="Critical", dependencies=["IA-03", "IA-11", "IA-13"]),
-        PRDependencyNode(pr_id="IA-18", title="Model and Agent Performance Profiles", phase="Phase 6", priority="High", dependencies=["IA-07", "IA-17"]),
-        PRDependencyNode(pr_id="IA-19", title="Evidence-Based Learning Engine", phase="Phase 6", priority="Critical", dependencies=["IA-12", "IA-17", "IA-18"]),
+        PRDependencyNode(
+            pr_id="IA-01",
+            title="Existing Intelligence Architecture Audit",
+            phase="Phase 0",
+            priority="Critical",
+            dependencies=[],
+        ),
+        PRDependencyNode(
+            pr_id="IA-02",
+            title="Standardized Agent Contract System",
+            phase="Phase 1",
+            priority="Critical",
+            dependencies=["IA-01"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-03",
+            title="Agent Lifecycle and Execution Manager",
+            phase="Phase 1",
+            priority="Critical",
+            dependencies=["IA-02"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-04",
+            title="Dynamic Subagent Delegation",
+            phase="Phase 1",
+            priority="Critical",
+            dependencies=["IA-02", "IA-03"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-05",
+            title="Qwen Model Registry and Capability Profiles",
+            phase="Phase 2",
+            priority="Critical",
+            dependencies=["IA-01"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-06",
+            title="Local Qwen Inference Adapter",
+            phase="Phase 2",
+            priority="Critical",
+            dependencies=["IA-05"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-07",
+            title="Local Model Benchmark Harness",
+            phase="Phase 2",
+            priority="High",
+            dependencies=["IA-06"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-08",
+            title="Model Session Manager",
+            phase="Phase 2",
+            priority="Critical",
+            dependencies=["IA-06", "IA-07"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-09",
+            title="Hardware-Aware Resource Scheduler",
+            phase="Phase 2",
+            priority="High",
+            dependencies=["IA-08"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-10",
+            title="Task-Based Model Routing",
+            phase="Phase 3",
+            priority="Critical",
+            dependencies=["IA-05", "IA-07", "IA-08"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-11",
+            title="Context Retrieval and Assembly Engine",
+            phase="Phase 3",
+            priority="Critical",
+            dependencies=["IA-02", "IA-10"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-12",
+            title="Shared Intelligence Memory Integration",
+            phase="Phase 3",
+            priority="Critical",
+            dependencies=["IA-11"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-13",
+            title="Centralized Tool Broker",
+            phase="Phase 4",
+            priority="Critical",
+            dependencies=["IA-02", "IA-03"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-14",
+            title="Execution Isolation and Permission Enforcement",
+            phase="Phase 4",
+            priority="Critical",
+            dependencies=["IA-13"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-15",
+            title="Shared Intelligence Service Integration",
+            phase="Phase 5",
+            priority="Critical",
+            dependencies=["IA-03", "IA-10", "IA-11", "IA-12", "IA-13"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-16",
+            title="Research-to-Engineering Handoff",
+            phase="Phase 5",
+            priority="Critical",
+            dependencies=["IA-15"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-17",
+            title="Independent Agent Evaluation Framework",
+            phase="Phase 6",
+            priority="Critical",
+            dependencies=["IA-03", "IA-11", "IA-13"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-18",
+            title="Model and Agent Performance Profiles",
+            phase="Phase 6",
+            priority="High",
+            dependencies=["IA-07", "IA-17"],
+        ),
+        PRDependencyNode(
+            pr_id="IA-19",
+            title="Evidence-Based Learning Engine",
+            phase="Phase 6",
+            priority="Critical",
+            dependencies=["IA-12", "IA-17", "IA-18"],
+        ),
     ]
 
 
@@ -854,7 +968,7 @@ def render_markdown_report(report: IntelligenceArchitectureAuditReport) -> str:
         safe_title = node.title.replace('"', "'")
         lines.append(f'    {node.pr_id.replace("-", "_")}["{node.pr_id}: {safe_title}"]')
         for dep in node.dependencies:
-            lines.append(f'    {dep.replace("-", "_")} --> {node.pr_id.replace("-", "_")}')
+            lines.append(f"    {dep.replace('-', '_')} --> {node.pr_id.replace('-', '_')}")
     lines.extend(["```", ""])
 
     lines.extend(
@@ -898,9 +1012,7 @@ def render_markdown_report(report: IntelligenceArchitectureAuditReport) -> str:
     )
     for node in report.pr_dependency_graph:
         deps = ", ".join(node.dependencies) if node.dependencies else "None"
-        lines.append(
-            f"| `{node.pr_id}` | {node.phase} | {node.priority} | {deps} | {node.title} |"
-        )
+        lines.append(f"| `{node.pr_id}` | {node.phase} | {node.priority} | {deps} | {node.title} |")
 
     lines.extend(
         [

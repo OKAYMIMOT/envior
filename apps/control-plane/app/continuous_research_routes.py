@@ -63,10 +63,7 @@ def register_tracked_capability(
 @router.get("/capabilities")
 def list_tracked_capabilities() -> list[dict[str, Any]]:
     """List all catalog capabilities tracked by continuous engineering research."""
-    return [
-        p.model_dump(mode="json")
-        for p in get_continuous_research_engine().list_capabilities()
-    ]
+    return [p.model_dump(mode="json") for p in get_continuous_research_engine().list_capabilities()]
 
 
 @router.get("/capabilities/{capability_id}")
@@ -149,9 +146,7 @@ def record_adoption_decision(
 ) -> dict[str, Any]:
     """Record a human-controlled adoption decision for a catalog update proposal."""
     try:
-        proposal = get_continuous_research_engine().record_adoption_decision(
-            proposal_id, request
-        )
+        proposal = get_continuous_research_engine().record_adoption_decision(proposal_id, request)
     except ContinuousResearchNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ContinuousResearchConflictError as exc:

@@ -56,13 +56,9 @@ def create_schedule_plan(req: SchedulerPlanRequest) -> dict[str, Any]:
             limits=req.limits,
         )
     except QueueLimitExceededError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)) from exc
     except (CyclicDependencyError, UnknownDependencyError, ValueError) as exc:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     return scheduler.snapshot().model_dump(mode="json")
 
 
@@ -96,13 +92,9 @@ def submit_task_to_plan(plan_id: str, task: ScheduledTaskSpec) -> dict[str, Any]
     try:
         state = scheduler.submit_task(task)
     except QueueLimitExceededError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)) from exc
     except (CyclicDependencyError, UnknownDependencyError, ValueError) as exc:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     return {
         "task": state.model_dump(mode="json"),
         "backpressure": scheduler.backpressure_status().model_dump(mode="json"),
@@ -147,9 +139,7 @@ def complete_scheduled_task(
 
 
 @router.post("/plans/{plan_id}/tasks/{task_id}/fail")
-def fail_scheduled_task(
-    plan_id: str, task_id: str, req: TaskFailureRequest
-) -> dict[str, Any]:
+def fail_scheduled_task(plan_id: str, task_id: str, req: TaskFailureRequest) -> dict[str, Any]:
     """Mark a task failed and optionally cascade cancellation downstream."""
     scheduler = get_scheduler_registry().get_plan(plan_id)
     if scheduler is None:
@@ -158,9 +148,7 @@ def fail_scheduled_task(
             detail=f"Scheduler plan '{plan_id}' not found.",
         )
     try:
-        cascaded = scheduler.fail_task(
-            task_id, error=req.error, cascade_cancel=req.cascade_cancel
-        )
+        cascaded = scheduler.fail_task(task_id, error=req.error, cascade_cancel=req.cascade_cancel)
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ValueError as exc:
@@ -173,9 +161,7 @@ def fail_scheduled_task(
 
 
 @router.post("/plans/{plan_id}/tasks/{task_id}/cancel")
-def cancel_scheduled_task(
-    plan_id: str, task_id: str, req: TaskCancelRequest
-) -> dict[str, Any]:
+def cancel_scheduled_task(plan_id: str, task_id: str, req: TaskCancelRequest) -> dict[str, Any]:
     """Cancel an obsolete task and optionally stop all downstream dependent work."""
     scheduler = get_scheduler_registry().get_plan(plan_id)
     if scheduler is None:
@@ -184,9 +170,7 @@ def cancel_scheduled_task(
             detail=f"Scheduler plan '{plan_id}' not found.",
         )
     try:
-        cancelled = scheduler.cancel_task(
-            task_id, reason=req.reason, cascade=req.cascade
-        )
+        cancelled = scheduler.cancel_task(task_id, reason=req.reason, cascade=req.cascade)
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return {
@@ -209,6 +193,5 @@ def list_scheduling_decisions(
             detail=f"Scheduler plan '{plan_id}' not found.",
         )
     return [
-        d.model_dump(mode="json")
-        for d in scheduler.get_decisions(task_id=task_id, action=action)
+        d.model_dump(mode="json") for d in scheduler.get_decisions(task_id=task_id, action=action)
     ]

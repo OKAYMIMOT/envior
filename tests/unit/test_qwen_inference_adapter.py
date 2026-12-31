@@ -94,7 +94,9 @@ def test_config_from_env_uses_env_vars(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_adapter_implements_replaceable_protocol() -> None:
-    adapter = get_default_qwen_adapter(base_url="http://mock:11434", default_model="qwen2.5-coder:14b")
+    adapter = get_default_qwen_adapter(
+        base_url="http://mock:11434", default_model="qwen2.5-coder:14b"
+    )
     assert isinstance(adapter, LocalInferenceAdapter)
 
 
@@ -223,8 +225,12 @@ def test_structured_output_invalid_json_raises_normalized_error() -> None:
 
 def test_streaming_and_cancellation() -> None:
     chunks = [
-        json.dumps({"model": "qwen2.5-coder:14b", "response": "Hel", "done": False}).encode("utf-8") + b"\n",
-        json.dumps({"model": "qwen2.5-coder:14b", "response": "lo", "done": True, "done_reason": "stop"}).encode("utf-8") + b"\n",
+        json.dumps({"model": "qwen2.5-coder:14b", "response": "Hel", "done": False}).encode("utf-8")
+        + b"\n",
+        json.dumps(
+            {"model": "qwen2.5-coder:14b", "response": "lo", "done": True, "done_reason": "stop"}
+        ).encode("utf-8")
+        + b"\n",
     ]
     adapter = OllamaQwenAdapter(
         LocalInferenceConfig(base_url="http://mock:11434", default_model="qwen2.5-coder:14b"),

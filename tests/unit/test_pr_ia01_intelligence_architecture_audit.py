@@ -55,7 +55,12 @@ def test_audit_identifies_overlaps_gaps_and_reuse_decisions() -> None:
     report = run_intelligence_architecture_audit(REPO_ROOT)
 
     overlap_areas = {o.area for o in report.overlaps}
-    assert {"Model Routing", "Secret Redaction", "Workflow State Machines", "Memory Stores"} <= overlap_areas
+    assert {
+        "Model Routing",
+        "Secret Redaction",
+        "Workflow State Machines",
+        "Memory Stores",
+    } <= overlap_areas
 
     gap_ids = {g.gap_id for g in report.gaps}
     assert len(gap_ids) >= 6

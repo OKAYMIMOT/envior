@@ -346,15 +346,9 @@ class DockerComposeProvider(DeploymentProvider):
     ) -> IaCArtifact:
         self.validate_environment(contract)
         svc = _slug(contract.project_id)
-        env_lines = "\n".join(
-            f'      {k}: "{v}"' for k, v in sorted(contract.env_vars.items())
-        )
-        secret_refs = "\n".join(
-            f"      - {s.name}" for s in contract.secrets
-        )
-        secret_defs = "\n".join(
-            f"  {s.name}:\n    external: true" for s in contract.secrets
-        )
+        env_lines = "\n".join(f'      {k}: "{v}"' for k, v in sorted(contract.env_vars.items()))
+        secret_refs = "\n".join(f"      - {s.name}" for s in contract.secrets)
+        secret_defs = "\n".join(f"  {s.name}:\n    external: true" for s in contract.secrets)
         env_section = f"    environment:\n{env_lines}\n" if env_lines else ""
         secrets_section = f"    secrets:\n{secret_refs}\n" if secret_refs else ""
         top_secrets = f"\nsecrets:\n{secret_defs}\n" if secret_defs else ""
@@ -392,10 +386,14 @@ services:
 
     def estimate_cost(self, contract: EnvironmentContract) -> CostEstimate:
         self.validate_environment(contract)
-        host_monthly = 0.0 if contract.environment in {EnvironmentName.LOCAL, EnvironmentName.TEST} else round(
-            (contract.cpu_units / 1024.0) * 8.0 * contract.replicas
-            + (contract.memory_mb / 1024.0) * 2.0 * contract.replicas,
-            2,
+        host_monthly = (
+            0.0
+            if contract.environment in {EnvironmentName.LOCAL, EnvironmentName.TEST}
+            else round(
+                (contract.cpu_units / 1024.0) * 8.0 * contract.replicas
+                + (contract.memory_mb / 1024.0) * 2.0 * contract.replicas,
+                2,
+            )
         )
         hourly = round(host_monthly / 730.0, 4)
         return CostEstimate(
@@ -538,7 +536,9 @@ spec:
         active_factor = 1.0 if contract.environment == EnvironmentName.PRODUCTION else 0.35
         vcpu = contract.cpu_units / 1024.0
         mem_gb = contract.memory_mb / 1024.0
-        compute_monthly = round(vcpu * 0.0864 * hours_per_month * active_factor * contract.replicas, 2)
+        compute_monthly = round(
+            vcpu * 0.0864 * hours_per_month * active_factor * contract.replicas, 2
+        )
         mem_monthly = round(mem_gb * 0.009 * hours_per_month * active_factor * contract.replicas, 2)
         total_monthly = round(compute_monthly + mem_monthly, 2)
         hourly = round(total_monthly / hours_per_month, 4)

@@ -101,9 +101,7 @@ def _sample_manifest(
                 ),
                 output_schema=ToolPayloadSchema(
                     properties={
-                        "issue_count": ToolSchemaProperty(
-                            type=SchemaFieldType.INTEGER, minimum=0
-                        ),
+                        "issue_count": ToolSchemaProperty(type=SchemaFieldType.INTEGER, minimum=0),
                         "summary": ToolSchemaProperty(type=SchemaFieldType.STRING),
                     },
                     required=["issue_count", "summary"],
@@ -158,9 +156,7 @@ def test_invalid_tool_schemas_are_rejected() -> None:
     schema = ToolPayloadSchema(
         properties={
             "count": ToolSchemaProperty(type=SchemaFieldType.INTEGER, minimum=1),
-            "mode": ToolSchemaProperty(
-                type=SchemaFieldType.STRING, enum=["fast", "deep"]
-            ),
+            "mode": ToolSchemaProperty(type=SchemaFieldType.STRING, enum=["fast", "deep"]),
             "tags": ToolSchemaProperty(
                 type=SchemaFieldType.ARRAY, items_type=SchemaFieldType.STRING
             ),
@@ -299,9 +295,7 @@ def test_secret_scopes_enforced_and_output_leakage_blocked() -> None:
         plugin_id="no_secret_cap",
         capabilities=[Capability.READ_REPO],
         secret_scopes=[
-            SecretScopeDeclaration(
-                secret_name="SCANNER_TOKEN", purpose="Auth to scanner"
-            )
+            SecretScopeDeclaration(secret_name="SCANNER_TOKEN", purpose="Auth to scanner")
         ],
     )
     registry.register_manifest(manifest_no_cap, actor_id="dev-1")
@@ -316,9 +310,7 @@ def test_secret_scopes_enforced_and_output_leakage_blocked() -> None:
         plugin_id="scoped_scanner",
         capabilities=[Capability.READ_REPO, Capability.READ_SECRETS],
         secret_scopes=[
-            SecretScopeDeclaration(
-                secret_name="SCANNER_TOKEN", purpose="Auth to scanner"
-            )
+            SecretScopeDeclaration(secret_name="SCANNER_TOKEN", purpose="Auth to scanner")
         ],
     )
     registry.register_manifest(manifest_ok, actor_id="dev-1")
@@ -352,15 +344,11 @@ def test_secret_scopes_enforced_and_output_leakage_blocked() -> None:
         plugin_id="missing_sec",
         capabilities=[Capability.READ_SECRETS],
         secret_scopes=[
-            SecretScopeDeclaration(
-                secret_name="NON_EXISTENT_SECRET", purpose="Missing secret test"
-            )
+            SecretScopeDeclaration(secret_name="NON_EXISTENT_SECRET", purpose="Missing secret test")
         ],
     )
     registry.register_manifest(manifest_missing_secret, actor_id="dev-1")
-    registry.review_and_activate(
-        "missing_sec", "1.0.0", approver_id="sec-1", approver_role="admin"
-    )
+    registry.review_and_activate("missing_sec", "1.0.0", approver_id="sec-1", approver_role="admin")
     with pytest.raises(SecretAccessDeniedError):
         registry.resolve_plugin_secrets("missing_sec", "1.0.0")
 
@@ -550,9 +538,7 @@ def test_version_upgrade_contract_compatibility() -> None:
         ),
         output_schema=ToolPayloadSchema(
             properties={
-                "issue_count": ToolSchemaProperty(
-                    type=SchemaFieldType.INTEGER, minimum=0
-                ),
+                "issue_count": ToolSchemaProperty(type=SchemaFieldType.INTEGER, minimum=0),
                 "summary": ToolSchemaProperty(type=SchemaFieldType.STRING),
                 "warnings": ToolSchemaProperty(
                     type=SchemaFieldType.ARRAY, items_type=SchemaFieldType.STRING
@@ -585,9 +571,7 @@ def test_version_upgrade_contract_compatibility() -> None:
         ),
         output_schema=ToolPayloadSchema(
             properties={
-                "issue_count": ToolSchemaProperty(
-                    type=SchemaFieldType.INTEGER, minimum=0
-                ),
+                "issue_count": ToolSchemaProperty(type=SchemaFieldType.INTEGER, minimum=0),
             },
             required=["issue_count"],
         ),

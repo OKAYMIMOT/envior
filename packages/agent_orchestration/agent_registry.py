@@ -402,9 +402,21 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
                 "orchestrator_output",
                 [TypedFieldSpec(name="delegated_tasks", field_type=FieldType.LIST, required=True)],
             ),
-            allowed_tools=["read_file", "search_repo", "query_memory", "delegate_task", "query_catalog"],
+            allowed_tools=[
+                "read_file",
+                "search_repo",
+                "query_memory",
+                "delegate_task",
+                "query_catalog",
+            ],
             permissions=_read_only_scope(
-                tools=["read_file", "search_repo", "query_memory", "delegate_task", "query_catalog"],
+                tools=[
+                    "read_file",
+                    "search_repo",
+                    "query_memory",
+                    "delegate_task",
+                    "query_catalog",
+                ],
                 actions=["read", "plan", "delegate", "coordinate"],
             ),
             memory_scope=MemoryScopePolicy(
@@ -421,8 +433,14 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
                 require_tool_calling=True,
                 max_escalation_tier=ExecutionTier.TIER_3_ESCALATION,
             ),
-            budget_policy=_default_budget(tokens=48_000, cost_usd=0.60, steps=30, duration_seconds=600.0),
-            timeout_policy=TimeoutPolicy(soft_timeout_seconds=180.0, hard_timeout_seconds=600.0, per_tool_timeout_seconds=60.0),
+            budget_policy=_default_budget(
+                tokens=48_000, cost_usd=0.60, steps=30, duration_seconds=600.0
+            ),
+            timeout_policy=TimeoutPolicy(
+                soft_timeout_seconds=180.0,
+                hard_timeout_seconds=600.0,
+                per_tool_timeout_seconds=60.0,
+            ),
             quality_criteria=QualityCriteria(
                 min_confidence=0.75,
                 required_evidence_types=["task_graph", "verification_reference"],
@@ -445,7 +463,11 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
             input_schema=_standard_input_schema("architect_input"),
             output_schema=_standard_output_schema(
                 "architect_output",
-                [TypedFieldSpec(name="architecture_plan", field_type=FieldType.OBJECT, required=True)],
+                [
+                    TypedFieldSpec(
+                        name="architecture_plan", field_type=FieldType.OBJECT, required=True
+                    )
+                ],
             ),
             allowed_tools=["read_file", "search_repo", "query_catalog", "query_memory"],
             permissions=_read_only_scope(
@@ -465,8 +487,14 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
                 allowed_remote_models=[ALLOWED_PLANNING_MODEL],
                 max_escalation_tier=ExecutionTier.TIER_3_ESCALATION,
             ),
-            budget_policy=_default_budget(tokens=48_000, cost_usd=0.75, steps=25, duration_seconds=420.0),
-            timeout_policy=TimeoutPolicy(soft_timeout_seconds=180.0, hard_timeout_seconds=420.0, per_tool_timeout_seconds=60.0),
+            budget_policy=_default_budget(
+                tokens=48_000, cost_usd=0.75, steps=25, duration_seconds=420.0
+            ),
+            timeout_policy=TimeoutPolicy(
+                soft_timeout_seconds=180.0,
+                hard_timeout_seconds=420.0,
+                per_tool_timeout_seconds=60.0,
+            ),
             quality_criteria=QualityCriteria(
                 min_confidence=0.75,
                 required_evidence_types=["architecture_plan", "capability_reuse_check"],
@@ -489,7 +517,11 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
             input_schema=_standard_input_schema("researcher_input"),
             output_schema=_standard_output_schema(
                 "researcher_output",
-                [TypedFieldSpec(name="findings", field_type=FieldType.LIST, required=True, min_length=1)],
+                [
+                    TypedFieldSpec(
+                        name="findings", field_type=FieldType.LIST, required=True, min_length=1
+                    )
+                ],
             ),
             allowed_tools=["read_file", "search_repo", "web_search", "query_memory"],
             permissions=_read_only_scope(
@@ -508,8 +540,14 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
                 preferred_local_models=["qwen2.5:7b", "qwen2.5-coder:7b"],
                 allow_remote_escalation=False,
             ),
-            budget_policy=_default_budget(tokens=32_000, cost_usd=0.45, steps=20, duration_seconds=300.0),
-            timeout_policy=TimeoutPolicy(soft_timeout_seconds=120.0, hard_timeout_seconds=300.0, per_tool_timeout_seconds=45.0),
+            budget_policy=_default_budget(
+                tokens=32_000, cost_usd=0.45, steps=20, duration_seconds=300.0
+            ),
+            timeout_policy=TimeoutPolicy(
+                soft_timeout_seconds=120.0,
+                hard_timeout_seconds=300.0,
+                per_tool_timeout_seconds=45.0,
+            ),
             quality_criteria=QualityCriteria(
                 min_confidence=0.70,
                 required_evidence_types=["source_citation"],
@@ -531,7 +569,11 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
             ],
             input_schema=_standard_input_schema(
                 "repository_analyst_input",
-                [TypedFieldSpec(name="repo_path", field_type=FieldType.STRING, required=True, min_length=1)],
+                [
+                    TypedFieldSpec(
+                        name="repo_path", field_type=FieldType.STRING, required=True, min_length=1
+                    )
+                ],
             ),
             output_schema=_standard_output_schema(
                 "repository_analyst_output",
@@ -553,8 +595,14 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
                 preferred_local_models=["qwen2.5-coder:14b", "qwen2.5-coder:7b"],
                 allow_remote_escalation=False,
             ),
-            budget_policy=_default_budget(tokens=40_000, cost_usd=0.50, steps=25, duration_seconds=300.0),
-            timeout_policy=TimeoutPolicy(soft_timeout_seconds=120.0, hard_timeout_seconds=300.0, per_tool_timeout_seconds=60.0),
+            budget_policy=_default_budget(
+                tokens=40_000, cost_usd=0.50, steps=25, duration_seconds=300.0
+            ),
+            timeout_policy=TimeoutPolicy(
+                soft_timeout_seconds=120.0,
+                hard_timeout_seconds=300.0,
+                per_tool_timeout_seconds=60.0,
+            ),
             quality_criteria=QualityCriteria(
                 min_confidence=0.75,
                 required_evidence_types=["file_inventory", "symbol_map"],
@@ -582,9 +630,23 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
                 "engineer_output",
                 [TypedFieldSpec(name="modified_files", field_type=FieldType.LIST, required=True)],
             ),
-            allowed_tools=["read_file", "edit_file", "write_file", "search_repo", "run_pytest", "run_ruff"],
+            allowed_tools=[
+                "read_file",
+                "edit_file",
+                "write_file",
+                "search_repo",
+                "run_pytest",
+                "run_ruff",
+            ],
             permissions=_builder_scope(
-                tools=["read_file", "edit_file", "write_file", "search_repo", "run_pytest", "run_ruff"],
+                tools=[
+                    "read_file",
+                    "edit_file",
+                    "write_file",
+                    "search_repo",
+                    "run_pytest",
+                    "run_ruff",
+                ],
                 actions=["read", "write", "test", "lint"],
                 allowed_path_prefixes=["apps/", "packages/", "workers/", "tests/", "docs/"],
             ),
@@ -602,8 +664,14 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
                 require_tool_calling=True,
                 max_escalation_tier=ExecutionTier.TIER_3_ESCALATION,
             ),
-            budget_policy=_default_budget(tokens=64_000, cost_usd=1.00, steps=40, duration_seconds=600.0),
-            timeout_policy=TimeoutPolicy(soft_timeout_seconds=240.0, hard_timeout_seconds=600.0, per_tool_timeout_seconds=120.0),
+            budget_policy=_default_budget(
+                tokens=64_000, cost_usd=1.00, steps=40, duration_seconds=600.0
+            ),
+            timeout_policy=TimeoutPolicy(
+                soft_timeout_seconds=240.0,
+                hard_timeout_seconds=600.0,
+                per_tool_timeout_seconds=120.0,
+            ),
             quality_criteria=QualityCriteria(
                 min_confidence=0.75,
                 required_evidence_types=["diff", "pytest_result"],
@@ -625,12 +693,21 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
             ],
             input_schema=_standard_input_schema(
                 "debugger_input",
-                [TypedFieldSpec(name="failure_trace", field_type=FieldType.STRING, required=True, min_length=1)],
+                [
+                    TypedFieldSpec(
+                        name="failure_trace",
+                        field_type=FieldType.STRING,
+                        required=True,
+                        min_length=1,
+                    )
+                ],
             ),
             output_schema=_standard_output_schema(
                 "debugger_output",
                 [
-                    TypedFieldSpec(name="root_cause", field_type=FieldType.STRING, required=True, min_length=1),
+                    TypedFieldSpec(
+                        name="root_cause", field_type=FieldType.STRING, required=True, min_length=1
+                    ),
                     TypedFieldSpec(name="modified_files", field_type=FieldType.LIST, required=True),
                 ],
             ),
@@ -654,8 +731,14 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
                 require_tool_calling=True,
                 max_escalation_tier=ExecutionTier.TIER_3_ESCALATION,
             ),
-            budget_policy=_default_budget(tokens=56_000, cost_usd=0.85, steps=35, duration_seconds=480.0),
-            timeout_policy=TimeoutPolicy(soft_timeout_seconds=180.0, hard_timeout_seconds=480.0, per_tool_timeout_seconds=120.0),
+            budget_policy=_default_budget(
+                tokens=56_000, cost_usd=0.85, steps=35, duration_seconds=480.0
+            ),
+            timeout_policy=TimeoutPolicy(
+                soft_timeout_seconds=180.0,
+                hard_timeout_seconds=480.0,
+                per_tool_timeout_seconds=120.0,
+            ),
             quality_criteria=QualityCriteria(
                 min_confidence=0.75,
                 required_evidence_types=["root_cause_analysis", "pytest_result"],
@@ -679,8 +762,18 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
             output_schema=_standard_output_schema(
                 "tester_output",
                 [
-                    TypedFieldSpec(name="tests_passed", field_type=FieldType.INTEGER, required=True, min_value=0),
-                    TypedFieldSpec(name="tests_failed", field_type=FieldType.INTEGER, required=True, min_value=0),
+                    TypedFieldSpec(
+                        name="tests_passed",
+                        field_type=FieldType.INTEGER,
+                        required=True,
+                        min_value=0,
+                    ),
+                    TypedFieldSpec(
+                        name="tests_failed",
+                        field_type=FieldType.INTEGER,
+                        required=True,
+                        min_value=0,
+                    ),
                 ],
             ),
             allowed_tools=["read_file", "edit_file", "write_file", "search_repo", "run_pytest"],
@@ -700,8 +793,14 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
                 preferred_local_models=["qwen2.5-coder:7b", "qwen2.5-coder:14b"],
                 allow_remote_escalation=False,
             ),
-            budget_policy=_default_budget(tokens=48_000, cost_usd=0.65, steps=30, duration_seconds=360.0),
-            timeout_policy=TimeoutPolicy(soft_timeout_seconds=150.0, hard_timeout_seconds=360.0, per_tool_timeout_seconds=120.0),
+            budget_policy=_default_budget(
+                tokens=48_000, cost_usd=0.65, steps=30, duration_seconds=360.0
+            ),
+            timeout_policy=TimeoutPolicy(
+                soft_timeout_seconds=150.0,
+                hard_timeout_seconds=360.0,
+                per_tool_timeout_seconds=120.0,
+            ),
             quality_criteria=QualityCriteria(
                 min_confidence=0.80,
                 required_evidence_types=["pytest_output"],
@@ -750,8 +849,14 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
                 preferred_local_models=["qwen2.5-coder:14b"],
                 allow_remote_escalation=False,
             ),
-            budget_policy=_default_budget(tokens=40_000, cost_usd=0.60, steps=25, duration_seconds=360.0),
-            timeout_policy=TimeoutPolicy(soft_timeout_seconds=150.0, hard_timeout_seconds=360.0, per_tool_timeout_seconds=90.0),
+            budget_policy=_default_budget(
+                tokens=40_000, cost_usd=0.60, steps=25, duration_seconds=360.0
+            ),
+            timeout_policy=TimeoutPolicy(
+                soft_timeout_seconds=150.0,
+                hard_timeout_seconds=360.0,
+                per_tool_timeout_seconds=90.0,
+            ),
             quality_criteria=QualityCriteria(
                 min_confidence=0.80,
                 required_evidence_types=["security_audit_findings"],
@@ -785,7 +890,13 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
                     TypedFieldSpec(name="findings", field_type=FieldType.LIST, required=True),
                 ],
             ),
-            allowed_tools=["read_file", "search_repo", "run_pytest", "run_ruff", "inspect_evidence"],
+            allowed_tools=[
+                "read_file",
+                "search_repo",
+                "run_pytest",
+                "run_ruff",
+                "inspect_evidence",
+            ],
             permissions=_read_only_scope(
                 tools=["read_file", "search_repo", "run_pytest", "run_ruff", "inspect_evidence"],
                 actions=["read", "verify", "independent_review"],
@@ -801,8 +912,14 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
                 preferred_local_models=["qwen2.5-coder:14b"],
                 allow_remote_escalation=False,
             ),
-            budget_policy=_default_budget(tokens=40_000, cost_usd=0.60, steps=25, duration_seconds=360.0),
-            timeout_policy=TimeoutPolicy(soft_timeout_seconds=150.0, hard_timeout_seconds=360.0, per_tool_timeout_seconds=90.0),
+            budget_policy=_default_budget(
+                tokens=40_000, cost_usd=0.60, steps=25, duration_seconds=360.0
+            ),
+            timeout_policy=TimeoutPolicy(
+                soft_timeout_seconds=150.0,
+                hard_timeout_seconds=360.0,
+                per_tool_timeout_seconds=90.0,
+            ),
             quality_criteria=QualityCriteria(
                 min_confidence=0.80,
                 required_evidence_types=["verification_report"],
@@ -826,11 +943,30 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
             input_schema=_standard_input_schema("librarian_input"),
             output_schema=_standard_output_schema(
                 "librarian_output",
-                [TypedFieldSpec(name="indexed_records", field_type=FieldType.INTEGER, required=True, min_value=0)],
+                [
+                    TypedFieldSpec(
+                        name="indexed_records",
+                        field_type=FieldType.INTEGER,
+                        required=True,
+                        min_value=0,
+                    )
+                ],
             ),
-            allowed_tools=["read_file", "search_repo", "query_catalog", "query_memory", "update_memory"],
+            allowed_tools=[
+                "read_file",
+                "search_repo",
+                "query_catalog",
+                "query_memory",
+                "update_memory",
+            ],
             permissions=_read_only_scope(
-                tools=["read_file", "search_repo", "query_catalog", "query_memory", "update_memory"],
+                tools=[
+                    "read_file",
+                    "search_repo",
+                    "query_catalog",
+                    "query_memory",
+                    "update_memory",
+                ],
                 actions=["read", "index", "curate_memory"],
             ),
             memory_scope=MemoryScopePolicy(
@@ -845,8 +981,12 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
                 preferred_local_models=["qwen2.5:7b"],
                 allow_remote_escalation=False,
             ),
-            budget_policy=_default_budget(tokens=28_000, cost_usd=0.35, steps=20, duration_seconds=240.0),
-            timeout_policy=TimeoutPolicy(soft_timeout_seconds=90.0, hard_timeout_seconds=240.0, per_tool_timeout_seconds=45.0),
+            budget_policy=_default_budget(
+                tokens=28_000, cost_usd=0.35, steps=20, duration_seconds=240.0
+            ),
+            timeout_policy=TimeoutPolicy(
+                soft_timeout_seconds=90.0, hard_timeout_seconds=240.0, per_tool_timeout_seconds=45.0
+            ),
             quality_criteria=QualityCriteria(
                 min_confidence=0.75,
                 required_evidence_types=["provenance_record"],
@@ -868,7 +1008,14 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
             ],
             input_schema=_standard_input_schema(
                 "evaluator_input",
-                [TypedFieldSpec(name="benchmark_suite", field_type=FieldType.STRING, required=True, min_length=1)],
+                [
+                    TypedFieldSpec(
+                        name="benchmark_suite",
+                        field_type=FieldType.STRING,
+                        required=True,
+                        min_length=1,
+                    )
+                ],
             ),
             output_schema=_standard_output_schema(
                 "evaluator_output",
@@ -877,7 +1024,13 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
                     TypedFieldSpec(name="passed", field_type=FieldType.BOOLEAN, required=True),
                 ],
             ),
-            allowed_tools=["read_file", "search_repo", "run_benchmark", "run_pytest", "query_memory"],
+            allowed_tools=[
+                "read_file",
+                "search_repo",
+                "run_benchmark",
+                "run_pytest",
+                "query_memory",
+            ],
             permissions=_read_only_scope(
                 tools=["read_file", "search_repo", "run_benchmark", "run_pytest", "query_memory"],
                 actions=["read", "benchmark", "evaluate"],
@@ -893,8 +1046,14 @@ def build_core_agent_contracts() -> list[StandardAgentContract]:
                 preferred_local_models=["qwen2.5:7b"],
                 allow_remote_escalation=False,
             ),
-            budget_policy=_default_budget(tokens=32_000, cost_usd=0.45, steps=25, duration_seconds=420.0),
-            timeout_policy=TimeoutPolicy(soft_timeout_seconds=180.0, hard_timeout_seconds=420.0, per_tool_timeout_seconds=120.0),
+            budget_policy=_default_budget(
+                tokens=32_000, cost_usd=0.45, steps=25, duration_seconds=420.0
+            ),
+            timeout_policy=TimeoutPolicy(
+                soft_timeout_seconds=180.0,
+                hard_timeout_seconds=420.0,
+                per_tool_timeout_seconds=120.0,
+            ),
             quality_criteria=QualityCriteria(
                 min_confidence=0.85,
                 required_evidence_types=["benchmark_metrics"],
@@ -949,8 +1108,15 @@ def build_discovery_specialist_contracts() -> list[StandardAgentContract]:
             schema_name=f"discovery_{sys_id.value.lower()}_input",
             schema_version="1.0",
             fields=[
-                TypedFieldSpec(name="investigation_id", field_type=FieldType.STRING, required=True, min_length=1),
-                TypedFieldSpec(name="topic", field_type=FieldType.STRING, required=True, min_length=1),
+                TypedFieldSpec(
+                    name="investigation_id",
+                    field_type=FieldType.STRING,
+                    required=True,
+                    min_length=1,
+                ),
+                TypedFieldSpec(
+                    name="topic", field_type=FieldType.STRING, required=True, min_length=1
+                ),
                 TypedFieldSpec(name="context", field_type=FieldType.OBJECT, required=False),
             ],
             strict=True,
@@ -965,8 +1131,12 @@ def build_discovery_specialist_contracts() -> list[StandardAgentContract]:
                     required=True,
                     allowed_values=[sys_id.value],
                 ),
-                TypedFieldSpec(name="responsibility", field_type=FieldType.STRING, required=True, min_length=1),
-                TypedFieldSpec(name="findings", field_type=FieldType.LIST, required=True, min_length=1),
+                TypedFieldSpec(
+                    name="responsibility", field_type=FieldType.STRING, required=True, min_length=1
+                ),
+                TypedFieldSpec(
+                    name="findings", field_type=FieldType.LIST, required=True, min_length=1
+                ),
                 TypedFieldSpec(name="evidence_refs", field_type=FieldType.LIST, required=True),
                 TypedFieldSpec(
                     name="confidence",
@@ -1015,19 +1185,29 @@ def build_discovery_specialist_contracts() -> list[StandardAgentContract]:
                     preferred_local_models=["qwen2.5:7b"],
                     allow_remote_escalation=False,
                 ),
-                budget_policy=_default_budget(tokens=24_000, cost_usd=0.35, steps=15, duration_seconds=240.0),
-                timeout_policy=TimeoutPolicy(soft_timeout_seconds=90.0, hard_timeout_seconds=240.0, per_tool_timeout_seconds=45.0),
+                budget_policy=_default_budget(
+                    tokens=24_000, cost_usd=0.35, steps=15, duration_seconds=240.0
+                ),
+                timeout_policy=TimeoutPolicy(
+                    soft_timeout_seconds=90.0,
+                    hard_timeout_seconds=240.0,
+                    per_tool_timeout_seconds=45.0,
+                ),
                 quality_criteria=QualityCriteria(
                     min_confidence=0.60,
                     required_evidence_types=["evidence_ref"],
                     requires_independent_verification=True,
                     acceptance_checks=["non_empty_findings", "valid_stance"],
                 ),
-                failure_policy=RetryEscalationPolicy(max_retries=2, escalation_target="orchestrator"),
+                failure_policy=RetryEscalationPolicy(
+                    max_retries=2, escalation_target="orchestrator"
+                ),
                 version="1.0.0",
                 legacy_role=AgentRole.RESEARCH_EVIDENCE_ANALYST,
                 discovery_system=sys_id.value,
-                metadata={"source_module": "packages.network_orchestration.specialist_orchestrator"},
+                metadata={
+                    "source_module": "packages.network_orchestration.specialist_orchestrator"
+                },
             )
         )
     return contracts

@@ -392,9 +392,13 @@ class HardwareAwareResourceScheduler:
             if accel.supports_offload and accel.available_vram_gb >= estimated_gb * 0.4:
                 return ExecutionBackend.HYBRID, False, None
             if require_gpu:
-                return None, False, (
-                    f"Insufficient GPU VRAM ({accel.available_vram_gb:.2f} GB available, "
-                    f"{estimated_gb:.2f} GB required) and require_gpu=True."
+                return (
+                    None,
+                    False,
+                    (
+                        f"Insufficient GPU VRAM ({accel.available_vram_gb:.2f} GB available, "
+                        f"{estimated_gb:.2f} GB required) and require_gpu=True."
+                    ),
                 )
             if self._thresholds.allow_cpu_fallback:
                 return (
@@ -589,9 +593,7 @@ class HardwareAwareResourceScheduler:
                         )
 
                 # Check memory headroom (accounting for any freed idle models)
-                freed_estimate = sum(
-                    self.estimate_model_memory_gb(mid) for mid in unloaded_models
-                )
+                freed_estimate = sum(self.estimate_model_memory_gb(mid) for mid in unloaded_models)
                 effective_snapshot = snapshot.model_copy(
                     update={
                         "available_ram_gb": min(

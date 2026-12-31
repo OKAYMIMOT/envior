@@ -128,14 +128,8 @@ class HardwareThresholds(BaseModel):
 
     @model_validator(mode="after")
     def _validate_ratios(self) -> HardwareThresholds:
-        if not (
-            self.elevated_memory_ratio
-            < self.high_memory_ratio
-            < self.critical_memory_ratio
-        ):
-            raise ValueError(
-                "Memory ratios must satisfy elevated < high < critical."
-            )
+        if not (self.elevated_memory_ratio < self.high_memory_ratio < self.critical_memory_ratio):
+            raise ValueError("Memory ratios must satisfy elevated < high < critical.")
         return self
 
 

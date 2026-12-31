@@ -207,13 +207,33 @@ def _build_synthetic_registry(
 @pytest.mark.parametrize(
     ("source_class", "url", "expected_meta_key"),
     [
-        (SourceClass.OFFICIAL_DOCS, "https://docs.python.org/3/library/asyncio.html#tasks", "docs_domain"),
-        (SourceClass.CODE_REPOSITORY, "https://github.com/fastapi/fastapi/releases/tag/0.115.0", "repo_name"),
-        (SourceClass.STANDARD_SPEC, "https://www.rfc-editor.org/rfc/rfc9110.html", "spec_identifier"),
+        (
+            SourceClass.OFFICIAL_DOCS,
+            "https://docs.python.org/3/library/asyncio.html#tasks",
+            "docs_domain",
+        ),
+        (
+            SourceClass.CODE_REPOSITORY,
+            "https://github.com/fastapi/fastapi/releases/tag/0.115.0",
+            "repo_name",
+        ),
+        (
+            SourceClass.STANDARD_SPEC,
+            "https://www.rfc-editor.org/rfc/rfc9110.html",
+            "spec_identifier",
+        ),
         (SourceClass.RESEARCH_PUBLICATION, "https://arxiv.org/abs/1706.03762", "arxiv_id"),
         (SourceClass.PUBLIC_DATASET, "hf://datasets/rajpurkar/squad", "dataset_scheme"),
-        (SourceClass.NEWS_INDUSTRY, "https://news.example.com/feeds/ai-report.xml", "is_syndication_feed"),
-        (SourceClass.COMMUNITY_DISCUSSION, "https://community.example.org/t/deterministic-gates/42", "requires_corroboration"),
+        (
+            SourceClass.NEWS_INDUSTRY,
+            "https://news.example.com/feeds/ai-report.xml",
+            "is_syndication_feed",
+        ),
+        (
+            SourceClass.COMMUNITY_DISCUSSION,
+            "https://community.example.org/t/deterministic-gates/42",
+            "requires_corroboration",
+        ),
     ],
 )
 def test_all_seven_source_classes_return_normalized_records(
@@ -610,7 +630,9 @@ def test_control_plane_live_source_routes() -> None:
     assert live_recs_resp.json() == []
 
     # Explicitly querying synthetic_fixture returns the 2 synthetic records
-    syn_recs_resp = client.get("/api/v1/discovery/live-sources/records?execution_mode=synthetic_fixture")
+    syn_recs_resp = client.get(
+        "/api/v1/discovery/live-sources/records?execution_mode=synthetic_fixture"
+    )
     assert syn_recs_resp.status_code == 200
     assert len(syn_recs_resp.json()) == 2
 

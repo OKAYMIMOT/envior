@@ -992,9 +992,7 @@ class FaultInjectionRunner:
         scenarios_passed = sum(1 for r in results if r.passed)
         scenarios_failed = len(results) - scenarios_passed
         total_recovery_ms = round(sum(r.recovery_time_ms for r in results), 3)
-        silent_loss_count = sum(
-            1 for r in results if r.data_integrity.silent_data_loss_detected
-        )
+        silent_loss_count = sum(1 for r in results if r.data_integrity.silent_data_loss_detected)
         all_retries_bounded = all(r.retry_bounded for r in results)
         all_idempotent = all(r.idempotent for r in results)
         all_visible_recoverable = all(

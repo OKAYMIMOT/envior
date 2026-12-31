@@ -68,7 +68,9 @@ def default_subagent_input_schema() -> TypedContractSchema:
         schema_name="subagent_task_input",
         schema_version="1.0",
         fields=[
-            TypedFieldSpec(name="objective", field_type=FieldType.STRING, required=True, min_length=3),
+            TypedFieldSpec(
+                name="objective", field_type=FieldType.STRING, required=True, min_length=3
+            ),
             TypedFieldSpec(name="context", field_type=FieldType.OBJECT, required=False),
         ],
         strict=False,
@@ -81,7 +83,9 @@ def default_subagent_output_schema() -> TypedContractSchema:
         schema_name="subagent_task_output",
         schema_version="1.0",
         fields=[
-            TypedFieldSpec(name="summary", field_type=FieldType.STRING, required=True, min_length=3),
+            TypedFieldSpec(
+                name="summary", field_type=FieldType.STRING, required=True, min_length=3
+            ),
             TypedFieldSpec(name="artifacts", field_type=FieldType.LIST, required=False),
             TypedFieldSpec(name="evidence_refs", field_type=FieldType.LIST, required=False),
             TypedFieldSpec(
@@ -204,7 +208,9 @@ class DelegationPlan(BaseModel):
     specialist_selections: list[SpecialistSelectionRecord] = Field(default_factory=list)
     workspace_conflicts: list[WorkspaceConflictRecord] = Field(default_factory=list)
     file_conflicts: list[FileConflict] = Field(default_factory=list)
-    status: Literal["planned", "running", "completed", "partially_completed", "failed", "cancelled"] = "planned"
+    status: Literal[
+        "planned", "running", "completed", "partially_completed", "failed", "cancelled"
+    ] = "planned"
     recovered_subtasks: list[str] = Field(default_factory=list)
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 

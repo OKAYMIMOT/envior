@@ -71,14 +71,18 @@ def _write_repo_fixture(
         ),
         encoding="utf-8",
     )
-    caps = capabilities if capabilities is not None else [
-        {
-            "name": "auth",
-            "level": "subsystem",
-            "source_paths": ["src/auth/service.py", "src/auth/tokens.py"],
-            "dependency_closure": ["pydantic", "jose"],
-        }
-    ]
+    caps = (
+        capabilities
+        if capabilities is not None
+        else [
+            {
+                "name": "auth",
+                "level": "subsystem",
+                "source_paths": ["src/auth/service.py", "src/auth/tokens.py"],
+                "dependency_closure": ["pydantic", "jose"],
+            }
+        ]
+    )
     (repo_dir / "capabilities.json").write_text(json.dumps(caps), encoding="utf-8")
     return repo_dir
 

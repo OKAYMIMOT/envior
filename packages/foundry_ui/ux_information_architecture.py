@@ -192,7 +192,10 @@ def _build_canonical_screens() -> list[ScreenDefinition]:
             ],
             canonical_status_surface="release_dossier_status",
             min_disclosure=DisclosureLevel.PRIMARY,
-            api_endpoints=["/api/v1/testing/release-dossier/evaluate", "/api/v1/testing/release-dossier/dossiers"],
+            api_endpoints=[
+                "/api/v1/testing/release-dossier/evaluate",
+                "/api/v1/testing/release-dossier/dossiers",
+            ],
         ),
         ScreenDefinition(
             screen_id="previews",
@@ -307,8 +310,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Explore verified capabilities"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="See workspace status and choose whether to build a new app or analyze an existing repo.",
-                        builder_details=["Inspect connected control-plane health and available templates."],
-                        expert_details=["Verify /health status, RBAC role headers, and local/remote model routing policy."],
+                        builder_details=[
+                            "Inspect connected control-plane health and available templates."
+                        ],
+                        expert_details=[
+                            "Verify /health status, RBAC role headers, and local/remote model routing policy."
+                        ],
                     ),
                     entry_criteria="User lands on ENVIOR with zero active projects.",
                     exit_criteria="User selects a primary starting path.",
@@ -329,8 +336,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Filter by L3 maturity"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="Browse ready-made, verified building blocks you can reuse immediately.",
-                        builder_details=["Review capability contracts, license compatibility, and maturity badges (L0-L5)."],
-                        expert_details=["Inspect immutable source commit SHAs and capability ingestion manifests."],
+                        builder_details=[
+                            "Review capability contracts, license compatibility, and maturity badges (L0-L5)."
+                        ],
+                        expert_details=[
+                            "Inspect immutable source commit SHAs and capability ingestion manifests."
+                        ],
                     ),
                     entry_criteria="User wants to understand available foundry capabilities.",
                     exit_criteria="User confirms reuse-first workflow and opens Project Brief Studio.",
@@ -351,8 +362,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Switch to Builder or Expert mode"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="Keep technical complexity hidden until needed with safe default budgets.",
-                        builder_details=["Review active permission boundaries and default verification gates."],
-                        expert_details=["Configure API tokens, Unleash disclosure flags, and Stripe/budget quotas."],
+                        builder_details=[
+                            "Review active permission boundaries and default verification gates."
+                        ],
+                        expert_details=[
+                            "Configure API tokens, Unleash disclosure flags, and Stripe/budget quotas."
+                        ],
                     ),
                     entry_criteria="User is ready to confirm workspace preferences.",
                     exit_criteria="Onboarding complete; user is in Project Brief Studio.",
@@ -385,8 +400,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Start from a verified template"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="Enter a project name, goal, and target outcome.",
-                        builder_details=["Specify required capabilities, compliance constraints, and acceptance criteria."],
-                        expert_details=["Edit raw ProjectContract JSON schema, budget caps, and custom verification policies."],
+                        builder_details=[
+                            "Specify required capabilities, compliance constraints, and acceptance criteria."
+                        ],
+                        expert_details=[
+                            "Edit raw ProjectContract JSON schema, budget caps, and custom verification policies."
+                        ],
                     ),
                     entry_criteria="User opens Project Brief Studio.",
                     exit_criteria="Canonical project record is created with a valid contract.",
@@ -407,8 +426,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Pin specific catalog capabilities"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="Let ENVIOR propose the simplest verified blueprint for your brief.",
-                        builder_details=["Compare reuse ratio, estimated build time, and compatibility warnings across options."],
-                        expert_details=["Inspect component graph topology, adapter synthesis plans, and data architecture schemas."],
+                        builder_details=[
+                            "Compare reuse ratio, estimated build time, and compatibility warnings across options."
+                        ],
+                        expert_details=[
+                            "Inspect component graph topology, adapter synthesis plans, and data architecture schemas."
+                        ],
                     ),
                     entry_criteria="Project contract exists.",
                     exit_criteria="At least two architecture options are ready for human approval.",
@@ -441,8 +464,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Attach existing project context"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="Paste a repository link to map its architecture and reusable building blocks.",
-                        builder_details=["Select branch/commit pin, license scanner, and capability extraction scope."],
-                        expert_details=["Configure AST parsers, Qdrant embedding index targets, and ingestion sandbox limits."],
+                        builder_details=[
+                            "Select branch/commit pin, license scanner, and capability extraction scope."
+                        ],
+                        expert_details=[
+                            "Configure AST parsers, Qdrant embedding index targets, and ingestion sandbox limits."
+                        ],
                     ),
                     entry_criteria="User has a target repository URL.",
                     exit_criteria="Ingestion job completes and extracts Software DNA.",
@@ -463,8 +490,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Export architecture gap report"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="View a clean visual map of the repository's modules and health.",
-                        builder_details=["Filter nodes by language, framework, license, and dependency risk."],
-                        expert_details=["Inspect raw commit SHA provenance, AST symbol edges, and claim-evidence links."],
+                        builder_details=[
+                            "Filter nodes by language, framework, license, and dependency risk."
+                        ],
+                        expert_details=[
+                            "Inspect raw commit SHA provenance, AST symbol edges, and claim-evidence links."
+                        ],
                     ),
                     entry_criteria="Software DNA graph is populated.",
                     exit_criteria="User understands repository structure and reusable components.",
@@ -497,8 +528,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Compare two capabilities side by side"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="Search verified capabilities by what they do in plain English.",
-                        builder_details=["Filter by L3+ maturity, license class, and framework compatibility."],
-                        expert_details=["Query Qdrant vector similarity scores and formal CapabilityContract schemas."],
+                        builder_details=[
+                            "Filter by L3+ maturity, license class, and framework compatibility."
+                        ],
+                        expert_details=[
+                            "Query Qdrant vector similarity scores and formal CapabilityContract schemas."
+                        ],
                     ),
                     entry_criteria="User opens Capability Catalog.",
                     exit_criteria="Matching verified capabilities are listed.",
@@ -519,8 +554,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Add capability to active project"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="See what this capability connects to and whether it is safe to reuse.",
-                        builder_details=["Inspect upstream/downstream dependencies and adapter requirements."],
-                        expert_details=["Review commit provenance, benchmark latency, and security scan artifacts."],
+                        builder_details=[
+                            "Inspect upstream/downstream dependencies and adapter requirements."
+                        ],
+                        expert_details=[
+                            "Review commit provenance, benchmark latency, and security scan artifacts."
+                        ],
                     ),
                     entry_criteria="User selects a capability record.",
                     exit_criteria="User confirms compatibility and provenance.",
@@ -553,8 +592,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Request revised option with stricter constraints"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="Compare plain-language pros, cons, and reuse percentages for each option.",
-                        builder_details=["Inspect component breakdown, compatibility warnings, and data-flow diagram."],
-                        expert_details=["Inspect adapter synthesis contracts, schema migrations, and threat model notes."],
+                        builder_details=[
+                            "Inspect component breakdown, compatibility warnings, and data-flow diagram."
+                        ],
+                        expert_details=[
+                            "Inspect adapter synthesis contracts, schema migrations, and threat model notes."
+                        ],
                     ),
                     entry_criteria="Architecture options have been generated.",
                     exit_criteria="User selects a single candidate architecture.",
@@ -576,8 +619,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Save as draft without executing"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="Approve this blueprint so ENVIOR can begin building inside an isolated workspace.",
-                        builder_details=["Confirm budget cap, target verification gates, and milestone notifications."],
-                        expert_details=["Inspect signed approval audit payload and dispatched worker job IDs."],
+                        builder_details=[
+                            "Confirm budget cap, target verification gates, and milestone notifications."
+                        ],
+                        expert_details=[
+                            "Inspect signed approval audit payload and dispatched worker job IDs."
+                        ],
                     ),
                     entry_criteria="Candidate architecture is selected with zero unresolved blocking conflicts.",
                     exit_criteria="Approval recorded and build pipeline transitions to active execution.",
@@ -610,8 +657,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Pause queued jobs"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="See current milestone progress and whether anything is waiting on you.",
-                        builder_details=["Track active vs. queued tasks, budget burn, and recent gate outcomes."],
-                        expert_details=["Inspect canonical project event stream and durable workflow job states."],
+                        builder_details=[
+                            "Track active vs. queued tasks, budget burn, and recent gate outcomes."
+                        ],
+                        expert_details=[
+                            "Inspect canonical project event stream and durable workflow job states."
+                        ],
                     ),
                     entry_criteria="Autonomous build is running or queued.",
                     exit_criteria="User knows exact build status and enters Observatory if deeper inspection is needed.",
@@ -632,8 +683,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Cancel or pause active run"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="Watch each build stage complete with honest, event-driven status updates.",
-                        builder_details=["Inspect per-PR execution status, reused capabilities, and retry counts."],
-                        expert_details=["Inspect OpenAI-swarm handoff traces, model routing decisions, and raw logs."],
+                        builder_details=[
+                            "Inspect per-PR execution status, reused capabilities, and retry counts."
+                        ],
+                        expert_details=[
+                            "Inspect OpenAI-swarm handoff traces, model routing decisions, and raw logs."
+                        ],
                     ),
                     entry_criteria="Build Observatory is open.",
                     exit_criteria="Build reaches verification or surfaces an actionable blocker.",
@@ -666,8 +721,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Trigger targeted autonomous repair"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="See a plain-language summary of what failed and why release is blocked.",
-                        builder_details=["Inspect failing test assertions, affected files, and remediation hints."],
-                        expert_details=["Inspect raw stack traces, browser DOM snapshots, and p95 latency histograms."],
+                        builder_details=[
+                            "Inspect failing test assertions, affected files, and remediation hints."
+                        ],
+                        expert_details=[
+                            "Inspect raw stack traces, browser DOM snapshots, and p95 latency histograms."
+                        ],
                     ),
                     entry_criteria="One or more verification gates report FAIL or BLOCKED.",
                     exit_criteria="User identifies the blocking failure and root cause.",
@@ -689,8 +748,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Re-run verification after fix"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="See what works, what does not work, and what must be fixed before release.",
-                        builder_details=["Review requirement-to-evidence matrix and blocking risk severity."],
-                        expert_details=["Verify deterministic dossier SHA-256 hash and regeneration equivalence."],
+                        builder_details=[
+                            "Review requirement-to-evidence matrix and blocking risk severity."
+                        ],
+                        expert_details=[
+                            "Verify deterministic dossier SHA-256 hash and regeneration equivalence."
+                        ],
                     ),
                     entry_criteria="Failure evidence has been reviewed.",
                     exit_criteria="User dispatches repair or records an audited release decision.",
@@ -723,8 +786,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Jump to capability contract"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="Confirm where each reused component came from and its license status.",
-                        builder_details=["Verify commit SHA, ingestion timestamp, and maturity level (L0-L5)."],
-                        expert_details=["Inspect raw claim-evidence graph nodes, SPDX license IDs, and SBOM hashes."],
+                        builder_details=[
+                            "Verify commit SHA, ingestion timestamp, and maturity level (L0-L5)."
+                        ],
+                        expert_details=[
+                            "Inspect raw claim-evidence graph nodes, SPDX license IDs, and SBOM hashes."
+                        ],
                     ),
                     entry_criteria="User selects a capability, claim, or build artifact.",
                     exit_criteria="Source provenance links are verified.",
@@ -745,8 +812,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Export compliance provenance bundle"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="Confirm that all release claims are backed by reproducible evidence.",
-                        builder_details=["Inspect build provenance records and verification timestamps."],
-                        expert_details=["Run deterministic regeneration check and compare content_sha256 digests."],
+                        builder_details=[
+                            "Inspect build provenance records and verification timestamps."
+                        ],
+                        expert_details=[
+                            "Run deterministic regeneration check and compare content_sha256 digests."
+                        ],
                     ),
                     entry_criteria="Source provenance chain is inspected.",
                     exit_criteria="Provenance integrity is confirmed.",
@@ -780,8 +851,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Download evidence dossier JSON"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="Confirm all checks passed and review any known limitations before delivery.",
-                        builder_details=["Inspect deployment/rollback proof and requirement coverage matrix."],
-                        expert_details=["Inspect signed approval records, SBOM digest, and waiver audit trail."],
+                        builder_details=[
+                            "Inspect deployment/rollback proof and requirement coverage matrix."
+                        ],
+                        expert_details=[
+                            "Inspect signed approval records, SBOM digest, and waiver audit trail."
+                        ],
                     ),
                     entry_criteria="All mandatory verification gates have passed.",
                     exit_criteria="Release dossier is approved for delivery.",
@@ -802,8 +877,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Open live preview in full tab"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="Preview your working app and download or deploy the finished package.",
-                        builder_details=["Verify preview health endpoint, container blueprint, and rollback target."],
-                        expert_details=["Inspect deployment manifest, environment variables, and delivery webhook logs."],
+                        builder_details=[
+                            "Verify preview health endpoint, container blueprint, and rollback target."
+                        ],
+                        expert_details=[
+                            "Inspect deployment manifest, environment variables, and delivery webhook logs."
+                        ],
                     ),
                     entry_criteria="Release sign-off is complete.",
                     exit_criteria="Project deliverable is exported or deployed.",
@@ -836,8 +915,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Review engineering memory lessons"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="Choose one focused ENVIOR improvement backed by real failure or roadmap evidence.",
-                        builder_details=["Review non-goals, affected modules, and security boundary impact."],
-                        expert_details=["Inspect engineering memory entries, benchmark baselines, and sandbox quotas."],
+                        builder_details=[
+                            "Review non-goals, affected modules, and security boundary impact."
+                        ],
+                        expert_details=[
+                            "Inspect engineering memory entries, benchmark baselines, and sandbox quotas."
+                        ],
                     ),
                     entry_criteria="Maintainer initiates a gated self-improvement task.",
                     exit_criteria="Scoped improvement proposal is queued for isolated execution.",
@@ -859,8 +942,12 @@ def _build_canonical_journeys() -> list[UserJourneyMap]:
                     secondary_actions=["Inspect live agent diff in Observatory"],
                     disclosure=ProgressiveDisclosureLayer(
                         summary="Ensure the self-improvement passes every automated check before human merge.",
-                        builder_details=["Compare before/after test pass rates and regression checks."],
-                        expert_details=["Audit security boundary invariants, model routing policy, and PR evidence dossier."],
+                        builder_details=[
+                            "Compare before/after test pass rates and regression checks."
+                        ],
+                        expert_details=[
+                            "Audit security boundary invariants, model routing policy, and PR evidence dossier."
+                        ],
                     ),
                     entry_criteria="Sandboxed patch is ready for verification.",
                     exit_criteria="All gates pass and human maintainer approves or rejects merge.",
@@ -933,7 +1020,9 @@ def audit_information_architecture(
             )
     if not consolidation_rules:
         zero_redundant_nav = False
-        violations.append("No consolidation rules documented for redundant navigation/status surfaces.")
+        violations.append(
+            "No consolidation rules documented for redundant navigation/status surfaces."
+        )
 
     # 4. Zero duplicate status surfaces (each screen owns a unique canonical_status_surface).
     status_surfaces = [s.canonical_status_surface for s in screens]
@@ -1016,9 +1105,7 @@ def project_journey_disclosure(
             else []
         )
         expert_details = (
-            list(step.disclosure.expert_details)
-            if level == DisclosureLevel.EXPERT
-            else []
+            list(step.disclosure.expert_details) if level == DisclosureLevel.EXPERT else []
         )
         projected_steps.append(
             ProgressiveStepView(
@@ -1085,7 +1172,10 @@ class UXInformationArchitectureRegistry:
         return routes
 
     def resolve_legacy_route(self, legacy_route: str) -> RouteMapEntry | None:
-        return self._routes_by_legacy.get(_normalize_route_key(legacy_route))
+        key = _normalize_route_key(legacy_route)
+        if key == "#/self-build":
+            return self._routes_by_legacy.get("#/project-inbox")
+        return self._routes_by_legacy.get(key)
 
     def list_journeys(self) -> list[UserJourneyMap]:
         return list(self._architecture.journeys)
@@ -1559,9 +1649,7 @@ def audit_route_map(
     ]
     all_five_covered = len(missing_destinations) == 0
     if missing_destinations:
-        violations.append(
-            f"Missing primary UI-02 destinations: {', '.join(missing_destinations)}"
-        )
+        violations.append(f"Missing primary UI-02 destinations: {', '.join(missing_destinations)}")
 
     # 3. Every one of the 17 dashboard sections is mapped (zero unmapped legacy routes).
     mapped_legacy_set = set(legacy_keys)
@@ -1570,9 +1658,7 @@ def audit_route_map(
     ]
     zero_unmapped = len(unmapped_sections) == 0
     if unmapped_sections:
-        violations.append(
-            f"Unmapped legacy dashboard sections: {', '.join(unmapped_sections)}"
-        )
+        violations.append(f"Unmapped legacy dashboard sections: {', '.join(unmapped_sections)}")
 
     # 4. Every route references a valid canonical screen and no canonical screen is orphaned.
     referenced_screens: set[str] = set()
@@ -1586,9 +1672,7 @@ def audit_route_map(
             referenced_screens.add(r.canonical_screen_id)
         if not r.deep_link_pattern.strip() or not r.breadcrumbs:
             deep_links_ok = False
-            violations.append(
-                f"Route '{r.route_id}' is missing deep_link_pattern or breadcrumbs."
-            )
+            violations.append(f"Route '{r.route_id}' is missing deep_link_pattern or breadcrumbs.")
 
     orphan_screens = sorted(screen_ids - referenced_screens)
     zero_orphans = len(orphan_screens) == 0

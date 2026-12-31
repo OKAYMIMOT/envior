@@ -112,10 +112,7 @@ class _ProvenanceMemoryLedger:
             rec
             for rec in self._records.values()
             if rec["verified"]
-            and (
-                kw in rec["capability_name"].lower()
-                or kw in rec["summary"].lower()
-            )
+            and (kw in rec["capability_name"].lower() or kw in rec["summary"].lower())
         ]
 
     def get(self, record_id: str) -> dict[str, Any] | None:
@@ -251,7 +248,9 @@ class AutonomousResearchToBuildWorkflow:
             f"Interpreted research objective for unsupported capability '{capability_name}'",
         )
         if _should_stop(AcceptanceStage.INTERPRET_OBJECTIVE):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 2. Decompose the objective into specialist tasks (with deps)
@@ -270,7 +269,9 @@ class AutonomousResearchToBuildWorkflow:
             f"Decomposed objective into {len(task_graph)} dependency-ordered specialist tasks",
         )
         if _should_stop(AcceptanceStage.DECOMPOSE_TASKS):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 3. Assign appropriate Qwen-powered agents (shared sessions)
@@ -297,7 +298,9 @@ class AutonomousResearchToBuildWorkflow:
             model_session_id=assignments[0].session_id,
         )
         if _should_stop(AcceptanceStage.ASSIGN_QWEN_AGENTS):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 4. Research real technical sources
@@ -348,7 +351,9 @@ class AutonomousResearchToBuildWorkflow:
             evidence_refs=[e.evidence_id for e in evidence_sources],
         )
         if _should_stop(AcceptanceStage.RESEARCH_SOURCES):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 5. Validate and preserve source evidence
@@ -371,7 +376,9 @@ class AutonomousResearchToBuildWorkflow:
             evidence_refs=state["evidence_ids"],
         )
         if _should_stop(AcceptanceStage.VALIDATE_EVIDENCE):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 6. Compare available implementations
@@ -388,7 +395,11 @@ class AutonomousResearchToBuildWorkflow:
                 license="MIT",
                 compatibility_score=0.96,
                 risk_level="low",
-                pros=["Zero external runtime dependencies", "Deterministic state machine", "Easy to unit test"],
+                pros=[
+                    "Zero external runtime dependencies",
+                    "Deterministic state machine",
+                    "Easy to unit test",
+                ],
                 cons=["Requires local state persistence for multi-process sharing"],
                 recommended=True,
             ),
@@ -409,7 +420,9 @@ class AutonomousResearchToBuildWorkflow:
             model_session_id=assignments[1].session_id,
         )
         if _should_stop(AcceptanceStage.COMPARE_IMPLEMENTATIONS):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 7. Identify technical compatibility and risks
@@ -432,7 +445,9 @@ class AutonomousResearchToBuildWorkflow:
             model_session_id=assignments[1].session_id,
         )
         if _should_stop(AcceptanceStage.ASSESS_COMPATIBILITY_RISKS):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 8. Produce structured findings
@@ -452,7 +467,9 @@ class AutonomousResearchToBuildWorkflow:
             evidence_refs=structured_findings["evidence_ids"],
         )
         if _should_stop(AcceptanceStage.PRODUCE_FINDINGS):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 9. Transfer findings to ENVIOR (Research-to-Engineering Handoff)
@@ -466,7 +483,9 @@ class AutonomousResearchToBuildWorkflow:
             evidence_refs=structured_findings["evidence_ids"],
         )
         if _should_stop(AcceptanceStage.TRANSFER_HANDOFF):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 10. Have ENVIOR assess integration requirements
@@ -484,7 +503,9 @@ class AutonomousResearchToBuildWorkflow:
             model_session_id=assignments[2].session_id,
         )
         if _should_stop(AcceptanceStage.ASSESS_INTEGRATION):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 11. Generate an implementation plan
@@ -502,7 +523,9 @@ class AutonomousResearchToBuildWorkflow:
             model_session_id=assignments[2].session_id,
         )
         if _should_stop(AcceptanceStage.GENERATE_PLAN):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 12. Delegate implementation to specialist agents (respect deps)
@@ -517,7 +540,9 @@ class AutonomousResearchToBuildWorkflow:
             model_session_id=build_assignment.session_id,
         )
         if _should_stop(AcceptanceStage.DELEGATE_IMPLEMENTATION):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 13. Execute changes in an isolated workspace
@@ -556,7 +581,9 @@ class AutonomousResearchToBuildWorkflow:
             model_session_id=build_assignment.session_id,
         )
         if _should_stop(AcceptanceStage.EXECUTE_ISOLATED_WORKSPACE):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 14. Run relevant tests (real pytest execution)
@@ -577,7 +604,9 @@ class AutonomousResearchToBuildWorkflow:
             model_session_id=build_assignment.session_id,
         )
         if _should_stop(AcceptanceStage.RUN_TESTS):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 15. Conduct independent security and quality evaluation
@@ -596,7 +625,9 @@ class AutonomousResearchToBuildWorkflow:
             model_session_id=assignments[4].session_id,
         )
         if _should_stop(AcceptanceStage.SECURITY_QUALITY_EVAL):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 16. Repair failures where possible
@@ -620,7 +651,9 @@ class AutonomousResearchToBuildWorkflow:
             model_session_id=build_assignment.session_id,
         )
         if _should_stop(AcceptanceStage.REPAIR_FAILURES):
-            return self._build_partial_report(wf_id, objective, capability_name, stages_completed, trace, ckpt)
+            return self._build_partial_report(
+                wf_id, objective, capability_name, stages_completed, trace, ckpt
+            )
 
         # --------------------------------------------------------------
         # 17. Verify acceptance criteria independently
@@ -637,7 +670,9 @@ class AutonomousResearchToBuildWorkflow:
             for idx, a in enumerate(assignments)
             for dep in a.depends_on
         )
-        tools_enforced = any(a.allowed for a in tool_audits) and any(not a.allowed for a in tool_audits)
+        tools_enforced = any(a.allowed for a in tool_audits) and any(
+            not a.allowed for a in tool_audits
+        )
 
         # --------------------------------------------------------------
         # 18. Record verified engineering knowledge (with provenance)
@@ -696,17 +731,53 @@ class AutonomousResearchToBuildWorkflow:
 
         # Build independent verification items for all 11 PR IA-23 acceptance criteria
         criteria_checks: list[tuple[str, bool, str]] = [
-            ("research_uses_real_traceable_evidence", all(e.verified for e in evidence_sources) and len(evidence_sources) >= 2, ",".join(e.evidence_id for e in evidence_sources)),
-            ("qwen_routing_works", all(a.qwen_model.startswith("qwen") for a in assignments), ",".join(a.qwen_model for a in assignments)),
-            ("agents_share_model_sessions", len(session_pool.shared_session_ids) >= 1, ",".join(session_pool.shared_session_ids)),
+            (
+                "research_uses_real_traceable_evidence",
+                all(e.verified for e in evidence_sources) and len(evidence_sources) >= 2,
+                ",".join(e.evidence_id for e in evidence_sources),
+            ),
+            (
+                "qwen_routing_works",
+                all(a.qwen_model.startswith("qwen") for a in assignments),
+                ",".join(a.qwen_model for a in assignments),
+            ),
+            (
+                "agents_share_model_sessions",
+                len(session_pool.shared_session_ids) >= 1,
+                ",".join(session_pool.shared_session_ids),
+            ),
             ("subagent_dependencies_respected", deps_respected, "task_graph_dag"),
-            ("context_relevant_and_attributable", bool(structured_findings["evidence_ids"]), handoff_id),
+            (
+                "context_relevant_and_attributable",
+                bool(structured_findings["evidence_ids"]),
+                handoff_id,
+            ),
             ("tools_enforce_permissions", tools_enforced, f"audits:{len(tool_audits)}"),
-            ("tests_actually_execute", len(test_executions) >= 1 and final_tests_passed, f"exit_code:{test_executions[-1].exit_code}"),
-            ("independent_verification_checks_requirements", security_eval.passed and final_tests_passed, "envior-verifier"),
-            ("memory_records_provenance", bool(recorded_memory_ids) and bool(self._memory.get(mem_id)["evidence_refs"]), mem_id),
-            ("workflow_is_recoverable", self.load_checkpoint(wf_id) is not None, str(self._checkpoint_path(wf_id))),
-            ("subsequent_task_improved", subsequent_benchmark.improved, f"ratio:{subsequent_benchmark.improvement_ratio}"),
+            (
+                "tests_actually_execute",
+                len(test_executions) >= 1 and final_tests_passed,
+                f"exit_code:{test_executions[-1].exit_code}",
+            ),
+            (
+                "independent_verification_checks_requirements",
+                security_eval.passed and final_tests_passed,
+                "envior-verifier",
+            ),
+            (
+                "memory_records_provenance",
+                bool(recorded_memory_ids) and bool(self._memory.get(mem_id)["evidence_refs"]),
+                mem_id,
+            ),
+            (
+                "workflow_is_recoverable",
+                self.load_checkpoint(wf_id) is not None,
+                str(self._checkpoint_path(wf_id)),
+            ),
+            (
+                "subsequent_task_improved",
+                subsequent_benchmark.improved,
+                f"ratio:{subsequent_benchmark.improvement_ratio}",
+            ),
         ]
 
         independent_verification = [

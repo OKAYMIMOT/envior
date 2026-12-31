@@ -255,9 +255,7 @@ def retrieve_exact_symbols(
                 )
             all_matches.append(sym.model_copy(update={"relevance_score": score}))
 
-    all_matches.sort(
-        key=lambda m: (-m.relevance_score, m.token_count, m.file_path, m.line_start)
-    )
+    all_matches.sort(key=lambda m: (-m.relevance_score, m.token_count, m.file_path, m.line_start))
     return all_matches[:max_symbols]
 
 
@@ -817,9 +815,7 @@ def _compute_retrieval_metrics(
 
     matched_distractors = sum(1 for sig in distractor_signals if sig.lower() in text_lower)
     denom = matched_expected + matched_distractors
-    precision = (
-        matched_expected / denom if denom > 0 else (1.0 if matched_expected > 0 else 0.0)
-    )
+    precision = matched_expected / denom if denom > 0 else (1.0 if matched_expected > 0 else 0.0)
 
     f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) > 0 else 0.0
     density = (matched_expected / max(1, total_tokens)) * 1000.0

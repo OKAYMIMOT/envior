@@ -71,9 +71,7 @@ def register_manifest(request: PluginRegisterRequest) -> dict[str, Any]:
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
         ) from exc
     except PluginContractError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     return record.model_dump(mode="json")
 
 
@@ -92,16 +90,12 @@ def get_manifest(plugin_id: str, version: str) -> dict[str, Any]:
     try:
         record = get_plugin_registry().get_record(plugin_id, version)
     except PluginNotFoundError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return record.model_dump(mode="json")
 
 
 @router.post("/manifests/{plugin_id}/{version}/review")
-def review_manifest(
-    plugin_id: str, version: str, request: PluginReviewRequest
-) -> dict[str, Any]:
+def review_manifest(plugin_id: str, version: str, request: PluginReviewRequest) -> dict[str, Any]:
     """Review declared plugin permissions and activate or revoke the plugin."""
     try:
         record = get_plugin_registry().review_and_activate(
@@ -113,13 +107,9 @@ def review_manifest(
             note=request.note,
         )
     except PluginNotFoundError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ApprovalError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     return record.model_dump(mode="json")
 
 
@@ -129,9 +119,7 @@ def run_health_check(plugin_id: str, version: str) -> dict[str, Any]:
     try:
         result = get_plugin_registry().run_health_check(plugin_id, version)
     except PluginNotFoundError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return result.model_dump(mode="json")
 
 
@@ -141,13 +129,9 @@ def deprecate_manifest(
 ) -> dict[str, Any]:
     """Apply a deprecation or sunset policy to a registered plugin version."""
     try:
-        record = get_plugin_registry().deprecate_plugin(
-            plugin_id, version, request.policy
-        )
+        record = get_plugin_registry().deprecate_plugin(plugin_id, version, request.policy)
     except PluginNotFoundError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return record.model_dump(mode="json")
 
 
@@ -169,13 +153,9 @@ def invoke_plugin_tool(
             actor_id=request.actor_id,
         )
     except PluginNotFoundError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except (PluginActivationError, PermissionBoundaryError, SecretAccessDeniedError) as exc:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     except PluginSchemaValidationError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
@@ -206,11 +186,7 @@ def check_upgrade_compatibility(
             plugin_id, from_version, to_version
         )
     except PluginNotFoundError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except PluginContractError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
     return report.model_dump(mode="json")

@@ -230,7 +230,8 @@ class WorkspaceShellEngine:
             val = _format_attr_value(attrs.get(attr_key))
             tone = (
                 tone_map[evidence_status]
-                if attr_key in {"status", "state", "verification", "verification_status", "maturity"}
+                if attr_key
+                in {"status", "state", "verification", "verification_status", "maturity"}
                 else "default"
             )
             fields.append(
@@ -272,7 +273,5 @@ class WorkspaceShellEngine:
         if tab is not None:
             filtered = [e for e in filtered if e.tab == tab]
         if project_id:
-            filtered = [
-                e for e in filtered if e.project_id is None or e.project_id == project_id
-            ]
+            filtered = [e for e in filtered if e.project_id is None or e.project_id == project_id]
         return filtered[: max(1, min(limit, 200))]

@@ -67,7 +67,10 @@ def list_l3_capabilities() -> dict[str, dict[str, str]]:
 @router.get("/{project_id}")
 def list_project_requirements(
     project_id: str,
-    query: str | None = Query(default=None, description="Full-text filter across ID, title, description, rationale, owner, tags."),
+    query: str | None = Query(
+        default=None,
+        description="Full-text filter across ID, title, description, rationale, owner, tags.",
+    ),
     category: RequirementCategory | None = Query(default=None),
     req_status: RequirementLifecycleStatus | None = Query(default=None, alias="status"),
     priority: RequirementPriority | None = Query(default=None),

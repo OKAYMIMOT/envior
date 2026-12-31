@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from app.auth import require_permission
-from app.cost_performance_telemetry_routes import get_cost_telemetry_service
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+from app.auth import require_permission
+from app.cost_performance_telemetry_routes import get_cost_telemetry_service
 from packages.common_models.cost_performance_telemetry import (
     BudgetOverrunAction,
     BudgetPolicy,
@@ -128,9 +128,7 @@ def upsert_inspection_budget(
             warning_threshold_pct=payload.warning_threshold_pct,
         )
     except ModelSelectionPermissionError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
@@ -153,9 +151,7 @@ def update_model_selection(
             updated_by=payload.updated_by,
         )
     except ModelSelectionPermissionError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
     except ModelPolicyViolationError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)

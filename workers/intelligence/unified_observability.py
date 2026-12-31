@@ -271,7 +271,8 @@ class UnifiedIntelligenceObservability:
                     agent_id=record.agent_id,
                     node_id=record.request_id,
                     error_type="ModelRequestError",
-                    message=record.error_message or f"Model request failed for {record.selected_model}",
+                    message=record.error_message
+                    or f"Model request failed for {record.selected_model}",
                     recoverable=True,
                     root_cause_hint=f"Model '{record.selected_model}' failed during inference",
                 )
@@ -556,9 +557,7 @@ class UnifiedIntelligenceObservability:
                 },
             )
             mentry["requests"] += 1
-            mentry["total_latency_ms"] = round(
-                mentry["total_latency_ms"] + req.model_latency_ms, 3
-            )
+            mentry["total_latency_ms"] = round(mentry["total_latency_ms"] + req.model_latency_ms, 3)
             mentry["total_tokens"] += req.tokens.total_tokens
             mentry["estimated_cost_usd"] = round(
                 mentry["estimated_cost_usd"] + req.resource_use.estimated_cost_usd, 6

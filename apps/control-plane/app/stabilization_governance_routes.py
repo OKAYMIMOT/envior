@@ -27,7 +27,9 @@ def get_stabilization_governance_service() -> StabilizationGovernanceService:
     return _service
 
 
-def reset_stabilization_governance_service(*, seed_defaults: bool = True) -> StabilizationGovernanceService:
+def reset_stabilization_governance_service(
+    *, seed_defaults: bool = True
+) -> StabilizationGovernanceService:
     global _service
     _service = StabilizationGovernanceService(seed_defaults=seed_defaults)
     return _service

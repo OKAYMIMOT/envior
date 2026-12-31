@@ -29,9 +29,7 @@ def sign_hs256_jwt(payload: dict[str, object], secret: str) -> str:
     header_b64 = _b64url_encode(
         json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":")).encode("utf-8")
     )
-    payload_b64 = _b64url_encode(
-        json.dumps(payload, separators=(",", ":")).encode("utf-8")
-    )
+    payload_b64 = _b64url_encode(json.dumps(payload, separators=(",", ":")).encode("utf-8"))
     sig = hmac.new(
         secret.encode("utf-8"),
         f"{header_b64}.{payload_b64}".encode(),

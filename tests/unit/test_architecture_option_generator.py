@@ -215,7 +215,10 @@ def test_explains_when_no_option_satisfies_mandatory_constraints() -> None:
     assert option_set.viable_count == 0
     assert option_set.recommended_option_id is None
     assert option_set.no_viable_explanation is not None
-    assert "No architecture option satisfied all mandatory constraints" in option_set.no_viable_explanation
+    assert (
+        "No architecture option satisfied all mandatory constraints"
+        in option_set.no_viable_explanation
+    )
     assert "budget" in option_set.no_viable_explanation.lower()
     assert "forbidden" in option_set.no_viable_explanation.lower()
     assert all(not opt.viable for opt in option_set.options)
@@ -321,7 +324,10 @@ def test_control_plane_architecture_options_api_end_to_end() -> None:
 
     adrs_resp = client.get(f"/api/v1/architecture/options/{option_set_id}/adrs")
     assert adrs_resp.status_code == 200
-    assert any(a["status"] == "accepted" and a["adr_id"].startswith("adr-approval-") for a in adrs_resp.json())
+    assert any(
+        a["status"] == "accepted" and a["adr_id"].startswith("adr-approval-")
+        for a in adrs_resp.json()
+    )
 
     missing_resp = client.get("/api/v1/architecture/options/nonexistent-id")
     assert missing_resp.status_code == 404

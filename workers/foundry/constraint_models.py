@@ -1,4 +1,5 @@
 """Pydantic models and enums for the Foundry deterministic constraint solver."""
+
 from __future__ import annotations
 
 from enum import StrEnum

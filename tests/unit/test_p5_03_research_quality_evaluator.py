@@ -174,7 +174,10 @@ def test_hallucinated_source_fails_audit_and_blocks_regression_gate() -> None:
     candidate = evaluate_research_run(candidate_sub)
 
     assert candidate.hallucination_audit.hallucinated_citations == 1
-    assert "src_fabricated_postgres_99_whitepaper" in candidate.hallucination_audit.hallucinated_source_ids
+    assert (
+        "src_fabricated_postgres_99_whitepaper"
+        in candidate.hallucination_audit.hallucinated_source_ids
+    )
     assert candidate.hallucination_audit.hallucinated_source_rate > 0.0
     assert "research.hallucinated_source_rate" in candidate.benchmark_evaluation.failed_metrics
     assert candidate.passed is False

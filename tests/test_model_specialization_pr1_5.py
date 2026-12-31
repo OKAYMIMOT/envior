@@ -132,9 +132,7 @@ def test_unavailable_model_cannot_be_qualified() -> None:
     prof_reg = SpecialistProfileRegistry(model_registry=model_reg)
     prof_reg.seed_default_profiles()
 
-    harness = SpecialistQualificationHarness(
-        model_registry=model_reg, profile_registry=prof_reg
-    )
+    harness = SpecialistQualificationHarness(model_registry=model_reg, profile_registry=prof_reg)
     with pytest.raises(ValueError, match="not runtime-available"):
         harness.evaluate_model_for_profile(
             model_id="qwen2.5-coder:14b",
@@ -150,9 +148,7 @@ def test_non_held_out_suite_rejected_for_qualification() -> None:
     prof_reg = SpecialistProfileRegistry(model_registry=model_reg)
     prof_reg.seed_default_profiles()
 
-    harness = SpecialistQualificationHarness(
-        model_registry=model_reg, profile_registry=prof_reg
-    )
+    harness = SpecialistQualificationHarness(model_registry=model_reg, profile_registry=prof_reg)
     with pytest.raises(ValueError, match="held_out=True"):
         harness.evaluate_model_for_profile(
             model_id="qwen2.5-coder:14b",
@@ -168,9 +164,7 @@ def test_embedding_profile_rejects_generative_only_model() -> None:
     prof_reg = SpecialistProfileRegistry(model_registry=model_reg)
     prof_reg.seed_default_profiles()
 
-    harness = SpecialistQualificationHarness(
-        model_registry=model_reg, profile_registry=prof_reg
-    )
+    harness = SpecialistQualificationHarness(model_registry=model_reg, profile_registry=prof_reg)
     emb_suite = SpecialistBenchmarkSuite(
         suite_id="suite-embedding-retrieval-v1",
         profile_id="embedding_retrieval",
@@ -201,9 +195,7 @@ def test_failed_benchmark_prevents_qualification_and_primary_assignment() -> Non
     prof_reg = SpecialistProfileRegistry(model_registry=model_reg)
     prof_reg.seed_default_profiles()
 
-    harness = SpecialistQualificationHarness(
-        model_registry=model_reg, profile_registry=prof_reg
-    )
+    harness = SpecialistQualificationHarness(model_registry=model_reg, profile_registry=prof_reg)
     result, record = harness.evaluate_model_for_profile(
         model_id="qwen2.5-coder:7b",
         profile_id="coding_implementation",
@@ -212,9 +204,7 @@ def test_failed_benchmark_prevents_qualification_and_primary_assignment() -> Non
     )
     assert result.passed_thresholds is False
     assert record.passed is False
-    assert not prof_reg.is_model_qualified_for_profile(
-        "qwen2.5-coder:7b", "coding_implementation"
-    )
+    assert not prof_reg.is_model_qualified_for_profile("qwen2.5-coder:7b", "coding_implementation")
     updated = prof_reg.get("coding_implementation")
     assert updated is not None
     assert updated.primary_model_id is None
@@ -228,9 +218,7 @@ def test_passing_benchmark_qualifies_model_per_profile_and_supports_rollback() -
     prof_reg = SpecialistProfileRegistry(model_registry=model_reg)
     prof_reg.seed_default_profiles()
 
-    harness = SpecialistQualificationHarness(
-        model_registry=model_reg, profile_registry=prof_reg
-    )
+    harness = SpecialistQualificationHarness(model_registry=model_reg, profile_registry=prof_reg)
 
     def good_runner(_model: str, task: BenchmarkTask) -> tuple[str, float, float | None]:
         if task.task_id == "code-1":
@@ -245,13 +233,9 @@ def test_passing_benchmark_qualifies_model_per_profile_and_supports_rollback() -
     )
     assert res1.passed_thresholds is True
     assert rec1.passed is True
-    assert prof_reg.is_model_qualified_for_profile(
-        "qwen2.5-coder:7b", "coding_implementation"
-    )
+    assert prof_reg.is_model_qualified_for_profile("qwen2.5-coder:7b", "coding_implementation")
     # Qualification is profile-specific.
-    assert not prof_reg.is_model_qualified_for_profile(
-        "qwen2.5-coder:7b", "review_critique"
-    )
+    assert not prof_reg.is_model_qualified_for_profile("qwen2.5-coder:7b", "review_critique")
 
     # Qualify 14b as new primary; 7b becomes fallback.
     harness.evaluate_model_for_profile(

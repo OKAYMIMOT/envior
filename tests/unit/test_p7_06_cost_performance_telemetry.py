@@ -22,9 +22,7 @@ from workers.intelligence.cost_performance_telemetry import (
 )
 
 # Ensure control-plane app package is importable
-_CONTROL_PLANE_DIR = str(
-    Path(__file__).resolve().parents[2] / "apps" / "control-plane"
-)
+_CONTROL_PLANE_DIR = str(Path(__file__).resolve().parents[2] / "apps" / "control-plane")
 if _CONTROL_PLANE_DIR not in sys.path:
     sys.path.insert(0, _CONTROL_PLANE_DIR)
 
@@ -218,9 +216,7 @@ def test_project_budget_overrun_preflight_check() -> None:
         _make_event("ev-p1", project_id="proj-cap", task_id="t1", actual_cost_usd=1.50)
     )
 
-    preflight = svc.check_budget(
-        project_id="proj-cap", task_id="t2", estimated_spend_usd=0.75
-    )
+    preflight = svc.check_budget(project_id="proj-cap", task_id="t2", estimated_spend_usd=0.75)
     assert preflight.allowed is False
     assert preflight.safe_stop is True
     assert preflight.violated_scope == "project"

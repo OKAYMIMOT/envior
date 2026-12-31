@@ -247,7 +247,8 @@ def canonicalize_url(url: str) -> str:
     if not parsed.scheme or not parsed.netloc:
         return raw.lower().rstrip("/")
     filtered_query = [
-        (k, v) for k, v in parse_qsl(parsed.query, keep_blank_values=False)
+        (k, v)
+        for k, v in parse_qsl(parsed.query, keep_blank_values=False)
         if k.lower() not in _TRACKING_PARAMS
     ]
     filtered_query.sort()
@@ -574,19 +575,17 @@ class ClaimEvidenceGraph:
                 edge.origin_group.strip().lower()
                 if edge.origin_group
                 else (
-                    source.origin_group.strip().lower()
-                    if source and source.origin_group
-                    else None
+                    source.origin_group.strip().lower() if source and source.origin_group else None
                 )
             )
             url_key = canonicalize_url(source.url) if source else edge.source_id.lower()
-            source_fp = source.content_fingerprint if source and source.content_fingerprint else None
+            source_fp = (
+                source.content_fingerprint if source and source.content_fingerprint else None
+            )
             edge_fp = edge.content_fingerprint or normalize_text_fingerprint(edge.excerpt)
 
             weight = (
-                source.quality_summary.quality_weight
-                if source and source.quality_summary
-                else 0.5
+                source.quality_summary.quality_weight if source and source.quality_summary else 0.5
             ) * edge.strength
 
             matched_cluster: dict[str, object] | None = None
@@ -887,9 +886,7 @@ class ClaimEvidenceGraph:
             min_independent_corroboration=self.min_independent_corroboration,
         )
 
-        freshness_status, freshness_notes = self._evaluate_freshness(
-            claim, supporting, as_of=now
-        )
+        freshness_status, freshness_notes = self._evaluate_freshness(claim, supporting, as_of=now)
 
         # Compute calibrated confidence & uncertainty
         uncertainty_reasons: list[str] = []
@@ -1085,9 +1082,7 @@ class ClaimEvidenceGraph:
             else:
                 hypotheses.append(conclusion)
 
-        traceability_passed = all(
-            len(c.supporting_evidence_ids) > 0 for c in factual_conclusions
-        )
+        traceability_passed = all(len(c.supporting_evidence_ids) > 0 for c in factual_conclusions)
 
         summary = (
             f"Dossier '{title}': {len(factual_conclusions)} evidence-backed factual conclusion(s), "

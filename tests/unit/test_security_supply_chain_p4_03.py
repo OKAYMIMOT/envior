@@ -40,7 +40,7 @@ def _create_clean_project(root: Path) -> Path:
         encoding="utf-8",
     )
     (root / "Dockerfile").write_text(
-        "FROM python:3.12-slim\nRUN useradd -m appuser\nUSER appuser\nCMD [\"python\", \"app.py\"]\n",
+        'FROM python:3.12-slim\nRUN useradd -m appuser\nUSER appuser\nCMD ["python", "app.py"]\n',
         encoding="utf-8",
     )
     (root / "app.py").write_text(
@@ -128,9 +128,7 @@ def test_clean_project_passes_with_sbom_provenance_and_scanner_records(tmp_path:
 def test_sast_and_vulnerable_dependency_findings_linked_to_code_and_deps(tmp_path: Path) -> None:
     repo = _create_clean_project(tmp_path)
     (repo / "unsafe.py").write_text(
-        "import subprocess\n"
-        "def run(cmd):\n"
-        "    return subprocess.run(cmd, shell=True)\n",
+        "import subprocess\ndef run(cmd):\n    return subprocess.run(cmd, shell=True)\n",
         encoding="utf-8",
     )
     (repo / "requirements.txt").write_text(
@@ -262,7 +260,9 @@ def test_suppression_requires_reason_owner_and_expiry_and_rejects_expired(tmp_pa
         )
 
     repo = _create_clean_project(tmp_path)
-    (repo / "Dockerfile").write_text("FROM python:3.12-slim\nCMD [\"python\", \"app.py\"]\n", encoding="utf-8")
+    (repo / "Dockerfile").write_text(
+        'FROM python:3.12-slim\nCMD ["python", "app.py"]\n', encoding="utf-8"
+    )
 
     # Expired suppression on HIGH finding does NOT suppress it
     expired_policy = SeverityPolicy(
@@ -298,7 +298,10 @@ def test_suppression_requires_reason_owner_and_expiry_and_rejects_expired(tmp_pa
     assert rep_suppressed.release_blocked is False
     docker_finding = [f for f in rep_suppressed.findings if f.id == "DOCKER-NON-ROOT"][0]
     assert docker_finding.triage_status == TriageStatus.SUPPRESSED
-    assert docker_finding.suppression_ref is not None and "ops@example.com" in docker_finding.suppression_ref
+    assert (
+        docker_finding.suppression_ref is not None
+        and "ops@example.com" in docker_finding.suppression_ref
+    )
 
 
 def test_license_threat_model_egress_credential_scope_and_hostile_repo(tmp_path: Path) -> None:
@@ -307,8 +310,8 @@ def test_license_threat_model_egress_credential_scope_and_hostile_repo(tmp_path:
     (repo / "LICENSE").write_text("GNU Affero General Public License v3.0", encoding="utf-8")
     # Wildcard CORS with credentials + cloud metadata SSRF
     (repo / "api.py").write_text(
-        'from fastapi import FastAPI\n'
-        'app = FastAPI()\n'
+        "from fastapi import FastAPI\n"
+        "app = FastAPI()\n"
         'CORS = dict(allow_origins=["*"], allow_credentials=True)\n'
         'META = "http://169.254.169.254/latest/meta-data/"\n',
         encoding="utf-8",
@@ -344,8 +347,12 @@ def test_license_threat_model_egress_credential_scope_and_hostile_repo(tmp_path:
     assert report.threat_model.passed is False
     assert report.threat_model.unmitigated_high_or_critical >= 1
     assert report.egress_credential_check.passed is False
-    assert any("169.254.169.254" in r for r in report.egress_credential_check.ssrf_metadata_references)
-    assert any("rogue-agent" in v for v in report.egress_credential_check.credential_scope_violations)
+    assert any(
+        "169.254.169.254" in r for r in report.egress_credential_check.ssrf_metadata_references
+    )
+    assert any(
+        "rogue-agent" in v for v in report.egress_credential_check.credential_scope_violations
+    )
     assert report.hostile_repo_check.passed is False
     assert len(report.hostile_repo_check.prompt_injection_hits) >= 1
     assert len(report.hostile_repo_check.hostile_repo_indicators) >= 1

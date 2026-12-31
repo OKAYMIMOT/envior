@@ -502,14 +502,15 @@ class ExperienceModeEngine:
                 self._backend_status[endpoint] = status
             return dict(self._backend_status)
 
-    def sync_connected_routes(self, registered_routes: set[str]) -> dict[str, BackendConnectivityStatus]:
+    def sync_connected_routes(
+        self, registered_routes: set[str]
+    ) -> dict[str, BackendConnectivityStatus]:
         """Mark features connected only when their backend endpoint exists in registered_routes."""
         with self._lock:
             for binding in FEATURE_BINDINGS:
                 ep = binding.api_endpoint
                 is_registered = ep in registered_routes or any(
-                    route == ep or route.startswith(f"{ep}/")
-                    for route in registered_routes
+                    route == ep or route.startswith(f"{ep}/") for route in registered_routes
                 )
                 self._backend_status[ep] = (
                     BackendConnectivityStatus.CONNECTED
@@ -728,14 +729,23 @@ class ExperienceModeEngine:
             ModeFeatureId.ADVANCED_CONTROLS,
         }
 
-        guided_complete = guided_required.issubset(set(MODE_PROFILES[ExperienceMode.GUIDED].features)) and (
-            len(GUIDED_CONSEQUENTIAL_CHOICES) <= (MODE_PROFILES[ExperienceMode.GUIDED].max_consequential_choices or 0)
+        guided_complete = guided_required.issubset(
+            set(MODE_PROFILES[ExperienceMode.GUIDED].features)
+        ) and (
+            len(GUIDED_CONSEQUENTIAL_CHOICES)
+            <= (MODE_PROFILES[ExperienceMode.GUIDED].max_consequential_choices or 0)
         )
-        builder_complete = builder_required.issubset(set(MODE_PROFILES[ExperienceMode.BUILDER].features))
-        expert_complete = expert_required.issubset(set(MODE_PROFILES[ExperienceMode.EXPERT].features))
+        builder_complete = builder_required.issubset(
+            set(MODE_PROFILES[ExperienceMode.BUILDER].features)
+        )
+        expert_complete = expert_required.issubset(
+            set(MODE_PROFILES[ExperienceMode.EXPERT].features)
+        )
 
         if not guided_complete:
-            violations.append("Guided mode is missing required capabilities or exceeds choice limit.")
+            violations.append(
+                "Guided mode is missing required capabilities or exceeds choice limit."
+            )
         if not builder_complete:
             violations.append("Builder mode is missing required engineering capabilities.")
         if not expert_complete:

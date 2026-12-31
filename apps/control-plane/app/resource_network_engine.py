@@ -173,7 +173,14 @@ class ResourceNetworkEngine:
         if seed_demo:
             self.seed_fictional_demo()
 
-    def _audit(self, tenant_id: str, actor: str, action: str, resource_id: str, detail: dict[str, Any] | None = None) -> None:
+    def _audit(
+        self,
+        tenant_id: str,
+        actor: str,
+        action: str,
+        resource_id: str,
+        detail: dict[str, Any] | None = None,
+    ) -> None:
         self.audit_log.append(
             {
                 "id": _new_id("aud"),
@@ -239,7 +246,13 @@ class ResourceNetworkEngine:
             is_fictional=is_fictional,
         )
         self.resources[rec.id] = rec
-        self._audit(tenant_id, actor, "resource.created", rec.id, {"kind": kind, "category": category, "qty": quantity_total})
+        self._audit(
+            tenant_id,
+            actor,
+            "resource.created",
+            rec.id,
+            {"kind": kind, "category": category, "qty": quantity_total},
+        )
         return rec
 
     def list_resources(self, tenant_id: str, category: str | None = None) -> list[ResourceRecord]:
@@ -248,7 +261,9 @@ class ResourceNetworkEngine:
             items = [r for r in items if r.category == category]
         return items
 
-    def reserve_resource(self, tenant_id: str, resource_id: str, quantity: int, actor: str = "staff") -> ResourceRecord:
+    def reserve_resource(
+        self, tenant_id: str, resource_id: str, quantity: int, actor: str = "staff"
+    ) -> ResourceRecord:
         rec = self.resources.get(resource_id)
         if rec is None or rec.tenant_id != tenant_id:
             raise KeyError("Resource not found in tenant")
@@ -311,7 +326,13 @@ class ResourceNetworkEngine:
             is_fictional=is_fictional,
         )
         self.needs[need.id] = need
-        self._audit(tenant_id, actor, "need.created", need.id, {"category": category, "qty": quantity_needed})
+        self._audit(
+            tenant_id,
+            actor,
+            "need.created",
+            need.id,
+            {"category": category, "qty": quantity_needed},
+        )
         return need
 
     def recommend_matches(self, tenant_id: str, need_id: str) -> list[MatchRecommendation]:
@@ -339,13 +360,17 @@ class ResourceNetworkEngine:
             qty = min(need.quantity_needed, res.quantity_available)
             coverage = qty / max(1, need.quantity_needed)
             score += 0.3 * coverage
-            reasons.append(f"Covers {qty}/{need.quantity_needed} {res.unit} ({int(coverage * 100)}%)")
+            reasons.append(
+                f"Covers {qty}/{need.quantity_needed} {res.unit} ({int(coverage * 100)}%)"
+            )
 
             if res.geography == need.geography:
                 score += 0.2
                 reasons.append(f"Same geography: {res.geography}")
             else:
-                reasons.append(f"Cross-zone transfer required ({res.geography} -> {need.geography})")
+                reasons.append(
+                    f"Cross-zone transfer required ({res.geography} -> {need.geography})"
+                )
 
             rec = MatchRecommendation(
                 id=_new_id("match"),
@@ -372,7 +397,9 @@ class ResourceNetworkEngine:
         if match.status != "pending_approval":
             raise ValueError(f"Match is already {match.status}")
 
-        self.reserve_resource(tenant_id, match.resource_id, match.recommended_quantity, actor=approver)
+        self.reserve_resource(
+            tenant_id, match.resource_id, match.recommended_quantity, actor=approver
+        )
         match.status = "approved"
         match.approved_by = approver
         match.approved_at = _now_iso()
@@ -411,7 +438,13 @@ class ResourceNetworkEngine:
             is_fictional=is_fictional,
         )
         self.partners[rel.id] = rel
-        self._audit(org_a, actor, "partner.registered", rel.id, {"partner_org": org_b, "categories": shared_categories})
+        self._audit(
+            org_a,
+            actor,
+            "partner.registered",
+            rel.id,
+            {"partner_org": org_b, "categories": shared_categories},
+        )
         return rel
 
     def _has_active_partner_permission(self, from_org: str, to_org: str, category: str) -> bool:
@@ -432,7 +465,9 @@ class ResourceNetworkEngine:
         if res is None or res.tenant_id != from_org:
             raise KeyError("Resource not found in source organization")
         if not self._has_active_partner_permission(from_org, to_org, res.category):
-            raise PermissionError(f"No active partner agreement between {from_org} and {to_org} for category '{res.category}'")
+            raise PermissionError(
+                f"No active partner agreement between {from_org} and {to_org} for category '{res.category}'"
+            )
         if quantity <= 0 or quantity > res.quantity_available:
             raise ValueError("Requested transfer quantity exceeds available inventory")
 
@@ -445,7 +480,13 @@ class ResourceNetworkEngine:
             quantity=quantity,
         )
         self.transfers[proposal.id] = proposal
-        self._audit(from_org, actor, "transfer.proposed", proposal.id, {"to_org": to_org, "quantity": quantity})
+        self._audit(
+            from_org,
+            actor,
+            "transfer.proposed",
+            proposal.id,
+            {"to_org": to_org, "quantity": quantity},
+        )
         return proposal
 
     def approve_transfer(self, from_org: str, transfer_id: str, approver: str) -> TransferProposal:
@@ -458,7 +499,9 @@ class ResourceNetworkEngine:
         proposal.status = "approved"
         proposal.approved_by = approver
         proposal.updated_at = _now_iso()
-        self._audit(from_org, approver, "transfer.approved", proposal.id, {"to_org": proposal.to_org})
+        self._audit(
+            from_org, approver, "transfer.approved", proposal.id, {"to_org": proposal.to_org}
+        )
         return proposal
 
     def confirm_transfer_receipt(
@@ -479,7 +522,13 @@ class ResourceNetworkEngine:
         proposal.received_by = receiver
         proposal.receipt_notes = notes
         proposal.updated_at = _now_iso()
-        self._audit(to_org, receiver, "transfer.received", proposal.id, {"from_org": proposal.from_org, "notes": notes})
+        self._audit(
+            to_org,
+            receiver,
+            "transfer.received",
+            proposal.id,
+            {"from_org": proposal.from_org, "notes": notes},
+        )
         return proposal
 
     # ------------------------------------------------------------------
@@ -508,10 +557,23 @@ class ResourceNetworkEngine:
             scheduled_window=scheduled_window,
             destination=destination,
             manifest_items=manifest_items,
-            movement_history=[{"status": "scheduled", "actor": actor, "timestamp": _now_iso(), "note": "Assignment created"}],
+            movement_history=[
+                {
+                    "status": "scheduled",
+                    "actor": actor,
+                    "timestamp": _now_iso(),
+                    "note": "Assignment created",
+                }
+            ],
         )
         self.deliveries[assignment.id] = assignment
-        self._audit(tenant_id, actor, "delivery.scheduled", assignment.id, {"driver": driver_name, "type": assignment_type})
+        self._audit(
+            tenant_id,
+            actor,
+            "delivery.scheduled",
+            assignment.id,
+            {"driver": driver_name, "type": assignment_type},
+        )
         return assignment
 
     def update_delivery_status(
@@ -551,7 +613,13 @@ class ResourceNetworkEngine:
                 "new_window": new_window,
             }
         )
-        self._audit(tenant_id, actor, f"delivery.{status}", assignment.id, {"evidence": evidence, "failure_reason": failure_reason})
+        self._audit(
+            tenant_id,
+            actor,
+            f"delivery.{status}",
+            assignment.id,
+            {"evidence": evidence, "failure_reason": failure_reason},
+        )
         return assignment
 
     # ------------------------------------------------------------------
@@ -560,7 +628,9 @@ class ResourceNetworkEngine:
     def get_impact_report(self, tenant_id: str) -> dict[str, Any]:
         tenant_resources = self.list_resources(tenant_id)
         tenant_needs = [n for n in self.needs.values() if n.tenant_id == tenant_id]
-        tenant_transfers = [t for t in self.transfers.values() if t.from_org == tenant_id or t.to_org == tenant_id]
+        tenant_transfers = [
+            t for t in self.transfers.values() if t.from_org == tenant_id or t.to_org == tenant_id
+        ]
         tenant_deliveries = [d for d in self.deliveries.values() if d.tenant_id == tenant_id]
         tenant_audits = [a for a in self.audit_log if a["tenant_id"] == tenant_id]
 
@@ -574,13 +644,19 @@ class ResourceNetworkEngine:
         recorded_cv = round(sum(r.recorded_contribution_value for r in tenant_resources), 2)
 
         partner_orgs = {
-            t.to_org for t in tenant_transfers if t.from_org == tenant_id and t.status in {"approved", "in_transit", "received"}
+            t.to_org
+            for t in tenant_transfers
+            if t.from_org == tenant_id and t.status in {"approved", "in_transit", "received"}
         }
-        households_served = sum(n.households_count for n in tenant_needs if n.status in {"matched", "fulfilled"})
+        households_served = sum(
+            n.households_count for n in tenant_needs if n.status in {"matched", "fulfilled"}
+        )
         completed_deliveries = sum(1 for d in tenant_deliveries if d.status == "delivered")
         failed_deliveries = sum(1 for d in tenant_deliveries if d.status == "failed")
         attempted = completed_deliveries + failed_deliveries
-        collection_efficiency_pct = round((completed_deliveries / attempted) * 100.0, 1) if attempted > 0 else 100.0
+        collection_efficiency_pct = (
+            round((completed_deliveries / attempted) * 100.0, 1) if attempted > 0 else 100.0
+        )
 
         return {
             "tenant_id": tenant_id,
@@ -615,12 +691,18 @@ class ResourceNetworkEngine:
             "needs": [n.to_dict() for n in self.needs.values() if n.tenant_id == tenant_id],
             "matches": [m.to_dict() for m in self.matches.values() if m.tenant_id == tenant_id],
             "partners": [
-                p.to_dict() for p in self.partners.values() if p.org_a == tenant_id or p.org_b == tenant_id
+                p.to_dict()
+                for p in self.partners.values()
+                if p.org_a == tenant_id or p.org_b == tenant_id
             ],
             "transfers": [
-                t.to_dict() for t in self.transfers.values() if t.from_org == tenant_id or t.to_org == tenant_id
+                t.to_dict()
+                for t in self.transfers.values()
+                if t.from_org == tenant_id or t.to_org == tenant_id
             ],
-            "deliveries": [d.to_dict() for d in self.deliveries.values() if d.tenant_id == tenant_id],
+            "deliveries": [
+                d.to_dict() for d in self.deliveries.values() if d.tenant_id == tenant_id
+            ],
             "impact_report": self.get_impact_report(tenant_id),
         }
 
@@ -724,7 +806,12 @@ class ResourceNetworkEngine:
             actor="Alex Rivera (Volunteer)",
             evidence="POD-SIG-8821",
         )
-        self.confirm_transfer_receipt("org-beacon-shelter-demo", xfr.id, receiver="shelter-coord-demo", notes="10 coats received in good condition")
+        self.confirm_transfer_receipt(
+            "org-beacon-shelter-demo",
+            xfr.id,
+            receiver="shelter-coord-demo",
+            notes="10 coats received in good condition",
+        )
         _ = r2
 
 

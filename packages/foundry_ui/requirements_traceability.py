@@ -375,9 +375,7 @@ class RequirementsTraceabilityService:
         total = len(all_reqs)
         verified = sum(1 for r in all_reqs if r.status == RequirementLifecycleStatus.VERIFIED)
         blocked = sum(1 for r in all_reqs if r.status == RequirementLifecycleStatus.BLOCKED)
-        in_progress = sum(
-            1 for r in all_reqs if r.status == RequirementLifecycleStatus.IN_PROGRESS
-        )
+        in_progress = sum(1 for r in all_reqs if r.status == RequirementLifecycleStatus.IN_PROGRESS)
         proposed = sum(1 for r in all_reqs if r.status == RequirementLifecycleStatus.PROPOSED)
         accepted = sum(1 for r in all_reqs if r.status == RequirementLifecycleStatus.ACCEPTED)
         implemented_unverified = sum(
@@ -388,7 +386,8 @@ class RequirementsTraceabilityService:
         unverified = sum(
             1
             for r in all_reqs
-            if r.status not in (RequirementLifecycleStatus.VERIFIED, RequirementLifecycleStatus.REJECTED)
+            if r.status
+            not in (RequirementLifecycleStatus.VERIFIED, RequirementLifecycleStatus.REJECTED)
         )
         fully_traced = sum(1 for row in rows if row.fully_traced)
         coverage_pct = round((fully_traced / total) * 100.0, 1) if total else 0.0
@@ -534,9 +533,8 @@ class RequirementsTraceabilityService:
         total_dependents = len(direct_dependents) + len(transitive_dependents)
         if target.category == RequirementCategory.SECURITY or total_dependents >= 3:
             severity = ImpactSeverity.CRITICAL
-        elif (
-            target.priority == RequirementPriority.MUST
-            and (total_dependents >= 1 or len(code_refs) > 0)
+        elif target.priority == RequirementPriority.MUST and (
+            total_dependents >= 1 or len(code_refs) > 0
         ):
             severity = ImpactSeverity.HIGH
         elif len(blueprint_nodes) > 0 or len(test_refs) > 0 or len(stale_evidence) > 0:

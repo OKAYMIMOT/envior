@@ -35,7 +35,12 @@ from packages.common_models.tool_broker import (
 REDACTED_PLACEHOLDER = "[REDACTED]"
 
 _SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
-    ("private_key_block", re.compile(r"-----BEGIN [A-Z0-9 ]+ PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]+ PRIVATE KEY-----")),
+    (
+        "private_key_block",
+        re.compile(
+            r"-----BEGIN [A-Z0-9 ]+ PRIVATE KEY-----[\s\S]*?-----END [A-Z0-9 ]+ PRIVATE KEY-----"
+        ),
+    ),
     ("bearer_token", re.compile(r"(?i)\bBearer\s+[A-Za-z0-9\-._~+/]+=*")),
     ("openai_or_api_sk", re.compile(r"\bsk-[A-Za-z0-9]{16,}\b")),
     ("github_pat", re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b")),
@@ -62,7 +67,13 @@ _DESTRUCTIVE_KEYWORDS = (
 
 _PRODUCTION_KEYWORDS = ("prod", "production", "live-cluster", "deploy_prod")
 _CREDENTIAL_KEYWORDS = ("rotate_key", "set_secret", "update_credentials", "iam_policy", "chmod 777")
-_PUBLICATION_KEYWORDS = ("npm publish", "twine upload", "docker push", "publish_release", "gh release create")
+_PUBLICATION_KEYWORDS = (
+    "npm publish",
+    "twine upload",
+    "docker push",
+    "publish_release",
+    "gh release create",
+)
 
 _SANDBOX_REQUIRED_CATEGORIES = {
     ToolCategory.CODE_EXECUTION,
@@ -80,6 +91,7 @@ def redact_secrets(value: Any) -> tuple[Any, SecretRedactionReport]:
         result = text
         for pattern_name, regex in _SECRET_PATTERNS:
             if pattern_name == "kv_secret":
+
                 def _kv_repl(match: re.Match[str], _name: str = pattern_name) -> str:
                     nonlocal count
                     count += 1
@@ -149,7 +161,9 @@ class SpecialistToolSecurityGateway:
         duration_ms: float = 0.0,
     ) -> SpecialistToolAuditRecord:
         sanitized_reason, reason_report = redact_secrets(reason)
-        combined_count = (redaction_report.redacted_count if redaction_report else 0) + reason_report.redacted_count
+        combined_count = (
+            redaction_report.redacted_count if redaction_report else 0
+        ) + reason_report.redacted_count
         combined_patterns = sorted(
             set(redaction_report.matched_patterns if redaction_report else [])
             | set(reason_report.matched_patterns)
@@ -188,7 +202,9 @@ class SpecialistToolSecurityGateway:
                 return f"Path traversal detected in argument '{key}' outside workspace '{request.workspace_path}'."
             if key in {"path", "file_path", "target_path", "cwd", "directory"}:
                 ws_norm = request.workspace_path.replace("\\", "/").rstrip("/")
-                is_abs = normalized.startswith("/") or (len(normalized) >= 2 and normalized[1] == ":")
+                is_abs = normalized.startswith("/") or (
+                    len(normalized) >= 2 and normalized[1] == ":"
+                )
                 if is_abs and not normalized.startswith(ws_norm):
                     return (
                         f"Argument '{key}' targets '{value}' outside permitted workspace "
@@ -196,11 +212,16 @@ class SpecialistToolSecurityGateway:
                     )
         return None
 
-    def _detect_sensitive_category(self, request: SpecialistToolRequest) -> SensitiveActionCategory | None:
+    def _detect_sensitive_category(
+        self, request: SpecialistToolRequest
+    ) -> SensitiveActionCategory | None:
         if request.sensitive_category is not None:
             return request.sensitive_category
         projected_spend = self._task_spend.get(request.task_id, 0.0) + request.estimated_spend_usd
-        if projected_spend > self._quota.spend_approval_threshold_usd and request.estimated_spend_usd > 0:
+        if (
+            projected_spend > self._quota.spend_approval_threshold_usd
+            and request.estimated_spend_usd > 0
+        ):
             return SensitiveActionCategory.SPEND_LIMIT_EXCEEDED
 
         haystack = f"{request.tool_id} {request.arguments}".lower()
@@ -214,7 +235,9 @@ class SpecialistToolSecurityGateway:
             return SensitiveActionCategory.PRODUCTION_CHANGE
         return None
 
-    def evaluate_and_execute(self, request: SpecialistToolRequest) -> SpecialistToolExecutionResponse:
+    def evaluate_and_execute(
+        self, request: SpecialistToolRequest
+    ) -> SpecialistToolExecutionResponse:
         """Enforce permissions, isolation, quotas, approvals, and invoke broker."""
         # 1. Workspace scope enforcement
         scope_error = self._check_workspace_scope(request)
@@ -275,9 +298,8 @@ class SpecialistToolSecurityGateway:
 
         # 3. Execution isolation enforcement
         tool_def = self._broker.get_tool(request.tool_id)
-        requires_sandbox = (
-            tool_def is not None
-            and (tool_def.category in _SANDBOX_REQUIRED_CATEGORIES or tool_def.requires_write)
+        requires_sandbox = tool_def is not None and (
+            tool_def.category in _SANDBOX_REQUIRED_CATEGORIES or tool_def.requires_write
         )
         if request.isolation_profile == IsolationProfile.HOST_UNRESTRICTED and (
             requires_sandbox or tool_def is None
@@ -384,7 +406,9 @@ class SpecialistToolSecurityGateway:
                     audit_record=audit,
                 )
             if existing.status == ApprovalDecisionStatus.REJECTED:
-                reason = f"Approval '{existing.approval_id}' was rejected by '{existing.decided_by}'."
+                reason = (
+                    f"Approval '{existing.approval_id}' was rejected by '{existing.decided_by}'."
+                )
                 audit = self._record_audit(
                     request,
                     decision=SpecialistToolDecision.DENIED,
@@ -494,7 +518,9 @@ class SpecialistToolSecurityGateway:
             decision=SpecialistToolDecision.ALLOWED,
             allowed=True,
             reason=audit.reason,
-            approval_request=self._approvals.get(request.approval_id) if request.approval_id else None,
+            approval_request=self._approvals.get(request.approval_id)
+            if request.approval_id
+            else None,
             broker_result=broker_result,
             redacted_output=redacted_output,
             redaction_report=combined_report,
@@ -559,7 +585,9 @@ class SpecialistToolSecurityGateway:
             items = [item for item in items if item.agent_id == agent_id]
         return items
 
-    def cancel_invocation(self, invocation_id: str, *, reason: str = "cancelled_by_operator") -> bool:
+    def cancel_invocation(
+        self, invocation_id: str, *, reason: str = "cancelled_by_operator"
+    ) -> bool:
         return self._broker.cancel_invocation(invocation_id, reason=reason)
 
     def list_audit_records(

@@ -259,9 +259,7 @@ class ProjectMaintenanceManager:
         """List all managed projects."""
         return [self._build_state(record) for record in self._projects.values()]
 
-    def update_policy(
-        self, project_id: str, request: PolicyUpdateRequest
-    ) -> MaintenancePolicy:
+    def update_policy(self, project_id: str, request: PolicyUpdateRequest) -> MaintenancePolicy:
         """Update maintenance cadence or permissions (project owner only)."""
         record = self._require_project(project_id)
         self._require_owner(record, request.actor_id, action="update maintenance policy")
@@ -383,9 +381,7 @@ class ProjectMaintenanceManager:
             request.backup_snapshots or request.check_backup_presence
         ):
             checks_executed.append(MaintenanceCheckType.BACKUP_RESTORE)
-            new_findings.extend(
-                self._check_backup_restore(record, request.backup_snapshots, now)
-            )
+            new_findings.extend(self._check_backup_restore(record, request.backup_snapshots, now))
 
         tasks_created: list[MaintenanceTask] = []
         alerts_created: list[MaintenanceAlert] = []
@@ -478,9 +474,7 @@ class ProjectMaintenanceManager:
         task.approved_at = now
         task.approval_note = request.note
         task.status = (
-            MaintenanceTaskStatus.APPROVED
-            if request.approved
-            else MaintenanceTaskStatus.REJECTED
+            MaintenanceTaskStatus.APPROVED if request.approved else MaintenanceTaskStatus.REJECTED
         )
         task.updated_at = now
 
@@ -921,7 +915,9 @@ class ProjectMaintenanceManager:
                     else dep.sunset_date.replace(tzinfo=UTC)
                 )
                 imminent = (sunset - now) <= timedelta(days=30)
-            severity = SeverityLevel.HIGH if imminent or dep.removal_version else SeverityLevel.MEDIUM
+            severity = (
+                SeverityLevel.HIGH if imminent or dep.removal_version else SeverityLevel.MEDIUM
+            )
             fp = _compute_fingerprint(
                 record.policy.project_id,
                 MaintenanceCheckType.API_DEPRECATION,
@@ -1193,9 +1189,7 @@ class ProjectMaintenanceManager:
 
     def _compute_health_score(self, record: _ManagedProjectRecord) -> float:
         penalty = sum(
-            _SEVERITY_PENALTY[t.severity]
-            for t in record.tasks.values()
-            if self._is_task_open(t)
+            _SEVERITY_PENALTY[t.severity] for t in record.tasks.values() if self._is_task_open(t)
         )
         return max(0.0, round(100.0 - penalty, 2))
 
@@ -1232,9 +1226,7 @@ class ProjectMaintenanceManager:
         return task
 
     @staticmethod
-    def _require_owner(
-        record: _ManagedProjectRecord, actor_id: str, *, action: str
-    ) -> None:
+    def _require_owner(record: _ManagedProjectRecord, actor_id: str, *, action: str) -> None:
         if actor_id != record.policy.owner_id:
             raise MaintenancePermissionError(
                 f"Actor '{actor_id}' is not the owner of project '{record.policy.project_id}' "

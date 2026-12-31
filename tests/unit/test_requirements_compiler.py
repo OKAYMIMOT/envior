@@ -132,7 +132,8 @@ def test_assumptions_extracted_explicitly():
 BENCHMARK_CORPUS: list[BenchmarkExample] = [
     # --- Clear / well-specified briefs (12) ---
     BenchmarkExample(
-        id="b01", category="clear",
+        id="b01",
+        category="clear",
         brief="Build a multi-tenant SaaS workspace app using Python and FastAPI on AWS. Users must manage workspaces and subscriptions via Stripe. Require RBAC, 99.9% uptime, and latency under 200ms.",
         expected_functional_keywords=["workspace", "subscription"],
         expected_nfr_keywords=["99.9%", "200ms"],
@@ -140,7 +141,8 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
         expected_integrations=["Stripe"],
     ),
     BenchmarkExample(
-        id="b02", category="clear",
+        id="b02",
+        category="clear",
         brief="Create a healthcare patient portal for clinicians and patients. Support onboarding and document ingestion. Must comply with HIPAA, encrypt data at rest, and retain audit logs for 7 years.",
         expected_functional_keywords=["patient", "onboarding"],
         expected_nfr_keywords=["hipaa", "encrypt"],
@@ -148,7 +150,8 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
         expected_integrations=[],
     ),
     BenchmarkExample(
-        id="b03", category="clear",
+        id="b03",
+        category="clear",
         brief="Develop an e-commerce order and inventory service on Docker with PostgreSQL. Integrate with Shopify and Stripe for checkout. Support warehouse stock tracking and 99.95% availability.",
         expected_functional_keywords=["order", "inventory"],
         expected_nfr_keywords=["99.95%"],
@@ -156,7 +159,8 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
         expected_integrations=["Shopify", "Stripe"],
     ),
     BenchmarkExample(
-        id="b04", category="clear",
+        id="b04",
+        category="clear",
         brief="Build a customer support helpdesk with ticket triage and Slack notifications. Support agents must resolve tickets and export reports. Enforce OAuth2 authentication and rate limiting.",
         expected_functional_keywords=["ticket", "triage"],
         expected_nfr_keywords=["oauth2", "rate limit"],
@@ -164,7 +168,8 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
         expected_integrations=["Slack"],
     ),
     BenchmarkExample(
-        id="b05", category="clear",
+        id="b05",
+        category="clear",
         brief="Create an AI RAG research assistant using Qdrant and OpenAI. Users upload documents and run search queries. Latency must be under 500ms with PII redaction.",
         expected_functional_keywords=["document", "search"],
         expected_nfr_keywords=["500ms", "pii"],
@@ -172,7 +177,8 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
         expected_integrations=["Qdrant", "OpenAI"],
     ),
     BenchmarkExample(
-        id="b06", category="clear",
+        id="b06",
+        category="clear",
         brief="Build a CRM sales pipeline tool integrating HubSpot and Salesforce. Track leads, deals, and campaigns. Must support GDPR data deletion and SSO.",
         expected_functional_keywords=["lead", "deal"],
         expected_nfr_keywords=["gdpr", "sso"],
@@ -180,7 +186,8 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
         expected_integrations=["HubSpot", "Salesforce", "Enterprise SSO"],
     ),
     BenchmarkExample(
-        id="b07", category="clear",
+        id="b07",
+        category="clear",
         brief="Develop a logistics shipment tracking platform for operators. Ingest carrier webhooks, send email alerts via Resend, and generate scheduled reports. Require 99.9% uptime.",
         expected_functional_keywords=["shipment", "report"],
         expected_nfr_keywords=["99.9%"],
@@ -188,7 +195,8 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
         expected_integrations=["Webhooks", "Resend"],
     ),
     BenchmarkExample(
-        id="b08", category="clear",
+        id="b08",
+        category="clear",
         brief="Build an IoT sensor telemetry collector on AWS. Devices stream sensor readings and trigger alerts via Twilio. Retain telemetry for 90 days and enforce TLS/HTTPS.",
         expected_functional_keywords=["sensor", "device"],
         expected_nfr_keywords=["90 days", "https"],
@@ -196,7 +204,8 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
         expected_integrations=["Twilio"],
     ),
     BenchmarkExample(
-        id="b09", category="clear",
+        id="b09",
+        category="clear",
         brief="Create a fintech invoice and payment ledger using Plaid and Stripe. Must comply with PCI-DSS and SOC2, with immutable audit logs and MFA.",
         expected_functional_keywords=["invoice", "payment"],
         expected_nfr_keywords=["pci-dss", "soc2"],
@@ -204,7 +213,8 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
         expected_integrations=["Plaid", "Stripe"],
     ),
     BenchmarkExample(
-        id="b10", category="clear",
+        id="b10",
+        category="clear",
         brief="Build a DevOps incident alerting dashboard integrating GitHub, Jira, and Datadog. Support approval workflows for deployments. Enforce RBAC and audit logging.",
         expected_functional_keywords=["incident", "approval"],
         expected_nfr_keywords=["rbac", "audit log"],
@@ -212,7 +222,8 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
         expected_integrations=["GitHub", "Jira", "Datadog"],
     ),
     BenchmarkExample(
-        id="b11", category="clear",
+        id="b11",
+        category="clear",
         brief="Develop a nonprofit donor portal to manage donors and email campaigns via SendGrid. Store documents in S3. Must meet WCAG 2.2 accessibility and GDPR privacy controls.",
         expected_functional_keywords=["donor", "campaign"],
         expected_nfr_keywords=["wcag 2.2", "gdpr"],
@@ -220,7 +231,8 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
         expected_integrations=["SendGrid", "Amazon S3"],
     ),
     BenchmarkExample(
-        id="b12", category="clear",
+        id="b12",
+        category="clear",
         brief="Build an autonomous agent evaluation platform with Anthropic and Unleash feature flags. Track agent runs and forecasts. Require Sentry error tracking and 99.5% availability.",
         expected_functional_keywords=["agent", "forecast"],
         expected_nfr_keywords=["99.5%"],
@@ -229,94 +241,110 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
     ),
     # --- Ambiguous briefs (6) ---
     BenchmarkExample(
-        id="b13", category="ambiguous",
+        id="b13",
+        category="ambiguous",
         brief="Make a fast, modern, scalable platform for our team with nice UI and stuff TBD.",
         expect_ambiguous=True,
     ),
     BenchmarkExample(
-        id="b14", category="ambiguous",
+        id="b14",
+        category="ambiguous",
         brief="We need an intuitive, enterprise-grade app soon to handle things seamlessly.",
         expect_ambiguous=True,
     ),
     BenchmarkExample(
-        id="b15", category="ambiguous",
+        id="b15",
+        category="ambiguous",
         brief="Build a cheap, world-class tool for customers, maybe with AI or something, etc.",
         expected_entities=["Customer"],
         expect_ambiguous=True,
     ),
     BenchmarkExample(
-        id="b16", category="ambiguous",
+        id="b16",
+        category="ambiguous",
         brief="Create a clean dashboard asap that is good enough for managers.",
         expect_ambiguous=True,
     ),
     BenchmarkExample(
-        id="b17", category="ambiguous",
+        id="b17",
+        category="ambiguous",
         brief="Possibly build a notification service that is fast and somehow integrates with other systems.",
         expected_entities=["Notification"],
         expect_ambiguous=True,
     ),
     BenchmarkExample(
-        id="b18", category="ambiguous",
+        id="b18",
+        category="ambiguous",
         brief="Need a scalable backend for reports, details TBD.",
         expected_entities=["Report"],
         expect_ambiguous=True,
     ),
     # --- Incomplete briefs (4) ---
     BenchmarkExample(
-        id="b19", category="incomplete",
+        id="b19",
+        category="incomplete",
         brief="Track orders.",
         expected_entities=["Order"],
         expect_ambiguous=True,
     ),
     BenchmarkExample(
-        id="b20", category="incomplete",
+        id="b20",
+        category="incomplete",
         brief="User login page.",
         expected_entities=["User"],
         expect_ambiguous=True,
     ),
     BenchmarkExample(
-        id="b21", category="incomplete",
+        id="b21",
+        category="incomplete",
         brief="Invoice PDF export.",
         expected_entities=["Invoice"],
         expect_ambiguous=True,
     ),
     BenchmarkExample(
-        id="b22", category="incomplete",
+        id="b22",
+        category="incomplete",
         brief="Claim intake form.",
         expected_entities=["Claim"],
         expect_ambiguous=True,
     ),
     # --- Contradictory briefs (5) ---
     BenchmarkExample(
-        id="b23", category="contradictory",
+        id="b23",
+        category="contradictory",
         brief="Build an air-gapped offline analytics app that integrates with Stripe and Slack.",
         expected_integrations=["Stripe", "Slack"],
         expect_contradiction=True,
     ),
     BenchmarkExample(
-        id="b24", category="contradictory",
+        id="b24",
+        category="contradictory",
         brief="Build a backend using Python and PostgreSQL. Must not use Python or MongoDB.",
         expect_contradiction=True,
     ),
     BenchmarkExample(
-        id="b25", category="contradictory",
+        id="b25",
+        category="contradictory",
         brief="Deploy a global multi-region service with 99.99% uptime on a zero budget ($0/month).",
         expect_contradiction=True,
     ),
     BenchmarkExample(
-        id="b26", category="contradictory",
+        id="b26",
+        category="contradictory",
         brief="Create a completely public app with no authentication that enforces HIPAA and RBAC.",
         expect_contradiction=True,
     ),
     BenchmarkExample(
-        id="b27", category="contradictory",
+        id="b27",
+        category="contradictory",
         brief="Build a stateless only system with no database that must retain audit logs for 7 years.",
         expected_entities=["AuditLog"],
         expect_contradiction=True,
     ),
     # --- Highly constrained briefs (5) ---
     BenchmarkExample(
-        id="b28", category="highly_constrained",
+        id="b28",
+        category="highly_constrained",
         brief="Build a Go and PostgreSQL payment API on AWS ECS under $300/month. Avoid MongoDB and PHP. Latency must be under 100ms, 99.95% uptime, PCI-DSS, EU data residency, and Stripe integration.",
         expected_functional_keywords=["payment"],
         expected_nfr_keywords=["100ms", "pci-dss"],
@@ -324,7 +352,8 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
         expected_integrations=["Stripe"],
     ),
     BenchmarkExample(
-        id="b29", category="highly_constrained",
+        id="b29",
+        category="highly_constrained",
         brief="Create a Python FastAPI claims portal on GCP with budget of $500/month. No Kubernetes. Enforce SOC2, HIPAA, MFA, RBAC, encryption at rest, and Okta SSO. Latency under 250ms.",
         expected_functional_keywords=["claims"],
         expected_nfr_keywords=["soc2", "hipaa", "250ms"],
@@ -332,7 +361,8 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
         expected_integrations=["Okta", "Enterprise SSO"],
     ),
     BenchmarkExample(
-        id="b30", category="highly_constrained",
+        id="b30",
+        category="highly_constrained",
         brief="Develop an on-prem Rust search engine for documents. Forbidden: AWS, OpenAI. Must achieve 50ms latency, 99.9% availability, GDPR compliance, and WCAG-2.1-AAA accessibility.",
         expected_functional_keywords=["search", "document"],
         expected_nfr_keywords=["50ms", "gdpr"],
@@ -340,7 +370,8 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
         expected_integrations=[],
     ),
     BenchmarkExample(
-        id="b31", category="highly_constrained",
+        id="b31",
+        category="highly_constrained",
         brief="Build a TypeScript React employee directory on Azure under $150/month. Auth0 OAuth2 required, PII redaction, US data residency, 99.9% uptime. Mobile app is out of scope.",
         expected_functional_keywords=["employee"],
         expected_nfr_keywords=["99.9%", "pii"],
@@ -348,7 +379,8 @@ BENCHMARK_CORPUS: list[BenchmarkExample] = [
         expected_integrations=["Auth0"],
     ),
     BenchmarkExample(
-        id="b32", category="highly_constrained",
+        id="b32",
+        category="highly_constrained",
         brief="Create a Python inventory and product catalog API on Docker under $100/month. Never use MySQL. Require 150ms p95 latency, rate limiting, audit logs retained for 365 days, and Resend email alerts.",
         expected_functional_keywords=["inventory", "product"],
         expected_nfr_keywords=["150ms", "rate limit"],
@@ -363,8 +395,12 @@ def test_benchmark_32_varied_briefs_and_calibration():
 
     compiler = NaturalLanguageRequirementsCompiler()
     # First pass fits the calibrator; second pass evaluates calibrated confidence.
-    report_raw = evaluate_compiler_benchmark(BENCHMARK_CORPUS, compiler=compiler, fit_calibrator=True)
-    report_cal = evaluate_compiler_benchmark(BENCHMARK_CORPUS, compiler=compiler, fit_calibrator=False)
+    report_raw = evaluate_compiler_benchmark(
+        BENCHMARK_CORPUS, compiler=compiler, fit_calibrator=True
+    )
+    report_cal = evaluate_compiler_benchmark(
+        BENCHMARK_CORPUS, compiler=compiler, fit_calibrator=False
+    )
 
     assert report_cal.total_examples == 32
     assert compiler.calibrator.is_fitted

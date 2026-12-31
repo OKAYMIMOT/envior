@@ -35,19 +35,31 @@ def test_requirement_driven_architecture_selection() -> None:
     ops_class, ops_sel = select_architecture_class(
         FactoryProjectSpec(
             project_name="LedgerCore",
-            requirements=["Relational migrations", "RBAC enforcement", "Hash-chained audit reporting"],
+            requirements=[
+                "Relational migrations",
+                "RBAC enforcement",
+                "Hash-chained audit reporting",
+            ],
         )
     )
     ai_class, ai_sel = select_architecture_class(
         FactoryProjectSpec(
             project_name="CiteEngine",
-            requirements=["Vector retrieval with citations", "Model routing fallback", "Guardrails and evaluation telemetry"],
+            requirements=[
+                "Vector retrieval with citations",
+                "Model routing fallback",
+                "Guardrails and evaluation telemetry",
+            ],
         )
     )
     evt_class, evt_sel = select_architecture_class(
         FactoryProjectSpec(
             project_name="FlowQueue",
-            requirements=["Event-driven queues", "Idempotency keys and retries", "Dead-letter queue recovery"],
+            requirements=[
+                "Event-driven queues",
+                "Idempotency keys and retries",
+                "Dead-letter queue recovery",
+            ],
         )
     )
 
@@ -162,11 +174,7 @@ def test_independent_verifier_catches_failing_generated_tests(tmp_path: Path) ->
 
 def test_control_plane_multi_arch_factory_api(tmp_path: Path, monkeypatch) -> None:
     routes_path = (
-        Path(__file__).resolve().parents[1]
-        / "apps"
-        / "control-plane"
-        / "app"
-        / "factory_routes.py"
+        Path(__file__).resolve().parents[1] / "apps" / "control-plane" / "app" / "factory_routes.py"
     )
     spec = importlib.util.spec_from_file_location("p3_06_factory_routes", routes_path)
     assert spec is not None and spec.loader is not None
@@ -183,7 +191,11 @@ def test_control_plane_multi_arch_factory_api(tmp_path: Path, monkeypatch) -> No
         "/api/v1/factory/multi-arch/select",
         json={
             "project_name": "KnowledgeHub",
-            "requirements": ["Vector retrieval", "Model routing fallback", "Guardrails and telemetry"],
+            "requirements": [
+                "Vector retrieval",
+                "Model routing fallback",
+                "Guardrails and telemetry",
+            ],
         },
     )
     assert sel_resp.status_code == 200
@@ -193,7 +205,11 @@ def test_control_plane_multi_arch_factory_api(tmp_path: Path, monkeypatch) -> No
         "/api/v1/factory/multi-arch/build",
         json={
             "project_name": "KnowledgeHub",
-            "requirements": ["Vector retrieval", "Model routing fallback", "Guardrails and telemetry"],
+            "requirements": [
+                "Vector retrieval",
+                "Model routing fallback",
+                "Guardrails and telemetry",
+            ],
             "run_verification": True,
         },
     )

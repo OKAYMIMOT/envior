@@ -68,7 +68,16 @@ _LOCAL_MODEL_PREFIXES: tuple[str, ...] = (
 )
 
 _IGNORED_DIRS: frozenset[str] = frozenset(
-    {".git", "__pycache__", ".pytest_cache", ".venv", "venv", "node_modules", ".mypy_cache", ".ruff_cache"}
+    {
+        ".git",
+        "__pycache__",
+        ".pytest_cache",
+        ".venv",
+        "venv",
+        "node_modules",
+        ".mypy_cache",
+        ".ruff_cache",
+    }
 )
 
 
@@ -188,7 +197,9 @@ class CacheObservabilityTracker:
     def record_unsafe_rejection(self, namespace: CacheNamespace) -> None:
         self._metrics[namespace].unsafe_rejections += 1
 
-    def update_inventory(self, namespace: CacheNamespace, entry_count: int, total_bytes: int) -> None:
+    def update_inventory(
+        self, namespace: CacheNamespace, entry_count: int, total_bytes: int
+    ) -> None:
         m = self._metrics[namespace]
         m.entry_count = entry_count
         m.total_bytes = total_bytes
@@ -212,11 +223,15 @@ class CacheObservabilityTracker:
             overall_hit_rate=overall_hit_rate,
             total_invalidations=sum(m.invalidations for m in self._metrics.values()),
             total_stale_rejections=sum(m.stale_rejections for m in self._metrics.values()),
-            total_verification_bypasses=sum(m.verification_bypasses for m in self._metrics.values()),
+            total_verification_bypasses=sum(
+                m.verification_bypasses for m in self._metrics.values()
+            ),
             total_estimated_time_saved_ms=round(
                 sum(m.estimated_time_saved_ms for m in self._metrics.values()), 3
             ),
-            total_estimated_tokens_saved=sum(m.estimated_tokens_saved for m in self._metrics.values()),
+            total_estimated_tokens_saved=sum(
+                m.estimated_tokens_saved for m in self._metrics.values()
+            ),
             total_estimated_cost_saved_usd=round(
                 sum(m.estimated_cost_saved_usd for m in self._metrics.values()), 6
             ),
@@ -507,7 +522,9 @@ class SymbolIndexCache:
         return len(self._entries)
 
     def _sync_inventory(self) -> None:
-        total_bytes = sum(len(canonical_json_bytes(e.model_dump(mode="json"))) for e in self._entries.values())
+        total_bytes = sum(
+            len(canonical_json_bytes(e.model_dump(mode="json"))) for e in self._entries.values()
+        )
         self._obs.update_inventory(CacheNamespace.SYMBOL_INDEX, len(self._entries), total_bytes)
 
 
@@ -622,7 +639,9 @@ class EmbeddingCache:
         return len(self._entries)
 
     def _sync_inventory(self) -> None:
-        total_bytes = sum(len(canonical_json_bytes(e.model_dump(mode="json"))) for e in self._entries.values())
+        total_bytes = sum(
+            len(canonical_json_bytes(e.model_dump(mode="json"))) for e in self._entries.values()
+        )
         self._obs.update_inventory(CacheNamespace.EMBEDDING, len(self._entries), total_bytes)
 
 
@@ -651,7 +670,10 @@ class SafeModelResultCache:
         if not _is_model_allowed_by_policy(inputs.model_id):
             return False, f"disallowed_model:{inputs.model_id}"
         if inputs.temperature > self._policy.max_temperature:
-            return False, f"nondeterministic_temperature:{inputs.temperature}>{self._policy.max_temperature}"
+            return (
+                False,
+                f"nondeterministic_temperature:{inputs.temperature}>{self._policy.max_temperature}",
+            )
         if inputs.has_side_effects and not self._policy.allow_side_effect_tasks:
             return False, "side_effect_task_not_cacheable"
         if self._policy.reject_secret_bearing_prompts:
@@ -822,7 +844,9 @@ class SafeModelResultCache:
         return len(self._entries)
 
     def _sync_inventory(self) -> None:
-        total_bytes = sum(len(canonical_json_bytes(e.model_dump(mode="json"))) for e in self._entries.values())
+        total_bytes = sum(
+            len(canonical_json_bytes(e.model_dump(mode="json"))) for e in self._entries.values()
+        )
         self._obs.update_inventory(CacheNamespace.MODEL_RESULT, len(self._entries), total_bytes)
 
 

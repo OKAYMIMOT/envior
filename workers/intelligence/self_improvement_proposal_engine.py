@@ -286,16 +286,12 @@ class SelfImprovementProposalEngine:
         auto_approved = sum(
             1 for p in ranked_packages if p.approval_gate.status == ApprovalStatus.AUTO_APPROVED
         )
-        human_required = sum(
-            1 for p in ranked_packages if p.approval_gate.requires_human_approval
-        )
+        human_required = sum(1 for p in ranked_packages if p.approval_gate.requires_human_approval)
         protected_gated = sum(
             1 for p in ranked_packages if p.approval_gate.protected_control_review_required
         )
 
-        plan_seed = (
-            f"{request.run_label}:{','.join(p.package_id for p in ranked_packages)}"
-        )
+        plan_seed = f"{request.run_label}:{','.join(p.package_id for p in ranked_packages)}"
         return PrioritizationResult(
             plan_id=_stable_id("p8plan", plan_seed),
             run_label=request.run_label,
@@ -360,9 +356,7 @@ class SelfImprovementProposalEngine:
             reused_capabilities=reused,
         )
 
-    def _build_root_cause_analysis(
-        self, proposal: ImprovementProposal
-    ) -> RootCauseAnalysis:
+    def _build_root_cause_analysis(self, proposal: ImprovementProposal) -> RootCauseAnalysis:
         primary_cause, contributing = _CATEGORY_RCA_TEMPLATES[proposal.category]
         evidence_ids = [ev.evidence_id for ev in proposal.evidence_links]
         primary_ev = proposal.evidence_links[0]
@@ -498,7 +492,9 @@ class SelfImprovementProposalEngine:
         ):
             protected_controls.append(ProtectedControlCategory.VERIFICATION_GATE)
 
-        touches_protected = bool(protected_controls) or proposal.estimates.risk.protected_path_touched
+        touches_protected = (
+            bool(protected_controls) or proposal.estimates.risk.protected_path_touched
+        )
         if touches_protected and not protected_controls:
             protected_controls = [ProtectedControlCategory.SECURITY_SANDBOX]
 
@@ -819,10 +815,7 @@ class ProposalEngineRegistry:
                 rec
                 for rec in updated_records
                 if rec.decision == "approved"
-                and (
-                    not gate.protected_control_review_required
-                    or rec.reviewed_protected_controls
-                )
+                and (not gate.protected_control_review_required or rec.reviewed_protected_controls)
             ]
             if len(valid_approvals) >= gate.required_approvals:
                 new_status = ApprovalStatus.APPROVED

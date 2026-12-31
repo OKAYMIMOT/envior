@@ -113,8 +113,7 @@ def test_desk_research_alone_cannot_become_verified_finding() -> None:
     assert gate.real_world_evidence_count == 0
     assert gate.desk_research_evidence_count == 3
     assert any(
-        "desk_research_only_insufficient_for_verified_finding" in r
-        for r in gate.blocking_reasons
+        "desk_research_only_insufficient_for_verified_finding" in r for r in gate.blocking_reasons
     )
 
     with pytest.raises(ValidationGateError):

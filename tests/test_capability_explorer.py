@@ -174,7 +174,9 @@ def _sample_l1_payload(suffix: str, *, license_name: str = "Apache-2.0") -> dict
             "provenance": {
                 "source_repo": "https://github.com/qdrant/qdrant-client",
                 "source_commit": "9876543210abcdef",
-                "source_files": [{"file_path": "qdrant_client/client.py", "symbols": ["QdrantClient"]}],
+                "source_files": [
+                    {"file_path": "qdrant_client/client.py", "symbols": ["QdrantClient"]}
+                ],
                 "license": license_name,
             },
             "verification": {

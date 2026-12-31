@@ -239,8 +239,12 @@ def test_requirement_satisfaction_and_custom_evaluator(
     failing = AgentSubmission(case_id="custom-01", agent_id="a1", output="OK TODO")
     passing = AgentSubmission(case_id="custom-01", agent_id="a1", output="OK DONE")
 
-    fail_rec = evaluator.run_evaluation(submissions=[failing], custom_cases=[custom_case], persist=False)
-    pass_rec = evaluator.run_evaluation(submissions=[passing], custom_cases=[custom_case], persist=False)
+    fail_rec = evaluator.run_evaluation(
+        submissions=[failing], custom_cases=[custom_case], persist=False
+    )
+    pass_rec = evaluator.run_evaluation(
+        submissions=[passing], custom_cases=[custom_case], persist=False
+    )
     assert fail_rec.passed_cases == 0
     assert pass_rec.passed_cases == 1
 
@@ -273,7 +277,9 @@ def test_reproducibility_persistence_and_regression_testing(
         output=150.0,
         self_reported_success=True,
     )
-    candidate = evaluator.run_evaluation(submissions=[regressed_sub], persist=True, run_id="cand-01")
+    candidate = evaluator.run_evaluation(
+        submissions=[regressed_sub], persist=True, run_id="cand-01"
+    )
     report = evaluator.compare_runs(baseline=run_a, candidate=candidate)
     assert report.regressed is True
     assert "reasoning-latency-01" in report.regressed_cases
@@ -318,7 +324,12 @@ def test_control_plane_api_routes(api_client: TestClient) -> None:
         json={
             "dataset_id": "custom-ds-1",
             "submissions": [
-                {"case_id": "exact-1", "agent_id": "agent-1", "output": "hello", "self_reported_success": True}
+                {
+                    "case_id": "exact-1",
+                    "agent_id": "agent-1",
+                    "output": "hello",
+                    "self_reported_success": True,
+                }
             ],
             "persist": True,
         },
@@ -333,7 +344,12 @@ def test_control_plane_api_routes(api_client: TestClient) -> None:
             "dataset_id": "custom-ds-1",
             "baseline_run_id": base_run_id,
             "submissions": [
-                {"case_id": "exact-1", "agent_id": "agent-2", "output": "wrong", "self_reported_success": True}
+                {
+                    "case_id": "exact-1",
+                    "agent_id": "agent-2",
+                    "output": "wrong",
+                    "self_reported_success": True,
+                }
             ],
             "persist": True,
         },

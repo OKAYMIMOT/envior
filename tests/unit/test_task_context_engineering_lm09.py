@@ -104,9 +104,7 @@ def test_secret_redaction_preserves_authoritative_record() -> None:
         )
     )
 
-    secret_chunk = next(
-        (c for c in pkg.included_sources if c.source_id == "src-secret"), None
-    )
+    secret_chunk = next((c for c in pkg.included_sources if c.source_id == "src-secret"), None)
     assert secret_chunk is not None
     assert "sk-1234567890abcdef1234567890" not in secret_chunk.content
     assert "AKIAIOSFODNN7EXAMPLE" not in secret_chunk.content
@@ -174,13 +172,9 @@ def test_repo_dump_guardrail_blocks_excess_repository_files() -> None:
         )
     )
 
-    included_repo = [
-        c for c in pkg.included_sources if c.kind == ContextSourceKind.REPOSITORY_FILE
-    ]
+    included_repo = [c for c in pkg.included_sources if c.kind == ContextSourceKind.REPOSITORY_FILE]
     blocked_repo = [
-        ex
-        for ex in pkg.excluded_sections
-        if ex.reason == ExclusionReason.REPO_DUMP_BLOCKED
+        ex for ex in pkg.excluded_sections if ex.reason == ExclusionReason.REPO_DUMP_BLOCKED
     ]
     assert len(included_repo) == 3
     assert len(blocked_repo) == 7
@@ -271,7 +265,10 @@ def test_live_control_plane_task_context_routes() -> None:
 
     # Verify live-wiring in apps/control-plane/app/main.py
     main_py = (cp_dir / "app" / "main.py").read_text(encoding="utf-8")
-    assert "from app.task_context_engineering_routes import router as task_context_engineering_router" in main_py
+    assert (
+        "from app.task_context_engineering_routes import router as task_context_engineering_router"
+        in main_py
+    )
     assert "app.include_router(task_context_engineering_router)" in main_py
 
     from app.task_context_engineering_routes import (

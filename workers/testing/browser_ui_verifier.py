@@ -501,7 +501,9 @@ class BrowserUIVerifier:
             s3_key=s3_key,
         )
 
-    def _execute_step(self, page: Any, base_url: str, step: JourneyStep, idx: int) -> StepExecutionResult:
+    def _execute_step(
+        self, page: Any, base_url: str, step: JourneyStep, idx: int
+    ) -> StepExecutionResult:
         t0 = time.monotonic()
         sel_display = step.selector.to_display() if step.selector else None
         try:
@@ -653,7 +655,9 @@ class BrowserUIVerifier:
 
         # Enforce policy checks even if steps completed
         if error_message is None and substantive_passed == 0:
-            error_message = "Journey executed 0 substantive assertions (HTTP 200 alone is insufficient)."
+            error_message = (
+                "Journey executed 0 substantive assertions (HTTP 200 alone is insufficient)."
+            )
         if error_message is None and policy.fail_on_console_error and console_errors:
             error_message = f"Console errors detected: {console_errors[0]}"
         if error_message is None and policy.fail_on_page_error and page_errors:
@@ -758,16 +762,24 @@ class BrowserUIVerifier:
         detail = ""
         try:
             if view.nav_selector is not None:
-                resp = page.goto(_full_url(base_url, "/"), wait_until="domcontentloaded", timeout=10000)
+                resp = page.goto(
+                    _full_url(base_url, "/"), wait_until="domcontentloaded", timeout=10000
+                )
                 if resp is None or resp.status >= 400:
-                    raise AssertionError(f"Root load failed with HTTP {resp.status if resp else 'none'}")
+                    raise AssertionError(
+                        f"Root load failed with HTTP {resp.status if resp else 'none'}"
+                    )
                 nav_loc = _resolve_locator(page, view.nav_selector)
                 nav_loc.wait_for(state="visible", timeout=5000)
                 nav_loc.click(timeout=5000)
             else:
-                resp = page.goto(_full_url(base_url, view.path), wait_until="domcontentloaded", timeout=10000)
+                resp = page.goto(
+                    _full_url(base_url, view.path), wait_until="domcontentloaded", timeout=10000
+                )
                 if resp is None or resp.status >= 400:
-                    raise AssertionError(f"View load failed with HTTP {resp.status if resp else 'none'}")
+                    raise AssertionError(
+                        f"View load failed with HTTP {resp.status if resp else 'none'}"
+                    )
             nav_ok = True
 
             inter_loc = _resolve_locator(page, view.interaction_selector)
@@ -800,7 +812,9 @@ class BrowserUIVerifier:
             requirement_ids=list(view.requirement_ids),
             navigation_verified=nav_ok,
             interaction_verified=interaction_ok,
-            status=VerificationStatus.PASSED if (nav_ok and interaction_ok) else VerificationStatus.FAILED,
+            status=VerificationStatus.PASSED
+            if (nav_ok and interaction_ok)
+            else VerificationStatus.FAILED,
             detail=detail,
         )
 
@@ -818,9 +832,13 @@ class BrowserUIVerifier:
         activation_verified = False
         detail = ""
         try:
-            resp = page.goto(_full_url(base_url, flow.start_path), wait_until="domcontentloaded", timeout=10000)
+            resp = page.goto(
+                _full_url(base_url, flow.start_path), wait_until="domcontentloaded", timeout=10000
+            )
             if resp is None or resp.status >= 400:
-                raise AssertionError(f"Keyboard flow start_path returned HTTP {resp.status if resp else 'none'}")
+                raise AssertionError(
+                    f"Keyboard flow start_path returned HTTP {resp.status if resp else 'none'}"
+                )
 
             same_count = 0
             last_key = ""
@@ -899,7 +917,9 @@ class BrowserUIVerifier:
         base_url: str,
         viewport: ViewportSpec,
     ) -> ViewportCheckResult:
-        context = browser_obj.new_context(viewport={"width": viewport.width, "height": viewport.height})
+        context = browser_obj.new_context(
+            viewport={"width": viewport.width, "height": viewport.height}
+        )
         page = context.new_page()
         overflow_px = 0
         missing_or_clipped: list[str] = []
@@ -907,7 +927,9 @@ class BrowserUIVerifier:
         try:
             resp = page.goto(_full_url(base_url, "/"), wait_until="domcontentloaded", timeout=10000)
             if resp is None or resp.status >= 400:
-                raise AssertionError(f"Viewport load failed with HTTP {resp.status if resp else 'none'}")
+                raise AssertionError(
+                    f"Viewport load failed with HTTP {resp.status if resp else 'none'}"
+                )
 
             overflow_px = int(
                 page.evaluate(
@@ -923,10 +945,14 @@ class BrowserUIVerifier:
                 if box is None or box["width"] <= 0 or box["height"] <= 0:
                     missing_or_clipped.append(f"{sel.to_display()} (zero bounding box)")
                 elif box["x"] < -1 or (box["x"] + box["width"]) > viewport.width + 2:
-                    missing_or_clipped.append(f"{sel.to_display()} (clipped outside viewport width)")
+                    missing_or_clipped.append(
+                        f"{sel.to_display()} (clipped outside viewport width)"
+                    )
 
             if overflow_px > 2:
-                detail = f"Horizontal overflow of {overflow_px}px at {viewport.width}x{viewport.height}"
+                detail = (
+                    f"Horizontal overflow of {overflow_px}px at {viewport.width}x{viewport.height}"
+                )
             elif missing_or_clipped:
                 detail = f"Viewport control issues: {', '.join(missing_or_clipped)}"
             else:
@@ -1107,7 +1133,9 @@ class BrowserUIVerifier:
                             browser=engine_enum,
                             required=is_required,
                             browser_version=version,
-                            status=VerificationStatus.PASSED if all_ok else VerificationStatus.FAILED,
+                            status=VerificationStatus.PASSED
+                            if all_ok
+                            else VerificationStatus.FAILED,
                             journey_results=j_results,
                             view_results=v_results,
                             keyboard_results=kb_results,

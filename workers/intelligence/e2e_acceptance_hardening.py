@@ -548,7 +548,9 @@ class EndToEndAcceptanceHarness:
     ) -> list[AcceptanceGateResult]:
         qwen_models_used = [m for m in {s.model_id for s in stages} if m.startswith("qwen")]
         deterministic_used = any(s.model_id == "deterministic-runner" for s in stages)
-        all_context_attributed = all(len(s.context_sources) > 0 and s.context_tokens <= 4096 for s in stages)
+        all_context_attributed = all(
+            len(s.context_sources) > 0 and s.context_tokens <= 4096 for s in stages
+        )
         within_budget = pool.peak_memory_gb <= hardware_budget_gb
         bounded_sessions = pool.reuse_count > 0 and len(pool._resident) <= max_resident_models
         independent_verified = any(s.specialist_profile == "independent_verifier" for s in stages)
@@ -563,7 +565,9 @@ class EndToEndAcceptanceHarness:
             AcceptanceGateResult(
                 gate_id="Gate B",
                 name="Specialization",
-                status=GateStatus.PASSED if len({s.specialist_profile for s in stages}) >= 6 else GateStatus.FAILED,
+                status=GateStatus.PASSED
+                if len({s.specialist_profile for s in stages}) >= 6
+                else GateStatus.FAILED,
                 evidence=f"Distinct specialist profiles executed: {len({s.specialist_profile for s in stages})}",
             ),
             AcceptanceGateResult(
@@ -596,7 +600,9 @@ class EndToEndAcceptanceHarness:
             AcceptanceGateResult(
                 gate_id="Gate G",
                 name="Agent integration",
-                status=GateStatus.PASSED if len({s.agent_id for s in stages}) >= 6 else GateStatus.FAILED,
+                status=GateStatus.PASSED
+                if len({s.agent_id for s in stages}) >= 6
+                else GateStatus.FAILED,
                 evidence=f"{len({s.agent_id for s in stages})} logical agents bound to specialist profiles",
             ),
             AcceptanceGateResult(
@@ -621,7 +627,12 @@ class EndToEndAcceptanceHarness:
                 gate_id="Gate K",
                 name="End-to-end",
                 status=GateStatus.PASSED
-                if (within_budget and bounded_sessions and independent_verified and security_checks.all_passed)
+                if (
+                    within_budget
+                    and bounded_sessions
+                    and independent_verified
+                    and security_checks.all_passed
+                )
                 else GateStatus.FAILED,
                 evidence=f"Completed {len(stages)} active workflow stages with provenance-linked evidence",
             ),

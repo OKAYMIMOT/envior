@@ -266,7 +266,14 @@ def build_default_role_registry() -> dict[AgentRole, RoleSpecification]:
             title="Backend Engineer",
             description="Builds API endpoints, domain services, and worker engines within claimed files.",
             default_scope=_builder_scope(
-                tools=["read_file", "edit_file", "write_file", "search_repo", "run_pytest", "run_ruff"],
+                tools=[
+                    "read_file",
+                    "edit_file",
+                    "write_file",
+                    "search_repo",
+                    "run_pytest",
+                    "run_ruff",
+                ],
                 actions=["read", "write", "test", "lint"],
                 allowed_path_prefixes=["apps/control-plane/", "packages/", "workers/", "tests/"],
             ),
@@ -280,7 +287,12 @@ def build_default_role_registry() -> dict[AgentRole, RoleSpecification]:
             default_scope=_builder_scope(
                 tools=["read_file", "edit_file", "write_file", "search_repo", "run_pytest"],
                 actions=["read", "write", "render_ui", "test"],
-                allowed_path_prefixes=["apps/dashboard/", "packages/foundry_ui/", "DESIGN.md", "tests/"],
+                allowed_path_prefixes=[
+                    "apps/dashboard/",
+                    "packages/foundry_ui/",
+                    "DESIGN.md",
+                    "tests/",
+                ],
             ),
             default_budget=_default_budget(tokens=56_000, cost_usd=0.85, steps=35),
             default_retry_policy=RetryEscalationPolicy(escalation_target="architect"),
@@ -908,7 +920,9 @@ class AgentContractEngine:
                 )
             errors.extend(
                 validate_typed_payload(
-                    from_contract.output_schema, handoff.payload, direction="handoff_producer_output"
+                    from_contract.output_schema,
+                    handoff.payload,
+                    direction="handoff_producer_output",
                 )
             )
             missing_evidence = [
@@ -940,7 +954,11 @@ class AgentContractEngine:
             )
 
         transferred_paths: list[str] = []
-        if handoff.transfer_file_ownership and from_contract is not None and to_contract is not None:
+        if (
+            handoff.transfer_file_ownership
+            and from_contract is not None
+            and to_contract is not None
+        ):
             existing_claim = self._ownership.pop(from_contract.task_id, None)
             if existing_claim is not None:
                 transferred_paths = list(existing_claim.paths)

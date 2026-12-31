@@ -283,14 +283,18 @@ class CentralizedToolBroker:
         scope = identity.permission_scope
 
         if definition.tool_id in scope.denied_tools:
-            return f"Tool '{definition.tool_id}' is explicitly denied for agent '{identity.agent_id}'."
+            return (
+                f"Tool '{definition.tool_id}' is explicitly denied for agent '{identity.agent_id}'."
+            )
 
         if scope.allowed_tools and definition.tool_id not in scope.allowed_tools:
             return f"Tool '{definition.tool_id}' is not in allowed_tools for agent '{identity.agent_id}'."
 
         for cap in definition.required_capabilities:
             if cap in scope.denied_capabilities:
-                return f"Required capability '{cap.value}' is denied for agent '{identity.agent_id}'."
+                return (
+                    f"Required capability '{cap.value}' is denied for agent '{identity.agent_id}'."
+                )
             if scope.allowed_capabilities and cap not in scope.allowed_capabilities:
                 return f"Required capability '{cap.value}' is not granted to agent '{identity.agent_id}'."
 
@@ -485,9 +489,7 @@ class CentralizedToolBroker:
             with self._lock:
                 self._active.pop(request.invocation_id, None)
 
-    def cancel_invocation(
-        self, invocation_id: str, reason: str = "cancelled by caller"
-    ) -> bool:
+    def cancel_invocation(self, invocation_id: str, reason: str = "cancelled by caller") -> bool:
         """Signal cancellation for an active invocation. Returns True if active."""
         with self._lock:
             active = self._active.get(invocation_id)

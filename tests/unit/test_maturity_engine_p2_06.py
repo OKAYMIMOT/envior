@@ -45,8 +45,12 @@ def _make_evidence(
         passed=passed,
         independent=independent,
         producer=producer,
-        artifact_ref=artifact_ref if artifact_ref is not None else f"s3://envior-artifacts/{evidence_id}.json",
-        artifact_sha256=artifact_sha256 if artifact_sha256 is not None else _sha256(f"art-{evidence_id}"),
+        artifact_ref=artifact_ref
+        if artifact_ref is not None
+        else f"s3://envior-artifacts/{evidence_id}.json",
+        artifact_sha256=artifact_sha256
+        if artifact_sha256 is not None
+        else _sha256(f"art-{evidence_id}"),
         commit_sha=commit_sha,
         collected_at=collected_at,
         ttl_days=ttl_days,
@@ -245,7 +249,9 @@ class TestStaleAndFailedEvidenceDemotion:
         assert engine.get_state("cap-stale").maturity == MaturityLevel.L3
 
         # Advance 45 days: test + security evidence expire, doc remains valid -> demoted to L1.
-        res = engine.evaluate("cap-stale", now=BASE_TIME + timedelta(days=45), reason="scheduled_recheck")
+        res = engine.evaluate(
+            "cap-stale", now=BASE_TIME + timedelta(days=45), reason="scheduled_recheck"
+        )
         assert res.previous_maturity == MaturityLevel.L3
         assert res.evaluated_maturity == MaturityLevel.L1
         assert set(res.stale_evidence_ids) == {"ind-1", "sec-1"}
@@ -379,7 +385,9 @@ class TestAuditableHistoryAndLifecycle:
             ],
             now=BASE_TIME,
         )
-        dep_state = engine.deprecate("cap-dep", reason="API v1 retired", actor="architect", now=BASE_TIME)
+        dep_state = engine.deprecate(
+            "cap-dep", reason="API v1 retired", actor="architect", now=BASE_TIME
+        )
         assert dep_state.status == LifecycleStatus.DEPRECATED
         assert len(dep_state.evidence) == 2
 
@@ -406,7 +414,9 @@ class TestAuditableHistoryAndLifecycle:
             license="MIT",
             now=BASE_TIME,
         )
-        v1 = engine.supersede("cap-v1", "cap-v2", reason="Replaced by v2", actor="maintainer", now=BASE_TIME)
+        v1 = engine.supersede(
+            "cap-v1", "cap-v2", reason="Replaced by v2", actor="maintainer", now=BASE_TIME
+        )
         assert v1.status == LifecycleStatus.SUPERSEDED
         assert v1.superseded_by == "cap-v2"
         assert "cap-v1" in engine.get_state("cap-v2").supersedes
@@ -444,7 +454,9 @@ class TestConfidenceCalibration:
         )
         fresh_eval = engine.evaluate("cap-cal", now=BASE_TIME)
         aged_eval = engine.evaluate("cap-cal", now=BASE_TIME + timedelta(days=50))
-        assert aged_eval.confidence.calibrated_confidence < fresh_eval.confidence.calibrated_confidence
+        assert (
+            aged_eval.confidence.calibrated_confidence < fresh_eval.confidence.calibrated_confidence
+        )
         assert aged_eval.confidence.staleness_penalty > fresh_eval.confidence.staleness_penalty
 
         # Adding diverse independent evidence raises calibrated confidence.
@@ -465,7 +477,9 @@ class TestConfidenceCalibration:
             now=BASE_TIME,
         )
         assert boosted.confidence.diversity_factor > fresh_eval.confidence.diversity_factor
-        assert boosted.confidence.calibrated_confidence > fresh_eval.confidence.calibrated_confidence
+        assert (
+            boosted.confidence.calibrated_confidence > fresh_eval.confidence.calibrated_confidence
+        )
 
 
 class TestAdversarialFabricatedAndCircularEvidence:
@@ -598,7 +612,9 @@ class TestAdversarialFabricatedAndCircularEvidence:
         res = engine.evaluate("cap-cycle", now=BASE_TIME)
         assert res.evaluated_maturity == MaturityLevel.L0
         assert res.valid_evidence_ids == []
-        cyclic_ids = {v.evidence_id for v in res.integrity_violations if v.kind == "circular_evidence"}
+        cyclic_ids = {
+            v.evidence_id for v in res.integrity_violations if v.kind == "circular_evidence"
+        }
         assert cyclic_ids == {"ev-self-loop", "ev-a", "ev-b", "ev-c"}
 
     def test_rejects_evidence_laundered_from_failed_or_missing_lineage(self) -> None:

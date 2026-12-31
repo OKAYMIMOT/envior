@@ -275,18 +275,15 @@ class StabilizationGovernanceService:
     def evaluate_phase1_exit(self) -> Phase1ExitGate:
         checks = list(self._ci_checks.values())
         silent_skip_violations = sum(1 for c in checks if c.is_silent_skip_violation)
-        missing_required = [
-            suite for suite in REQUIRED_CI_SUITES if suite not in self._ci_checks
-        ]
+        missing_required = [suite for suite in REQUIRED_CI_SUITES if suite not in self._ci_checks]
         failed_required = [
             c.suite
             for c in checks
-            if c.required and (c.status in {CheckStatus.FAIL, CheckStatus.NOT_RUN} or c.is_silent_skip_violation)
+            if c.required
+            and (c.status in {CheckStatus.FAIL, CheckStatus.NOT_RUN} or c.is_silent_skip_violation)
         ]
         ci_green = (
-            len(missing_required) == 0
-            and len(failed_required) == 0
-            and silent_skip_violations == 0
+            len(missing_required) == 0 and len(failed_required) == 0 and silent_skip_violations == 0
         )
 
         open_critical_defects = sum(
@@ -294,9 +291,7 @@ class StabilizationGovernanceService:
             for d in self._defects.values()
             if d.status == DefectStatus.OPEN and d.severity == DefectSeverity.CRITICAL
         )
-        schema_violations = sum(
-            1 for s in self._schema_audits.values() if not s.is_compliant
-        )
+        schema_violations = sum(1 for s in self._schema_audits.values() if not s.is_compliant)
 
         blockers: list[str] = []
         if missing_required:
@@ -308,9 +303,13 @@ class StabilizationGovernanceService:
         if open_critical_defects:
             blockers.append(f"{open_critical_defects} open critical defect(s) in register")
         if schema_violations:
-            blockers.append(f"{schema_violations} schema governance violation(s) (runtime DDL or missing RLS)")
+            blockers.append(
+                f"{schema_violations} schema governance violation(s) (runtime DDL or missing RLS)"
+            )
         if not self._sandbox.is_ready:
-            blockers.append("Pilot sandbox verification incomplete (SQLite/PostgreSQL/idempotent reset)")
+            blockers.append(
+                "Pilot sandbox verification incomplete (SQLite/PostgreSQL/idempotent reset)"
+            )
 
         return Phase1ExitGate(
             ready=len(blockers) == 0,
@@ -337,12 +336,8 @@ class StabilizationGovernanceService:
                 }
                 for c in self._ci_checks.values()
             ],
-            "capabilities": [
-                c.model_dump(mode="json") for c in self._capabilities.values()
-            ],
-            "defects": [
-                d.model_dump(mode="json") for d in self._defects.values()
-            ],
+            "capabilities": [c.model_dump(mode="json") for c in self._capabilities.values()],
+            "defects": [d.model_dump(mode="json") for d in self._defects.values()],
             "schema_audits": [
                 {
                     **s.model_dump(mode="json"),

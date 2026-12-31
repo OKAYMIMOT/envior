@@ -191,7 +191,10 @@ class ProjectHistoryEngine:
             if request.project_version is not None
             else current_max_version + 1
         )
-        if request.rollback_target_version is not None and request.rollback_target_version >= version:
+        if (
+            request.rollback_target_version is not None
+            and request.rollback_target_version >= version
+        ):
             raise ProjectHistoryValidationError(
                 "rollback_target_version must be strictly less than project_version."
             )
@@ -416,9 +419,7 @@ class ProjectHistoryEngine:
         actors_set: set[str] = set()
         versions_set: set[int] = set()
         for ev in all_events:
-            counts_by_category[ev.category.value] = (
-                counts_by_category.get(ev.category.value, 0) + 1
-            )
+            counts_by_category[ev.category.value] = counts_by_category.get(ev.category.value, 0) + 1
             actors_set.add(ev.actor)
             versions_set.add(ev.project_version)
 
@@ -589,15 +590,13 @@ def render_project_history_html(summary: ProjectHistorySummary) -> str:
     )
 
     if not summary.events:
-        timeline_html = (
-            '<div class="empty-state">No project history events recorded for the active filters.</div>'
-        )
+        timeline_html = '<div class="empty-state">No project history events recorded for the active filters.</div>'
     else:
         rows: list[str] = []
         for ev in summary.events:
             evidence_html = "".join(
                 f'<span class="mono-chip">{esc(ref.source_kind)}: {esc(ref.source_ref)} '
-                f'[{esc(ref.verification_status.value)}]</span>'
+                f"[{esc(ref.verification_status.value)}]</span>"
                 for ref in ev.evidence
             )
             hash_html = (
@@ -607,7 +606,7 @@ def render_project_history_html(summary: ProjectHistorySummary) -> str:
             )
             link_html = (
                 f'<a class="obj-link" href="{esc(ev.object_link.route_hash)}">'
-                f'{esc(ev.object_link.label)} ({esc(ev.object_link.object_id)})</a>'
+                f"{esc(ev.object_link.label)} ({esc(ev.object_link.object_id)})</a>"
                 if ev.object_link.route_hash
                 else f'<span class="obj-link">{esc(ev.object_link.label)} ({esc(ev.object_link.object_id)})</span>'
             )

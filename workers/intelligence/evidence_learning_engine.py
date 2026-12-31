@@ -56,7 +56,9 @@ class EvidenceLearningEngine:
       experiments can be rolled back to their preserved baseline snapshot.
     """
 
-    def __init__(self, initial_configs: dict[ImprovementTarget, dict[str, Any]] | None = None) -> None:
+    def __init__(
+        self, initial_configs: dict[ImprovementTarget, dict[str, Any]] | None = None
+    ) -> None:
         self._success_patterns: dict[str, ExecutionPatternRecord] = {}
         self._failure_patterns: dict[str, ExecutionPatternRecord] = {}
         self._quarantined_patterns: dict[str, ExecutionPatternRecord] = {}
@@ -113,9 +115,7 @@ class EvidenceLearningEngine:
         """Return unverified patterns held out of trusted knowledge."""
         return list(self._quarantined_patterns.values())
 
-    def identify_recurring_failures(
-        self, min_occurrences: int = 2
-    ) -> list[FailureCategorySummary]:
+    def identify_recurring_failures(self, min_occurrences: int = 2) -> list[FailureCategorySummary]:
         """Identify recurring failure categories from diagnosed failures."""
         grouped: dict[FailureCategory, list[ExecutionPatternRecord]] = defaultdict(list)
         for pattern in self._failure_patterns.values():
@@ -139,9 +139,7 @@ class EvidenceLearningEngine:
         summaries.sort(key=lambda s: (-s.occurrences, s.failure_category.value))
         return summaries
 
-    def suggest_improvements(
-        self, min_occurrences: int = 2
-    ) -> list[ImprovementSuggestion]:
+    def suggest_improvements(self, min_occurrences: int = 2) -> list[ImprovementSuggestion]:
         """Generate traceable prompt, context, tool, and routing improvement suggestions."""
         recurring = self.identify_recurring_failures(min_occurrences=min_occurrences)
         created: list[ImprovementSuggestion] = []

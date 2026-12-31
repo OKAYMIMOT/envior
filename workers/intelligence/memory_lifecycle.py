@@ -354,7 +354,11 @@ class EngineeringMemoryLifecycle:
                 if pair not in seen:
                     seen.add(pair)
                     results.append(
-                        {"memory_ids": list(pair), "reason": "recorded_contradiction", "retained": True}
+                        {
+                            "memory_ids": list(pair),
+                            "reason": "recorded_contradiction",
+                            "retained": True,
+                        }
                     )
             for right in active[idx + 1 :]:
                 if self._is_contradiction(left, right):
@@ -451,14 +455,10 @@ class EngineeringMemoryLifecycle:
                 others = entries[1:]
 
                 merged_evidence = list(
-                    dict.fromkeys(
-                        [ref for e in entries for ref in e.evidence_refs]
-                    )
+                    dict.fromkeys([ref for e in entries for ref in e.evidence_refs])
                 )
                 merged_outcomes = list(
-                    dict.fromkeys(
-                        [link for e in entries for link in e.outcome_links]
-                    )
+                    dict.fromkeys([link for e in entries for link in e.outcome_links])
                 )
                 merged_tags = list(dict.fromkeys([t for e in entries for t in e.tags]))
                 merged_conditions = list(
@@ -593,7 +593,9 @@ class EngineeringMemoryLifecycle:
         )
         new_evidence = list(dict.fromkeys([*old.evidence_refs, *(evidence_refs or [])]))
         new_outcomes = list(dict.fromkeys([*old.outcome_links, *(outcome_links or [])]))
-        new_confidence = old.confidence if confidence is None else max(0.0, min(1.0, float(confidence)))
+        new_confidence = (
+            old.confidence if confidence is None else max(0.0, min(1.0, float(confidence)))
+        )
         if not old.verified and new_confidence > HIGH_CONFIDENCE_THRESHOLD:
             raise ValueError("Unverified corrected memory cannot exceed confidence 0.5.")
 
@@ -608,7 +610,9 @@ class EngineeringMemoryLifecycle:
             and not new_conditions
             and not old.provenance.project_id
         ):
-            raise ValueError("Context-specific correction requires applicable_conditions or project_id.")
+            raise ValueError(
+                "Context-specific correction requires applicable_conditions or project_id."
+            )
 
         corrected = old.model_copy(
             update={

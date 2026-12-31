@@ -221,10 +221,7 @@ class TaskBasedModelRouter:
         is_loaded = profile.model_id in resources.loaded_models
         if resources.memory_pressure == MemoryPressureLevel.CRITICAL and not is_loaded:
             rejections.append("memory_pressure_critical:cannot_load_new_model")
-        elif (
-            not is_loaded
-            and est_ram + self._policy.ram_headroom_gb > resources.available_ram_gb
-        ):
+        elif not is_loaded and est_ram + self._policy.ram_headroom_gb > resources.available_ram_gb:
             rejections.append(
                 f"insufficient_ram:need={est_ram + self._policy.ram_headroom_gb:.2f}GB>"
                 f"avail={resources.available_ram_gb:.2f}GB"
@@ -295,11 +292,7 @@ class TaskBasedModelRouter:
         resources: ResourceAvailabilitySnapshot,
         evaluations: list[CandidateEvaluation],
     ) -> tuple[QwenModelProfile, CandidateEvaluation] | None:
-        candidates = [
-            p
-            for p in self._registry.list_all()
-            if _PROFILE_TIER_MAP.get(p.tier) == tier
-        ]
+        candidates = [p for p in self._registry.list_all() if _PROFILE_TIER_MAP.get(p.tier) == tier]
         eligible_pairs: list[tuple[QwenModelProfile, CandidateEvaluation]] = []
         for profile in candidates:
             ev = self._evaluate_candidate(profile, request, resources)
@@ -328,9 +321,7 @@ class TaskBasedModelRouter:
         ):
             return None, [f"escalation_not_allowed_for_category:{request.task_category.value}"]
 
-        remote_model = select_allowed_model(
-            request.task_category.value, tier="advanced_reasoning"
-        )
+        remote_model = select_allowed_model(request.task_category.value, tier="advanced_reasoning")
         validate_remote_model(remote_model)
         return remote_model, [reason_prefix, f"escalated_to_approved_remote:{remote_model}"]
 

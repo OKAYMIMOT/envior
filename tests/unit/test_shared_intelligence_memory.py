@@ -207,7 +207,9 @@ def test_duplicate_records_are_detected_and_can_be_rejected() -> None:
         )
 
 
-def test_verified_records_cannot_be_silently_overwritten_and_supersession_preserves_provenance() -> None:
+def test_verified_records_cannot_be_silently_overwritten_and_supersession_preserves_provenance() -> (
+    None
+):
     store = SharedIntelligenceMemoryStore()
     v1 = store.store_record(
         MemoryRecord(

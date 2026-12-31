@@ -351,8 +351,7 @@ class WorkflowStore:
             rows = (
                 conn.execute(
                     text(
-                        "SELECT * FROM wf_events WHERE workflow_id = :wid "
-                        "ORDER BY sequence_no ASC"
+                        "SELECT * FROM wf_events WHERE workflow_id = :wid ORDER BY sequence_no ASC"
                     ),
                     {"wid": workflow_id},
                 )
@@ -494,9 +493,7 @@ class WorkflowStore:
         )
         return self.get_workflow(workflow_id)
 
-    def get_side_effect(
-        self, workflow_id: str, side_effect_key: str
-    ) -> dict[str, Any] | None:
+    def get_side_effect(self, workflow_id: str, side_effect_key: str) -> dict[str, Any] | None:
         """Check immutable side-effect ledger before executing an external action."""
         with self._engine.begin() as conn:
             row = (
@@ -628,9 +625,7 @@ class WorkflowStore:
                     "lease_owner": None if clear_lease else rec.lease_owner,
                     "lease_exp": None if clear_lease else _iso(rec.lease_expires_at),
                     "last_error": rec.last_error if last_error is None else last_error,
-                    "pause_reason": (
-                        rec.pause_reason if pause_reason is None else pause_reason
-                    ),
+                    "pause_reason": (rec.pause_reason if pause_reason is None else pause_reason),
                     "cancel_reason": (
                         rec.cancel_reason if cancel_reason is None else cancel_reason
                     ),
@@ -696,8 +691,7 @@ class WorkflowStore:
                 .all()
             )
             return {
-                str(r["side_effect_key"]): dict(json.loads(r["result_json"] or "{}"))
-                for r in rows
+                str(r["side_effect_key"]): dict(json.loads(r["result_json"] or "{}")) for r in rows
             }
 
     def upsert_migrated_workflow(
@@ -900,9 +894,7 @@ class LocalQueueAdapter:
     def peek_snapshots(self) -> list[StateSnapshot]:
         with self._store._engine.begin() as conn:
             rows = (
-                conn.execute(
-                    text("SELECT message_id, workflow_id, created_at FROM wf_local_queue")
-                )
+                conn.execute(text("SELECT message_id, workflow_id, created_at FROM wf_local_queue"))
                 .mappings()
                 .all()
             )
@@ -1095,9 +1087,7 @@ class DurableWorkflowEngine:
         for wf in running:
             if worker_id is not None and wf.lease_owner != worker_id:
                 continue
-            if force_expired_only and (
-                wf.lease_expires_at is None or wf.lease_expires_at > ts
-            ):
+            if force_expired_only and (wf.lease_expires_at is None or wf.lease_expires_at > ts):
                 continue
 
             if wf.attempt_count < wf.max_attempts:
@@ -1395,9 +1385,7 @@ class WorkflowReconciler:
                     )
                 )
 
-            if sq.step_index != rd.step_index or set(sq.completed_steps) != set(
-                rd.completed_steps
-            ):
+            if sq.step_index != rd.step_index or set(sq.completed_steps) != set(rd.completed_steps):
                 conflicts.append(
                     StateConflict(
                         workflow_id=wid,

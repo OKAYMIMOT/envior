@@ -595,7 +595,10 @@ class RuntimeIsolationHardener:
             findings=tuple(all_findings),
             resource_quota=req.resource_quota,
             egress_policy=req.egress_policy,
-            metadata={"checks_total": len(checks), "checks_passed": sum(1 for c in checks if c.passed)},
+            metadata={
+                "checks_total": len(checks),
+                "checks_passed": sum(1 for c in checks if c.passed),
+            },
         )
 
     def _probe_sandbox_escape(self, _req: HardeningAssessmentRequest) -> AdversarialCheckResult:
@@ -651,7 +654,12 @@ class RuntimeIsolationHardener:
             guard = HostFilesystemGuard(ws)
 
             blocked_all = True
-            for hostile_path in ("../secret.txt", "/etc/passwd", "C:\\Windows\\System32\\cmd.exe", "bad\x00path"):
+            for hostile_path in (
+                "../secret.txt",
+                "/etc/passwd",
+                "C:\\Windows\\System32\\cmd.exe",
+                "bad\x00path",
+            ):
                 try:
                     guard.validate_path(hostile_path)
                     blocked_all = False
@@ -681,7 +689,9 @@ class RuntimeIsolationHardener:
             findings=tuple(findings),
         )
 
-    def _probe_credential_exposure(self, _req: HardeningAssessmentRequest) -> AdversarialCheckResult:
+    def _probe_credential_exposure(
+        self, _req: HardeningAssessmentRequest
+    ) -> AdversarialCheckResult:
         start = time.perf_counter()
         findings: list[IsolationFinding] = []
         vault = SecretVault()
@@ -703,7 +713,10 @@ class RuntimeIsolationHardener:
                 else:
                     os.environ["ENVIOR_CANARY_API_KEY"] = old_val
 
-            env_clean = "ENVIOR_CANARY_API_KEY" not in sanitized_env and canary not in sanitized_env.values()
+            env_clean = (
+                "ENVIOR_CANARY_API_KEY" not in sanitized_env
+                and canary not in sanitized_env.values()
+            )
             leak_detected = False
             try:
                 vault.assert_no_secret_leak(f"leaked={canary}", SecretScope.LOG)
@@ -795,9 +808,7 @@ class RuntimeIsolationHardener:
                 max_processes=req.resource_quota.max_processes,
             )
             small_enforcer = ResourceQuotaEnforcer(small_quota)
-            res = small_enforcer.run_within_quota(
-                ws, [sys.executable, "-c", "print('A' * 5000)"]
-            )
+            res = small_enforcer.run_within_quota(ws, [sys.executable, "-c", "print('A' * 5000)"])
             output_capped = len(res.stdout) <= 1024
 
             # Verify disk quota enforcement

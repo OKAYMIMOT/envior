@@ -42,9 +42,7 @@ def register_task_context_sources(
 def get_original_task_context_source(source_id: str) -> AuthorizedContextSource:
     source = get_task_context_service().get_original_source(source_id)
     if source is None:
-        raise HTTPException(
-            status_code=404, detail=f"Authoritative source '{source_id}' not found"
-        )
+        raise HTTPException(status_code=404, detail=f"Authoritative source '{source_id}' not found")
     return source
 
 
@@ -58,18 +56,14 @@ def list_task_context_packages(
     task_id: str | None = Query(default=None),
     project_id: str | None = Query(default=None),
 ) -> list[TaskContextPackage]:
-    return get_task_context_service().list_packages(
-        task_id=task_id, project_id=project_id
-    )
+    return get_task_context_service().list_packages(task_id=task_id, project_id=project_id)
 
 
 @router.get("/packages/{package_id}", response_model=TaskContextPackage)
 def get_task_context_package(package_id: str) -> TaskContextPackage:
     pkg = get_task_context_service().get_package(package_id)
     if pkg is None:
-        raise HTTPException(
-            status_code=404, detail=f"Context package '{package_id}' not found"
-        )
+        raise HTTPException(status_code=404, detail=f"Context package '{package_id}' not found")
     return pkg
 
 

@@ -109,7 +109,10 @@ def test_secret_redaction_and_zero_credential_exposure(monkeypatch: pytest.Monke
     state = svc.get_inspection_state(role=Role.PLATFORM_ADMIN, project_id="proj-sec")
     assert state.redaction_status.secrets_exposed is False
     assert state.redaction_status.redacted_events_count == 1
-    assert state.redaction_status.provider_credential_status["google_gemini"] == "configured (redacted)"
+    assert (
+        state.redaction_status.provider_credential_status["google_gemini"]
+        == "configured (redacted)"
+    )
     serialized = state.model_dump_json()
     assert secret_val not in serialized
     assert gh_token not in serialized

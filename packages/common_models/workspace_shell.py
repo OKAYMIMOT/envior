@@ -132,9 +132,7 @@ class WorkspaceShellState(BaseModel):
     bottom_active_tab: ActivityTab = ActivityTab.ACTIVITY
     bottom_height_px: int = Field(default=220, ge=140, le=480)
     connection_state: ConnectionState = ConnectionState.CONNECTED
-    updated_at: str = Field(
-        default_factory=lambda: datetime.now(UTC).isoformat()
-    )
+    updated_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
 class WorkspaceShellUpdateRequest(BaseModel):

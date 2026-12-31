@@ -145,7 +145,9 @@ def test_multi_domain_retrieval_ranking_and_irrelevant_exclusion(tmp_path: Path)
     assert "proj-1" in retrieved_ids
     assert "res-1" in retrieved_ids
     assert "mem-1" in retrieved_ids
-    assert any(rid.startswith("repo:billing_service.py:compute_invoice_total") for rid in retrieved_ids)
+    assert any(
+        rid.startswith("repo:billing_service.py:compute_invoice_total") for rid in retrieved_ids
+    )
     assert "irrelevant-1" not in retrieved_ids
     assert any(
         e.record_id == "irrelevant-1" and e.reason == "irrelevant" for e in pkg.excluded_records
@@ -246,7 +248,10 @@ def test_freshness_check_and_stale_exclusion() -> None:
 def test_compression_preserves_key_facts_and_original_remains_accessible() -> None:
     engine = ContextAssemblyEngine()
     long_body = "\n".join(
-        [f"Background context paragraph {i} about Qwen inference latency and caching." for i in range(40)]
+        [
+            f"Background context paragraph {i} about Qwen inference latency and caching."
+            for i in range(40)
+        ]
         + ["MUST keep p99 latency under 250ms for local Qwen routing."]
     )
     rec = _make_record(

@@ -372,15 +372,11 @@ def validate_system_trace(trace: SystemTraceMap, repo_root: Path) -> list[str]:
 
     stages = tuple(t.stage for t in trace.transitions)
     if stages != CANONICAL_STAGE_ORDER:
-        errors.append(
-            f"Stage order mismatch: expected {CANONICAL_STAGE_ORDER}, got {stages}"
-        )
+        errors.append(f"Stage order mismatch: expected {CANONICAL_STAGE_ORDER}, got {stages}")
 
     for idx, transition in enumerate(trace.transitions):
         expected_next = (
-            CANONICAL_STAGE_ORDER[idx + 1]
-            if idx + 1 < len(CANONICAL_STAGE_ORDER)
-            else None
+            CANONICAL_STAGE_ORDER[idx + 1] if idx + 1 < len(CANONICAL_STAGE_ORDER) else None
         )
         if transition.next_stage != expected_next:
             errors.append(

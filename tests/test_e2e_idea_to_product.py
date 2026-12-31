@@ -34,9 +34,7 @@ def _load_workspace_app():
     """Dynamically load the built product's FastAPI app from its isolated workspace."""
     ws_str = str(WORKSPACE_DIR)
     saved_path = list(sys.path)
-    saved_app_modules = {
-        k: v for k, v in sys.modules.items() if k == "app" or k.startswith("app.")
-    }
+    saved_app_modules = {k: v for k, v in sys.modules.items() if k == "app" or k.startswith("app.")}
     try:
         if ws_str in sys.path:
             sys.path.remove(ws_str)

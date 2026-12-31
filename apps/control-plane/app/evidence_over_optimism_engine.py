@@ -238,9 +238,7 @@ class EvidenceOverOptimismEngine:
         total = len(self._records)
         downgraded_count = sum(1 for r in self._records if r["downgraded"])
         verified_count = sum(
-            1
-            for r in self._records
-            if r["effective_status"] in ("verified", "production_ready")
+            1 for r in self._records if r["effective_status"] in ("verified", "production_ready")
         )
         total_unverified_gaps = sum(len(r["unverified_gaps"]) for r in self._records)
         status_counts: dict[str, int] = {}

@@ -262,7 +262,7 @@ def test_ui_html_render_truthfulness_for_unavailable_and_live() -> None:
     assert html_unavail.status_code == 200
     assert "Live Application Surface Not Active" in html_unavail.text
     assert "<iframe" not in html_unavail.text
-    assert "data-testid=\"preview-warning\"" in html_unavail.text
+    assert 'data-testid="preview-warning"' in html_unavail.text
 
     # Configure live preview -> sandboxed iframe rendered
     client.put(

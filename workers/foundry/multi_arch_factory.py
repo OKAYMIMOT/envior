@@ -78,7 +78,12 @@ ARCHITECTURE_PROFILES: dict[ArchitectureClass, dict[str, Any]] = {
             "billing",
         },
         "required_domains": {"container", "data-models", "api", "billing", "feature-flags"},
-        "dependencies": ["fastapi>=0.115.0", "uvicorn>=0.30.0", "pydantic>=2.8.0", "sqlalchemy>=2.0.0"],
+        "dependencies": [
+            "fastapi>=0.115.0",
+            "uvicorn>=0.30.0",
+            "pydantic>=2.8.0",
+            "sqlalchemy>=2.0.0",
+        ],
         "data_flow_stages": [
             "http_rbac_guard",
             "work_order_state_machine",
@@ -199,7 +204,14 @@ ARCHITECTURE_PROFILES: dict[ArchitectureClass, dict[str, Any]] = {
             "observability",
             "scheduler",
         },
-        "required_domains": {"container", "data-models", "api", "notifications", "orchestration", "feature-flags"},
+        "required_domains": {
+            "container",
+            "data-models",
+            "api",
+            "notifications",
+            "orchestration",
+            "feature-flags",
+        },
         "dependencies": ["fastapi>=0.115.0", "uvicorn>=0.30.0", "pydantic>=2.8.0", "anyio>=4.4.0"],
         "data_flow_stages": [
             "idempotency_deduplicator",
@@ -426,9 +438,17 @@ def verify_generated_workspace(
 
     required_files: list[str] = []
     if detected_arch in {a.value for a in ArchitectureClass}:
-        required_files = list(ARCHITECTURE_PROFILES[ArchitectureClass(detected_arch)]["required_files"])
+        required_files = list(
+            ARCHITECTURE_PROFILES[ArchitectureClass(detected_arch)]["required_files"]
+        )
     else:
-        required_files = ["app/main.py", "tests/test_domain_workflow.py", "DESIGN.md", "assembly.manifest.json", "build_report.json"]
+        required_files = [
+            "app/main.py",
+            "tests/test_domain_workflow.py",
+            "DESIGN.md",
+            "assembly.manifest.json",
+            "build_report.json",
+        ]
 
     missing_files = [rel for rel in required_files if not (ws / rel).is_file()]
     design_md_present = (ws / "DESIGN.md").is_file()
@@ -490,12 +510,7 @@ def verify_generated_workspace(
         stdout=proc.stdout,
         stderr=proc.stderr,
     )
-    verified = (
-        len(missing_files) == 0
-        and design_md_present
-        and build_report_valid
-        and tests_passed
-    )
+    verified = len(missing_files) == 0 and design_md_present and build_report_valid and tests_passed
     return VerificationReport(
         workspace_path=str(ws),
         architecture_class=detected_arch or "unknown",

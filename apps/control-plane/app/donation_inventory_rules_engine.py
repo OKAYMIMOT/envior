@@ -189,8 +189,12 @@ class DonationInventoryRulesEngine:
         )
         cid = coats["item_id"]
         self.plan_pickup(cid, actor="dispatch-lead", notes="Pickup scheduled for Tuesday 09:00")
-        self.record_collection(cid, collected_qty=18, actor="driver-04", notes="2 items unavailable at pickup")
-        self.record_receipt(cid, received_qty=18, actor="warehouse-intake", notes="Physically received at Dock B")
+        self.record_collection(
+            cid, collected_qty=18, actor="driver-04", notes="2 items unavailable at pickup"
+        )
+        self.record_receipt(
+            cid, received_qty=18, actor="warehouse-intake", notes="Physically received at Dock B"
+        )
         self.inspect_and_accept(
             cid,
             accepted_qty=14,
@@ -217,7 +221,9 @@ class DonationInventoryRulesEngine:
             actor="movingon-webhook",
             notes="Donor submitted 12 pallets",
         )
-        self.plan_pickup(pallets["item_id"], actor="dispatch-lead", notes="Truck assigned; not yet collected")
+        self.plan_pickup(
+            pallets["item_id"], actor="dispatch-lead", notes="Truck assigned; not yet collected"
+        )
 
         # 3. Collected in transit — NOT yet received or accepted, 0 available stock
         beds = self.create_donation_item(
@@ -230,7 +236,12 @@ class DonationInventoryRulesEngine:
             notes="Direct nonprofit portal submission",
         )
         self.plan_pickup(beds["item_id"], actor="dispatch-lead", notes="Van dispatched")
-        self.record_collection(beds["item_id"], collected_qty=6, actor="driver-02", notes="Loaded onto van; pending warehouse receipt")
+        self.record_collection(
+            beds["item_id"],
+            collected_qty=6,
+            actor="driver-02",
+            notes="Loaded onto van; pending warehouse receipt",
+        )
 
     def list_rules(self) -> list[dict[str, Any]]:
         return [r.to_dict() for r in CANONICAL_RULES]
@@ -417,7 +428,9 @@ class DonationInventoryRulesEngine:
         batch_total = accepted_qty + rejected_qty + damaged_qty
         if batch_total <= 0:
             self._violations_blocked += 1
-            raise ValueError("At least one of accepted_qty, rejected_qty, or damaged_qty must be > 0.")
+            raise ValueError(
+                "At least one of accepted_qty, rejected_qty, or damaged_qty must be > 0."
+            )
 
         if batch_total > item.uninspected_received_qty:
             self._violations_blocked += 1
@@ -525,22 +538,43 @@ class DonationInventoryRulesEngine:
 
         if proposed_action == "add_to_available_inventory":
             if current_stage == "submitted":
-                violations.append({"rule_id": "DI-001", "reason": "A submitted donation is not accepted stock."})
+                violations.append(
+                    {"rule_id": "DI-001", "reason": "A submitted donation is not accepted stock."}
+                )
             elif current_stage == "pickup_planned":
-                violations.append({"rule_id": "DI-002", "reason": "A planned pickup is not a completed collection."})
+                violations.append(
+                    {
+                        "rule_id": "DI-002",
+                        "reason": "A planned pickup is not a completed collection.",
+                    }
+                )
             elif current_stage == "collected":
-                violations.append({"rule_id": "DI-003", "reason": "A collected item is not necessarily accepted."})
+                violations.append(
+                    {"rule_id": "DI-003", "reason": "A collected item is not necessarily accepted."}
+                )
             elif current_stage != "received_pending_inspection" and current_stage != "inspected":
-                violations.append({"rule_id": "DI-004", "reason": "Only physically received and accepted quantities may enter available inventory."})
+                violations.append(
+                    {
+                        "rule_id": "DI-004",
+                        "reason": "Only physically received and accepted quantities may enter available inventory.",
+                    }
+                )
             if quantity > received_qty:
-                violations.append({"rule_id": "DI-004", "reason": f"Requested quantity ({quantity}) exceeds physically received quantity ({received_qty})."})
+                violations.append(
+                    {
+                        "rule_id": "DI-004",
+                        "reason": f"Requested quantity ({quantity}) exceeds physically received quantity ({received_qty}).",
+                    }
+                )
         elif proposed_action in INVENTORY_MUTATION_EVENTS and (
             current_stage != "inspected" or available_inventory_qty < quantity
         ):
-            violations.append({
-                "rule_id": "DI-004",
-                "reason": f"Cannot execute '{proposed_action}' for {quantity} units with available_inventory_qty={available_inventory_qty} at stage '{current_stage}'.",
-            })
+            violations.append(
+                {
+                    "rule_id": "DI-004",
+                    "reason": f"Cannot execute '{proposed_action}' for {quantity} units with available_inventory_qty={available_inventory_qty} at stage '{current_stage}'.",
+                }
+            )
 
         return {
             "allowed": len(violations) == 0,
@@ -575,8 +609,7 @@ class DonationInventoryRulesEngine:
             "total_distributed_qty": sum(i.distributed_qty for i in items),
             "violations_blocked": self._violations_blocked,
             "stage_breakdown": {
-                stage: sum(1 for i in items if i.stage == stage)
-                for stage in VALID_STAGES
+                stage: sum(1 for i in items if i.stage == stage) for stage in VALID_STAGES
             },
         }
 

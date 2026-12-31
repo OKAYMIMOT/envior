@@ -316,21 +316,33 @@ def list_ingested_capabilities() -> list[dict[str, object]]:
         repo_url = str(snap.get("repo_url") or slug)
         commit_sha = str(snap.get("commit_sha") or "local")[:12]
         licenses = snap.get("licenses") or []
-        lic = str(licenses[0].get("spdx_id", "unknown")) if isinstance(licenses, list) and licenses and isinstance(licenses[0], dict) else "unknown"
+        lic = (
+            str(licenses[0].get("spdx_id", "unknown"))
+            if isinstance(licenses, list) and licenses and isinstance(licenses[0], dict)
+            else "unknown"
+        )
         quarantined = any(b in lic.upper() for b in ("AGPL", "GPL", "LGPL", "SSPL"))
 
         caps_file = repo_dir / "capabilities.json"
         if caps_file.exists():
             try:
                 raw = json.loads(caps_file.read_text(encoding="utf-8"))
-                cap_list = raw.get("capabilities", []) if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
+                cap_list = (
+                    raw.get("capabilities", [])
+                    if isinstance(raw, dict)
+                    else (raw if isinstance(raw, list) else [])
+                )
                 for idx, c in enumerate(cap_list):
                     if not isinstance(c, dict):
                         continue
                     c_name = str(c.get("name") or c.get("id") or f"{slug}-cap-{idx}")
                     c_id = str(c.get("id") or f"{slug}:{c_name}")
                     c_level = str(c.get("level") or c.get("maturity") or "L3")
-                    c_summary = str(c.get("description") or c.get("summary") or f"Reusable capability from {slug}")
+                    c_summary = str(
+                        c.get("description")
+                        or c.get("summary")
+                        or f"Reusable capability from {slug}"
+                    )
                     items.append(
                         {
                             "id": c_id,
@@ -339,8 +351,15 @@ def list_ingested_capabilities() -> list[dict[str, object]]:
                             "summary": c_summary,
                             "maturity": c_level if c_level in ("L1", "L2", "L3") else "L3",
                             "quarantined": quarantined,
-                            "source": {"repository": repo_url, "license": lic, "commit": commit_sha},
-                            "scorecard": {"overall_score": 90 if not quarantined else 50, "reuse_allowed": not quarantined},
+                            "source": {
+                                "repository": repo_url,
+                                "license": lic,
+                                "commit": commit_sha,
+                            },
+                            "scorecard": {
+                                "overall_score": 90 if not quarantined else 50,
+                                "reuse_allowed": not quarantined,
+                            },
                         }
                     )
             except Exception:
@@ -388,7 +407,12 @@ def ensure_preview_server(body: PreviewEnsureRequest) -> dict[str, object]:
     if ws is None:
         # If something else is already serving on this port (e.g. external app), allow it
         if _probe_local_http(port):
-            return {"status": "external", "slug": slug, "port": port, "url": f"http://localhost:{port}"}
+            return {
+                "status": "external",
+                "slug": slug,
+                "port": port,
+                "url": f"http://localhost:{port}",
+            }
         raise HTTPException(status_code=404, detail=f"Workspace not found for slug '{slug}'")
 
     if (ws / "app" / "main.py").exists():
@@ -415,7 +439,10 @@ def ensure_preview_server(body: PreviewEnsureRequest) -> dict[str, object]:
     while time.monotonic() < deadline:
         if proc.poll() is not None:
             _PREVIEW_PROCS.pop(port, None)
-            raise HTTPException(status_code=500, detail=f"Preview server for '{slug}' exited immediately (rc={proc.returncode})")
+            raise HTTPException(
+                status_code=500,
+                detail=f"Preview server for '{slug}' exited immediately (rc={proc.returncode})",
+            )
         if _probe_local_http(port):
             return {
                 "status": "started",

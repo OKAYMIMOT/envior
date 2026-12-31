@@ -659,7 +659,10 @@ def test_rbac_workflow_audit_and_reporting(tmp_path: Path) -> None:
         "app/workflow.py": ("domain_workflow", workflow_py),
         "app/main.py": ("api_and_ui", main_py),
         "tests/test_domain_workflow.py": ("verification_tests", test_py),
-        "requirements.txt": ("dependencies", "fastapi>=0.115.0\nuvicorn>=0.30.0\npydantic>=2.8.0\nsqlalchemy>=2.0.0\n"),
+        "requirements.txt": (
+            "dependencies",
+            "fastapi>=0.115.0\nuvicorn>=0.30.0\npydantic>=2.8.0\nsqlalchemy>=2.0.0\n",
+        ),
     }
 
 
@@ -1177,7 +1180,10 @@ def test_retrieval_routing_guardrails_eval_and_telemetry(tmp_path: Path) -> None
         "app/evaluator.py": ("eval_and_telemetry", evaluator_py),
         "app/main.py": ("api_and_ui", main_py),
         "tests/test_domain_workflow.py": ("verification_tests", test_py),
-        "requirements.txt": ("dependencies", "fastapi>=0.115.0\nuvicorn>=0.30.0\npydantic>=2.8.0\nhttpx>=0.27.0\n"),
+        "requirements.txt": (
+            "dependencies",
+            "fastapi>=0.115.0\nuvicorn>=0.30.0\npydantic>=2.8.0\nhttpx>=0.27.0\n",
+        ),
     }
 
 
@@ -1596,7 +1602,10 @@ def test_idempotency_retries_dlq_recovery_and_observability(tmp_path: Path) -> N
         "app/recovery.py": ("recovery_and_observability", recovery_py),
         "app/main.py": ("api_and_ui", main_py),
         "tests/test_domain_workflow.py": ("verification_tests", test_py),
-        "requirements.txt": ("dependencies", "fastapi>=0.115.0\nuvicorn>=0.30.0\npydantic>=2.8.0\nanyio>=4.4.0\n"),
+        "requirements.txt": (
+            "dependencies",
+            "fastapi>=0.115.0\nuvicorn>=0.30.0\npydantic>=2.8.0\nanyio>=4.4.0\n",
+        ),
     }
 
 

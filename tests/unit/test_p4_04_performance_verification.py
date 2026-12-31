@@ -186,9 +186,7 @@ class TestDatabaseQueryProfiling:
 
         profiler = DatabaseQueryProfiler()
         # Unindexed category lookup triggers SCAN items + repeated 6 times triggers N+1
-        queries = [
-            ("SELECT * FROM items WHERE category = ?", (f"cat-{i % 3}",)) for i in range(6)
-        ]
+        queries = [("SELECT * FROM items WHERE category = ?", (f"cat-{i % 3}",)) for i in range(6)]
         result = profiler.profile_sqlite_queries(
             connection=conn,
             queries=queries,
@@ -241,9 +239,7 @@ class TestFrontendPerformanceChecks:
             "<html><head>"
             '<link rel="stylesheet" href="/a.css">'
             '<script src="/app.js"></script>'
-            '</head><body><img src="/hero.png">'
-            + ("<p>content</p>" * 500)
-            + "</body></html>"
+            '</head><body><img src="/hero.png">' + ("<p>content</p>" * 500) + "</body></html>"
         )
         sample = checker.measure_html_route(
             route="/dashboard",
@@ -453,9 +449,10 @@ class TestControlPlanePerformanceAPI:
 
         get_resp = self.client.get(f"/api/v1/testing/performance/reports/{report_id}")
         assert get_resp.status_code == 200
-        assert get_resp.json()["reproducibility_fingerprint"] == report_data[
-            "reproducibility_fingerprint"
-        ]
+        assert (
+            get_resp.json()["reproducibility_fingerprint"]
+            == report_data["reproducibility_fingerprint"]
+        )
 
         gate_resp = self.client.get(
             f"/api/v1/testing/performance/reports/{report_id}/gate-evidence"

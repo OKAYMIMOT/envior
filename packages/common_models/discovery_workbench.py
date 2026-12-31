@@ -191,9 +191,7 @@ class DiscoveryOpportunity(BaseModel):
         default="Not evaluated — add live corroborating evidence before assigning confidence.",
         max_length=500,
     )
-    handoff_readiness: HandoffReadinessStatus = (
-        HandoffReadinessStatus.BLOCKED_INSUFFICIENT_EVIDENCE
-    )
+    handoff_readiness: HandoffReadinessStatus = HandoffReadinessStatus.BLOCKED_INSUFFICIENT_EVIDENCE
     handoff_blockers: list[str] = Field(default_factory=list)
     linked_brief_id: str | None = None
     linked_brief_project_id: str | None = None

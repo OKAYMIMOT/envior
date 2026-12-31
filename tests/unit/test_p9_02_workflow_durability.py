@@ -121,9 +121,7 @@ def test_retry_policy_exponential_backoff_bounds() -> None:
 
 
 @pytest.mark.parametrize("mode", [ExecutionMode.LOCAL, ExecutionMode.PRODUCTION])
-def test_parity_no_duplicate_side_effects_after_retry(
-    tmp_path: Path, mode: ExecutionMode
-) -> None:
+def test_parity_no_duplicate_side_effects_after_retry(tmp_path: Path, mode: ExecutionMode) -> None:
     engine, _ = _build_engine(tmp_path, mode, db_name=f"retry_{mode.value}.sqlite3")
     try:
         contract = DurableJobContract(
@@ -140,9 +138,7 @@ def test_parity_no_duplicate_side_effects_after_retry(
         side_effects: Counter[str] = Counter()
         fail_once = {"compile_artifact": True}
 
-        def executor(
-            rec: WorkflowRecord, step: str, cp: WorkflowCheckpoint
-        ) -> dict[str, Any]:
+        def executor(rec: WorkflowRecord, step: str, cp: WorkflowCheckpoint) -> dict[str, Any]:
             _ = (rec, cp)
             if step == "compile_artifact" and fail_once["compile_artifact"]:
                 fail_once["compile_artifact"] = False
@@ -183,9 +179,7 @@ def test_parity_no_duplicate_side_effects_after_retry(
 
 
 @pytest.mark.parametrize("mode", [ExecutionMode.LOCAL, ExecutionMode.PRODUCTION])
-def test_parity_pause_resume_and_cancel_semantics(
-    tmp_path: Path, mode: ExecutionMode
-) -> None:
+def test_parity_pause_resume_and_cancel_semantics(tmp_path: Path, mode: ExecutionMode) -> None:
     engine, _ = _build_engine(tmp_path, mode, db_name=f"lifecycle_{mode.value}.sqlite3")
     try:
         wf = engine.submit_workflow(
@@ -416,9 +410,7 @@ def test_reconciler_detects_and_resolves_sqlite_rds_sqs_conflicts() -> None:
     assert all(a.applied for a in report.actions_taken)
 
     # Verify terminal RDS state wins for wf-diverge & orphan SQS messages are dropped.
-    diverge_actions = [
-        a for a in report.actions_taken if a.workflow_id == "wf-diverge"
-    ]
+    diverge_actions = [a for a in report.actions_taken if a.workflow_id == "wf-diverge"]
     assert any(
         a.strategy == ConflictResolutionStrategy.PREFER_TERMINAL_STATE
         and a.resolved_status == WorkflowStatus.SUCCEEDED
@@ -467,9 +459,7 @@ def test_store_migration_from_local_sqlite_to_prod_rds(tmp_path: Path) -> None:
         assert migrated is not None
         assert migrated.status == WorkflowStatus.SUCCEEDED
         assert migrated.backend == StateBackend.RDS
-        assert prod_engine.store.get_side_effect(wf.workflow_id, "step:0:init") == {
-            "step": "init"
-        }
+        assert prod_engine.store.get_side_effect(wf.workflow_id, "step:0:init") == {"step": "init"}
         assert prod_engine.store.get_side_effect(wf.workflow_id, "step:1:build") == {
             "step": "build"
         }

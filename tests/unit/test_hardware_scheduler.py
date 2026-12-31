@@ -276,9 +276,7 @@ def test_gpu_hybrid_and_cpu_fallback_reporting() -> None:
     assert d_hybrid.cpu_fallback_used is False
 
     # 3. CPU-only host -> CPU fallback accurately reported
-    sched_cpu = HardwareAwareResourceScheduler(
-        probe=_make_probe(total_gb=32.0, avail_gb=20.0)
-    )
+    sched_cpu = HardwareAwareResourceScheduler(probe=_make_probe(total_gb=32.0, avail_gb=20.0))
     d_cpu = sched_cpu.schedule_request(
         ScheduledInferenceRequest(request_id="r-cpu", agent_id="a", model_id="qwen2.5:7b")
     )
@@ -300,9 +298,7 @@ def test_gpu_hybrid_and_cpu_fallback_reporting() -> None:
 
 
 def test_performance_telemetry_and_gateway_snapshot() -> None:
-    sched = HardwareAwareResourceScheduler(
-        probe=_make_probe(total_gb=32.0, avail_gb=20.0)
-    )
+    sched = HardwareAwareResourceScheduler(probe=_make_probe(total_gb=32.0, avail_gb=20.0))
     sched.register_model_memory_estimate(
         "qwen2.5:custom",
         MemoryEstimate(

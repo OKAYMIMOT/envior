@@ -314,7 +314,17 @@ def normalize_permission(value: str) -> str:
         return ""
     tokens = [t for t in re.split(r"[:./_\-\s]+", raw) if t]
     if len(tokens) == 2:
-        verbs = {"read", "write", "create", "delete", "admin", "list", "update", "execute", "manage"}
+        verbs = {
+            "read",
+            "write",
+            "create",
+            "delete",
+            "admin",
+            "list",
+            "update",
+            "execute",
+            "manage",
+        }
         if tokens[0] in verbs and tokens[1] not in verbs:
             return f"{tokens[1]}:{tokens[0]}"
         return f"{tokens[0]}:{tokens[1]}"
@@ -516,9 +526,7 @@ def _normalize_component(raw: CapabilityContract | dict[str, Any]) -> dict[str, 
             "version": raw.version,
             "languages": [normalize_language(x) for x in raw.runtime_constraints.languages if x],
             "runtime": raw.runtime_constraints.runtime,
-            "frameworks": [
-                normalize_framework(x) for x in raw.runtime_constraints.frameworks if x
-            ],
+            "frameworks": [normalize_framework(x) for x in raw.runtime_constraints.frameworks if x],
             "version_constraints": {
                 normalize_package_name(k): v
                 for k, v in raw.runtime_constraints.version_constraints.items()
@@ -602,22 +610,15 @@ def _normalize_component(raw: CapabilityContract | dict[str, Any]) -> dict[str, 
                     cap_deps.append(norm)
 
     raw_vc = raw.get("version_constraints") or rt_block.get("version_constraints") or {}
-    version_constraints = {
-        normalize_package_name(str(k)): str(v) for k, v in dict(raw_vc).items()
-    }
+    version_constraints = {normalize_package_name(str(k)): str(v) for k, v in dict(raw_vc).items()}
 
     raw_perms = (
-        raw.get("required_permissions")
-        or raw.get("permissions")
-        or trust.get("permissions")
-        or []
+        raw.get("required_permissions") or raw.get("permissions") or trust.get("permissions") or []
     )
     permissions = sorted({normalize_permission(str(p)) for p in raw_perms if str(p).strip()})
 
     raw_data_access = raw.get("data_access") or trust.get("data_access") or []
-    data_access = sorted(
-        {normalize_identifier(str(d)) for d in raw_data_access if str(d).strip()}
-    )
+    data_access = sorted({normalize_identifier(str(d)) for d in raw_data_access if str(d).strip()})
 
     raw_license = (
         raw.get("license")
@@ -1696,7 +1697,10 @@ def _check_security_and_permissions(
                 )
             )
 
-        if target.max_high_findings is not None and comp["high_findings"] > target.max_high_findings:
+        if (
+            target.max_high_findings is not None
+            and comp["high_findings"] > target.max_high_findings
+        ):
             violations.append(
                 ConstraintViolation(
                     code="HIGH_SECURITY_FINDINGS",
@@ -2010,10 +2014,7 @@ def _check_resources_and_deployment(
             )
         )
 
-    if (
-        target.max_monthly_cost_usd is not None
-        and total_monthly_cost > target.max_monthly_cost_usd
-    ):
+    if target.max_monthly_cost_usd is not None and total_monthly_cost > target.max_monthly_cost_usd:
         violations.append(
             ConstraintViolation(
                 code="COST_BUDGET_EXCEEDED",
@@ -2303,6 +2304,11 @@ def _collect_resolutions(violations: list[ConstraintViolation]) -> list[Candidat
                 seen.add(key)
                 resolutions.append(res)
     resolutions.sort(
-        key=lambda r: (r.estimated_cost, r.action, tuple(sorted(r.target_components)), r.description)
+        key=lambda r: (
+            r.estimated_cost,
+            r.action,
+            tuple(sorted(r.target_components)),
+            r.description,
+        )
     )
     return resolutions

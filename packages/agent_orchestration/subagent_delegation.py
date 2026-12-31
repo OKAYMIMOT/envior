@@ -301,7 +301,9 @@ class DynamicSubagentDelegator:
         else:
             selected_role = AgentRole(result.selected.specialist_id)
             used_fallback = result.used_fallback
-            matched = [c for c in result.candidates if c.specialist_id == result.selected.specialist_id]
+            matched = [
+                c for c in result.candidates if c.specialist_id == result.selected.specialist_id
+            ]
             score = round(min(1.0, max(0.0, matched[0].score)) if matched else 0.5, 4)
             explanation = result.explanation
 
@@ -548,7 +550,8 @@ class DynamicSubagentDelegator:
                     input_schema=in_schema,
                     input_payload=in_payload,
                     output_schema=out_schema,
-                    deadline=datetime.now(UTC) + timedelta(seconds=max(spec.timeout_seconds * 4, 300.0)),
+                    deadline=datetime.now(UTC)
+                    + timedelta(seconds=max(spec.timeout_seconds * 4, 300.0)),
                     owned_paths=contract_owned_paths,
                     conflict_policy=contract_conflict_policy,
                     budget=spec.budget,
@@ -821,9 +824,7 @@ class DynamicSubagentDelegator:
                     evidence_refs = [
                         str(e) for e in raw_output.get("evidence_refs", []) if str(e).strip()
                     ]
-                    artifacts = [
-                        str(a) for a in raw_output.get("artifacts", []) if str(a).strip()
-                    ]
+                    artifacts = [str(a) for a in raw_output.get("artifacts", []) if str(a).strip()]
                     with self._lock:
                         self._contract_engine.complete_task(
                             contract_task_id,
@@ -1005,9 +1006,7 @@ class DynamicSubagentDelegator:
 
             if strategy == "skip_optional":
                 if not rec.optional:
-                    raise DelegationError(
-                        f"Cannot skip non-optional subtask '{subtask_id}'."
-                    )
+                    raise DelegationError(f"Cannot skip non-optional subtask '{subtask_id}'.")
                 rec.status = SubagentStatus.CANCELLED
                 rec.error = f"Skipped optional subtask: {resolution_note}"
                 rec.completed_at = datetime.now(UTC)
@@ -1033,7 +1032,8 @@ class DynamicSubagentDelegator:
                     input_schema=spec.input_schema or default_subagent_input_schema(),
                     input_payload=copy.deepcopy(state.input_payloads[subtask_id]),
                     output_schema=state.output_schemas[subtask_id],
-                    deadline=datetime.now(UTC) + timedelta(seconds=max(rec.timeout_seconds * 4, 300.0)),
+                    deadline=datetime.now(UTC)
+                    + timedelta(seconds=max(rec.timeout_seconds * 4, 300.0)),
                     owned_paths=(
                         []
                         if rec.isolation_mode
@@ -1108,9 +1108,7 @@ class DynamicSubagentDelegator:
                 all_blockers.extend(rec.blockers)
 
             total = len(state.plan.subtasks)
-            optional_cancelled = sum(
-                1 for sid in cancelled if state.plan.subtasks[sid].optional
-            )
+            optional_cancelled = sum(1 for sid in cancelled if state.plan.subtasks[sid].optional)
             agg_status: Literal["completed", "partially_completed", "failed", "cancelled"]
             if len(completed) + optional_cancelled == total and len(completed) > 0:
                 agg_status = "completed"
@@ -1152,9 +1150,7 @@ class DynamicSubagentDelegator:
             raise KeyError(f"Unknown delegation plan '{plan_id}'.")
         return state
 
-    def _require_subtask(
-        self, state: _PlanRuntimeState, subtask_id: str
-    ) -> SubagentTaskRecord:
+    def _require_subtask(self, state: _PlanRuntimeState, subtask_id: str) -> SubagentTaskRecord:
         rec = state.plan.subtasks.get(subtask_id)
         if rec is None:
             raise KeyError(

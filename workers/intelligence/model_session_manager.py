@@ -213,9 +213,7 @@ class ModelSessionManager:
             # Enforce configurable OS/application memory headroom.
             budget_mb = self._policy.available_model_memory_mb()
             while True:
-                used_mb = sum(
-                    s.estimated_memory_mb for s in self._active_loaded_sessions()
-                )
+                used_mb = sum(s.estimated_memory_mb for s in self._active_loaded_sessions())
                 if used_mb + estimated_memory_mb <= budget_mb:
                     break
                 evicted = self._evict_lru_idle_session_locked()
@@ -255,9 +253,7 @@ class ModelSessionManager:
                     session.failure_count += 1
                     session.last_error = str(exc)
                     self._sessions[session_id] = session
-                    raise SessionManagerError(
-                        f"Failed to load model '{model_id}': {exc}"
-                    ) from exc
+                    raise SessionManagerError(f"Failed to load model '{model_id}': {exc}") from exc
                 if not ok:
                     session.state = SessionState.FAILED
                     session.healthy = False
@@ -372,9 +368,7 @@ class ModelSessionManager:
                 1 for r in self._requests.values() if r.state == QueuedRequestState.QUEUED
             )
             if queued_count >= self._policy.max_queue_size:
-                raise SessionCapacityError(
-                    f"Request queue full ({self._policy.max_queue_size})"
-                )
+                raise SessionCapacityError(f"Request queue full ({self._policy.max_queue_size})")
 
             now = self._clock()
             req_id = f"req-{uuid.uuid4().hex[:12]}"
@@ -460,9 +454,7 @@ class ModelSessionManager:
 
             return dispatched
 
-    def _find_or_load_session_for_request_locked(
-        self, req: SessionRequest
-    ) -> ModelSession | None:
+    def _find_or_load_session_for_request_locked(self, req: SessionRequest) -> ModelSession | None:
         existing_sid = self._model_to_session_id.get(req.model_id)
         if existing_sid is not None:
             session = self._sessions.get(existing_sid)
@@ -550,7 +542,10 @@ class ModelSessionManager:
         if completed_ok:
             session.completed_requests += 1
         session.last_used_at = self._clock()
-        if session.state == SessionState.BUSY and session.active_concurrency < session.max_concurrency:
+        if (
+            session.state == SessionState.BUSY
+            and session.active_concurrency < session.max_concurrency
+        ):
             session.state = SessionState.READY
 
     def get_request(self, request_id: str) -> SessionRequest:
@@ -561,9 +556,7 @@ class ModelSessionManager:
                 raise SessionNotFoundError(f"Request not found: {request_id}")
             return req.model_copy(deep=True)
 
-    def list_requests(
-        self, *, state: QueuedRequestState | None = None
-    ) -> list[SessionRequest]:
+    def list_requests(self, *, state: QueuedRequestState | None = None) -> list[SessionRequest]:
         """List tracked requests, optionally filtered by state."""
         with self._lock:
             reqs = list(self._requests.values())
@@ -594,9 +587,7 @@ class ModelSessionManager:
                     req.error = f"Timed out after {req.timeout_seconds}s"
                     timed_out.append(req.request_id)
                     if was_running:
-                        self._release_request_from_session_locked(
-                            req, completed_ok=False
-                        )
+                        self._release_request_from_session_locked(req, completed_ok=False)
             if timed_out:
                 self.dispatch_pending()
             return timed_out
@@ -759,9 +750,9 @@ class ModelSessionManager:
                 raise SessionNotFoundError(f"Session not found: {session_id}")
 
             now = self._clock()
-            if (
-                self._health_probe is not None
-                and session.state in (SessionState.READY, SessionState.BUSY)
+            if self._health_probe is not None and session.state in (
+                SessionState.READY,
+                SessionState.BUSY,
             ):
                 try:
                     probe_ok = bool(self._health_probe(session))
@@ -788,10 +779,7 @@ class ModelSessionManager:
     def check_all_health(self) -> list[SessionHealthReport]:
         """Run health checks across all active sessions."""
         with self._lock:
-            return [
-                self.check_session_health(s.session_id)
-                for s in self._active_loaded_sessions()
-            ]
+            return [self.check_session_health(s.session_id) for s in self._active_loaded_sessions()]
 
     def get_per_model_queue_depth(self) -> dict[str, int]:
         """Return count of queued requests grouped by model_id."""
@@ -810,27 +798,13 @@ class ModelSessionManager:
             return SessionManagerMetrics(
                 loaded_sessions=len(active_sessions),
                 effective_max_loaded_models=self._policy.effective_max_loaded_models(),
-                queued_requests=sum(
-                    1 for r in reqs if r.state == QueuedRequestState.QUEUED
-                ),
-                running_requests=sum(
-                    1 for r in reqs if r.state == QueuedRequestState.RUNNING
-                ),
-                completed_requests=sum(
-                    1 for r in reqs if r.state == QueuedRequestState.COMPLETED
-                ),
-                timed_out_requests=sum(
-                    1 for r in reqs if r.state == QueuedRequestState.TIMED_OUT
-                ),
-                cancelled_requests=sum(
-                    1 for r in reqs if r.state == QueuedRequestState.CANCELLED
-                ),
-                failed_requests=sum(
-                    1 for r in reqs if r.state == QueuedRequestState.FAILED
-                ),
-                total_session_reuses=sum(
-                    s.reuse_count for s in self._sessions.values()
-                ),
+                queued_requests=sum(1 for r in reqs if r.state == QueuedRequestState.QUEUED),
+                running_requests=sum(1 for r in reqs if r.state == QueuedRequestState.RUNNING),
+                completed_requests=sum(1 for r in reqs if r.state == QueuedRequestState.COMPLETED),
+                timed_out_requests=sum(1 for r in reqs if r.state == QueuedRequestState.TIMED_OUT),
+                cancelled_requests=sum(1 for r in reqs if r.state == QueuedRequestState.CANCELLED),
+                failed_requests=sum(1 for r in reqs if r.state == QueuedRequestState.FAILED),
+                total_session_reuses=sum(s.reuse_count for s in self._sessions.values()),
                 duplicate_loads_prevented=self._duplicate_loads_prevented,
                 warmed_up_sessions=sum(1 for s in active_sessions if s.warmed_up),
                 per_model_queue_depth=self.get_per_model_queue_depth(),

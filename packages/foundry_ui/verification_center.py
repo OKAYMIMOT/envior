@@ -176,17 +176,29 @@ def classify_evidence_kind(artifact: GateArtifact) -> EvidenceArtifactKind:
     ):
         return EvidenceArtifactKind.TRACE
 
-    if (
-        media in ("text/plain", "text/x-log")
-        or any(tok in combined for tok in (".log", "stdout", "stderr", "console_log", "run.log"))
+    if media in ("text/plain", "text/x-log") or any(
+        tok in combined for tok in (".log", "stdout", "stderr", "console_log", "run.log")
     ):
         return EvidenceArtifactKind.LOG
 
-    if (
-        media in ("application/json", "text/html", "text/markdown", "application/xml", "text/xml")
-        or any(
-            tok in combined
-            for tok in ("report", "junit", "sarif", "summary", "dossier", "coverage", ".json", ".html", ".md")
+    if media in (
+        "application/json",
+        "text/html",
+        "text/markdown",
+        "application/xml",
+        "text/xml",
+    ) or any(
+        tok in combined
+        for tok in (
+            "report",
+            "junit",
+            "sarif",
+            "summary",
+            "dossier",
+            "coverage",
+            ".json",
+            ".html",
+            ".md",
         )
     ):
         return EvidenceArtifactKind.REPORT
@@ -197,7 +209,9 @@ def classify_evidence_kind(artifact: GateArtifact) -> EvidenceArtifactKind:
 def _make_session_id(project_slug: str, release_version: str, evaluated_at: datetime) -> str:
     seed = f"{project_slug}|{release_version}|{evaluated_at.isoformat()}"
     digest = hashlib.sha256(seed.encode("utf-8")).hexdigest()[:12]
-    safe_slug = "".join(ch if ch.isalnum() or ch in ("-", "_") else "-" for ch in project_slug.lower())
+    safe_slug = "".join(
+        ch if ch.isalnum() or ch in ("-", "_") else "-" for ch in project_slug.lower()
+    )
     return f"vc-{safe_slug[:24]}-{digest}"
 
 
@@ -324,7 +338,9 @@ def build_verification_center_snapshot(
     if evaluated_at.tzinfo is None:
         evaluated_at = evaluated_at.replace(tzinfo=UTC)
 
-    sid = session_id or _make_session_id(payload.project_slug, payload.release_version, evaluated_at)
+    sid = session_id or _make_session_id(
+        payload.project_slug, payload.release_version, evaluated_at
+    )
 
     # Combine waivers & risks from dossier (if provided) and direct input
     all_waivers: list[ReleaseWaiver] = []
@@ -408,14 +424,10 @@ def build_verification_center_snapshot(
 
     # 2. Build normalized gate summary rows with 6-state status, staleness, contracts & reproducibility
     active_commit_sha = (
-        payload.environment_identity.commit_sha
-        if payload.environment_identity is not None
-        else ""
+        payload.environment_identity.commit_sha if payload.environment_identity is not None else ""
     )
     active_build_id = (
-        payload.environment_identity.build_id
-        if payload.environment_identity is not None
-        else ""
+        payload.environment_identity.build_id if payload.environment_identity is not None else ""
     )
 
     gate_summaries: list[GateSummaryRow] = []
@@ -424,7 +436,9 @@ def build_verification_center_snapshot(
         rec = gate_records.get(gid)
         waiver = gate_waivers.get(gid)
         blocked_reason = payload.blocked_gates.get(gid, "")
-        evidence_commit_sha = payload.gate_commit_shas.get(gid, active_commit_sha if rec is not None else "")
+        evidence_commit_sha = payload.gate_commit_shas.get(
+            gid, active_commit_sha if rec is not None else ""
+        )
         stale_reason = ""
         if (
             rec is not None
@@ -511,7 +525,8 @@ def build_verification_center_snapshot(
                 stale_reason=stale_reason,
                 evidence_commit_sha=evidence_commit_sha,
                 evidence_build_id=active_build_id,
-                agent_actor=(repro.agent_actor if repro else rec.tool_name) or "independent-verifier",
+                agent_actor=(repro.agent_actor if repro else rec.tool_name)
+                or "independent-verifier",
                 evidence_summary=summary_text,
                 artifact_ids=list(gate_artifact_ids.get(gid, [])),
                 artifact_hash=rec.artifact_hash,
@@ -534,7 +549,9 @@ def build_verification_center_snapshot(
         g_summary = gate_summary_map.get(d.gate_id)
         waived = g_summary.state == VerificationGateState.WAIVED if g_summary else False
         waiver_id = g_summary.waiver_id if waived and g_summary else None
-        merged_artifacts = list(dict.fromkeys([*d.artifact_ids, *gate_artifact_ids.get(d.gate_id, [])]))
+        merged_artifacts = list(
+            dict.fromkeys([*d.artifact_ids, *gate_artifact_ids.get(d.gate_id, [])])
+        )
         defects.append(
             VerificationDefect(
                 defect_id=d.defect_id,
@@ -584,7 +601,9 @@ def build_verification_center_snapshot(
             continue
         r_waiver = risk_waivers.get(risk.risk_id)
         if risk.severity in (RiskSeverity.CRITICAL, RiskSeverity.HIGH):
-            primary_gate = risk.affected_gates[0] if risk.affected_gates else "release_risk_register"
+            primary_gate = (
+                risk.affected_gates[0] if risk.affected_gates else "release_risk_register"
+            )
             defects.append(
                 VerificationDefect(
                     defect_id=f"def-risk-{risk.risk_id}",
@@ -669,7 +688,9 @@ def build_verification_center_snapshot(
                     rationale = f"Non-mandatory requirement waived by {req_waiver.waiver_id}."
                 else:
                     overall = VerificationGateState.BLOCKED
-                    blocked_g = [c.gate_id for c in cells if c.state == VerificationGateState.BLOCKED]
+                    blocked_g = [
+                        c.gate_id for c in cells if c.state == VerificationGateState.BLOCKED
+                    ]
                     rationale = f"Blocked independent verifier gates: {', '.join(blocked_g)}."
             elif VerificationGateState.STALE in cell_states:
                 overall = VerificationGateState.STALE
@@ -681,7 +702,9 @@ def build_verification_center_snapshot(
                     rationale = f"Non-mandatory requirement waived by {req_waiver.waiver_id}."
                 else:
                     overall = VerificationGateState.NOT_RUN
-                    missing_g = [c.gate_id for c in cells if c.state == VerificationGateState.NOT_RUN]
+                    missing_g = [
+                        c.gate_id for c in cells if c.state == VerificationGateState.NOT_RUN
+                    ]
                     rationale = f"Independent verifier has not run gates: {', '.join(missing_g)}."
             elif VerificationGateState.WAIVED in cell_states:
                 overall = VerificationGateState.WAIVED
@@ -702,7 +725,9 @@ def build_verification_center_snapshot(
                     gate_cells=cells,
                     artifact_ids=row_artifacts,
                     defect_ids=list(req_defects.get(req.requirement_id, [])),
-                    waiver_id=req_waiver.waiver_id if req_waiver and overall == VerificationGateState.WAIVED else None,
+                    waiver_id=req_waiver.waiver_id
+                    if req_waiver and overall == VerificationGateState.WAIVED
+                    else None,
                     rationale=rationale,
                 )
             )
@@ -766,10 +791,14 @@ def build_verification_center_snapshot(
         g.gate_id for g in gate_summaries if g.mandatory and g.state == VerificationGateState.FAILED
     ]
     not_run_mandatory_gates = [
-        g.gate_id for g in gate_summaries if g.mandatory and g.state == VerificationGateState.NOT_RUN
+        g.gate_id
+        for g in gate_summaries
+        if g.mandatory and g.state == VerificationGateState.NOT_RUN
     ]
     blocked_mandatory_gates = [
-        g.gate_id for g in gate_summaries if g.mandatory and g.state == VerificationGateState.BLOCKED
+        g.gate_id
+        for g in gate_summaries
+        if g.mandatory and g.state == VerificationGateState.BLOCKED
     ]
     stale_mandatory_gates = [
         g.gate_id for g in gate_summaries if g.mandatory and g.state == VerificationGateState.STALE
@@ -809,7 +838,9 @@ def build_verification_center_snapshot(
         if msg not in blocking_reasons:
             blocking_reasons.append(msg)
 
-    pending_approvals = list(payload.dossier.pending_approvals) if payload.dossier is not None else []
+    pending_approvals = (
+        list(payload.dossier.pending_approvals) if payload.dossier is not None else []
+    )
 
     if critical_failures_present:
         decision = ReleaseDecisionStatus.BLOCKED
@@ -862,9 +893,7 @@ def build_verification_center_snapshot(
         decision = ReleaseDecisionStatus.READY_WITH_WAIVERS
         headline_state = QualityHeadlineState.READY_WITH_WAIVERS
         is_ready = True
-        headline = (
-            f"READY WITH WAIVERS — All mandatory gates satisfied ({len(waived_items)} scoped waiver(s) active)."
-        )
+        headline = f"READY WITH WAIVERS — All mandatory gates satisfied ({len(waived_items)} scoped waiver(s) active)."
         aggregate_score_suppressed = False
         suppression_reason = ""
         pass_rate_pct = (
@@ -912,23 +941,36 @@ def build_verification_center_snapshot(
         else [
             f"Gate '{g.gate_id}' is {g.canonical_status.value}: {g.stale_reason or g.blocked_reason or 'has not been run yet.'}"
             for g in gate_summaries
-            if g.state in (VerificationGateState.NOT_RUN, VerificationGateState.BLOCKED, VerificationGateState.STALE)
+            if g.state
+            in (
+                VerificationGateState.NOT_RUN,
+                VerificationGateState.BLOCKED,
+                VerificationGateState.STALE,
+            )
         ]
     )
 
     next_actions: list[str] = []
     for defect in critical_defects[:5]:
-        next_actions.append(f"Fix critical defect {defect.defect_id}: {defect.remediation_summary} ({defect.remediation_link})")
+        next_actions.append(
+            f"Fix critical defect {defect.defect_id}: {defect.remediation_summary} ({defect.remediation_link})"
+        )
     for gid in blocked_mandatory_gates[:5]:
-        next_actions.append(f"Resolve blocker for gate '{gid}': {gate_summary_map[gid].blocked_reason}")
+        next_actions.append(
+            f"Resolve blocker for gate '{gid}': {gate_summary_map[gid].blocked_reason}"
+        )
     for gid in stale_mandatory_gates[:5]:
         next_actions.append(f"Re-run stale gate '{gid}' against current commit/build.")
     for gid in not_run_mandatory_gates[:5]:
-        next_actions.append(f"Execute independent verifier gate '{gid}' to collect required evidence.")
+        next_actions.append(
+            f"Execute independent verifier gate '{gid}' to collect required evidence."
+        )
     for approval in pending_approvals[:5]:
         next_actions.append(f"Collect human approval '{approval}' before release.")
     if not next_actions:
-        next_actions.append("Proceed with release promotion; all required independent verification gates are satisfied.")
+        next_actions.append(
+            "Proceed with release promotion; all required independent verification gates are satisfied."
+        )
 
     readiness = ReleaseReadinessExplanation(
         decision=decision,
@@ -964,11 +1006,14 @@ def build_verification_center_snapshot(
             reason=w.justification,
             approved_at=(
                 ts.isoformat()
-                if (ts := getattr(w, "issued_at", None) or getattr(w, "approved_at", None)) is not None
+                if (ts := getattr(w, "issued_at", None) or getattr(w, "approved_at", None))
+                is not None
                 and hasattr(ts, "isoformat")
                 else evaluated_at.isoformat()
             ),
-            expires_at=w.expires_at.isoformat() if hasattr(w.expires_at, "isoformat") else str(w.expires_at),
+            expires_at=w.expires_at.isoformat()
+            if hasattr(w.expires_at, "isoformat")
+            else str(w.expires_at),
             review_condition=getattr(w, "mitigation_plan", "") or "",
             is_active=w.is_active_at(evaluated_at),
         )
@@ -1104,7 +1149,9 @@ class VerificationCenterRegistry:
                 raise ValueError(
                     f"Gate '{request.target_id}' is mandatory and non-waivable under server policy."
                 )
-            if request.target_id in CRITICAL_SECURITY_AND_CORE_GATES and (gate is None or not gate.waivable):
+            if request.target_id in CRITICAL_SECURITY_AND_CORE_GATES and (
+                gate is None or not gate.waivable
+            ):
                 raise ValueError(
                     f"Critical gate '{request.target_id}' cannot be waived without explicit waivable policy."
                 )
@@ -1152,7 +1199,9 @@ class VerificationCenterRegistry:
             raise KeyError(f"Verification Center session '{session_id}' not found.")
 
         old_identity = original_input.environment_identity or BuildEnvironmentIdentity()
-        old_commit = old_identity.commit_sha if old_identity.commit_sha != "unknown" else "prior-commit"
+        old_commit = (
+            old_identity.commit_sha if old_identity.commit_sha != "unknown" else "prior-commit"
+        )
 
         updated_gate_commits = dict(original_input.gate_commit_shas)
         for gate in snapshot.gates:
@@ -1204,7 +1253,9 @@ class VerificationCenterRegistry:
             )
         gate = next((g for g in snapshot.gates if g.gate_id == target.gate_id), None)
         linked_defects = [
-            d.defect_id for d in snapshot.defects if artifact_id in d.artifact_ids or d.gate_id == target.gate_id
+            d.defect_id
+            for d in snapshot.defects
+            if artifact_id in d.artifact_ids or d.gate_id == target.gate_id
         ]
         return EvidenceViewerDetail(
             session_id=session_id,

@@ -41,7 +41,7 @@ def test_multiple_agents_reuse_single_model_instance() -> None:
     loads: list[str] = []
     mgr = ModelSessionManager(
         policy=SessionManagerPolicy(max_concurrent_requests_per_session=3),
-        loader_hook=lambda model_id, _rt: (loads.append(model_id) or True),
+        loader_hook=lambda model_id, _rt: loads.append(model_id) or True,
     )
 
     r1 = mgr.submit_request("agent-planner", "qwen2.5-coder:14b")
@@ -114,22 +114,14 @@ def test_default_single_model_policy_and_benchmark_gated_multi_model() -> None:
 
 def test_priority_queue_and_concurrency_limits() -> None:
     """Requests exceeding concurrency queue safely and dispatch in priority order."""
-    mgr = ModelSessionManager(
-        policy=SessionManagerPolicy(max_concurrent_requests_per_session=1)
-    )
+    mgr = ModelSessionManager(policy=SessionManagerPolicy(max_concurrent_requests_per_session=1))
 
-    running = mgr.submit_request(
-        "agent-0", "qwen2.5-coder:14b", priority=RequestPriority.NORMAL
-    )
-    low = mgr.submit_request(
-        "agent-low", "qwen2.5-coder:14b", priority=RequestPriority.LOW
-    )
+    running = mgr.submit_request("agent-0", "qwen2.5-coder:14b", priority=RequestPriority.NORMAL)
+    low = mgr.submit_request("agent-low", "qwen2.5-coder:14b", priority=RequestPriority.LOW)
     critical = mgr.submit_request(
         "agent-crit", "qwen2.5-coder:14b", priority=RequestPriority.CRITICAL
     )
-    high = mgr.submit_request(
-        "agent-high", "qwen2.5-coder:14b", priority=RequestPriority.HIGH
-    )
+    high = mgr.submit_request("agent-high", "qwen2.5-coder:14b", priority=RequestPriority.HIGH)
 
     assert running.state == QueuedRequestState.RUNNING
     assert low.state == QueuedRequestState.QUEUED
@@ -193,9 +185,7 @@ def test_memory_pressure_evicts_idle_blocks_loads_and_sheds_low_priority() -> No
     queued_low = mgr.submit_request(
         "agent-bg", "qwen2.5-coder:14b", priority=RequestPriority.BACKGROUND
     )
-    queued_high = mgr.submit_request(
-        "agent-hi", "qwen2.5-coder:14b", priority=RequestPriority.HIGH
-    )
+    queued_high = mgr.submit_request("agent-hi", "qwen2.5-coder:14b", priority=RequestPriority.HIGH)
 
     # Critical pressure: 95% used (1.6 GB available of 32 GB).
     snap = mgr.update_memory_pressure(total_ram_gb=32.0, available_ram_gb=1.6)
@@ -286,9 +276,7 @@ def test_control_plane_api_routes() -> None:
         / "app"
         / "model_session_manager_routes.py"
     )
-    spec = importlib.util.spec_from_file_location(
-        "model_session_manager_routes", routes_path
-    )
+    spec = importlib.util.spec_from_file_location("model_session_manager_routes", routes_path)
     assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -321,9 +309,7 @@ def test_control_plane_api_routes() -> None:
     assert metrics["total_session_reuses"] == 2
 
     # Complete request 1
-    done = client.post(
-        f"/api/v1/model-sessions/requests/{r1.json()['request_id']}/complete"
-    )
+    done = client.post(f"/api/v1/model-sessions/requests/{r1.json()['request_id']}/complete")
     assert done.status_code == 200
     assert done.json()["state"] == "completed"
 

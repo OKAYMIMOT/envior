@@ -383,9 +383,7 @@ class EnviorIntegrationGateway:
         if self.mode == IntegrationMode.SIMULATED:
             warnings.append("Integration gateway is running in SIMULATED mode (not live).")
         elif self.mode == IntegrationMode.DISCONNECTED:
-            warnings.append(
-                "Integration gateway is DISCONNECTED; live handoffs will be rejected."
-            )
+            warnings.append("Integration gateway is DISCONNECTED; live handoffs will be rejected.")
         return IntegrationHealthStatus(
             contract_version=self.consumer_version,
             api_version=INTEGRATION_API_VERSION,
@@ -447,7 +445,10 @@ class EnviorIntegrationGateway:
                 f"Tenant scope mismatch: submission tenant {tenant_id!r} "
                 f"!= package data_scope tenant {policy.tenant_id!r}."
             )
-        if _SENSITIVITY_ORDER[package.data_sensitivity] > _SENSITIVITY_ORDER[policy.max_sensitivity]:
+        if (
+            _SENSITIVITY_ORDER[package.data_sensitivity]
+            > _SENSITIVITY_ORDER[policy.max_sensitivity]
+        ):
             raise DataScopeViolationError(
                 f"Package data_sensitivity {package.data_sensitivity.value!r} exceeds "
                 f"policy max_sensitivity {policy.max_sensitivity.value!r}."
@@ -487,7 +488,10 @@ class EnviorIntegrationGateway:
         pkg = submission.package
         effective_mode = (
             IntegrationMode.SIMULATED
-            if (self.mode == IntegrationMode.SIMULATED or pkg.integration_mode == IntegrationMode.SIMULATED)
+            if (
+                self.mode == IntegrationMode.SIMULATED
+                or pkg.integration_mode == IntegrationMode.SIMULATED
+            )
             else IntegrationMode.LIVE
         )
         warnings = list(pkg.mode_warnings)
@@ -770,7 +774,9 @@ class EnviorIntegrationGateway:
         )
         return failure
 
-    def get_handoff(self, handoff_id: str) -> tuple[DiscoveryHandoffReceipt, ProjectContract] | None:
+    def get_handoff(
+        self, handoff_id: str
+    ) -> tuple[DiscoveryHandoffReceipt, ProjectContract] | None:
         receipt = self._handoffs_by_id.get(handoff_id)
         contract = self._contracts_by_handoff.get(handoff_id)
         if receipt is None or contract is None:

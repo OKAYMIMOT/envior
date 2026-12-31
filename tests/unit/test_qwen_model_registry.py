@@ -366,7 +366,9 @@ def test_control_plane_api_routes() -> None:
     assert avail_resp.json() == []
 
     # Register a new Qwen variant
-    new_profile = _sample_profile(model_id="qwen3:4b", profile_version="1.0.0", parameter_size_b=4.0)
+    new_profile = _sample_profile(
+        model_id="qwen3:4b", profile_version="1.0.0", parameter_size_b=4.0
+    )
     reg_resp = client.post("/api/v1/models/qwen", json=new_profile.model_dump(mode="json"))
     assert reg_resp.status_code == 201
     assert reg_resp.json()["model_id"] == "qwen3:4b"

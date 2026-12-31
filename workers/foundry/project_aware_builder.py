@@ -51,15 +51,30 @@ class ProjectBuildEvidence(BaseModel):
 def _infer_domain_profile(project_slug: str, requirements: list[str]) -> dict[str, Any]:
     """Derive a domain-specific schema, route prefix, visual identity, and fields from actual requirements."""
     corpus = f"{project_slug} {' '.join(requirements)}".lower()
-    if any(k in corpus for k in ("inventory", "warehouse", "erp", "stock", "business", "operations")):
+    if any(
+        k in corpus for k in ("inventory", "warehouse", "erp", "stock", "business", "operations")
+    ):
         return {
             "archetype": "business_operations",
             "resource": "inventory",
             "table": "inventory_records",
             "title": "Business Operations & Inventory Platform",
             "problem_solved": "Eliminates blind spots across multi-warehouse stock levels, manual replenishment delays, and cross-tenant data leaks.",
-            "theme": {"bg": "#0f172a", "surface": "#1e293b", "border": "#334155", "text": "#f8fafc", "muted": "#94a3b8", "accent": "#10b981", "accent_fg": "#022c22", "font": "Inter, system-ui, sans-serif"},
-            "extra_fields": [("sku", "str", "SKU-001"), ("quantity", "int", 10), ("warehouse", "str", "west-1")],
+            "theme": {
+                "bg": "#0f172a",
+                "surface": "#1e293b",
+                "border": "#334155",
+                "text": "#f8fafc",
+                "muted": "#94a3b8",
+                "accent": "#10b981",
+                "accent_fg": "#022c22",
+                "font": "Inter, system-ui, sans-serif",
+            },
+            "extra_fields": [
+                ("sku", "str", "SKU-001"),
+                ("quantity", "int", 10),
+                ("warehouse", "str", "west-1"),
+            ],
             "action_label": "Add Inventory Record",
         }
     if any(k in corpus for k in ("research", "retrieval", "citation", "rag", "knowledge", "arxiv")):
@@ -69,19 +84,47 @@ def _infer_domain_profile(project_slug: str, requirements: list[str]) -> dict[st
             "table": "research_sources",
             "title": "AI Research & Citation Workbench",
             "problem_solved": "Solves unverified AI claims and scattered literature by grounding every insight in provenance-tracked citations and confidence scores.",
-            "theme": {"bg": "#faf8f5", "surface": "#ffffff", "border": "#e5e0d8", "text": "#1c1917", "muted": "#57534e", "accent": "#4f46e5", "accent_fg": "#ffffff", "font": "Georgia, Cambria, serif"},
-            "extra_fields": [("citation_url", "str", "https://arxiv.org/abs/2401.00001"), ("confidence", "float", 0.92), ("summary", "str", "Verified finding")],
+            "theme": {
+                "bg": "#faf8f5",
+                "surface": "#ffffff",
+                "border": "#e5e0d8",
+                "text": "#1c1917",
+                "muted": "#57534e",
+                "accent": "#4f46e5",
+                "accent_fg": "#ffffff",
+                "font": "Georgia, Cambria, serif",
+            },
+            "extra_fields": [
+                ("citation_url", "str", "https://arxiv.org/abs/2401.00001"),
+                ("confidence", "float", 0.92),
+                ("summary", "str", "Verified finding"),
+            ],
             "action_label": "Ingest Research Source",
         }
-    if any(k in corpus for k in ("workflow", "event", "automation", "retry", "orchestrat", "pipeline")):
+    if any(
+        k in corpus for k in ("workflow", "event", "automation", "retry", "orchestrat", "pipeline")
+    ):
         return {
             "archetype": "workflow_automation",
             "resource": "workflows",
             "table": "workflow_runs",
             "title": "Event-Driven Workflow Automation Engine",
             "problem_solved": "Prevents brittle manual scripts and silent job failures with durable, event-driven execution, retries, and live state tracking.",
-            "theme": {"bg": "#09090b", "surface": "#18181b", "border": "#27272a", "text": "#fafafa", "muted": "#a1a1aa", "accent": "#06b6d4", "accent_fg": "#042f2e", "font": "ui-monospace, monospace"},
-            "extra_fields": [("trigger_event", "str", "webhook.received"), ("max_retries", "int", 3), ("state", "str", "queued")],
+            "theme": {
+                "bg": "#09090b",
+                "surface": "#18181b",
+                "border": "#27272a",
+                "text": "#fafafa",
+                "muted": "#a1a1aa",
+                "accent": "#06b6d4",
+                "accent_fg": "#042f2e",
+                "font": "ui-monospace, monospace",
+            },
+            "extra_fields": [
+                ("trigger_event", "str", "webhook.received"),
+                ("max_retries", "int", 3),
+                ("state", "str", "queued"),
+            ],
             "action_label": "Dispatch Workflow Run",
         }
     slug_token = re.sub(r"[^a-z0-9]+", "_", project_slug.lower()).strip("_") or "records"
@@ -91,8 +134,21 @@ def _infer_domain_profile(project_slug: str, requirements: list[str]) -> dict[st
         "table": f"{slug_token}_table",
         "title": f"{project_slug} Workbench",
         "problem_solved": f"Provides a dedicated, tenant-isolated control plane and persistent workbench tailored to {project_slug}.",
-        "theme": {"bg": "#0b1120", "surface": "#131c31", "border": "#24324d", "text": "#f1f5f9", "muted": "#94a3b8", "accent": "#f59e0b", "accent_fg": "#0b0f14", "font": "Inter, system-ui, sans-serif"},
-        "extra_fields": [("category", "str", "general"), ("priority", "int", 1), ("status", "str", "active")],
+        "theme": {
+            "bg": "#0b1120",
+            "surface": "#131c31",
+            "border": "#24324d",
+            "text": "#f1f5f9",
+            "muted": "#94a3b8",
+            "accent": "#f59e0b",
+            "accent_fg": "#0b0f14",
+            "font": "Inter, system-ui, sans-serif",
+        },
+        "extra_fields": [
+            ("category", "str", "general"),
+            ("priority", "int", 1),
+            ("status", "str", "active"),
+        ],
         "action_label": "Create Record",
     }
 
@@ -223,7 +279,7 @@ class ProjectAwareEnviorBuilder:
             f'PROJECT_SLUG = "{project_slug}"\n'
             f'INVESTIGATION_ID = "{handoff.investigation_id}"\n'
             f'ARCHETYPE = "{profile["archetype"]}"\n'
-            f'REQUIREMENTS_SUMMARY = {req_summary!r}\n\n\n'
+            f"REQUIREMENTS_SUMMARY = {req_summary!r}\n\n\n"
             "def create_app(db_path: str | Path | None = None) -> FastAPI:\n"
             "    store = DomainStore(db_path=db_path or ':memory:')\n"
             '    application = FastAPI(title=PROJECT_SLUG, version="1.0.0")\n'
@@ -264,26 +320,30 @@ class ProjectAwareEnviorBuilder:
             "        html = (\n"
             '            \'<!doctype html><html lang="en"><head><meta charset="utf-8"/>\'\n'
             '            \'<meta name="viewport" content="width=device-width,initial-scale=1"/>\'\n'
-            f'            \'<title>{title}</title>\'\n'
-            f'            \'<style>body{{margin:0;font-family:{theme["font"]};background:{theme["bg"]};color:{theme["text"]};padding:28px;}}\'\n'
-            '            \'main{max-width:980px;margin:0 auto;display:grid;gap:16px;}\'\n'
-            f'            \'.card{{background:{theme["surface"]};border:1px solid {theme["border"]};border-radius:14px;padding:20px;}}\'\n'
-            f'            \'.brief{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;font-size:13px;}}\'\n'
-            f'            \'.brief h4{{margin:0 0 4px 0;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:{theme["accent"]};}}\'\n'
-            f'            \'.muted{{color:{theme["muted"]};}}\'\n'
-            f'            \'button{{background:{theme["accent"]};color:{theme["accent_fg"]};border:none;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;}}\'\n'
-            f'            \'input{{background:{theme["bg"]};color:{theme["text"]};border:1px solid {theme["border"]};border-radius:8px;padding:8px 12px;}}</style></head>\'\n'
-            f'            \'<body><main><h1>{title}</h1><p class="muted">\' + REQUIREMENTS_SUMMARY + \'</p>\'\n'
+            f"            '<title>{title}</title>'\n"
+            f"            '<style>body{{margin:0;font-family:{theme['font']};background:{theme['bg']};color:{theme['text']};padding:28px;}}'\n"
+            "            'main{max-width:980px;margin:0 auto;display:grid;gap:16px;}'\n"
+            f"            '.card{{background:{theme['surface']};border:1px solid {theme['border']};border-radius:14px;padding:20px;}}'\n"
+            f"            '.brief{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;font-size:13px;}}'\n"
+            f"            '.brief h4{{margin:0 0 4px 0;font-size:11px;text-transform:uppercase;letter-spacing:0.08em;color:{theme['accent']};}}'\n"
+            f"            '.muted{{color:{theme['muted']};}}'\n"
+            f"            'button{{background:{theme['accent']};color:{theme['accent_fg']};border:none;border-radius:8px;padding:9px 14px;font-weight:600;cursor:pointer;}}'\n"
+            f"            'input{{background:{theme['bg']};color:{theme['text']};border:1px solid {theme['border']};border-radius:8px;padding:8px 12px;}}</style></head>'\n"
+            f"            '<body><main><h1>{title}</h1><p class=\"muted\">' + REQUIREMENTS_SUMMARY + '</p>'\n"
             '            \'<section class="card brief" aria-label="Product Overview">\'\n'
-            f'            \'<div><h4>What Was Built</h4><p class="muted">{title} ({profile["archetype"]}) backed by SQLite table <code>{table}</code> and tenant-isolated API <code>/api/v1/{resource}</code>.</p></div>\'\n'
-            f'            \'<div><h4>Problem Solved</h4><p class="muted">{problem_solved}</p></div>\'\n'
-            '            \'</section>\'\n'
+            f"            '<div><h4>What Was Built</h4><p class=\"muted\">{title} ({profile['archetype']}) backed by SQLite table <code>{table}</code> and tenant-isolated API <code>/api/v1/{resource}</code>.</p></div>'\n"
+            f"            '<div><h4>Problem Solved</h4><p class=\"muted\">{problem_solved}</p></div>'\n"
+            "            '</section>'\n"
             '            \'<div class="card"><input id="rec-name" placeholder="Name..." /> \'\n'
             f'            \'<button type="button" onclick="createRec()">{action_label}</button> \'\n'
             '            \'<button type="button" onclick="loadRecs()">Refresh</button></div>\'\n'
             '            \'<div class="card"><pre id="out">Ready.</pre></div></main>\'\n'
-            '            \'<script>async function loadRecs(){const r=await fetch("/api/v1/' + f"{resource}" + '",{headers:{"X-Tenant-ID":"demo"}});document.getElementById("out").textContent=await r.text();}\'\n'
-            '            \'async function createRec(){const n=document.getElementById("rec-name").value||"sample";await fetch("/api/v1/' + f"{resource}" + '",{method:"POST",headers:{"Content-Type":"application/json","X-Tenant-ID":"demo"},body:JSON.stringify({name:n})});await loadRecs();}</script></body></html>\'\n'
+            "            '<script>async function loadRecs(){const r=await fetch(\"/api/v1/"
+            + f"{resource}"
+            + '",{headers:{"X-Tenant-ID":"demo"}});document.getElementById("out").textContent=await r.text();}\'\n'
+            '            \'async function createRec(){const n=document.getElementById("rec-name").value||"sample";await fetch("/api/v1/'
+            + f"{resource}"
+            + '",{method:"POST",headers:{"Content-Type":"application/json","X-Tenant-ID":"demo"},body:JSON.stringify({name:n})});await loadRecs();}</script></body></html>\'\n'
             "        )\n"
             "        return HTMLResponse(html)\n\n"
             "    return application\n\n\n"

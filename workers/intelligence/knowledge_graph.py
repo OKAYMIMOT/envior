@@ -55,9 +55,7 @@ class EngineeringKnowledgeGraph:
         now = _utcnow()
         existing = self._nodes.get(node.node_id)
         if existing is not None:
-            node = node.model_copy(
-                update={"created_at": existing.created_at, "updated_at": now}
-            )
+            node = node.model_copy(update={"created_at": existing.created_at, "updated_at": now})
         self._nodes[node.node_id] = node
         return node
 
@@ -175,9 +173,7 @@ class EngineeringKnowledgeGraph:
     ) -> dict[str, Any]:
         """Mark stale or invalidate nodes and relationships affected by an upstream commit change."""
         now = _utcnow()
-        target_status = (
-            VerificationStatus.INVALIDATED if invalidate else VerificationStatus.STALE
-        )
+        target_status = VerificationStatus.INVALIDATED if invalidate else VerificationStatus.STALE
         changed_set = set(changed_node_ids or [])
         affected_node_ids: set[str] = set()
         affected_edge_ids: set[str] = set()

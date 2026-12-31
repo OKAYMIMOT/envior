@@ -136,9 +136,7 @@ class SelfImprovementReleaseGateEngine:
                 f"Regression suite '{data.suite_name}' has {data.failed_tests} failed test(s)."
             )
         if data.passed_tests == 0:
-            reasons.append(
-                f"Regression suite '{data.suite_name}' recorded zero passing tests."
-            )
+            reasons.append(f"Regression suite '{data.suite_name}' recorded zero passing tests.")
         passed = data.failed_tests == 0 and data.passed_tests > 0
         return RegressionSuiteResult(
             suite_name=data.suite_name,
@@ -481,9 +479,7 @@ class ReleaseGateRegistry:
                 f"Rollout '{plan.rollout_id}' was already rolled back and cannot be advanced."
             )
         if plan.status == RolloutStatus.COMPLETED:
-            raise ValueError(
-                f"Rollout '{plan.rollout_id}' has already reached full production."
-            )
+            raise ValueError(f"Rollout '{plan.rollout_id}' has already reached full production.")
 
         if not request.guardrail_healthy:
             return self.rollback_release(
@@ -579,9 +575,7 @@ class ReleaseGateRegistry:
                 "proposal_id": r.proposal_id,
                 "verdict": r.verdict.value,
                 "gate_status": r.gate_status.value,
-                "rollout_stage": (
-                    r.rollout_plan.current_stage.value if r.rollout_plan else None
-                ),
+                "rollout_stage": (r.rollout_plan.current_stage.value if r.rollout_plan else None),
                 "learning_record_id": r.learning_record_id,
                 "evaluated_at": r.evaluated_at,
             }

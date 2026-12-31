@@ -85,9 +85,15 @@ def _create_compliant_workspace(ws: Path) -> None:
     (ws / "tests").mkdir(parents=True, exist_ok=True)
     (ws / "app" / "__init__.py").write_text("", encoding="utf-8")
     (ws / "app" / "main.py").write_text(COMPLIANT_MAIN_PY, encoding="utf-8")
-    (ws / "tests" / "test_unit.py").write_text("def test_unit_ok():\n    assert 1 + 1 == 2\n", encoding="utf-8")
-    (ws / "tests" / "test_integration.py").write_text("def test_integration_ok():\n    assert True\n", encoding="utf-8")
-    (ws / "tests" / "test_e2e_journey.py").write_text("def test_e2e_journey_ok():\n    assert True\n", encoding="utf-8")
+    (ws / "tests" / "test_unit.py").write_text(
+        "def test_unit_ok():\n    assert 1 + 1 == 2\n", encoding="utf-8"
+    )
+    (ws / "tests" / "test_integration.py").write_text(
+        "def test_integration_ok():\n    assert True\n", encoding="utf-8"
+    )
+    (ws / "tests" / "test_e2e_journey.py").write_text(
+        "def test_e2e_journey_ok():\n    assert True\n", encoding="utf-8"
+    )
     (ws / "DESIGN.md").write_text("# Design System\n", encoding="utf-8")
     (ws / "Dockerfile").write_text("FROM python:3.12-slim\n", encoding="utf-8")
     (ws / "assembly.manifest.json").write_text(
@@ -170,25 +176,38 @@ def _seed_defect_for_gate(ws: Path, gate_id: str) -> list[str]:
     if gate_id == "build_dependency_integrity":
         main_path.write_text("def broken_syntax(:\n    pass\n", encoding="utf-8")
     elif gate_id == "unit_tests":
-        (ws / "tests" / "test_unit.py").write_text("def test_unit_fail():\n    assert False\n", encoding="utf-8")
+        (ws / "tests" / "test_unit.py").write_text(
+            "def test_unit_fail():\n    assert False\n", encoding="utf-8"
+        )
     elif gate_id == "integration_tests":
-        (ws / "tests" / "test_integration.py").write_text("def test_int_fail():\n    assert False\n", encoding="utf-8")
+        (ws / "tests" / "test_integration.py").write_text(
+            "def test_int_fail():\n    assert False\n", encoding="utf-8"
+        )
     elif gate_id == "e2e_user_journeys":
-        (ws / "tests" / "test_e2e_journey.py").write_text("def test_e2e_fail():\n    assert False\n", encoding="utf-8")
+        (ws / "tests" / "test_e2e_journey.py").write_text(
+            "def test_e2e_fail():\n    assert False\n", encoding="utf-8"
+        )
     elif gate_id == "api_contracts":
-        main_path.write_text(main_src.replace('"/api/v1/inventory"', '"/internal-only"'), encoding="utf-8")
+        main_path.write_text(
+            main_src.replace('"/api/v1/inventory"', '"/internal-only"'), encoding="utf-8"
+        )
     elif gate_id == "persistence_migrations":
         main_path.write_text(
             main_src.replace("import sqlite3\n", "")
             .replace("sqlite3.connect(db_path)", "None")
             .replace("sqlite3.Connection", "object")
-            .replace("CREATE TABLE IF NOT EXISTS inventory (id INTEGER PRIMARY KEY, sku TEXT)", "noop"),
+            .replace(
+                "CREATE TABLE IF NOT EXISTS inventory (id INTEGER PRIMARY KEY, sku TEXT)", "noop"
+            ),
             encoding="utf-8",
         )
     elif gate_id == "auth_authorization":
         main_path.write_text(
             main_src.replace('x_tenant_id: str = Header(default="tenant-1")', "")
-            .replace("if not x_tenant_id:\n        raise HTTPException(status_code=401, detail=\"missing tenant\")\n", "")
+            .replace(
+                'if not x_tenant_id:\n        raise HTTPException(status_code=401, detail="missing tenant")\n',
+                "",
+            )
             .replace('"tenant_id": x_tenant_id, ', ""),
             encoding="utf-8",
         )
@@ -203,8 +222,9 @@ def _seed_defect_for_gate(ws: Path, gate_id: str) -> list[str]:
         )
     elif gate_id == "responsive_cross_browser":
         main_path.write_text(
-            main_src.replace('<meta name="viewport" content="width=device-width, initial-scale=1">', "")
-            .replace("@media (max-width: 600px) { main { display: grid; } }", ""),
+            main_src.replace(
+                '<meta name="viewport" content="width=device-width, initial-scale=1">', ""
+            ).replace("@media (max-width: 600px) { main { display: grid; } }", ""),
             encoding="utf-8",
         )
     elif gate_id == "performance_resource_limits":
@@ -216,7 +236,10 @@ def _seed_defect_for_gate(ws: Path, gate_id: str) -> list[str]:
         main_path.write_text(
             main_src.replace("HTTPException", "RuntimeError")
             .replace("try:\n        return", "if True:\n        return")
-            .replace("except Exception as exc:\n        raise RuntimeError(status_code=500, detail=str(exc)) from exc", ""),
+            .replace(
+                "except Exception as exc:\n        raise RuntimeError(status_code=500, detail=str(exc)) from exc",
+                "",
+            ),
             encoding="utf-8",
         )
     elif gate_id == "reproducibility_provenance":
@@ -357,9 +380,24 @@ def test_builder_claims_are_untrusted_and_disputed_when_verifier_fails(tmp_path:
 def test_verifier_runs_honestly_against_three_proving_projects(tmp_path: Path) -> None:
     """Run the redesigned 18-gate verifier against the 3 proving projects."""
     proving_projects = [
-        ("biz-ops-inventory", "inv-p4-a", "opp-business-operations", ["Multi-tenant inventory management with warehouse persistence"]),
-        ("ai-research-workbench", "inv-p4-b", "opp-ai-research", ["AI research source ingestion with citation tracking and retrieval"]),
-        ("event-workflow-engine", "inv-p4-c", "opp-workflow-automation", ["Event-driven workflow automation with persistent retry state"]),
+        (
+            "biz-ops-inventory",
+            "inv-p4-a",
+            "opp-business-operations",
+            ["Multi-tenant inventory management with warehouse persistence"],
+        ),
+        (
+            "ai-research-workbench",
+            "inv-p4-b",
+            "opp-ai-research",
+            ["AI research source ingestion with citation tracking and retrieval"],
+        ),
+        (
+            "event-workflow-engine",
+            "inv-p4-c",
+            "opp-workflow-automation",
+            ["Event-driven workflow automation with persistent retry state"],
+        ),
     ]
     builder = ProjectAwareEnviorBuilder(workspaces_root=tmp_path)
     verifier = IndependentProductVerifier()
@@ -370,8 +408,19 @@ def test_verifier_runs_honestly_against_three_proving_projects(tmp_path: Path) -
             opportunity_id=opp_id,
             problem_statement=f"Proving project: {opp_id}",
             research_questions=[f"How to architect {opp_id}?"],
-            evidence_refs=[{"evidence_id": "ev-1", "source_id": "src-1", "uri": "https://github.com/temporalio/temporal", "reliability_score": 0.92}],
-            validation={"confidence_score": 0.9, "triangulated_sources": 2, "uncertainty_notes": ["verified"]},
+            evidence_refs=[
+                {
+                    "evidence_id": "ev-1",
+                    "source_id": "src-1",
+                    "uri": "https://github.com/temporalio/temporal",
+                    "reliability_score": 0.92,
+                }
+            ],
+            validation={
+                "confidence_score": 0.9,
+                "triangulated_sources": 2,
+                "uncertainty_notes": ["verified"],
+            },
             affected_users=["engineering-teams"],
             requirements=reqs,
             architecture_docs={"overview": f"Architecture for {opp_id}"},

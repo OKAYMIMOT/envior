@@ -438,7 +438,9 @@ def test_preview_deployment_and_rollback_retain_evidence() -> None:
 
 
 def test_failed_smoke_check_marks_deployment_failed_and_retains_evidence() -> None:
-    def failing_probe(endpoint_url: str, path: str, revision_id: str) -> tuple[bool, int, float, str]:
+    def failing_probe(
+        endpoint_url: str, path: str, revision_id: str
+    ) -> tuple[bool, int, float, str]:
         if path == "/api/v1/status":
             return False, 503, 45.0, "Service unavailable"
         return True, 200, 10.0, "Healthy"
@@ -501,7 +503,11 @@ def test_control_plane_api_end_to_end() -> None:
     # IaC & cost estimate
     r = client.post(
         "/api/v1/deployments/providers/iac",
-        json={"provider_id": "aws_ecs_fargate", "contract": contract_payload, "release_version": "1.0.0"},
+        json={
+            "provider_id": "aws_ecs_fargate",
+            "contract": contract_payload,
+            "release_version": "1.0.0",
+        },
     )
     assert r.status_code == 200
     assert r.json()["iac_format"] == "terraform_hcl"

@@ -219,7 +219,11 @@ def _default_nodes_and_edges(project_id: str) -> tuple[list[BlueprintNode], list
             description="Structured LLM extraction and API orchestration subsystem.",
             responsibility="Expose typed API endpoints backed by schema-validated extraction.",
             interfaces=["api.extraction", "api.structured_llm"],
-            dependencies=["data-instructor-models", "ai-swarm-orchestrator", "runtime-unleash-flags"],
+            dependencies=[
+                "data-instructor-models",
+                "ai-swarm-orchestrator",
+                "runtime-unleash-flags",
+            ],
             data_ownership="Extraction request/response envelopes",
             security_classification="internal-confidential",
             source_type=BlueprintSourceType.REUSED,
@@ -683,7 +687,9 @@ class BlueprintWorkspaceService:
         else:
             seed_nodes = list(nodes or [])
             seed_edges = list(edges or [])
-        next_rev = (self._blueprints[project_id].revision + 1) if project_id in self._blueprints else 1
+        next_rev = (
+            (self._blueprints[project_id].revision + 1) if project_id in self._blueprints else 1
+        )
         doc = BlueprintDocument(
             project_id=project_id,
             project_name=project_name,
@@ -1055,7 +1061,9 @@ class BlueprintWorkspaceService:
                             entity_id=node.id,
                             entity_kind="node",
                             overlay=overlay,
-                            severity="info" if node.source_type != BlueprintSourceType.UNKNOWN else "unknown",
+                            severity="info"
+                            if node.source_type != BlueprintSourceType.UNKNOWN
+                            else "unknown",
                             label=f"{node.source_type.value} ({node.maturity})",
                             detail=f"Source: {node.source_reference}",
                         )
@@ -1214,7 +1222,9 @@ class BlueprintWorkspaceService:
                     if node.subsystem != sub.subsystem_id:
                         continue
                     safe_id = node.id.replace("-", "_")
-                    label = f"{node.name} ({node.source_type.value} · {node.verification_state.value})"
+                    label = (
+                        f"{node.name} ({node.source_type.value} · {node.verification_state.value})"
+                    )
                     lines.append(f'    {safe_id}["{label}"]')
                 lines.append("  end")
             for edge in doc.edges:

@@ -89,9 +89,7 @@ def test_compatibility_layer_lifecycle_and_safe_retirement() -> None:
     except ValueError:
         pass
 
-    retired = engine.retire_compatibility_layer(
-        created["layer_id"], migration_verified=True
-    )
+    retired = engine.retire_compatibility_layer(created["layer_id"], migration_verified=True)
     assert retired["status"] == "retired"
     assert retired["retired_at"] is not None
 

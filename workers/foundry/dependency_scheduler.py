@@ -449,10 +449,7 @@ class DependencyAwareScheduler:
             if queued >= max_q:
                 reason = f"queue_full ({queued}/{max_q})"
             elif active:
-                reason = (
-                    f"high_watermark_reached ({queued}/{max_q}, "
-                    f"threshold={watermark_count})"
-                )
+                reason = f"high_watermark_reached ({queued}/{max_q}, threshold={watermark_count})"
             else:
                 reason = "nominal"
             return BackpressureStatus(
@@ -682,9 +679,7 @@ class DependencyAwareScheduler:
             )
             return state
 
-    def fail_task(
-        self, task_id: str, error: str, *, cascade_cancel: bool = True
-    ) -> list[str]:
+    def fail_task(self, task_id: str, error: str, *, cascade_cancel: bool = True) -> list[str]:
         """Mark a running task failed and optionally cancel all downstream descendants."""
         with self._lock:
             state = self._require_state(task_id)
@@ -825,9 +820,7 @@ class DependencyAwareScheduler:
                 backpressure=self.backpressure_status(),
                 active_resources=self._active_resources(),
                 limits=self.limits.model_copy(deep=True),
-                tasks={
-                    tid: state.model_copy(deep=True) for tid, state in self._states.items()
-                },
+                tasks={tid: state.model_copy(deep=True) for tid, state in self._states.items()},
                 decisions=[d.model_copy(deep=True) for d in self._decisions],
                 l3_capabilities_reused=sorted(L3_VERIFIED_CAPABILITIES.keys()),
             )

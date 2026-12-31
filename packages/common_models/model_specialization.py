@@ -73,9 +73,7 @@ class SpecialistProfile(BaseModel):
     resource_class: ResourceClass = Field(default=ResourceClass.STANDARD)
     primary_model_id: str | None = Field(default=None)
     fallback_model_ids: list[str] = Field(default_factory=list)
-    qualification_status: QualificationStatus = Field(
-        default=QualificationStatus.CONFIGURED
-    )
+    qualification_status: QualificationStatus = Field(default=QualificationStatus.CONFIGURED)
     qualification_version: str = Field(default="1.0.0", pattern=r"^\d+\.\d+\.\d+$")
     last_evaluated_at: datetime | None = Field(default=None)
     known_limitations: list[str] = Field(default_factory=list)

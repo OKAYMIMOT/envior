@@ -189,13 +189,16 @@ def build_snapshot_summary(snapshot_record: Any) -> RepositorySnapshotSummary:
     interfaces = dna.get("interfaces", {}) if isinstance(dna.get("interfaces"), dict) else {}
     data_sec = dna.get("data", {}) if isinstance(dna.get("data"), dict) else {}
     quality = dna.get("quality", {}) if isinstance(dna.get("quality"), dict) else {}
-    commit_sha = str(getattr(snapshot_record, "commit_sha", "") or identity.get("commit_sha", "HEAD"))
+    commit_sha = str(
+        getattr(snapshot_record, "commit_sha", "") or identity.get("commit_sha", "HEAD")
+    )
     return RepositorySnapshotSummary(
         snapshot_id=str(getattr(snapshot_record, "id", "")),
         commit_sha=commit_sha,
         is_pinned_commit=is_pinned_commit_sha(commit_sha),
         analyzer_version=str(
-            getattr(snapshot_record, "analyzer_version", "") or dna.get("analyzer_version", "unknown")
+            getattr(snapshot_record, "analyzer_version", "")
+            or dna.get("analyzer_version", "unknown")
         ),
         license=str(identity.get("license") or "unknown"),
         files_scanned=int(structure.get("files_scanned") or 0),
@@ -294,7 +297,10 @@ def derive_repository_findings(
                 detail="Review copyleft distribution obligations before reusing in proprietary builds.",
             )
         )
-    elif compliance_status == LicenseComplianceStatus.UNKNOWN_REVIEW and analysis_state == RepositoryAnalysisState.ANALYZED:
+    elif (
+        compliance_status == LicenseComplianceStatus.UNKNOWN_REVIEW
+        and analysis_state == RepositoryAnalysisState.ANALYZED
+    ):
         findings.append(
             RepositoryFinding(
                 finding_id="unknown-license",
@@ -380,14 +386,18 @@ def build_repository_detail(
     )
     snapshot_summaries = [build_snapshot_summary(s) for s in ordered_snapshots]
     latest_snapshot = ordered_snapshots[0] if ordered_snapshots else None
-    latest_dna = _safe_load_dna(getattr(latest_snapshot, "dna_json", "{}")) if latest_snapshot else {}
+    latest_dna = (
+        _safe_load_dna(getattr(latest_snapshot, "dna_json", "{}")) if latest_snapshot else {}
+    )
 
     analysis_state, badge_label = resolve_analysis_state(
         str(getattr(repo, "status", "")),
         has_snapshots=bool(ordered_snapshots),
     )
 
-    identity = latest_dna.get("identity", {}) if isinstance(latest_dna.get("identity"), dict) else {}
+    identity = (
+        latest_dna.get("identity", {}) if isinstance(latest_dna.get("identity"), dict) else {}
+    )
     license_id = str(getattr(repo, "license", "") or identity.get("license") or "unknown")
     license_evidence = identity.get("license_evidence")
     compliance_status = classify_license_compliance(license_id)
@@ -423,7 +433,9 @@ def build_repository_detail(
 
     local_path = str(getattr(repo, "local_path", "") or "")
     source_url = str(getattr(repo, "source_url", "") or "")
-    can_reingest = bool((local_path and Path(local_path).exists()) or source_url.startswith("https://"))
+    can_reingest = bool(
+        (local_path and Path(local_path).exists()) or source_url.startswith("https://")
+    )
     reingest_reason = (
         "Supported via local directory or safe HTTPS clone."
         if can_reingest
@@ -534,7 +546,9 @@ def filter_repository_details(
 
     return RepositoryExplorerListResponse(
         total_count=len(matched),
-        analyzed_count=sum(1 for c in matched if c.analysis_state == RepositoryAnalysisState.ANALYZED),
+        analyzed_count=sum(
+            1 for c in matched if c.analysis_state == RepositoryAnalysisState.ANALYZED
+        ),
         discovered_count=sum(
             1 for c in matched if c.analysis_state == RepositoryAnalysisState.DISCOVERED
         ),
@@ -664,22 +678,31 @@ def render_repository_explorer_html(
     if selected_detail is not None:
         c = selected_detail.card
         arch = selected_detail.architecture
-        findings_items = "".join(
-            f'<li class="finding-{escape(f.severity.value, quote=True)}">'
-            f"<strong>[{escape(f.severity.value.upper(), quote=True)}] {escape(f.title, quote=True)}</strong>"
-            f" — {escape(f.detail, quote=True)}</li>"
-            for f in selected_detail.findings
-        ) or "<li>No findings recorded.</li>"
-        cap_items = "".join(
-            f"<li><span class='mono'>{escape(cap.maturity, quote=True)}</span> "
-            f"<strong>{escape(cap.name, quote=True)}</strong> ({escape(cap.level, quote=True)})</li>"
-            for cap in selected_detail.capabilities
-        ) or "<li>No extracted capabilities yet.</li>"
-        snap_items = "".join(
-            f"<li class='mono'>{escape(s.commit_sha[:12], quote=True)} · v{escape(s.analyzer_version, quote=True)} · "
-            f"{s.files_scanned} files · {s.routes_count} routes · {s.models_count} models</li>"
-            for s in selected_detail.snapshots
-        ) or "<li>No immutable Software DNA snapshots yet.</li>"
+        findings_items = (
+            "".join(
+                f'<li class="finding-{escape(f.severity.value, quote=True)}">'
+                f"<strong>[{escape(f.severity.value.upper(), quote=True)}] {escape(f.title, quote=True)}</strong>"
+                f" — {escape(f.detail, quote=True)}</li>"
+                for f in selected_detail.findings
+            )
+            or "<li>No findings recorded.</li>"
+        )
+        cap_items = (
+            "".join(
+                f"<li><span class='mono'>{escape(cap.maturity, quote=True)}</span> "
+                f"<strong>{escape(cap.name, quote=True)}</strong> ({escape(cap.level, quote=True)})</li>"
+                for cap in selected_detail.capabilities
+            )
+            or "<li>No extracted capabilities yet.</li>"
+        )
+        snap_items = (
+            "".join(
+                f"<li class='mono'>{escape(s.commit_sha[:12], quote=True)} · v{escape(s.analyzer_version, quote=True)} · "
+                f"{s.files_scanned} files · {s.routes_count} routes · {s.models_count} models</li>"
+                for s in selected_detail.snapshots
+            )
+            or "<li>No immutable Software DNA snapshots yet.</li>"
+        )
         inspector_markup = f"""
         <div class="inspector-content">
           <div class="card-head">

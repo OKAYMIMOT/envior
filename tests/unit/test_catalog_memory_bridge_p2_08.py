@@ -54,7 +54,9 @@ def _verified_pass(verifier_id: str = "ver_1", ref: str = "pytest://run/1") -> V
     )
 
 
-def _verified_fail(verifier_id: str = "ver_fail", ref: str = "pytest://run/fail") -> VerifierOutcome:
+def _verified_fail(
+    verifier_id: str = "ver_fail", ref: str = "pytest://run/fail"
+) -> VerifierOutcome:
     return VerifierOutcome(
         verifier_id=verifier_id,
         passed=False,
@@ -80,16 +82,22 @@ def test_record_all_outcome_statuses_and_filtering() -> None:
         bridge.record_outcome(
             CapabilityUseOutcome(
                 capability_id=cap_id,
-                project_context=ProjectContext(project_id=proj_id, runtime="python3.12", framework="fastapi"),
+                project_context=ProjectContext(
+                    project_id=proj_id, runtime="python3.12", framework="fastapi"
+                ),
                 status=st,
                 verifier_outcome=ver,
                 rejection_reason="Too heavy" if st == CapabilityOutcomeStatus.REJECTED else "",
-                adaptation_notes="Added custom retry wrapper" if st == CapabilityOutcomeStatus.ADAPTED else "",
+                adaptation_notes="Added custom retry wrapper"
+                if st == CapabilityOutcomeStatus.ADAPTED
+                else "",
             )
         )
 
     assert len(bridge.list_outcomes(capability_id=cap_id)) == 4
-    assert len(bridge.list_outcomes(capability_id=cap_id, status=CapabilityOutcomeStatus.ADAPTED)) == 1
+    assert (
+        len(bridge.list_outcomes(capability_id=cap_id, status=CapabilityOutcomeStatus.ADAPTED)) == 1
+    )
     assert len(bridge.list_outcomes(project_id="proj_c")) == 1
     assert len(bridge.get_score_history(cap_id)) == 4
 
@@ -196,7 +204,10 @@ def test_outcomes_are_normalized_for_project_context() -> None:
     bridge = CatalogMemoryBridge()
 
     # Two capabilities with identical failures across 2 projects, differing only in complexity_tier
-    for cap_id, tier in (("cap_simple_fail", ComplexityTier.SIMPLE), ("cap_high_risk_fail", ComplexityTier.HIGH_RISK)):
+    for cap_id, tier in (
+        ("cap_simple_fail", ComplexityTier.SIMPLE),
+        ("cap_high_risk_fail", ComplexityTier.HIGH_RISK),
+    ):
         bridge.register_capability(cap_id, base_confidence=0.6)
         for p in ("p1", "p2"):
             bridge.record_outcome(
@@ -214,7 +225,10 @@ def test_outcomes_are_normalized_for_project_context() -> None:
     assert high_risk_snap.updated_confidence > simple_snap.updated_confidence
 
     # Two capabilities with identical verified successes, differing in complexity_tier
-    for cap_id, tier in (("cap_simple_ok", ComplexityTier.SIMPLE), ("cap_complex_ok", ComplexityTier.COMPLEX)):
+    for cap_id, tier in (
+        ("cap_simple_ok", ComplexityTier.SIMPLE),
+        ("cap_complex_ok", ComplexityTier.COMPLEX),
+    ):
         bridge.register_capability(cap_id, base_confidence=0.5)
         for p in ("p1", "p2"):
             bridge.record_outcome(
@@ -322,7 +336,9 @@ def test_detect_project_specific_incompatibilities_and_contextual_recommendation
     )
 
     incompats = bridge.detect_incompatibilities(cap_a)
-    assert any(i.context_attribute == "framework" and i.context_value == "django" for i in incompats)
+    assert any(
+        i.context_attribute == "framework" and i.context_value == "django" for i in incompats
+    )
 
     # Global snapshot dampened the django failure because cap_a succeeds in fastapi
     snap_a = bridge.get_confidence_snapshot(cap_a)
@@ -355,7 +371,9 @@ def test_sync_to_durable_engineering_memory(tmp_path: Path) -> None:
     bridge.record_outcome(
         CapabilityUseOutcome(
             capability_id="openai-swarm-data-models",
-            project_context=ProjectContext(project_id="proj_ok", runtime="python3.12", framework="fastapi"),
+            project_context=ProjectContext(
+                project_id="proj_ok", runtime="python3.12", framework="fastapi"
+            ),
             status=CapabilityOutcomeStatus.ADAPTED,
             adaptation_notes="Mapped handoff schema",
             verifier_outcome=_verified_pass("v_ok", "pytest://ok"),
@@ -366,7 +384,9 @@ def test_sync_to_durable_engineering_memory(tmp_path: Path) -> None:
     bridge.record_outcome(
         CapabilityUseOutcome(
             capability_id="openai-swarm-data-models",
-            project_context=ProjectContext(project_id="proj_bad", runtime="python3.12", framework="flask"),
+            project_context=ProjectContext(
+                project_id="proj_bad", runtime="python3.12", framework="flask"
+            ),
             status=CapabilityOutcomeStatus.FAILED,
             rejection_reason="Async loop conflict in Flask WSGI",
             verifier_outcome=_verified_fail("v_bad", "pytest://bad"),
@@ -393,7 +413,10 @@ def test_catalog_memory_bridge_api_routes() -> None:
     # Register baseline
     reg_resp = client.post(
         "/api/v1/catalog-memory-bridge/capabilities/register",
-        json={"capability_id": "unleash-client-python-container-blueprint", "base_confidence": 0.55},
+        json={
+            "capability_id": "unleash-client-python-container-blueprint",
+            "base_confidence": 0.55,
+        },
     )
     assert reg_resp.status_code == 200
     assert reg_resp.json()["base_confidence"] == 0.55

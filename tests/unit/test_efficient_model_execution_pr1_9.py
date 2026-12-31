@@ -166,9 +166,9 @@ def _build_engine(
 def test_deterministic_first_skips_model_loading() -> None:
     """Tier 0 deterministic tasks complete with zero model loads."""
     engine = _build_engine(
-        deterministic_handler=lambda req: {"parsed": True}
-        if req.task_category == TaskCategory.EXTRACTION
-        else None
+        deterministic_handler=lambda req: (
+            {"parsed": True} if req.task_category == TaskCategory.EXTRACTION else None
+        )
     )
     res = engine.execute(
         EfficientExecutionRequest(
@@ -189,9 +189,7 @@ def test_deterministic_first_skips_model_loading() -> None:
 
 def test_multi_agent_shared_session_reuse() -> None:
     """Two logical agents share the same loaded Qwen session without duplicate loads."""
-    engine = _build_engine(
-        inference_executor=lambda model_id, req: f"{model_id}:{req.agent_id}"
-    )
+    engine = _build_engine(inference_executor=lambda model_id, req: f"{model_id}:{req.agent_id}")
 
     res1 = engine.execute(
         EfficientExecutionRequest(
@@ -314,9 +312,9 @@ def test_hardware_constrained_mixed_workload_summary() -> None:
     )
     engine = _build_engine(
         probe=probe,
-        deterministic_handler=lambda req: "det-ok"
-        if req.task_category == TaskCategory.CLASSIFICATION
-        else None,
+        deterministic_handler=lambda req: (
+            "det-ok" if req.task_category == TaskCategory.CLASSIFICATION else None
+        ),
         inference_executor=lambda model_id, req: f"ok:{model_id}",
     )
 

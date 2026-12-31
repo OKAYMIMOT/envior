@@ -67,7 +67,11 @@ CAPABILITY_REGISTRY: tuple[CapabilitySpec, ...] = (
             "workers/intelligence/repo_fetcher.py",
             "workers/intelligence/snapshot.py",
         ),
-        test_globs=("tests/unit/*snapshot*.py", "tests/unit/*ingest*.py", "tests/unit/*repo_fetcher*.py"),
+        test_globs=(
+            "tests/unit/*snapshot*.py",
+            "tests/unit/*ingest*.py",
+            "tests/unit/*repo_fetcher*.py",
+        ),
         baseline_status=EvidenceStatus.EXPERIMENTAL,
         evidence_notes="Snapshot and remote fetcher modules exist; live catalog inventory reconciliation pending P0-02.",
         commit_keywords=("ingest", "snapshot", "fetcher"),
@@ -98,7 +102,11 @@ CAPABILITY_REGISTRY: tuple[CapabilitySpec, ...] = (
             "workers/intelligence/quality_scoring.py",
             "workers/foundry/promotion.py",
         ),
-        test_globs=("tests/unit/*capability*.py", "tests/unit/*promotion*.py", "tests/unit/*quality*.py"),
+        test_globs=(
+            "tests/unit/*capability*.py",
+            "tests/unit/*promotion*.py",
+            "tests/unit/*quality*.py",
+        ),
         baseline_status=EvidenceStatus.EXPERIMENTAL,
         evidence_notes="Catalog, scoring, and promotion modules present; live catalog export required in P0-02.",
         commit_keywords=("catalog", "capability", "promotion", "cap library"),
@@ -159,7 +167,12 @@ CAPABILITY_REGISTRY: tuple[CapabilitySpec, ...] = (
             "workers/foundry/reuse_first_assembly.py",
             "workers/foundry/source_resolver.py",
         ),
-        test_globs=("tests/unit/*planner*.py", "tests/unit/*compos*.py", "tests/unit/*assembl*.py", "tests/unit/*reuse*.py"),
+        test_globs=(
+            "tests/unit/*planner*.py",
+            "tests/unit/*compos*.py",
+            "tests/unit/*assembl*.py",
+            "tests/unit/*reuse*.py",
+        ),
         baseline_status=EvidenceStatus.EXPERIMENTAL,
         evidence_notes="Planner, source resolver, and reuse-first assembler exist; architecture diversity proof pending.",
         commit_keywords=("planner", "compose", "assembl", "reuse", "foundry"),
@@ -173,7 +186,11 @@ CAPABILITY_REGISTRY: tuple[CapabilitySpec, ...] = (
             "workers/foundry/application_blueprint.py",
             "workers/foundry/spec_generator.py",
         ),
-        test_globs=("tests/unit/*builder*.py", "tests/unit/*blueprint*.py", "tests/unit/*spec_generator*.py"),
+        test_globs=(
+            "tests/unit/*builder*.py",
+            "tests/unit/*blueprint*.py",
+            "tests/unit/*spec_generator*.py",
+        ),
         baseline_status=EvidenceStatus.IMPLEMENTED_UNVERIFIED,
         evidence_notes="Roadmap §1.2 notes generic FastAPI/items CRUD path; diverse real-app generation not yet verified.",
         commit_keywords=("builder", "blueprint", "spec"),
@@ -187,7 +204,11 @@ CAPABILITY_REGISTRY: tuple[CapabilitySpec, ...] = (
             "workers/jobs/sqs_worker.py",
             "workers/pipeline.py",
         ),
-        test_globs=("tests/unit/*orchestrat*.py", "tests/unit/*workflow*.py", "tests/unit/*sqs*.py"),
+        test_globs=(
+            "tests/unit/*orchestrat*.py",
+            "tests/unit/*workflow*.py",
+            "tests/unit/*sqs*.py",
+        ),
         baseline_status=EvidenceStatus.EXPERIMENTAL,
         evidence_notes="Run orchestrator and SQS worker implemented; recovery/cancellation stress tests needed.",
         commit_keywords=("orchestrat", "workflow", "sqs", "pipeline"),
@@ -231,7 +252,11 @@ CAPABILITY_REGISTRY: tuple[CapabilitySpec, ...] = (
             "workers/intelligence/gap_discovery.py",
             "workers/intelligence/repo_recommender.py",
         ),
-        test_globs=("tests/unit/*mds*.py", "tests/unit/*discovery*.py", "tests/unit/*recommender*.py"),
+        test_globs=(
+            "tests/unit/*mds*.py",
+            "tests/unit/*discovery*.py",
+            "tests/unit/*recommender*.py",
+        ),
         baseline_status=EvidenceStatus.EXPERIMENTAL,
         evidence_notes="Roadmap §1.2 notes MDS e2e tests use synthetic research evidence; live-source provenance needed.",
         commit_keywords=("discovery", "mds", "runner", "recommender"),
@@ -246,7 +271,11 @@ CAPABILITY_REGISTRY: tuple[CapabilitySpec, ...] = (
             "workers/provisioning/ecs_preview.py",
             "workers/provisioning/deployment_readiness.py",
         ),
-        test_globs=("tests/unit/*completion*.py", "tests/unit/*preview*.py", "tests/unit/*packaging*.py"),
+        test_globs=(
+            "tests/unit/*completion*.py",
+            "tests/unit/*preview*.py",
+            "tests/unit/*packaging*.py",
+        ),
         baseline_status=EvidenceStatus.EXPERIMENTAL,
         evidence_notes="Completion reporting and preview modules exist; live deployment smoke verification required.",
         commit_keywords=("preview", "completion", "packaging", "reap"),
@@ -275,7 +304,12 @@ CAPABILITY_REGISTRY: tuple[CapabilitySpec, ...] = (
             "workers/security/execution_sandbox.py",
             "workers/security/secrets_management.py",
         ),
-        test_globs=("tests/unit/*security*.py", "tests/unit/*sandbox*.py", "tests/unit/*rbac*.py", "tests/unit/*governance*.py"),
+        test_globs=(
+            "tests/unit/*security*.py",
+            "tests/unit/*sandbox*.py",
+            "tests/unit/*rbac*.py",
+            "tests/unit/*governance*.py",
+        ),
         baseline_status=EvidenceStatus.EXPERIMENTAL,
         evidence_notes="Security and sandbox modules implemented; independent security review required before production_hardened.",
         commit_keywords=("security", "rbac", "sandbox", "secret", "audit"),
@@ -297,9 +331,7 @@ CAPABILITY_REGISTRY: tuple[CapabilitySpec, ...] = (
         capability_id="dashboard_ui_surfaces",
         name="Dashboard & Product UI Surfaces",
         pillar="Platform Surface",
-        implementation_paths=(
-            "apps/dashboard",
-        ),
+        implementation_paths=("apps/dashboard",),
         test_globs=("tests/unit/*ui*.py", "tests/unit/*dashboard*.py"),
         baseline_status=EvidenceStatus.IMPLEMENTED_UNVERIFIED,
         evidence_notes="Dashboard exists; reported 17-view UI audit treated as repository-reported until freshly verified.",
@@ -309,9 +341,7 @@ CAPABILITY_REGISTRY: tuple[CapabilitySpec, ...] = (
         capability_id="stitch_design_integration",
         name="Google Stitch Design Integration",
         pillar="Software Foundry",
-        implementation_paths=(
-            "workers/foundry/stitch_skills_catalog.py",
-        ),
+        implementation_paths=("workers/foundry/stitch_skills_catalog.py",),
         test_globs=("tests/unit/*stitch*.py",),
         baseline_status=EvidenceStatus.IMPLEMENTED_UNVERIFIED,
         evidence_notes="Roadmap §1.2 notes capabilities registered but external execution and visual validation need e2e proof.",
@@ -492,11 +522,7 @@ def inspect_github_runtime(
 ) -> GitHubRuntimeState:
     """Inspect local CI workflow files and optionally query open PRs and CI runs via `gh`."""
     wf_dir = repo_root / ".github" / "workflows"
-    workflows = (
-        sorted(p.name for p in wf_dir.iterdir() if p.is_file())
-        if wf_dir.is_dir()
-        else []
-    )
+    workflows = sorted(p.name for p in wf_dir.iterdir() if p.is_file()) if wf_dir.is_dir() else []
 
     if not query_github:
         return GitHubRuntimeState(
@@ -520,7 +546,17 @@ def inspect_github_runtime(
         )
 
     rc_pr, pr_out, pr_err = _run_cmd(
-        ["gh", "pr", "list", "--state", "open", "--limit", "50", "--json", "number,title,headRefName,url,updatedAt"],
+        [
+            "gh",
+            "pr",
+            "list",
+            "--state",
+            "open",
+            "--limit",
+            "50",
+            "--json",
+            "number,title,headRefName,url,updatedAt",
+        ],
         repo_root,
     )
     if rc_pr == 0:
@@ -535,7 +571,15 @@ def inspect_github_runtime(
         open_prs_status = f"unavailable: {pr_err or 'gh error'}"
 
     rc_ci, ci_out, ci_err = _run_cmd(
-        ["gh", "run", "list", "--limit", "10", "--json", "databaseId,workflowName,status,conclusion,headBranch,url,createdAt"],
+        [
+            "gh",
+            "run",
+            "list",
+            "--limit",
+            "10",
+            "--json",
+            "databaseId,workflowName,status,conclusion,headBranch,url,createdAt",
+        ],
         repo_root,
     )
     if rc_ci == 0:
@@ -664,24 +708,30 @@ def render_markdown_report(report: BaselineAuditReport) -> str:
     for status, count in report.status_summary.items():
         lines.append(f"| `{status}` | {count} |")
 
-    lines.extend([
-        "",
-        "## 2. Key Documentation Artifacts",
-        "",
-        "| Path | Exists | Lines | Bytes | SHA-256 (prefix) |",
-        "|---|---|---:|---:|---|",
-    ])
+    lines.extend(
+        [
+            "",
+            "## 2. Key Documentation Artifacts",
+            "",
+            "| Path | Exists | Lines | Bytes | SHA-256 (prefix) |",
+            "|---|---|---:|---:|---|",
+        ]
+    )
     for doc in report.documents:
         sha_short = doc.sha256[:12] if doc.sha256 else "-"
-        lines.append(f"| `{doc.path}` | `{doc.exists}` | {doc.line_count} | {doc.size_bytes} | `{sha_short}` |")
+        lines.append(
+            f"| `{doc.path}` | `{doc.exists}` | {doc.line_count} | {doc.size_bytes} | `{sha_short}` |"
+        )
 
-    lines.extend([
-        "",
-        "## 3. Capability-to-Implementation & Test Mapping",
-        "",
-        "| Capability | Pillar | Status | Doc-Only | Impl Files | Matched Tests | Evidence Notes |",
-        "|---|---|---|---|---:|---:|---|",
-    ])
+    lines.extend(
+        [
+            "",
+            "## 3. Capability-to-Implementation & Test Mapping",
+            "",
+            "| Capability | Pillar | Status | Doc-Only | Impl Files | Matched Tests | Evidence Notes |",
+            "|---|---|---|---|---:|---:|---|",
+        ]
+    )
     for cap in report.capabilities:
         lines.append(
             f"| `{cap.capability_id}` ({cap.name}) | {cap.pillar} | `{cap.status}` | "
@@ -689,19 +739,21 @@ def render_markdown_report(report: BaselineAuditReport) -> str:
             f"{len(cap.matched_test_paths)} | {cap.evidence_notes} |"
         )
 
-    lines.extend([
-        "",
-        "## 4. CI Workflows, Runs & Open PRs",
-        "",
-        f"- **Workflow files (`.github/workflows/`):** {', '.join(f'`{w}`' for w in report.github_state.ci_workflows) or 'none'}",
-        f"- **Open PRs status:** `{report.github_state.open_prs_status}` ({len(report.github_state.open_prs)} open)",
-        f"- **Recent CI runs status:** `{report.github_state.ci_runs_status}` ({len(report.github_state.recent_ci_runs)} listed)",
-        "",
-        "## 5. Recent Commits Mapped to Capabilities",
-        "",
-        "| Commit | Date | Subject | Mapped Capabilities |",
-        "|---|---|---|---|",
-    ])
+    lines.extend(
+        [
+            "",
+            "## 4. CI Workflows, Runs & Open PRs",
+            "",
+            f"- **Workflow files (`.github/workflows/`):** {', '.join(f'`{w}`' for w in report.github_state.ci_workflows) or 'none'}",
+            f"- **Open PRs status:** `{report.github_state.open_prs_status}` ({len(report.github_state.open_prs)} open)",
+            f"- **Recent CI runs status:** `{report.github_state.ci_runs_status}` ({len(report.github_state.recent_ci_runs)} listed)",
+            "",
+            "## 5. Recent Commits Mapped to Capabilities",
+            "",
+            "| Commit | Date | Subject | Mapped Capabilities |",
+            "|---|---|---|---|",
+        ]
+    )
     for commit in report.git_state.recent_commits:
         mapped = ", ".join(f"`{c}`" for c in commit.mapped_capabilities) or "_unmapped_"
         subj = commit.subject.replace("|", "\\|")

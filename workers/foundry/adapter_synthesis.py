@@ -122,7 +122,9 @@ class AdapterMappingError(ValueError):
 
     def __init__(self, validation: MappingValidationResult) -> None:
         self.validation = validation
-        errors = [f"[{i.code}] {i.field}: {i.message}" for i in validation.issues if i.severity == "error"]
+        errors = [
+            f"[{i.code}] {i.field}: {i.message}" for i in validation.issues if i.severity == "error"
+        ]
         super().__init__("Adapter mapping validation failed: " + "; ".join(errors))
 
 
@@ -131,7 +133,9 @@ class SecretLeakError(ValueError):
 
     def __init__(self, findings: Sequence[str]) -> None:
         self.findings = list(findings)
-        super().__init__("Embedded secret detected in generated adapter source: " + "; ".join(self.findings))
+        super().__init__(
+            "Embedded secret detected in generated adapter source: " + "; ".join(self.findings)
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -186,7 +190,12 @@ def contract_from_capability(
         component_id=capability.name,
         capability_name=capability.name,
         protocol=protocol,
-        operation=operation or (capability.interface_contract.api_contracts[0] if capability.interface_contract.api_contracts else capability.name),
+        operation=operation
+        or (
+            capability.interface_contract.api_contracts[0]
+            if capability.interface_contract.api_contracts
+            else capability.name
+        ),
         input_schema=derived_inputs,
         output_schema=derived_outputs,
         error_codes=list(capability.operations.failure_modes),
@@ -317,7 +326,9 @@ def _validate_mapping_direction(
                 )
             elif not is_nested:
                 if mapping.coercion == CoercionRule.NONE:
-                    if not _types_directly_compatible(source_field.field_type, target_field.field_type):
+                    if not _types_directly_compatible(
+                        source_field.field_type, target_field.field_type
+                    ):
                         issues.append(
                             MappingValidationIssue(
                                 severity="error",
@@ -583,7 +594,7 @@ def _serialize_error_translations(request: AdapterSynthesisRequest) -> str:
 
 
 def _render_common_helpers() -> str:
-    return '''
+    return """
 def _extract_path(payload: dict[str, Any], path: str) -> tuple[bool, Any]:
     current: Any = payload
     for part in path.split("."):
@@ -636,7 +647,7 @@ def transform_payload(payload: dict[str, Any], mappings: list[dict[str, Any]]) -
                 continue
         result[m["target_field"]] = _apply_coercion(value, m["coercion"])
     return result
-'''
+"""
 
 
 def _generate_adapter_source(request: AdapterSynthesisRequest) -> str:
@@ -703,7 +714,7 @@ class AdapterTranslationError(RuntimeError):
         return {{{auth.header_name!r}: f"{auth.header_prefix}{{secret_value}}"}}
 '''
 
-    translate_method = '''
+    translate_method = """
     def _translate_error(self, exc: Exception) -> AdapterTranslationError:
         key = getattr(exc, "code", None) or str(getattr(exc, "status_code", "")) or type(exc).__name__
         rule = ERROR_TRANSLATIONS.get(str(key)) or ERROR_TRANSLATIONS.get(type(exc).__name__)
@@ -720,7 +731,7 @@ class AdapterTranslationError(RuntimeError):
             retryable=False,
             http_status=502,
         )
-'''
+"""
 
     if request.adapter_kind == AdapterKind.API_CLIENT:
         base_url_env = request.base_url_env_var or f"{request.adapter_name.upper()}_BASE_URL"
@@ -1058,8 +1069,15 @@ def estimate_adapter_cost(
         for m in (*request.request_mappings, *request.response_mappings)
         if m.coercion != CoercionRule.NONE
     )
-    auth_complexity = 0 if request.auth_boundary.scheme == AuthScheme.NONE else (
-        2 if request.auth_boundary.scheme in {AuthScheme.OAUTH2_CLIENT_CREDENTIALS, AuthScheme.WEBHOOK_HMAC} else 1
+    auth_complexity = (
+        0
+        if request.auth_boundary.scheme == AuthScheme.NONE
+        else (
+            2
+            if request.auth_boundary.scheme
+            in {AuthScheme.OAUTH2_CLIENT_CREDENTIALS, AuthScheme.WEBHOOK_HMAC}
+            else 1
+        )
     )
     resilience_complexity = (
         (1 if request.resilience.max_retries > 0 else 0)
@@ -1075,7 +1093,13 @@ def estimate_adapter_cost(
         + coercion_count * 0.6
         + auth_complexity * 1.2
         + resilience_complexity * 0.5
-        + (0.8 if request.adapter_kind == AdapterKind.EVENT_ADAPTER else 0.5 if request.adapter_kind == AdapterKind.API_CLIENT else 0.2)
+        + (
+            0.8
+            if request.adapter_kind == AdapterKind.EVENT_ADAPTER
+            else 0.5
+            if request.adapter_kind == AdapterKind.API_CLIENT
+            else 0.2
+        )
     )
     # Reuse of L3-verified capabilities reduces ongoing maintenance complexity (bounded floor).
     reuse_discount = min(reused_count * 0.35, raw_score * 0.3)
@@ -1093,11 +1117,15 @@ def estimate_adapter_cost(
         f"Adapter kind '{request.adapter_kind.value}' bridges '{request.source_contract.component_id}' -> '{request.target_contract.component_id}'.",
     ]
     if verified_reused:
-        notes.append(f"Reuses {reused_count} L3-verified ENVIOR capability(ies): {', '.join(verified_reused)}.")
+        notes.append(
+            f"Reuses {reused_count} L3-verified ENVIOR capability(ies): {', '.join(verified_reused)}."
+        )
     if coercion_count > 0:
         notes.append(f"Includes {coercion_count} explicit schema type coercion(s).")
     if auth_complexity > 0:
-        notes.append(f"Credential boundary uses '{request.auth_boundary.scheme.value}' via env var '{request.auth_boundary.secret_env_var}'.")
+        notes.append(
+            f"Credential boundary uses '{request.auth_boundary.scheme.value}' via env var '{request.auth_boundary.secret_env_var}'."
+        )
 
     return AdapterCostReport(
         adapter_name=request.adapter_name,

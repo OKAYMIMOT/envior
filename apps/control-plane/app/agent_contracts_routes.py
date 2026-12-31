@@ -161,7 +161,12 @@ def authorize_tool_call(task_id: str, request: ToolAuthorizationRequest) -> dict
     except (ScopeViolationError, PermissionBoundaryError) as exc:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
-    return {"task_id": task_id, "tool": request.tool, "action": request.action, "authorized": allowed}
+    return {
+        "task_id": task_id,
+        "tool": request.tool,
+        "action": request.action,
+        "authorized": allowed,
+    }
 
 
 @router.post("/contracts/{task_id}/complete")
@@ -216,9 +221,7 @@ def validate_handoff(handoff: AgentHandoff) -> dict[str, Any]:
 
 
 @router.post("/contracts/{task_id}/independent-review", status_code=status.HTTP_201_CREATED)
-def submit_independent_review(
-    task_id: str, request: IndependentReviewRequest
-) -> dict[str, Any]:
+def submit_independent_review(task_id: str, request: IndependentReviewRequest) -> dict[str, Any]:
     """Submit an independent verification review enforcing separation of duties."""
     if request.task_id != task_id:
         raise HTTPException(
@@ -373,4 +376,9 @@ def authorize_registered_agent_tool(
     except (ScopeViolationError, PermissionBoundaryError) as exc:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
 
-    return {"agent_id": agent_id, "tool": request.tool, "action": request.action, "authorized": allowed}
+    return {
+        "agent_id": agent_id,
+        "tool": request.tool,
+        "action": request.action,
+        "authorized": allowed,
+    }

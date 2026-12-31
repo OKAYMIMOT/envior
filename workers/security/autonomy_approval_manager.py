@@ -296,7 +296,9 @@ class AutonomyApprovalManager:
 
         # 1. Project-level allow/block checks
         if settings.allowed_agents and request.agent_id not in settings.allowed_agents:
-            return self._deny(request, mode, f"Agent '{request.agent_id}' is not allowed in project.")
+            return self._deny(
+                request, mode, f"Agent '{request.agent_id}' is not allowed in project."
+            )
         if request.tool_name and request.tool_name in settings.blocked_tools:
             return self._deny(request, mode, f"Tool '{request.tool_name}' is blocked in project.")
 
@@ -306,22 +308,33 @@ class AutonomyApprovalManager:
         if agent_policy is not None:
             if self._matches_any(request.operation, agent_policy.denied_operations):
                 return self._deny(
-                    request, mode, f"Operation '{request.operation}' is denied for agent '{request.agent_id}'."
+                    request,
+                    mode,
+                    f"Operation '{request.operation}' is denied for agent '{request.agent_id}'.",
                 )
             if agent_policy.allowed_operations and not self._matches_any(
                 request.operation, agent_policy.allowed_operations
             ):
                 return self._deny(
-                    request, mode, f"Operation '{request.operation}' is not permitted for agent '{request.agent_id}'."
+                    request,
+                    mode,
+                    f"Operation '{request.operation}' is not permitted for agent '{request.agent_id}'.",
                 )
             if request.tool_name:
                 if request.tool_name in agent_policy.denied_tools:
                     return self._deny(
-                        request, mode, f"Tool '{request.tool_name}' is denied for agent '{request.agent_id}'."
+                        request,
+                        mode,
+                        f"Tool '{request.tool_name}' is denied for agent '{request.agent_id}'.",
                     )
-                if agent_policy.allowed_tools and request.tool_name not in agent_policy.allowed_tools:
+                if (
+                    agent_policy.allowed_tools
+                    and request.tool_name not in agent_policy.allowed_tools
+                ):
                     return self._deny(
-                        request, mode, f"Tool '{request.tool_name}' is not permitted for agent '{request.agent_id}'."
+                        request,
+                        mode,
+                        f"Tool '{request.tool_name}' is not permitted for agent '{request.agent_id}'.",
                     )
 
         # 3. Tool-level permission checks
@@ -336,11 +349,15 @@ class AutonomyApprovalManager:
                 return self._deny(request, mode, f"Tool '{request.tool_name}' is disabled.")
             if request.agent_id in tool_policy.denied_agents:
                 return self._deny(
-                    request, mode, f"Agent '{request.agent_id}' is denied access to tool '{request.tool_name}'."
+                    request,
+                    mode,
+                    f"Agent '{request.agent_id}' is denied access to tool '{request.tool_name}'.",
                 )
             if tool_policy.allowed_agents and request.agent_id not in tool_policy.allowed_agents:
                 return self._deny(
-                    request, mode, f"Agent '{request.agent_id}' is not allowed to use tool '{request.tool_name}'."
+                    request,
+                    mode,
+                    f"Agent '{request.agent_id}' is not allowed to use tool '{request.tool_name}'.",
                 )
             if tool_policy.max_calls_per_project is not None:
                 calls = self._tool_calls.get((request.project_id, tool_policy.tool_name), 0)
@@ -527,7 +544,9 @@ class AutonomyApprovalManager:
     ) -> AuthorizationDecision:
         item = self._queue.get(request.approval_request_id or "")
         if item is None:
-            return self._deny(request, mode, f"Unknown approval_request_id '{request.approval_request_id}'.")
+            return self._deny(
+                request, mode, f"Unknown approval_request_id '{request.approval_request_id}'."
+            )
         if (
             item.project_id != request.project_id
             or item.agent_id != request.agent_id

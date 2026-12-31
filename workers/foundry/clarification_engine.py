@@ -60,9 +60,7 @@ ARCHITECTURE_CRITICAL_THRESHOLD = 0.50
 class ProvenanceRecord(BaseModel):
     source_type: ProvenanceSource
     source_ref: str
-    recorded_at: str = Field(
-        default_factory=lambda: datetime.now(UTC).isoformat()
-    )
+    recorded_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
     actor: str = "clarification_engine"
     rationale: str = ""
 
@@ -171,9 +169,7 @@ class ClarificationSession(BaseModel):
 
     @property
     def is_blocked(self) -> bool:
-        return any(
-            q.is_blocking for g in self.question_groups for q in g.questions
-        )
+        return any(q.is_blocking for g in self.question_groups for q in g.questions)
 
 
 def default_unknown_catalog() -> list[UnknownCandidate]:
@@ -353,9 +349,7 @@ class ConsequentialClarificationEngine:
             changes_arch = cand.impact.changes_architecture
 
             # Low-impact or optional non-critical unknowns get disclosed safe defaults
-            is_consequential = (
-                impact_score >= self.consequential_threshold or changes_arch
-            )
+            is_consequential = impact_score >= self.consequential_threshold or changes_arch
             if not is_consequential or (cand.is_optional and not changes_arch):
                 prov = ProvenanceRecord(
                     source_type=ProvenanceSource.SAFE_DEFAULT,
@@ -395,9 +389,7 @@ class ConsequentialClarificationEngine:
             )
 
         # Rank by expected impact descending, cap to max_questions_per_batch
-        raw_questions.sort(
-            key=lambda q: (q.changes_architecture, q.expected_impact), reverse=True
-        )
+        raw_questions.sort(key=lambda q: (q.changes_architecture, q.expected_impact), reverse=True)
         selected_questions = raw_questions[: self.max_questions_per_batch]
 
         # Group related questions by topic
@@ -577,9 +569,7 @@ def evaluate_clarification_benchmark(
             project_state=case.project_state,
             candidates=case.candidates,
         )
-        asked_keys = {
-            q.key for g in session.question_groups for q in g.questions
-        }
+        asked_keys = {q.key for g in session.question_groups for q in g.questions}
         assumed_keys = {a.key for a in session.assumptions}
 
         total_questions += session.total_questions_asked

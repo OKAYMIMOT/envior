@@ -58,7 +58,9 @@ def isolated_client(tmp_path: Path) -> Iterator[tuple[TestClient, sessionmaker[S
 
 def _create_sample_local_repo(root: Path, *, with_tests: bool = True, extra_dep: str = "") -> Path:
     root.mkdir(parents=True, exist_ok=True)
-    (root / "LICENSE").write_text("MIT License\nPermission is hereby granted, free of charge.", encoding="utf-8")
+    (root / "LICENSE").write_text(
+        "MIT License\nPermission is hereby granted, free of charge.", encoding="utf-8"
+    )
     deps = ["fastapi>=0.115.0", "pydantic>=2.0.0", "instructor>=1.0.0"]
     if extra_dep:
         deps.append(extra_dep)
@@ -305,7 +307,9 @@ def test_compare_two_repositories_and_error_cases(
     # Missing params -> 422
     assert client.get("/api/v1/ux/repository-explorer/compare").status_code == 422
     # Missing repo -> 404
-    assert client.get("/api/v1/ux/repository-explorer/repositories/does-not-exist").status_code == 404
+    assert (
+        client.get("/api/v1/ux/repository-explorer/repositories/does-not-exist").status_code == 404
+    )
 
 
 def test_ui_html_renders_and_escapes_untrusted_repository_content(

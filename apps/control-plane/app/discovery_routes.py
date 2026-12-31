@@ -11,10 +11,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any
 
-from app.auth import require_permission
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
+from app.auth import require_permission
 from packages.common_models.rbac import Permission, Role
 from packages.discovery_contracts.api_contracts import API_VERSION, APIErrorCode
 from packages.discovery_contracts.models import SCHEMA_VERSION

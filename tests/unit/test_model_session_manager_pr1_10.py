@@ -49,9 +49,7 @@ def _load_routes_module():
         / "app"
         / "model_session_manager_routes.py"
     )
-    spec = importlib.util.spec_from_file_location(
-        "model_session_manager_routes_pr1_10", path
-    )
+    spec = importlib.util.spec_from_file_location("model_session_manager_routes_pr1_10", path)
     assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -95,17 +93,13 @@ def test_fairness_aging_prevents_low_priority_starvation() -> None:
     assert r_active.state == QueuedRequestState.RUNNING
 
     # Enqueue a LOW priority request and let it age 25s (+2 priority boost -> HIGH).
-    r_low = mgr.submit_request(
-        "agent-low", "qwen2.5-coder:14b", priority=RequestPriority.LOW
-    )
+    r_low = mgr.submit_request("agent-low", "qwen2.5-coder:14b", priority=RequestPriority.LOW)
     assert r_low.state == QueuedRequestState.QUEUED
 
     clock.advance(25.0)
 
     # Enqueue a fresh NORMAL priority request (rank 2 vs aged LOW effective rank 1).
-    r_norm = mgr.submit_request(
-        "agent-norm", "qwen2.5-coder:14b", priority=RequestPriority.NORMAL
-    )
+    r_norm = mgr.submit_request("agent-norm", "qwen2.5-coder:14b", priority=RequestPriority.NORMAL)
     assert r_norm.state == QueuedRequestState.QUEUED
 
     # Completing active request should dispatch the aged LOW request first.
@@ -116,9 +110,7 @@ def test_fairness_aging_prevents_low_priority_starvation() -> None:
 
 def test_model_warmup_and_backend_device_recording() -> None:
     warmed_ids: list[str] = []
-    mgr = ModelSessionManager(
-        warmup_hook=lambda sess: (warmed_ids.append(sess.session_id) or True)
-    )
+    mgr = ModelSessionManager(warmup_hook=lambda sess: warmed_ids.append(sess.session_id) or True)
     sess = mgr.load_model(
         "qwen2.5-coder:14b",
         runtime="ollama",

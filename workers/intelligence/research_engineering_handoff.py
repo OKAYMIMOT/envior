@@ -297,7 +297,10 @@ class ResearchEngineeringHandoffService:
         request: AdditionalResearchRequest,
     ) -> AdditionalResearchRequest:
         """Register an ENVIOR request for additional research from DscvrySrch."""
-        if request.parent_handoff_id is not None and request.parent_handoff_id not in self._handoffs:
+        if (
+            request.parent_handoff_id is not None
+            and request.parent_handoff_id not in self._handoffs
+        ):
             raise HandoffNotFoundError(f"Parent handoff {request.parent_handoff_id!r} not found")
         self._research_requests[request.request_id] = request
         return request

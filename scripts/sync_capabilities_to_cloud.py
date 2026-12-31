@@ -16,9 +16,14 @@ def main() -> None:
         "Content-Type": "application/json",
     }
 
-    caps = json.loads(urllib.request.urlopen("http://127.0.0.1:8787/catalog/capabilities", timeout=10).read())
+    caps = json.loads(
+        urllib.request.urlopen("http://127.0.0.1:8787/catalog/capabilities", timeout=10).read()
+    )
     existing_raw = json.loads(
-        urllib.request.urlopen(urllib.request.Request(f"{base}/api/v1/capabilities?limit=1000", headers=hdrs), timeout=15).read()
+        urllib.request.urlopen(
+            urllib.request.Request(f"{base}/api/v1/capabilities?limit=1000", headers=hdrs),
+            timeout=15,
+        ).read()
     )
     existing = {str(c.get("name", "")).lower() for c in existing_raw}
 
@@ -56,7 +61,18 @@ def main() -> None:
             if not first_err:
                 first_err = str(exc)
 
-    print(json.dumps({"before": len(existing_raw), "added": added, "after": len(existing), "errs": errs, "first_err": first_err}, indent=2))
+    print(
+        json.dumps(
+            {
+                "before": len(existing_raw),
+                "added": added,
+                "after": len(existing),
+                "errs": errs,
+                "first_err": first_err,
+            },
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

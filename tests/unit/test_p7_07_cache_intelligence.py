@@ -137,7 +137,9 @@ def test_stale_artifact_and_unsafe_artifact_cannot_silently_affect_verification(
         subject_id="core.py",
         content_sha256=sha256_text("v1"),
     )
-    unsafe_rec = cache.put(unsafe_inputs, {"ok": True}, verification_safe=False, invalidation_epoch=1)
+    unsafe_rec = cache.put(
+        unsafe_inputs, {"ok": True}, verification_safe=False, invalidation_epoch=1
+    )
 
     # Normal lookup hits, verification lookup bypasses
     assert cache.get(unsafe_rec.cache_key, for_verification=False).hit is True
@@ -160,7 +162,9 @@ def test_stale_artifact_and_unsafe_artifact_cannot_silently_affect_verification(
 
 
 def test_safe_model_result_cache_policy_verification_and_ttl() -> None:
-    cache = SafeModelResultCache(policy=ModelCachePolicy(max_temperature=0.0, default_ttl_seconds=60))
+    cache = SafeModelResultCache(
+        policy=ModelCachePolicy(max_temperature=0.0, default_ttl_seconds=60)
+    )
     base_inputs = ModelCacheKeyInputs(
         task_type="code_summary",
         model_id="gemini-hydrogen-low",

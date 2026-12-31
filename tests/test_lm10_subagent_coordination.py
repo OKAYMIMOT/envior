@@ -149,8 +149,9 @@ def test_profile_switching_is_traceable_and_preserves_permissions() -> None:
     assert first.to_profile_id == "coding_implementation"
     assert second.from_profile_id == "coding_implementation"
     assert second.to_profile_id == "debugging_repair"
-    assert report.subtask_routing["step-code"]["allowed_tools_preserved"] == (
-        report.subtask_routing["step-debug"]["allowed_tools_preserved"]
+    assert (
+        report.subtask_routing["step-code"]["allowed_tools_preserved"]
+        == (report.subtask_routing["step-debug"]["allowed_tools_preserved"])
     )
 
 
@@ -229,7 +230,10 @@ def test_control_plane_api_live_wiring() -> None:
     main_py = (
         Path(__file__).resolve().parents[1] / "apps" / "control-plane" / "app" / "main.py"
     ).read_text(encoding="utf-8")
-    assert "from app.subagent_coordination_routes import router as subagent_coordination_router" in main_py
+    assert (
+        "from app.subagent_coordination_routes import router as subagent_coordination_router"
+        in main_py
+    )
     assert "app.include_router(subagent_coordination_router)" in main_py
 
     client = _build_test_client()

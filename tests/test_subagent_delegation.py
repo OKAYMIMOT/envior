@@ -164,12 +164,8 @@ def test_dag_rejects_cycles_and_unknown_dependencies() -> None:
             parent_task_id="parent-cyc",
             parent_objective="Cyclic test",
             subtasks=[
-                SubtaskObjectiveSpec(
-                    subtask_id="a", title="A", objective="Do A", depends_on=["b"]
-                ),
-                SubtaskObjectiveSpec(
-                    subtask_id="b", title="B", objective="Do B", depends_on=["a"]
-                ),
+                SubtaskObjectiveSpec(subtask_id="a", title="A", objective="Do A", depends_on=["b"]),
+                SubtaskObjectiveSpec(subtask_id="b", title="B", objective="Do B", depends_on=["a"]),
             ],
         )
 
@@ -352,7 +348,10 @@ def test_workspace_conflict_isolated_workspace_and_branch_ownership() -> None:
         ],
     )
     assert plan_iso.workspace_conflicts[0].resolution == "isolated_workspace"
-    assert plan_iso.subtasks["iso-1"].assigned_workspace != plan_iso.subtasks["iso-2"].assigned_workspace
+    assert (
+        plan_iso.subtasks["iso-1"].assigned_workspace
+        != plan_iso.subtasks["iso-2"].assigned_workspace
+    )
 
     plan_br = delegator.create_delegation_plan(
         parent_task_id="parent-br",
@@ -390,7 +389,9 @@ def test_schema_validation_rejects_invalid_output_and_retries() -> None:
     strict_schema = TypedContractSchema(
         schema_name="strict_report",
         fields=[
-            TypedFieldSpec(name="summary", field_type=FieldType.STRING, required=True, min_length=5),
+            TypedFieldSpec(
+                name="summary", field_type=FieldType.STRING, required=True, min_length=5
+            ),
             TypedFieldSpec(name="score", field_type=FieldType.INTEGER, required=True, min_value=1),
         ],
         strict=True,
@@ -540,7 +541,10 @@ def test_blocker_reporting_and_cascading_cancellation() -> None:
         parent_objective="Blocker and cancel test",
         subtasks=[
             SubtaskObjectiveSpec(
-                subtask_id="t1", title="Task 1", objective="Analyze schema", role=AgentRole.ARCHITECT
+                subtask_id="t1",
+                title="Task 1",
+                objective="Analyze schema",
+                role=AgentRole.ARCHITECT,
             ),
             SubtaskObjectiveSpec(
                 subtask_id="t2",

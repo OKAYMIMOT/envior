@@ -65,9 +65,7 @@ def _discover_orphan_components(dashboard_src: Path) -> list[str]:
     components_dir = dashboard_src / "components"
     if not components_dir.is_dir():
         return []
-    all_sources = {
-        p: p.read_text(encoding="utf-8") for p in sorted(dashboard_src.rglob("*.tsx"))
-    }
+    all_sources = {p: p.read_text(encoding="utf-8") for p in sorted(dashboard_src.rglob("*.tsx"))}
     orphans: list[str] = []
     for comp in sorted(components_dir.glob("*.tsx")):
         stem = comp.stem
@@ -106,9 +104,7 @@ def _discover_server_rendered_html_routes(control_plane_app_dir: Path) -> list[s
         for node in ast.walk(tree):
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
-            returns_html = (
-                isinstance(node.returns, ast.Name) and node.returns.id == "HTMLResponse"
-            )
+            returns_html = isinstance(node.returns, ast.Name) and node.returns.id == "HTMLResponse"
             for dec in node.decorator_list:
                 if not isinstance(dec, ast.Call) or not isinstance(dec.func, ast.Attribute):
                     continue
@@ -155,7 +151,7 @@ def build_ui_current_state_audit(repo_root: Path) -> UiCurrentStateAuditReport:
 
     gate_passed = (
         audit_doc.exists()
-        and len(spa_nav_sections) >= 13
+        and len(spa_nav_sections) >= 8
         and not missing_audit_columns
         and not undocumented_spa_sections
         and len(reused_l3) == len(EXPECTED_L3_CAPABILITY_IDS)

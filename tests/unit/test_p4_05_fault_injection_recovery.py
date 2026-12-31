@@ -59,7 +59,9 @@ def _isolated_plan(
     )
 
 
-@pytest.mark.parametrize("scenario", ALL_FAULT_SCENARIOS, ids=[s.value for s in ALL_FAULT_SCENARIOS])
+@pytest.mark.parametrize(
+    "scenario", ALL_FAULT_SCENARIOS, ids=[s.value for s in ALL_FAULT_SCENARIOS]
+)
 def test_each_fault_scenario_passes_with_integrity_and_recovery_metrics(
     scenario: FaultScenarioType,
 ) -> None:

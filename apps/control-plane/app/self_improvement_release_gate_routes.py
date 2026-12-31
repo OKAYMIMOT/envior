@@ -80,9 +80,7 @@ def decide_human_approval(
 
 
 @router.post("/evaluations/{evaluation_id}/rollout/advance")
-def advance_rollout(
-    evaluation_id: str, request: RolloutAdvanceRequest
-) -> dict[str, Any]:
+def advance_rollout(evaluation_id: str, request: RolloutAdvanceRequest) -> dict[str, Any]:
     """Advance an approved candidate to the next gradual rollout stage (or auto-rollback)."""
     try:
         report = get_release_gate_registry().advance_rollout(evaluation_id, request)
@@ -94,9 +92,7 @@ def advance_rollout(
 
 
 @router.post("/evaluations/{evaluation_id}/rollout/rollback")
-def rollback_rollout(
-    evaluation_id: str, request: RolloutRollbackRequest
-) -> dict[str, Any]:
+def rollback_rollout(evaluation_id: str, request: RolloutRollbackRequest) -> dict[str, Any]:
     """Explicitly roll back an active or completed production rollout."""
     try:
         report = get_release_gate_registry().rollback_release(evaluation_id, request)

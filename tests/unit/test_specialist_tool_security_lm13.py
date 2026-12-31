@@ -116,9 +116,7 @@ def test_workspace_scope_rejects_path_traversal_and_outside_paths() -> None:
     assert traversal_resp.decision == SpecialistToolDecision.DENIED
     assert "Path traversal" in traversal_resp.reason
 
-    outside_resp = gateway.evaluate_and_execute(
-        _base_request(arguments={"path": "/etc/shadow"})
-    )
+    outside_resp = gateway.evaluate_and_execute(_base_request(arguments={"path": "/etc/shadow"}))
     assert outside_resp.allowed is False
     assert outside_resp.decision == SpecialistToolDecision.DENIED
     assert "outside permitted workspace" in outside_resp.reason
@@ -167,7 +165,9 @@ def test_sensitive_action_requires_approval_then_executes_or_denies() -> None:
     assert pending_resp.approval_request.status == ApprovalDecisionStatus.PENDING
 
     approval_id = pending_resp.approval_request.approval_id
-    approved = gateway.approve_request(approval_id, decided_by="lead-engineer", note="verified safe")
+    approved = gateway.approve_request(
+        approval_id, decided_by="lead-engineer", note="verified safe"
+    )
     assert approved is not None
     assert approved.status == ApprovalDecisionStatus.APPROVED
 

@@ -90,10 +90,7 @@ class EvidenceRoutingLearningService:
         return deepcopy(policy) if policy else None
 
     def list_policy_versions(self) -> list[RoutingPolicyVersion]:
-        return [
-            deepcopy(self._policy_history[v])
-            for v in sorted(self._policy_history.keys())
-        ]
+        return [deepcopy(self._policy_history[v]) for v in sorted(self._policy_history.keys())]
 
     # ------------------------------------------------------------------
     # Telemetry ingestion & performance aggregation
@@ -149,9 +146,8 @@ class EvidenceRoutingLearningService:
                 and avg_score >= self._underperf_threshold
                 and fail_rate <= self._max_failure_rate
             )
-            underperforming = (
-                n >= self._min_samples
-                and (avg_score < self._underperf_threshold or fail_rate > self._max_failure_rate)
+            underperforming = n >= self._min_samples and (
+                avg_score < self._underperf_threshold or fail_rate > self._max_failure_rate
             )
             summaries.append(
                 ModelProfilePerformance(
@@ -294,9 +290,7 @@ class EvidenceRoutingLearningService:
             candidate_patch=deepcopy(candidate_patch),
             canary_traffic_fraction=canary_traffic_fraction,
             stage=ExperimentStage.PROPOSED,
-            audit_trail=[
-                f"{_utc_now().isoformat()} proposed against baseline v{baseline.version}"
-            ],
+            audit_trail=[f"{_utc_now().isoformat()} proposed against baseline v{baseline.version}"],
         )
         self._experiments[exp.experiment_id] = exp
         return deepcopy(exp)
@@ -342,15 +336,11 @@ class EvidenceRoutingLearningService:
             )
 
         # Require either quality/pass-rate gain or latency improvement without regression
-        has_measurable_gain = (
-            score_delta > 0.0 or pass_rate_delta > 0.0 or latency_delta < 0.0
-        )
+        has_measurable_gain = score_delta > 0.0 or pass_rate_delta > 0.0 or latency_delta < 0.0
         if not reasons and not has_measurable_gain:
             reasons.append("Canary showed no measurable improvement over baseline.")
 
-        regression_detected = any(
-            "regressed" in r or "increased" in r for r in reasons
-        )
+        regression_detected = any("regressed" in r or "increased" in r for r in reasons)
         passed = len(reasons) == 0
 
         exp.canary_result = CanaryEvaluationResult(
@@ -372,12 +362,18 @@ class EvidenceRoutingLearningService:
         )
         return deepcopy(exp)
 
-    def promote_experiment(self, experiment_id: str) -> tuple[RoutingLearningExperiment, RoutingPolicyVersion]:
+    def promote_experiment(
+        self, experiment_id: str
+    ) -> tuple[RoutingLearningExperiment, RoutingPolicyVersion]:
         """Promote a canary-verified experiment to a new active policy version."""
         exp = self._experiments.get(experiment_id)
         if exp is None:
             raise KeyError(f"Unknown experiment: {experiment_id}")
-        if exp.stage != ExperimentStage.CANARY_PASSED or exp.canary_result is None or not exp.canary_result.passed:
+        if (
+            exp.stage != ExperimentStage.CANARY_PASSED
+            or exp.canary_result is None
+            or not exp.canary_result.passed
+        ):
             raise ValueError(
                 f"Experiment {experiment_id} cannot be promoted in stage '{exp.stage}'. "
                 "Canary evaluation must pass with no regressions first."
@@ -416,9 +412,7 @@ class EvidenceRoutingLearningService:
         exp.stage = ExperimentStage.PROMOTED
         exp.promoted_version = next_version
         exp.updated_at = _utc_now()
-        exp.audit_trail.append(
-            f"{exp.updated_at.isoformat()} promoted to policy v{next_version}"
-        )
+        exp.audit_trail.append(f"{exp.updated_at.isoformat()} promoted to policy v{next_version}")
         return deepcopy(exp), deepcopy(promoted_policy)
 
     def rollback_experiment(

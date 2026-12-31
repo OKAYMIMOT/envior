@@ -243,7 +243,7 @@ class DiscoveryWorkbenchEngine:
                     contradicting_count += 1
                 elif ev.polarity == EvidencePolarity.SUPPORTING:
                     if ev.source_mode == DiscoverySourceMode.LIVE:
-                        key = (src.source_domain if src and src.source_domain else ev.source_id)
+                        key = src.source_domain if src and src.source_domain else ev.source_id
                         supporting_live_keys.add(key)
                     elif ev.source_mode == DiscoverySourceMode.SIMULATED:
                         supporting_sim_count += 1
@@ -254,7 +254,9 @@ class DiscoveryWorkbenchEngine:
             if real_world_found:
                 any_real_world = True
 
-            if contradicting_count > 0 and (len(supporting_live_keys) > 0 or supporting_sim_count > 0):
+            if contradicting_count > 0 and (
+                len(supporting_live_keys) > 0 or supporting_sim_count > 0
+            ):
                 claim.support_state = ClaimSupportState.CONTESTED
                 contested_or_contradicted_count += 1
             elif contradicting_count > 0:
@@ -302,7 +304,11 @@ class DiscoveryWorkbenchEngine:
             )
 
         # Update lifecycle status truthfully
-        if contested_or_contradicted_count > 0 and corroborated_count == 0 and single_source_live_count == 0:
+        if (
+            contested_or_contradicted_count > 0
+            and corroborated_count == 0
+            and single_source_live_count == 0
+        ):
             opp.status = FindingStatus.FALSIFIED
         elif any_real_world and corroborated_count > 0 and contested_or_contradicted_count == 0:
             opp.status = FindingStatus.VERIFIED_FINDING
@@ -329,7 +335,9 @@ class DiscoveryWorkbenchEngine:
             )
             opp.handoff_readiness = HandoffReadinessStatus.BLOCKED_UNRESOLVED_CONTRADICTIONS
         elif corroborated_count == 0 and single_source_live_count == 0:
-            blockers.append("At least one claim supported by live evidence is required before handoff.")
+            blockers.append(
+                "At least one claim supported by live evidence is required before handoff."
+            )
             opp.handoff_readiness = HandoffReadinessStatus.BLOCKED_INSUFFICIENT_EVIDENCE
         else:
             opp.handoff_readiness = HandoffReadinessStatus.READY
@@ -606,9 +614,7 @@ class DiscoveryWorkbenchEngine:
         )
         return opp
 
-    def add_unknown(
-        self, opportunity_id: str, payload: AddUnknownRequest
-    ) -> DiscoveryOpportunity:
+    def add_unknown(self, opportunity_id: str, payload: AddUnknownRequest) -> DiscoveryOpportunity:
         """Record an explicit open unknown or uncertainty."""
         opp = self._get_or_raise(opportunity_id)
         text = payload.unknown.strip()
@@ -687,7 +693,11 @@ class DiscoveryWorkbenchEngine:
                 "## Market & Technical Feasibility",
                 "",
                 f"- **Market:** `{opp.feasibility.market_status.value}`"
-                + (f" — {opp.feasibility.market_summary}" if opp.feasibility.market_summary else " — Not evaluated."),
+                + (
+                    f" — {opp.feasibility.market_summary}"
+                    if opp.feasibility.market_summary
+                    else " — Not evaluated."
+                ),
                 f"- **Technical:** `{opp.feasibility.technical_status.value}`"
                 + (
                     f" — {opp.feasibility.technical_summary}"
@@ -706,7 +716,9 @@ class DiscoveryWorkbenchEngine:
 
         lines.extend(["", "## Research History", ""])
         for evt in opp.history:
-            lines.append(f"- `{evt.recorded_at}` [{evt.event_type}] {evt.summary} (by `{evt.actor}`)")
+            lines.append(
+                f"- `{evt.recorded_at}` [{evt.event_type}] {evt.summary} (by `{evt.actor}`)"
+            )
 
         return ExportDiscoveryReportResponse(
             opportunity_id=opp.opportunity_id,
@@ -866,10 +878,7 @@ class DiscoveryWorkbenchEngine:
             1 for o in opps for s in o.sources if s.source_mode == DiscoverySourceMode.SIMULATED
         )
         corroborated = sum(
-            1
-            for o in opps
-            for c in o.claims
-            if c.support_state == ClaimSupportState.CORROBORATED
+            1 for o in opps for c in o.claims if c.support_state == ClaimSupportState.CORROBORATED
         )
         contested = sum(
             1
@@ -937,8 +946,10 @@ def render_discovery_workbench_html(state: DiscoveryWorkbenchState) -> str:
     )
 
     sim_banner = ""
-    if state.kpis.simulated_opportunities > 0 or state.kpis.simulated_sources > 0 or (
-        selected and selected.contains_simulated_data
+    if (
+        state.kpis.simulated_opportunities > 0
+        or state.kpis.simulated_sources > 0
+        or (selected and selected.contains_simulated_data)
     ):
         sim_banner = (
             '<div class="sim-banner" role="status">'
@@ -973,28 +984,35 @@ def render_discovery_workbench_html(state: DiscoveryWorkbenchState) -> str:
 
     detail_html = ""
     if selected is not None:
-        sources_rows = "".join(
-            f'<div class="detail-row">'
-            f'<div class="row-top"><strong>{escape(s.title)}</strong>{_mode_badge(s.source_mode)}</div>'
-            f'<div class="mono meta-line">{escape(s.source_domain or "no-domain")} · '
-            f'credibility={escape(s.credibility_tier.value)} · freshness={escape(s.freshness.value)}</div>'
-            "</div>"
-            for s in selected.sources
-        ) or '<div class="empty-state">No sources collected yet.</div>'
+        sources_rows = (
+            "".join(
+                f'<div class="detail-row">'
+                f'<div class="row-top"><strong>{escape(s.title)}</strong>{_mode_badge(s.source_mode)}</div>'
+                f'<div class="mono meta-line">{escape(s.source_domain or "no-domain")} · '
+                f"credibility={escape(s.credibility_tier.value)} · freshness={escape(s.freshness.value)}</div>"
+                "</div>"
+                for s in selected.sources
+            )
+            or '<div class="empty-state">No sources collected yet.</div>'
+        )
 
-        claims_rows = "".join(
-            f'<div class="detail-row">'
-            f'<div class="row-top"><span>{escape(c.statement)}</span>{_claim_badge(c.support_state)}</div>'
-            f'<div class="mono meta-line">live_sources={c.independent_live_sources} · '
-            f"contradictions={c.contradicting_evidence_count} · "
-            f"real_world={'yes' if c.has_real_world_evidence else 'no'}</div>"
-            "</div>"
-            for c in selected.claims
-        ) or '<div class="empty-state">No claims extracted yet.</div>'
+        claims_rows = (
+            "".join(
+                f'<div class="detail-row">'
+                f'<div class="row-top"><span>{escape(c.statement)}</span>{_claim_badge(c.support_state)}</div>'
+                f'<div class="mono meta-line">live_sources={c.independent_live_sources} · '
+                f"contradictions={c.contradicting_evidence_count} · "
+                f"real_world={'yes' if c.has_real_world_evidence else 'no'}</div>"
+                "</div>"
+                for c in selected.claims
+            )
+            or '<div class="empty-state">No claims extracted yet.</div>'
+        )
 
-        unknowns_rows = "".join(
-            f'<li class="unknown-item">{escape(u)}</li>' for u in selected.unknowns
-        ) or '<li class="meta-line">No open unknowns recorded.</li>'
+        unknowns_rows = (
+            "".join(f'<li class="unknown-item">{escape(u)}</li>' for u in selected.unknowns)
+            or '<li class="meta-line">No open unknowns recorded.</li>'
+        )
 
         conf_display = (
             f"{selected.confidence:.2f}" if selected.confidence is not None else "NOT_EVALUATED"

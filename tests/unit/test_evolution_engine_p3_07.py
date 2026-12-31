@@ -21,7 +21,9 @@ from app.main import app  # noqa: E402
 
 def _create_sample_repo(root: Path) -> Path:
     """Create a realistic multi-module Python repository for evolution testing."""
-    (root / "LICENSE").write_text("MIT License\nPermission is hereby granted, free of charge.\n", encoding="utf-8")
+    (root / "LICENSE").write_text(
+        "MIT License\nPermission is hereby granted, free of charge.\n", encoding="utf-8"
+    )
     (root / "app").mkdir()
     (root / "app" / "__init__.py").write_text("", encoding="utf-8")
     (root / "app" / "models.py").write_text(
@@ -48,8 +50,7 @@ def _create_sample_repo(root: Path) -> Path:
         encoding="utf-8",
     )
     (root / "app" / "untested_helper.py").write_text(
-        "def format_currency(cents: int) -> str:\n"
-        "    return f'${cents / 100:.2f}'\n",
+        "def format_currency(cents: int) -> str:\n    return f'${cents / 100:.2f}'\n",
         encoding="utf-8",
     )
     (root / "tests").mkdir()
@@ -292,9 +293,7 @@ def test_before_after_evidence_real_repo_mutation_and_no_fabricated_test_pass(
     assert evidence_blocked.blocking_reasons
 
 
-def test_control_plane_evolution_endpoints(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_control_plane_evolution_endpoints(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ENVIOR_APPROVED_WORKSPACE_ROOTS", str(tmp_path))
     repo = _create_sample_repo(tmp_path)
     client = TestClient(app)

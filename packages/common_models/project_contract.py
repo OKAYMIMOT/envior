@@ -370,7 +370,9 @@ class ProjectContract(BaseModel):
         """Attach traceability links to a requirement by its stable ID."""
         req = self.get_requirement(requirement_id)
         if req is None:
-            raise KeyError(f"Requirement {requirement_id!r} not found in contract {self.contract_id!r}")
+            raise KeyError(
+                f"Requirement {requirement_id!r} not found in contract {self.contract_id!r}"
+            )
         if design_decision_id and design_decision_id not in req.links.design_decision_ids:
             req.links.design_decision_ids.append(design_decision_id)
         if code_change_ref and code_change_ref not in req.links.code_change_refs:
@@ -476,9 +478,7 @@ def validate_project_contract(
     contradiction (detected or already open in contract.contradictions) exists.
     """
     detected = detect_contradictions(contract)
-    existing_open = [
-        c for c in contract.contradictions if c.status == ContradictionStatus.OPEN
-    ]
+    existing_open = [c for c in contract.contradictions if c.status == ContradictionStatus.OPEN]
     all_contradictions = existing_open + detected
 
     errors = [

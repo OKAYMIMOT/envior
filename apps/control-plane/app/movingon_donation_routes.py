@@ -287,9 +287,7 @@ def create_integration_credential(req: CredentialCreateRequest) -> dict[str, Any
 
 
 @router.post("/gateway/credentials/{credential_id}/rotate")
-def rotate_integration_credential(
-    credential_id: str, org_id: str = Query(...)
-) -> dict[str, Any]:
+def rotate_integration_credential(credential_id: str, org_id: str = Query(...)) -> dict[str, Any]:
     """Rotate an organization's integration signing secret."""
     cred = store.credentials.get(credential_id)
     if not cred:
@@ -333,9 +331,7 @@ def list_integration_credentials(org_id: str = Query(...)) -> dict[str, Any]:
 @router.get("/health")
 def integration_health() -> dict[str, Any]:
     """Integration Gateway & Lifecycle health summary."""
-    dead_letters = sum(
-        1 for ev in store.inbox_events.values() if ev["status"] == "dead_letter"
-    )
+    dead_letters = sum(1 for ev in store.inbox_events.values() if ev["status"] == "dead_letter")
     active_creds = sum(1 for c in store.credentials.values() if c["active"])
     return {
         "status": "degraded" if dead_letters > 0 else "healthy",
@@ -379,9 +375,7 @@ def create_outbox_event(req: OutboxEventCreateRequest) -> dict[str, Any]:
         "schema_version": req.schema_version,
         "payload": req.payload,
     }
-    payload_bytes = json.dumps(envelope, sort_keys=True, separators=(",", ":")).encode(
-        "utf-8"
-    )
+    payload_bytes = json.dumps(envelope, sort_keys=True, separators=(",", ":")).encode("utf-8")
     signature = compute_hmac_signature(cred["_secret"], ts, payload_bytes)
     record = {
         **envelope,
@@ -466,9 +460,7 @@ def receive_inbox_event(
         raise HTTPException(status_code=401, detail="Webhook timestamp outside replay window")
 
     # Signature verification
-    payload_bytes = json.dumps(envelope, sort_keys=True, separators=(",", ":")).encode(
-        "utf-8"
-    )
+    payload_bytes = json.dumps(envelope, sort_keys=True, separators=(",", ":")).encode("utf-8")
     expected_sig = compute_hmac_signature(cred["_secret"], x_movingon_timestamp, payload_bytes)
     if not hmac.compare_digest(expected_sig, x_movingon_signature):
         raise HTTPException(status_code=401, detail="Invalid webhook signature")
@@ -651,9 +643,7 @@ def review_donation(donation_id: str, req: DonationReviewRequest) -> dict[str, A
         elif req.decision == "request_clarification":
             item["review_status"] = "clarification_requested"
         elif req.decision == "partially_accept":
-            item["review_status"] = (
-                "accepted" if item["item_id"] in accepted_set else "rejected"
-            )
+            item["review_status"] = "accepted" if item["item_id"] in accepted_set else "rejected"
 
     donation["review_history"].append(
         {
@@ -758,9 +748,7 @@ def record_inspection(req: InspectionCreateRequest) -> dict[str, Any]:
 
     for res in req.item_results:
         if res.item_id not in item_map:
-            raise HTTPException(
-                status_code=404, detail=f"Item {res.item_id} not found on donation"
-            )
+            raise HTTPException(status_code=404, detail=f"Item {res.item_id} not found on donation")
         if res.quantity_accepted > res.quantity_received:
             raise HTTPException(
                 status_code=400,

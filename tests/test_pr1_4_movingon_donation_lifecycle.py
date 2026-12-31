@@ -197,9 +197,7 @@ def test_pr20_pr21_outbox_inbox_signed_delivery_idempotency_and_dead_letter():
     assert client.get(f"{BASE}/health").json()["status"] == "degraded"
 
     # Retry reconciles dead-letter event
-    retried = client.post(
-        f"{BASE}/inbox/events/evt-dlq-1/retry", params={"org_id": "org-alpha"}
-    )
+    retried = client.post(f"{BASE}/inbox/events/evt-dlq-1/retry", params={"org_id": "org-alpha"})
     assert retried.status_code == 200
     assert retried.json()["status"] == "processed"
     assert retried.json()["retries"] == 1

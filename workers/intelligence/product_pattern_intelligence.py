@@ -1115,7 +1115,9 @@ def _build_extended_domain_patterns() -> list[ProductPattern]:
 
 def evaluate_pattern_completeness(pattern: ProductPattern) -> PatternCompletenessCheck:
     """Verify that a pattern covers workflows, schemas, UI, permissions, APIs, and tests."""
-    has_workflows = bool(pattern.workflow and pattern.workflow.states and pattern.workflow.transitions)
+    has_workflows = bool(
+        pattern.workflow and pattern.workflow.states and pattern.workflow.transitions
+    )
     has_schemas = bool(pattern.domain_model)
     has_ui = bool(pattern.ui_patterns)
     has_permissions = bool(
@@ -1575,9 +1577,7 @@ class ProductPatternIntelligenceEngine:
 
             if wf_tokens:
                 total_weight += 0.20
-                wf_text = (
-                    pattern.workflow.name + " " + " ".join(pattern.workflow.states)
-                ).lower()
+                wf_text = (pattern.workflow.name + " " + " ".join(pattern.workflow.states)).lower()
                 hits = [w for w in sorted(wf_tokens) if w in wf_text or w in searchable_text]
                 score += 0.20 * (len(hits) / len(wf_tokens))
                 matched_signals.extend(f"workflow:{h}" for h in hits)
@@ -1788,7 +1788,9 @@ class ProductPatternIntelligenceEngine:
                     f"checklist item '{item.check_id}'."
                 )
 
-        combined_blockers = list(dict.fromkeys([*instantiation.readiness_blockers, *checklist_blockers]))
+        combined_blockers = list(
+            dict.fromkeys([*instantiation.readiness_blockers, *checklist_blockers])
+        )
         plan.readiness_blockers = combined_blockers
 
         if instantiation.verification_status == VerificationStatus.FAILED:
@@ -1820,9 +1822,7 @@ class ProductPatternIntelligenceEngine:
         for pattern in patterns:
             completeness = evaluate_pattern_completeness(pattern)
             scan = self.scan_pattern(pattern.pattern_id, version=pattern.version)
-            matching = [
-                a for a in self._adaptations.values() if a.pattern_id == pattern.pattern_id
-            ]
+            matching = [a for a in self._adaptations.values() if a.pattern_id == pattern.pattern_id]
             target_projects = {a.target_project_id for a in matching}
             all_target_projects.update(target_projects)
 

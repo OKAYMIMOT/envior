@@ -34,9 +34,7 @@ def _init_git_repo(repo_dir: Path, files: dict[str, str]) -> str:
         fpath.write_bytes(content.encode("utf-8"))
 
     subprocess.run(["git", "init", "-q"], cwd=repo_dir, check=True)
-    subprocess.run(
-        ["git", "config", "user.email", "ci@envior.local"], cwd=repo_dir, check=True
-    )
+    subprocess.run(["git", "config", "user.email", "ci@envior.local"], cwd=repo_dir, check=True)
     subprocess.run(["git", "config", "user.name", "Envior CI"], cwd=repo_dir, check=True)
     subprocess.run(["git", "add", "."], cwd=repo_dir, check=True)
     subprocess.run(["git", "commit", "-q", "-m", "initial snapshot"], cwd=repo_dir, check=True)
@@ -91,8 +89,7 @@ def two_pinned_repos(tmp_path: Path) -> dict[str, dict[str, object]]:
 
     repo_c = tmp_path / "repo_stripe"
     billing_py = (
-        "def calculate_fee(amount_cents: int) -> int:\n"
-        "    return int(amount_cents * 0.029) + 30\n"
+        "def calculate_fee(amount_cents: int) -> int:\n    return int(amount_cents * 0.029) + 30\n"
     )
     sha_c = _init_git_repo(
         repo_c,
@@ -167,9 +164,7 @@ def test_multi_repo_composition_plan_symbols_sbom_and_provenance(
             expected_commit=str(inst["commit"]),
             source_paths=("src/models.py",),
             expected_hashes={"src/models.py": _sha256_text(str(inst["content"]))},
-            symbols={
-                "src/models.py": ("SCHEMA_VERSION", "ExtractionPayload", "normalize_payload")
-            },
+            symbols={"src/models.py": ("SCHEMA_VERSION", "ExtractionPayload", "normalize_payload")},
             operation="copy",
         ),
     ]

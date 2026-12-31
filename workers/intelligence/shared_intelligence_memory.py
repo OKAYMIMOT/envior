@@ -143,7 +143,8 @@ class SharedIntelligenceMemoryStore:
             rec.record_id
             for rec in self._domains[domain].values()
             if rec.content_hash == content_hash
-            and rec.verification_status not in {VerificationStatus.SUPERSEDED, VerificationStatus.REMOVED}
+            and rec.verification_status
+            not in {VerificationStatus.SUPERSEDED, VerificationStatus.REMOVED}
         ]
         return DuplicateCheckResult(
             is_duplicate=bool(matching_ids),
@@ -175,10 +176,7 @@ class SharedIntelligenceMemoryStore:
             raise UnverifiedTrustEscalationError(
                 "Model suggestions cannot be stored directly as verified; use verify_record with evidence."
             )
-        if (
-            record.verification_status == VerificationStatus.VERIFIED
-            and not record.source_refs
-        ):
+        if record.verification_status == VerificationStatus.VERIFIED and not record.source_refs:
             raise UnverifiedTrustEscalationError(
                 "Verified records require at least one immutable SourceReference."
             )
@@ -238,11 +236,20 @@ class SharedIntelligenceMemoryStore:
             for record in self._domains[domain].values():
                 if not self.can_read(record, query.requester_product, query.requester_role):
                     continue
-                if not query.include_superseded and record.verification_status == VerificationStatus.SUPERSEDED:
+                if (
+                    not query.include_superseded
+                    and record.verification_status == VerificationStatus.SUPERSEDED
+                ):
                     continue
-                if not query.include_removed and record.verification_status == VerificationStatus.REMOVED:
+                if (
+                    not query.include_removed
+                    and record.verification_status == VerificationStatus.REMOVED
+                ):
                     continue
-                if query.verified_only and record.verification_status != VerificationStatus.VERIFIED:
+                if (
+                    query.verified_only
+                    and record.verification_status != VerificationStatus.VERIFIED
+                ):
                     continue
                 if query.record_type and record.record_type != query.record_type:
                     continue
@@ -252,11 +259,18 @@ class SharedIntelligenceMemoryStore:
                     continue
                 if query.knowledge_class and record.knowledge_class != query.knowledge_class:
                     continue
-                if query.verification_status and record.verification_status != query.verification_status:
+                if (
+                    query.verification_status
+                    and record.verification_status != query.verification_status
+                ):
                     continue
                 if record.confidence < query.min_confidence:
                     continue
-                if needle and needle not in record.content.lower() and needle not in record.title.lower():
+                if (
+                    needle
+                    and needle not in record.content.lower()
+                    and needle not in record.title.lower()
+                ):
                     continue
                 results.append(record)
 
@@ -528,13 +542,19 @@ class SharedIntelligenceMemoryStore:
             stats[domain.value] = {
                 "total": len(records),
                 "verified": sum(
-                    1 for r in records.values() if r.verification_status == VerificationStatus.VERIFIED
+                    1
+                    for r in records.values()
+                    if r.verification_status == VerificationStatus.VERIFIED
                 ),
                 "unverified": sum(
-                    1 for r in records.values() if r.verification_status == VerificationStatus.UNVERIFIED
+                    1
+                    for r in records.values()
+                    if r.verification_status == VerificationStatus.UNVERIFIED
                 ),
                 "superseded": sum(
-                    1 for r in records.values() if r.verification_status == VerificationStatus.SUPERSEDED
+                    1
+                    for r in records.values()
+                    if r.verification_status == VerificationStatus.SUPERSEDED
                 ),
             }
         return stats

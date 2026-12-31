@@ -19,9 +19,7 @@ class MigrationRegisterRequest(BaseModel):
     up_sql: str = Field(..., min_length=1)
     down_sql: str = Field(default="")
     transactional: bool = Field(default=True)
-    dialect_verification: DialectVerification = Field(
-        default=DialectVerification.SQLITE_ONLY
-    )
+    dialect_verification: DialectVerification = Field(default=DialectVerification.SQLITE_ONLY)
 
 
 class RuntimeDDLScanRequest(BaseModel):
@@ -46,9 +44,7 @@ class TableGovernanceRequest(BaseModel):
     indexes: list[str] = Field(default_factory=list)
     unique_constraints: list[str] = Field(default_factory=list)
     check_constraints: list[str] = Field(default_factory=list)
-    dialect_verification: DialectVerification = Field(
-        default=DialectVerification.POSTGRES_VERIFIED
-    )
+    dialect_verification: DialectVerification = Field(default=DialectVerification.POSTGRES_VERIFIED)
 
 
 @router.get("/summary")

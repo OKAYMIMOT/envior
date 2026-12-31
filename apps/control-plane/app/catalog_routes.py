@@ -5,10 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Annotated, Any
 
-from app.auth import require_permission
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from app.auth import require_permission
 from packages.common_models.rbac import Permission, Role
 from workers.provisioning.builder import slugify
 from workers.provisioning.catalog import (

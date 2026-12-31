@@ -42,7 +42,9 @@ def _resolve_auth_mode() -> str:
 def _issue_session_token(secret: str, role: str) -> tuple[str, int]:
     now = int(time.time())
     exp = now + SESSION_TTL_SECONDS
-    token = sign_hs256_jwt({"sub": "envior-dashboard", "role": role, "iat": now, "exp": exp}, secret)
+    token = sign_hs256_jwt(
+        {"sub": "envior-dashboard", "role": role, "iat": now, "exp": exp}, secret
+    )
     return token, exp
 
 

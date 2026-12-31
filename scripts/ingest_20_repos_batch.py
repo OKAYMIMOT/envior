@@ -14,26 +14,86 @@ sys.path.insert(0, str(ROOT))
 from scripts.ingest_oss_repo import ingest_github_repo  # noqa: E402
 
 REPOS: list[tuple[str, str, list[str]]] = [
-    ("temporal", "temporalio/temporal", ["Durable Workflow Execution", "Retries & Timeouts", "State Management"]),
+    (
+        "temporal",
+        "temporalio/temporal",
+        ["Durable Workflow Execution", "Retries & Timeouts", "State Management"],
+    ),
     ("n8n", "n8n-io/n8n", ["Visual Workflow Construction", "Integrations", "Triggers & Webhooks"]),
-    ("kestra", "kestra-io/kestra", ["Declarative Workflows", "Event-Driven Orchestration", "Scheduling"]),
-    ("openhands", "OpenHands/OpenHands", ["Autonomous Coding Agents", "Repo Exploration", "Terminal Execution"]),
-    ("litellm", "BerriAI/litellm", ["Unified Model Gateway", "Routing & Fallbacks", "Budget Tracking"]),
-    ("vllm", "vllm-project/vllm", ["High-Throughput Inference", "Continuous Batching", "OpenAI Serving"]),
+    (
+        "kestra",
+        "kestra-io/kestra",
+        ["Declarative Workflows", "Event-Driven Orchestration", "Scheduling"],
+    ),
+    (
+        "openhands",
+        "OpenHands/OpenHands",
+        ["Autonomous Coding Agents", "Repo Exploration", "Terminal Execution"],
+    ),
+    (
+        "litellm",
+        "BerriAI/litellm",
+        ["Unified Model Gateway", "Routing & Fallbacks", "Budget Tracking"],
+    ),
+    (
+        "vllm",
+        "vllm-project/vllm",
+        ["High-Throughput Inference", "Continuous Batching", "OpenAI Serving"],
+    ),
     ("langfuse", "langfuse/langfuse", ["LLM Observability", "Tracing", "Latency & Cost Analysis"]),
     ("promptfoo", "promptfoo/promptfoo", ["Prompt Testing", "Automated Evaluation", "Red-Teaming"]),
-    ("ragas", "explodinggradients/ragas", ["RAG Evaluation", "Context Faithfulness", "Agent Evaluation"]),
-    ("guardrails", "guardrails-ai/guardrails", ["Schema Validation", "Structured AI Responses", "Correction Loops"]),
-    ("browser-use", "browser-use/browser-use", ["AI Browser Automation", "Navigation & Extraction", "Task Execution"]),
-    ("playwright", "microsoft/playwright", ["E2E Browser Testing", "UI Verification", "Traces & Screenshots"]),
-    ("e2b", "e2b-dev/E2B", ["Isolated Code Execution", "Sandboxed Environments", "Agent Infrastructure"]),
-    ("daytona", "daytonaio/daytona", ["Reproducible Workspaces", "Environment Provisioning", "Agent Dev Infra"]),
+    (
+        "ragas",
+        "explodinggradients/ragas",
+        ["RAG Evaluation", "Context Faithfulness", "Agent Evaluation"],
+    ),
+    (
+        "guardrails",
+        "guardrails-ai/guardrails",
+        ["Schema Validation", "Structured AI Responses", "Correction Loops"],
+    ),
+    (
+        "browser-use",
+        "browser-use/browser-use",
+        ["AI Browser Automation", "Navigation & Extraction", "Task Execution"],
+    ),
+    (
+        "playwright",
+        "microsoft/playwright",
+        ["E2E Browser Testing", "UI Verification", "Traces & Screenshots"],
+    ),
+    (
+        "e2b",
+        "e2b-dev/E2B",
+        ["Isolated Code Execution", "Sandboxed Environments", "Agent Infrastructure"],
+    ),
+    (
+        "daytona",
+        "daytonaio/daytona",
+        ["Reproducible Workspaces", "Environment Provisioning", "Agent Dev Infra"],
+    ),
     ("semgrep", "semgrep/semgrep", ["Static Code Analysis", "Custom Rules", "Security Checks"]),
     ("trivy", "aquasecurity/trivy", ["Dependency Scanning", "Container Scanning", "IaC Security"]),
-    ("opentelemetry-collector", "open-telemetry/opentelemetry-collector", ["Metrics Logs Traces", "Telemetry Pipelines", "Observability"]),
-    ("dagger", "dagger/dagger", ["Programmable CI/CD", "Containerized Execution", "Portable Pipelines"]),
-    ("qdrant", "qdrant/qdrant", ["Vector Similarity Search", "Semantic Retrieval", "Hybrid Search"]),
-    ("neo4j", "neo4j/neo4j", ["Graph Knowledge Representation", "Dependency Mapping", "Graph Traversal"]),
+    (
+        "opentelemetry-collector",
+        "open-telemetry/opentelemetry-collector",
+        ["Metrics Logs Traces", "Telemetry Pipelines", "Observability"],
+    ),
+    (
+        "dagger",
+        "dagger/dagger",
+        ["Programmable CI/CD", "Containerized Execution", "Portable Pipelines"],
+    ),
+    (
+        "qdrant",
+        "qdrant/qdrant",
+        ["Vector Similarity Search", "Semantic Retrieval", "Hybrid Search"],
+    ),
+    (
+        "neo4j",
+        "neo4j/neo4j",
+        ["Graph Knowledge Representation", "Dependency Mapping", "Graph Traversal"],
+    ),
 ]
 
 
@@ -88,7 +148,9 @@ def main() -> None:
         }
         out_file.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
-    print(f"\nDONE: {ok_count}/{len(REPOS)} succeeded | total_capabilities={total_caps}", flush=True)
+    print(
+        f"\nDONE: {ok_count}/{len(REPOS)} succeeded | total_capabilities={total_caps}", flush=True
+    )
 
 
 if __name__ == "__main__":

@@ -160,9 +160,7 @@ def validate_payload_against_schema(
         )
     missing = [req for req in schema.required if req not in payload]
     if missing:
-        raise PluginSchemaValidationError(
-            f"{direction} payload missing required fields: {missing}"
-        )
+        raise PluginSchemaValidationError(f"{direction} payload missing required fields: {missing}")
     if not schema.additional_properties:
         unknown = [k for k in payload if k not in schema.properties]
         if unknown:
@@ -235,9 +233,7 @@ def evaluate_compatibility(
             )
         if not reasons:
             replacement = (
-                f" Migrate to {dep.replacement_plugin_id}."
-                if dep.replacement_plugin_id
-                else ""
+                f" Migrate to {dep.replacement_plugin_id}." if dep.replacement_plugin_id else ""
             )
             warnings.append(
                 f"Plugin {manifest.plugin_id}@{manifest.version} is deprecated.{replacement}"
@@ -295,9 +291,7 @@ def check_manifest_upgrade_compatibility(
             old_tool.input_schema.required
         )
         for field_name in sorted(added_required_inputs):
-            breaking.append(
-                f"Tool {tool_id!r} added required input field {field_name!r}"
-            )
+            breaking.append(f"Tool {tool_id!r} added required input field {field_name!r}")
         # Changing an existing input property's type breaks callers.
         for field_name, old_prop in old_tool.input_schema.properties.items():
             new_prop = new_tool.input_schema.properties.get(field_name)
@@ -325,9 +319,7 @@ def check_manifest_upgrade_compatibility(
             - set(new_tool.input_schema.required)
         )
         for field_name in sorted(added_optional_inputs):
-            non_breaking.append(
-                f"Tool {tool_id!r} added optional input field {field_name!r}"
-            )
+            non_breaking.append(f"Tool {tool_id!r} added optional input field {field_name!r}")
         added_outputs = set(new_tool.output_schema.properties) - set(
             old_tool.output_schema.properties
         )
@@ -374,9 +366,7 @@ class PluginContractRegistry:
 
     def register_secret(self, name: str, value: str) -> None:
         """Register an execution-scoped secret in the server-side vault."""
-        self._vault.register_secret(
-            name, value, allowed_scopes=frozenset({SecretScope.EXECUTION})
-        )
+        self._vault.register_secret(name, value, allowed_scopes=frozenset({SecretScope.EXECUTION}))
 
     def register_manifest(
         self,
@@ -427,9 +417,7 @@ class PluginContractRegistry:
             valid_tool_ids = {t.tool_id for t in manifest.tools}
             for tool_id, fn in handlers.items():
                 if tool_id not in valid_tool_ids:
-                    raise PluginContractError(
-                        f"Handler provided for unknown tool_id {tool_id!r}"
-                    )
+                    raise PluginContractError(f"Handler provided for unknown tool_id {tool_id!r}")
                 self._handlers[(manifest.plugin_id, manifest.version, tool_id)] = fn
 
         return record
@@ -440,9 +428,7 @@ class PluginContractRegistry:
         """Attach an in-process callable handler for a registered plugin tool."""
         record = self.get_record(plugin_id, version)
         if not any(t.tool_id == tool_id for t in record.manifest.tools):
-            raise PluginNotFoundError(
-                f"Tool {tool_id!r} not declared in {plugin_id}@{version}"
-            )
+            raise PluginNotFoundError(f"Tool {tool_id!r} not declared in {plugin_id}@{version}")
         self._handlers[(plugin_id, version, tool_id)] = handler
 
     def get_record(self, plugin_id: str, version: str) -> PluginRecord:
@@ -510,12 +496,9 @@ class PluginContractRegistry:
         current_time = now or datetime.now(UTC)
         record.manifest = record.manifest.model_copy(update={"deprecation": policy})
         if policy.deprecated:
-            is_sunset = (
-                policy.sunset_date is not None and current_time >= policy.sunset_date
-            ) or (
+            is_sunset = (policy.sunset_date is not None and current_time >= policy.sunset_date) or (
                 policy.sunset_version is not None
-                and parse_semver(self.platform_version)
-                >= parse_semver(policy.sunset_version)
+                and parse_semver(self.platform_version) >= parse_semver(policy.sunset_version)
             )
             record.status = PluginStatus.SUNSET if is_sunset else PluginStatus.DEPRECATED
         return record
@@ -653,14 +636,9 @@ class PluginContractRegistry:
                 )
             else:
                 # Default deterministic contract-echo stub when no custom handler is bound.
-                raw_output = {
-                    k: isolated_payload.get(k, "")
-                    for k in tool.output_schema.properties
-                }
+                raw_output = {k: isolated_payload.get(k, "") for k in tool.output_schema.properties}
 
-            validate_payload_against_schema(
-                raw_output, tool.output_schema, direction="output"
-            )
+            validate_payload_against_schema(raw_output, tool.output_schema, direction="output")
             serialized_output = json.dumps(raw_output, sort_keys=True, default=str)
             self._vault.assert_no_secret_leak(serialized_output, SecretScope.ARTIFACT)
 

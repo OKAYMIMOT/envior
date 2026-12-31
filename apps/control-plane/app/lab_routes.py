@@ -6,7 +6,21 @@ from __future__ import annotations
 import json
 from typing import Annotated
 
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
 from app.auth import require_permission
+from app.db import get_db
+from app.models import (
+    AuditEvent,
+    Environment,
+    Project,
+    SecurityFinding,
+    SimulationRun,
+    TestRun,
+    ValidationReport,
+)
 from app.real_engine import (
     resolve_repo_path,
     run_real_http_load,
@@ -26,20 +40,6 @@ from app.schemas import (
     SimulationRead,
     TestRunCreate,
     TestRunRead,
-)
-from fastapi import APIRouter, Depends, HTTPException, status
-from sqlalchemy import select
-from sqlalchemy.orm import Session
-
-from app.db import get_db
-from app.models import (
-    AuditEvent,
-    Environment,
-    Project,
-    SecurityFinding,
-    SimulationRun,
-    TestRun,
-    ValidationReport,
 )
 from packages.common_models import EnvironmentState, validate_transition
 from packages.common_models.rbac import Permission, Role

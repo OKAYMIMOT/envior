@@ -127,9 +127,7 @@ class SpecialistProfileRegistry:
 
         model_profile = self._qwen_registry.get(record.model_id)
         if model_profile is None:
-            raise KeyError(
-                f"Model '{record.model_id}' is not registered in QwenModelRegistry."
-            )
+            raise KeyError(f"Model '{record.model_id}' is not registered in QwenModelRegistry.")
 
         if record.qualification_status == QualificationStatus.QUALIFIED:
             if not model_profile.availability.is_runtime_available:
@@ -180,7 +178,9 @@ class SpecialistProfileRegistry:
         stored = record.model_copy(deep=True)
         key = (stored.model_id, stored.profile_id)
         history = self._qualifications.setdefault(key, [])
-        if any(existing.qualification_version == stored.qualification_version for existing in history):
+        if any(
+            existing.qualification_version == stored.qualification_version for existing in history
+        ):
             raise ValueError(
                 f"Qualification version '{stored.qualification_version}' already exists for "
                 f"model '{stored.model_id}' on profile '{stored.profile_id}'."
@@ -188,9 +188,7 @@ class SpecialistProfileRegistry:
         history.append(stored)
         return stored
 
-    def get_qualification(
-        self, model_id: str, profile_id: str
-    ) -> ModelQualificationRecord | None:
+    def get_qualification(self, model_id: str, profile_id: str) -> ModelQualificationRecord | None:
         """Return the latest qualification record for a (model_id, profile_id) pair."""
         records = self._qualifications.get((model_id.strip(), profile_id.strip()))
         if not records:

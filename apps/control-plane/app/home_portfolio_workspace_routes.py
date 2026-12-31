@@ -4,15 +4,15 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from app.foundry_home_routes import get_foundry_command_center
-from app.workspace_shell_routes import get_workspace_shell_engine
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.foundry_home_routes import get_foundry_command_center
 from app.models import Project
+from app.workspace_shell_routes import get_workspace_shell_engine
 from packages.common_models.home_portfolio_workspace import (
     ProjectWorkspaceTab,
     ProjectWorkspaceTabUpdateRequest,

@@ -294,9 +294,7 @@ class SupplyChainIntelligenceEngine:
             return attestation, None
 
         severity = (
-            SeverityLevel.HIGH
-            if att_status == AttestationStatus.INVALID
-            else SeverityLevel.MEDIUM
+            SeverityLevel.HIGH if att_status == AttestationStatus.INVALID else SeverityLevel.MEDIUM
         )
         penalty = 0.30 if att_status == AttestationStatus.INVALID else 0.15
         signal = SupplyChainSignal(
@@ -374,9 +372,7 @@ class SupplyChainIntelligenceEngine:
     # ------------------------------------------------------------------
     # Upstream signal ingestion & catalog impact propagation
     # ------------------------------------------------------------------
-    def ingest_vulnerability(
-        self, request: IngestVulnerabilityRequest
-    ) -> SupplyChainImpactReport:
+    def ingest_vulnerability(self, request: IngestVulnerabilityRequest) -> SupplyChainImpactReport:
         """Ingest a vulnerability advisory and update affected capabilities."""
         material = request.severity in {
             SeverityLevel.CRITICAL,
@@ -412,9 +408,7 @@ class SupplyChainIntelligenceEngine:
             ),
         )
 
-    def record_license_change(
-        self, request: RecordLicenseChangeRequest
-    ) -> SupplyChainImpactReport:
+    def record_license_change(self, request: RecordLicenseChangeRequest) -> SupplyChainImpactReport:
         """Record an upstream license change and block/review affected capabilities."""
         old_risk = classify_license(request.old_license)
         new_risk = classify_license(request.new_license)
@@ -467,9 +461,7 @@ class SupplyChainIntelligenceEngine:
             ),
         )
 
-    def record_release_event(
-        self, request: RecordReleaseEventRequest
-    ) -> SupplyChainImpactReport:
+    def record_release_event(self, request: RecordReleaseEventRequest) -> SupplyChainImpactReport:
         """Record an upstream release, breaking change, suspicious release, or compromise."""
         breaking = request.is_breaking or _is_major_bump(request.old_version, request.new_version)
         suspicious_count = len(request.suspicious_indicators)
@@ -700,17 +692,13 @@ class SupplyChainIntelligenceEngine:
             reviews = [r for r in reviews if r.review_status == review_status]
         return reviews
 
-    def resolve_review(
-        self, review_id: str, request: ResolveReviewRequest
-    ) -> ReviewTrigger:
+    def resolve_review(self, review_id: str, request: ResolveReviewRequest) -> ReviewTrigger:
         """Resolve or dismiss an open review trigger."""
         review = self._reviews.get(review_id)
         if review is None:
             raise SupplyChainNotFoundError(f"Review '{review_id}' not found.")
         if request.resolution not in {ReviewStatus.RESOLVED, ReviewStatus.DISMISSED}:
-            raise SupplyChainValidationError(
-                "Resolution status must be 'resolved' or 'dismissed'."
-            )
+            raise SupplyChainValidationError("Resolution status must be 'resolved' or 'dismissed'.")
 
         now = datetime.now(UTC)
         review.review_status = request.resolution
@@ -759,8 +747,7 @@ class SupplyChainIntelligenceEngine:
             "reproducible_build_capabilities": sum(
                 1
                 for c in caps
-                if c.reproducible_build is not None
-                and c.reproducible_build.verified_reproducible
+                if c.reproducible_build is not None and c.reproducible_build.verified_reproducible
             ),
         }
 

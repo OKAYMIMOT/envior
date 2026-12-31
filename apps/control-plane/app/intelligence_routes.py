@@ -8,13 +8,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any
 
-from app.auth import require_permission
-from app.capability_routes import CapabilityRecord
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 from sqlalchemy import DateTime, ForeignKey, String, Text, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
+from app.auth import require_permission
+from app.capability_routes import CapabilityRecord
 from app.db import Base, SessionLocal, get_db
 from app.models import AuditEvent
 from packages.common_models.rbac import Permission, Role

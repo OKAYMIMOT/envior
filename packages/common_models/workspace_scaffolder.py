@@ -5,9 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 
-def scaffold_harborlight_grade_app(
-    ws_dir: Path, slug: str, title: str, prompt: str
-) -> list[str]:
+def scaffold_harborlight_grade_app(ws_dir: Path, slug: str, title: str, prompt: str) -> list[str]:
     """Scaffold a complete, runnable, tested FastAPI + SQLite + dark UI workspace."""
     (ws_dir / "app").mkdir(parents=True, exist_ok=True)
     (ws_dir / "tests").mkdir(parents=True, exist_ok=True)
@@ -66,7 +64,7 @@ def scaffold_harborlight_grade_app(
             "        now = datetime.now(UTC).isoformat()\n"
             "        with self._connect() as conn:\n"
             "            conn.execute(\n"
-            '                "INSERT INTO records (id, title, category, status, notes, created_at) VALUES (?, ?, ?, \'open\', ?, ?)",\n'
+            "                \"INSERT INTO records (id, title, category, status, notes, created_at) VALUES (?, ?, ?, 'open', ?, ?)\",\n"
             "                (rec_id, payload.title, payload.category, payload.notes, now),\n"
             "            )\n"
             "            conn.commit()\n"
@@ -79,7 +77,7 @@ def scaffold_harborlight_grade_app(
             "        return [RecordRead(**dict(r)) for r in rows]\n\n"
             "    def complete(self, rec_id: str) -> RecordRead | None:\n"
             "        with self._connect() as conn:\n"
-            '            cur = conn.execute("UPDATE records SET status = \'completed\' WHERE id = ?", (rec_id,))\n'
+            "            cur = conn.execute(\"UPDATE records SET status = 'completed' WHERE id = ?\", (rec_id,))\n"
             "            conn.commit()\n"
             "            if cur.rowcount == 0:\n"
             "                return None\n"

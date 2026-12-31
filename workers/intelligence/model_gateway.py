@@ -99,7 +99,9 @@ class ModelGateway:
     @classmethod
     def from_env(cls) -> ModelGateway:
         """Build a default gateway using local Qwen Ollama adapter + Gemini remote fallback."""
-        adapter = get_default_qwen_adapter() if os.environ.get("ENVIOR_DISABLE_LOCAL") != "1" else None
+        adapter = (
+            get_default_qwen_adapter() if os.environ.get("ENVIOR_DISABLE_LOCAL") != "1" else None
+        )
         local = adapter.as_gateway_callable() if adapter is not None else None
         remote = make_gemini_provider() if os.environ.get("GEMINI_API_KEY") else None
         return cls(local_provider=local, remote_provider=remote, local_adapter=adapter)

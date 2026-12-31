@@ -47,10 +47,7 @@ def _model_supports_capability(model: QwenModelProfile, capability: str) -> bool
     if cap in ("tool_use", "tool_calling"):
         return model.tool_calling.advertised or "tool_calling" in model.task_capabilities
     if cap == "structured_output":
-        return (
-            model.structured_output.advertised
-            or "structured_output" in model.task_capabilities
-        )
+        return model.structured_output.advertised or "structured_output" in model.task_capabilities
     if cap == "embeddings":
         return "embeddings" in model.task_capabilities or "embedding" in model.model_id.lower()
     return cap in model.task_capabilities
@@ -97,9 +94,7 @@ class SpecialistProfileRegistry:
             self._latest_version[pid] = ver
         return stored
 
-    def get(
-        self, profile_id: str, *, version: str | None = None
-    ) -> SpecialistProfile | None:
+    def get(self, profile_id: str, *, version: str | None = None) -> SpecialistProfile | None:
         """Fetch a SpecialistProfile by ID and optional exact version."""
         pid = profile_id.strip()
         versions = self._versions.get(pid)
@@ -220,9 +215,7 @@ class SpecialistQualificationHarness:
         self, model_id: str, task: BenchmarkTask
     ) -> tuple[str, float, float | None]:
         if self._adapter is None:
-            raise RuntimeError(
-                "No LocalInferenceAdapter or custom task runner configured."
-            )
+            raise RuntimeError("No LocalInferenceAdapter or custom task runner configured.")
         start = time.perf_counter()
         resp = self._adapter.infer(
             InferenceRequest(
@@ -321,8 +314,7 @@ class SpecialistQualificationHarness:
             and avg_latency_ms > profile.maximum_latency_target
         ):
             failure_reasons.append(
-                f"avg_latency_ms {avg_latency_ms:.2f} > "
-                f"target {profile.maximum_latency_target:.2f}"
+                f"avg_latency_ms {avg_latency_ms:.2f} > target {profile.maximum_latency_target:.2f}"
             )
 
         passed = len(failure_reasons) == 0
@@ -357,15 +349,11 @@ class SpecialistQualificationHarness:
             unsupported_claim_rate=unsupported_claim_rate,
             avg_latency_ms=avg_latency_ms,
             passed=passed,
-            status=(
-                QualificationStatus.QUALIFIED if passed else QualificationStatus.DEGRADED
-            ),
+            status=(QualificationStatus.QUALIFIED if passed else QualificationStatus.DEGRADED),
             previous_primary_model_id=profile.primary_model_id,
             evaluated_at=now,
             notes="; ".join(failure_reasons) if failure_reasons else "Passed all thresholds.",
         )
 
-        self._profile_registry.record_qualification(
-            record, promote_as_primary=promote_on_pass
-        )
+        self._profile_registry.record_qualification(record, promote_as_primary=promote_on_pass)
         return result, record

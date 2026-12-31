@@ -32,7 +32,10 @@ def _load_control_plane_client() -> TestClient:
     cp_app_dir = Path(__file__).resolve().parents[1] / "apps" / "control-plane" / "app"
     # Verify live wiring in apps/control-plane/app/main.py
     main_src = (cp_app_dir / "main.py").read_text(encoding="utf-8")
-    assert "from app.platform_architecture_routes import router as platform_architecture_router" in main_src
+    assert (
+        "from app.platform_architecture_routes import router as platform_architecture_router"
+        in main_src
+    )
     assert "app.include_router(platform_architecture_router)" in main_src
 
     spec = importlib.util.spec_from_file_location(

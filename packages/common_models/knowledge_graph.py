@@ -122,9 +122,8 @@ def _enforce_verification_policy(
             "Graph facts cannot be marked verified solely from model_inference provenance."
         )
 
-    if (
-        status == VerificationStatus.UNVERIFIED
-        and all(p.source_type == ProvenanceSourceType.MODEL_INFERENCE for p in provenance)
+    if status == VerificationStatus.UNVERIFIED and all(
+        p.source_type == ProvenanceSourceType.MODEL_INFERENCE for p in provenance
     ):
         return VerificationStatus.MODEL_INFERRED
 

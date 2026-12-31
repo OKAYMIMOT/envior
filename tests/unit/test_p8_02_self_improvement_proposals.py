@@ -583,8 +583,6 @@ def test_control_plane_proposal_api_routes() -> None:
     assert good_approve.status_code == 200
     assert good_approve.json()["approval_gate"]["can_execute"] is True
 
-    ok_resp = client.get(
-        f"/api/v1/self-improvement/proposals/packages/{pkg_id}/execution-check"
-    )
+    ok_resp = client.get(f"/api/v1/self-improvement/proposals/packages/{pkg_id}/execution-check")
     assert ok_resp.status_code == 200
     assert ok_resp.json()["can_execute"] is True

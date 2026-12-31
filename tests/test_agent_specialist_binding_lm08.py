@@ -220,7 +220,10 @@ def test_multi_stage_profile_switch_preserves_agent_contract_and_records_trace()
     assert res_inspect.preserved_tools == ["repo_reader", "ast_indexer", "code_search"]
     assert res_inspect.preserved_permissions == ["read:repository", "read:memory"]
     assert res_inspect.memory_scope == "repository"
-    assert res_inspect.output_schema == {"type": "object", "required": ["findings", "evidence_refs"]}
+    assert res_inspect.output_schema == {
+        "type": "object",
+        "required": ["findings", "evidence_refs"],
+    }
 
     res_extract = engine.resolve_stage(
         AgentStageResolutionRequest(

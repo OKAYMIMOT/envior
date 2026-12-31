@@ -461,9 +461,7 @@ class PlatformArchitectureEngine:
 
     def list_user_memberships(self, user_id: str) -> list[OrgMembership]:
         return [
-            m
-            for m in self._memberships.values()
-            if m.user_id == user_id and m.status == "active"
+            m for m in self._memberships.values() if m.user_id == user_id and m.status == "active"
         ]
 
     def switch_workspace(self, *, user_id: str, target_org_id: str) -> WorkspaceSession:
@@ -528,8 +526,12 @@ class PlatformArchitectureEngine:
         if "branding_primary_color" in updates:
             color = str(updates["branding_primary_color"])
             if not (color.startswith("#") and len(color) in {4, 7}):
-                raise ConfigValidationError("branding_primary_color must be a hex color (#RGB or #RRGGBB).")
-        if "resource_categories" in updates and not isinstance(updates["resource_categories"], list):
+                raise ConfigValidationError(
+                    "branding_primary_color must be a hex color (#RGB or #RRGGBB)."
+                )
+        if "resource_categories" in updates and not isinstance(
+            updates["resource_categories"], list
+        ):
             raise ConfigValidationError("resource_categories must be a list of strings.")
         if "workflow_statuses" in updates and not updates["workflow_statuses"]:
             raise ConfigValidationError("workflow_statuses cannot be empty.")
@@ -592,9 +594,7 @@ class PlatformArchitectureEngine:
         missing_deps = [
             dep
             for dep in mod.dependencies
-            if not (
-                (org_id, dep) in self._org_modules and self._org_modules[(org_id, dep)].enabled
-            )
+            if not ((org_id, dep) in self._org_modules and self._org_modules[(org_id, dep)].enabled)
         ]
         if missing_deps:
             raise ModuleDependencyError(
@@ -697,9 +697,7 @@ class PlatformArchitectureEngine:
                     "status": o.status,
                     "config_version": self._config_versions[o.org_id][-1].version,
                     "active_modules": [
-                        a.module_key
-                        for a in self.get_org_modules(o.org_id)
-                        if a.enabled
+                        a.module_key for a in self.get_org_modules(o.org_id) if a.enabled
                     ],
                 }
                 for o in self._orgs.values()

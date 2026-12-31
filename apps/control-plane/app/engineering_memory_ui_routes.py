@@ -8,14 +8,14 @@ from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
-from app.auth import require_permission
-from app.memory_routes import EngineeringMemoryRecord
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import HTMLResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.auth import require_permission
 from app.db import get_db
+from app.memory_routes import EngineeringMemoryRecord
 from app.models import AuditEvent
 from packages.common_models.engineering_memory import OutcomeFeedback
 from packages.common_models.engineering_memory_ui import (

@@ -21,6 +21,8 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
+from fastapi import APIRouter
+
 from app.agent_specialist_binding_routes import get_agent_specialist_binding_engine
 from app.evidence_routing_learning_routes import get_routing_learning_service
 from app.hardware_scheduler_routes import (
@@ -35,7 +37,6 @@ from app.local_model_benchmark_routes import get_local_model_benchmark_harness
 from app.model_session_manager_routes import get_model_session_manager
 from app.qwen_local_runtime_routes import get_qwen_runtime_adapter
 from app.qwen_model_registry_routes import get_qwen_model_registry
-from fastapi import APIRouter
 
 router = APIRouter(
     prefix="/api/v1/model-observatory",
@@ -137,9 +138,7 @@ def _collect_benchmarks() -> dict[str, Any]:
     try:
         harness = get_local_model_benchmark_harness()
         local_runs = (
-            [_dump(r) for r in harness.list_runs()]
-            if hasattr(harness, "list_runs")
-            else []
+            [_dump(r) for r in harness.list_runs()] if hasattr(harness, "list_runs") else []
         )
         evaluator = get_independent_evaluator()
         eval_runs = [_dump(r) for r in evaluator.list_runs()]
@@ -171,7 +170,9 @@ def _collect_active_sessions() -> dict[str, Any]:
         metrics = _dump(manager.get_metrics())
         policy = _dump(manager.policy)
         active_count = sum(
-            1 for s in sessions if str(s.get("state", "")).lower() in {"ready", "loaded", "busy", "active"}
+            1
+            for s in sessions
+            if str(s.get("state", "")).lower() in {"ready", "loaded", "busy", "active"}
         )
         return {
             "status": "empty" if not sessions else "healthy",
@@ -279,8 +280,7 @@ def _collect_execution_history() -> dict[str, Any]:
                     "kind": "binding_resolution",
                     "id": trace.get("trace_id") or trace.get("agent_id"),
                     "agent_id": trace.get("agent_id"),
-                    "profile_id": trace.get("resolved_profile_id")
-                    or trace.get("profile_id"),
+                    "profile_id": trace.get("resolved_profile_id") or trace.get("profile_id"),
                     "model_id": trace.get("selected_model_id") or trace.get("model_id"),
                     "reason": trace.get("reason") or trace.get("routing_reason") or "",
                     "fallback_used": bool(trace.get("fallback_used", False)),

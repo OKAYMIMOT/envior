@@ -378,7 +378,9 @@ class ContextAssemblyEngine:
                 candidates_by_id[r.record_id] = r
 
         excluded: list[ExcludedContextRecord] = []
-        scored_candidates: list[tuple[ContextSourceRecord, float, FreshnessStatus, float | None]] = []
+        scored_candidates: list[
+            tuple[ContextSourceRecord, float, FreshnessStatus, float | None]
+        ] = []
         stale_excluded = 0
 
         for record in candidates_by_id.values():

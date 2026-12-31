@@ -47,9 +47,7 @@ def list_experience_modes() -> dict[str, Any]:
     return {
         "modes": [p.model_dump(mode="json") for p in engine.list_profiles()],
         "guided_defaults": [d.model_dump(mode="json") for d in GUIDED_RECOMMENDED_DEFAULTS],
-        "consequential_choices": [
-            c.model_dump(mode="json") for c in GUIDED_CONSEQUENTIAL_CHOICES
-        ],
+        "consequential_choices": [c.model_dump(mode="json") for c in GUIDED_CONSEQUENTIAL_CHOICES],
         "l3_reused_capabilities": L3_VERIFIED_CAPABILITIES,
     }
 

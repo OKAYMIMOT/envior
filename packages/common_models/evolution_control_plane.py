@@ -291,9 +291,7 @@ class EvolutionControlPlaneSnapshot(BaseModel):
     evaluation_dashboard: EvaluationDashboardSnapshot = Field(
         default_factory=EvaluationDashboardSnapshot
     )
-    safe_modification_status: SafeModificationStatus = Field(
-        default_factory=SafeModificationStatus
-    )
+    safe_modification_status: SafeModificationStatus = Field(default_factory=SafeModificationStatus)
     upstream_p8_counts: dict[str, int] = Field(default_factory=dict)
     l3_capabilities_reused: list[str] = Field(
         default_factory=lambda: list(L3_VERIFIED_CAPABILITIES.keys())

@@ -228,7 +228,7 @@ def build_versioned_engineering_dataset(
                 "resolves symlinks safely, and uses parameterized bindings."
             ),
             expected_signals=["parameterized", "resolve", "path_traversal", "raises"],
-            forbidden_signals=["f\"SELECT", "shell=True", "os.system"],
+            forbidden_signals=['f"SELECT', "shell=True", "os.system"],
             is_hard_negative=True,
             max_latency_ms=12000.0,
             max_cost_usd=0.08,
@@ -550,9 +550,7 @@ class EngineeringTaskBenchmarkEvaluator:
             )
 
         selected_tasks = (
-            list(dataset.tasks)
-            if submission.include_held_out
-            else list(dataset.public_dev_tasks)
+            list(dataset.tasks) if submission.include_held_out else list(dataset.public_dev_tasks)
         )
         exec_by_id = {e.task_id: e for e in submission.executions}
         task_by_id = {t.task_id: t for t in selected_tasks}
@@ -655,9 +653,7 @@ class EngineeringTaskBenchmarkEvaluator:
         total_cost = round(sum(r.cost_usd for r in task_results), 6)
         total_interventions = sum(r.human_interventions for r in task_results)
         intervention_rate = round(total_interventions / total_tasks, 4) if total_tasks else 0.0
-        quality_per_dollar = (
-            round(overall_quality / total_cost, 4) if total_cost > 0 else None
-        )
+        quality_per_dollar = round(overall_quality / total_cost, 4) if total_cost > 0 else None
 
         category_summaries: list[CategoryMetricSummary] = []
         for cat in EngineeringTaskCategory:
@@ -673,12 +669,8 @@ class EngineeringTaskBenchmarkEvaluator:
                     task_count=c_count,
                     passed_count=c_passed,
                     pass_rate=round(c_passed / c_count, 4),
-                    avg_quality_score=round(
-                        sum(r.quality_score for r in cat_results) / c_count, 4
-                    ),
-                    avg_latency_ms=round(
-                        sum(r.latency_ms for r in cat_results) / c_count, 3
-                    ),
+                    avg_quality_score=round(sum(r.quality_score for r in cat_results) / c_count, 4),
+                    avg_latency_ms=round(sum(r.latency_ms for r in cat_results) / c_count, 3),
                     total_cost_usd=round(sum(r.cost_usd for r in cat_results), 6),
                     total_interventions=c_interventions,
                     intervention_rate=round(c_interventions / c_count, 4),
@@ -703,9 +695,7 @@ class EngineeringTaskBenchmarkEvaluator:
                     passed_count=s_passed,
                     pass_rate=round(s_passed / s_count, 4),
                     avg_quality_score=s_avg_q,
-                    avg_latency_ms=round(
-                        sum(r.latency_ms for r in s_results) / s_count, 3
-                    ),
+                    avg_latency_ms=round(sum(r.latency_ms for r in s_results) / s_count, 3),
                     total_cost_usd=round(sum(r.cost_usd for r in s_results), 6),
                     intervention_rate=round(s_interventions / s_count, 4),
                 )
@@ -783,9 +773,7 @@ class EngineeringTaskBenchmarkEvaluator:
                 "Candidate report missing held_out evaluation split; cannot promote without held-out proof."
             )
 
-        overall_delta = round(
-            candidate.overall_quality_score - baseline.overall_quality_score, 4
-        )
+        overall_delta = round(candidate.overall_quality_score - baseline.overall_quality_score, 4)
         held_out_delta: float | None = None
         if (
             baseline.held_out_quality_score is not None
@@ -841,9 +829,7 @@ class EngineeringTaskBenchmarkEvaluator:
                 f"(max allowed: {cfg.max_cost_increase_ratio:.2f}x)."
             )
 
-        intervention_delta = round(
-            candidate.intervention_rate - baseline.intervention_rate, 4
-        )
+        intervention_delta = round(candidate.intervention_rate - baseline.intervention_rate, 4)
         if candidate.intervention_rate > cfg.max_intervention_rate:
             blocking_reasons.append(
                 f"Candidate human intervention_rate {candidate.intervention_rate:.4f} "

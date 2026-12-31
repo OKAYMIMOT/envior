@@ -102,9 +102,7 @@ def upsert_twin_edge(project_id: str, request: UpsertEdgeRequest) -> dict[str, A
 
 
 @router.post("/projects/{project_id}/sync-architecture")
-def sync_twin_architecture(
-    project_id: str, request: SyncArchitectureRequest
-) -> dict[str, Any]:
+def sync_twin_architecture(project_id: str, request: SyncArchitectureRequest) -> dict[str, Any]:
     """Synchronize the digital twin from an architecture specification and evidence."""
     try:
         snapshot = get_digital_twin_engine().sync_from_architecture(project_id, request)
@@ -139,9 +137,7 @@ def get_stale_relationships(
 
 
 @router.post("/projects/{project_id}/impact")
-def analyze_change_impact(
-    project_id: str, request: ChangeImpactRequest
-) -> dict[str, Any]:
+def analyze_change_impact(project_id: str, request: ChangeImpactRequest) -> dict[str, Any]:
     """Run a change-impact query identifying affected components, tests, and stale facts."""
     try:
         result = get_digital_twin_engine().analyze_change_impact(
@@ -169,9 +165,7 @@ def identify_bottlenecks(
 
 
 @router.post("/projects/{project_id}/migration-path")
-def plan_safest_migration(
-    project_id: str, request: MigrationPathRequest
-) -> dict[str, Any]:
+def plan_safest_migration(project_id: str, request: MigrationPathRequest) -> dict[str, Any]:
     """Compute a dependency-ordered safe migration path with test gates and rollback checkpoints."""
     try:
         result = get_digital_twin_engine().plan_safest_migration(

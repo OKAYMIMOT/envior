@@ -587,7 +587,11 @@ def audit_hallucinations_and_citation_support(
 
         for claim_id, expected_srcs in ex.supported_claim_sources.items():
             expected_set = set(expected_srcs)
-            cited_set = set(pred_claim_map[claim_id].cited_source_ids) if claim_id in pred_claim_map else set()
+            cited_set = (
+                set(pred_claim_map[claim_id].cited_source_ids)
+                if claim_id in pred_claim_map
+                else set()
+            )
             citation_fn += len(expected_set - cited_set)
 
     # Also account for hallucinated returned sources even if not cited in a claim
@@ -598,9 +602,7 @@ def audit_hallucinations_and_citation_support(
     hallucinated_rate = (
         round(hallucinated_citations / total_citations, 4) if total_citations > 0 else 0.0
     )
-    unsupported_rate = (
-        round(unsupported_claims / total_claims, 4) if total_claims > 0 else 1.0
-    )
+    unsupported_rate = round(unsupported_claims / total_claims, 4) if total_claims > 0 else 1.0
     cit_precision, cit_recall, _ = _precision_recall_f1(citation_tp, citation_fp, citation_fn)
 
     return HallucinationAudit(
@@ -893,7 +895,9 @@ def evaluate_regression_gate(
     passed = len(blocking_reasons) == 0
     if passed:
         verdict = RegressionGateVerdict.PASS
-    elif candidate.hallucination_audit.hallucinated_source_rate > policy.max_hallucinated_source_rate:
+    elif (
+        candidate.hallucination_audit.hallucinated_source_rate > policy.max_hallucinated_source_rate
+    ):
         verdict = RegressionGateVerdict.BLOCKED
     else:
         verdict = RegressionGateVerdict.FAIL

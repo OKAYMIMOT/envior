@@ -40,9 +40,7 @@ _SECRET_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ("bearer_token", re.compile(r"(?i)\bBearer\s+[A-Za-z0-9\-._~+/]+=*")),
     (
         "private_key_block",
-        re.compile(
-            r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----"
-        ),
+        re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----"),
     ),
     (
         "kv_secret",
@@ -142,6 +140,7 @@ def redact_secrets(text: str) -> tuple[str, int]:
     total_count = 0
     for name, pattern in _SECRET_PATTERNS:
         if name == "kv_secret":
+
             def _replace_kv(match: re.Match[str]) -> str:
                 nonlocal total_count
                 total_count += 1
@@ -269,9 +268,7 @@ class TaskContextEngineeringService:
 
         if request.candidate_source_ids is not None:
             candidates = [
-                self._sources[sid]
-                for sid in request.candidate_source_ids
-                if sid in self._sources
+                self._sources[sid] for sid in request.candidate_source_ids if sid in self._sources
             ]
         else:
             candidates = list(self._sources.values())
@@ -437,9 +434,7 @@ class TaskContextEngineeringService:
             )
 
         avg_rel = (
-            round(sum(c.relevance_score for c in included) / len(included), 4)
-            if included
-            else 0.0
+            round(sum(c.relevance_score for c in included) / len(included), 4) if included else 0.0
         )
         utilization = round(used_tokens / request.max_tokens, 4)
 
@@ -526,17 +521,9 @@ class TaskContextEngineeringService:
             for ex in p.excluded_sections
             if ex.reason == ExclusionReason.REPO_DUMP_BLOCKED
         )
-        mean_rel = (
-            round(sum(p.average_relevance for p in pkgs) / len(pkgs), 4)
-            if pkgs
-            else 0.0
-        )
-        mean_recall = (
-            round(sum(e.recall for e in evals) / len(evals), 4) if evals else 0.0
-        )
-        mean_precision = (
-            round(sum(e.precision for e in evals) / len(evals), 4) if evals else 0.0
-        )
+        mean_rel = round(sum(p.average_relevance for p in pkgs) / len(pkgs), 4) if pkgs else 0.0
+        mean_recall = round(sum(e.recall for e in evals) / len(evals), 4) if evals else 0.0
+        mean_precision = round(sum(e.precision for e in evals) / len(evals), 4) if evals else 0.0
         error_rate = (
             round(
                 sum(1 for e in evals if e.context_induced_error) / len(evals),

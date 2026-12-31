@@ -51,13 +51,69 @@ from packages.common_models.project_contract import (
 # ---------------------------------------------------------------------------
 
 _DOMAIN_KEYWORDS: dict[str, tuple[str, ...]] = {
-    "fintech": ("payment", "billing", "invoice", "stripe", "ledger", "bank", "pci", "transaction", "fraud"),
-    "healthcare": ("patient", "clinical", "hipaa", "ehr", "medical", "diagnosis", "telehealth", "pharmacy"),
-    "ecommerce": ("cart", "checkout", "catalog", "order", "inventory", "warehouse", "shopify", "sku", "shipping"),
-    "saas": ("tenant", "multi-tenant", "subscription", "workspace", "onboarding", "seat", "sso", "rbac"),
-    "devops": ("deploy", "ci/cd", "pipeline", "kubernetes", "docker", "observability", "incident", "alert"),
+    "fintech": (
+        "payment",
+        "billing",
+        "invoice",
+        "stripe",
+        "ledger",
+        "bank",
+        "pci",
+        "transaction",
+        "fraud",
+    ),
+    "healthcare": (
+        "patient",
+        "clinical",
+        "hipaa",
+        "ehr",
+        "medical",
+        "diagnosis",
+        "telehealth",
+        "pharmacy",
+    ),
+    "ecommerce": (
+        "cart",
+        "checkout",
+        "catalog",
+        "order",
+        "inventory",
+        "warehouse",
+        "shopify",
+        "sku",
+        "shipping",
+    ),
+    "saas": (
+        "tenant",
+        "multi-tenant",
+        "subscription",
+        "workspace",
+        "onboarding",
+        "seat",
+        "sso",
+        "rbac",
+    ),
+    "devops": (
+        "deploy",
+        "ci/cd",
+        "pipeline",
+        "kubernetes",
+        "docker",
+        "observability",
+        "incident",
+        "alert",
+    ),
     "ai_platform": ("rag", "vector", "qdrant", "llm", "agent", "embedding", "prompt", "evaluation"),
-    "crm_sales": ("lead", "deal", "pipeline", "crm", "salesforce", "hubspot", "prospect", "campaign"),
+    "crm_sales": (
+        "lead",
+        "deal",
+        "pipeline",
+        "crm",
+        "salesforce",
+        "hubspot",
+        "prospect",
+        "campaign",
+    ),
     "support": ("ticket", "helpdesk", "sla", "triage", "escalation", "knowledge base", "chat"),
     "logistics": ("shipment", "fleet", "route", "carrier", "tracking", "supply chain", "customs"),
     "iot": ("sensor", "telemetry", "device", "mqtt", "edge", "firmware", "stream"),
@@ -74,9 +130,17 @@ _ENTITY_PATTERNS: dict[str, tuple[str, DataSensitivity, str]] = {
     "order": ("Order", DataSensitivity.CONFIDENTIAL, "Customer order and fulfillment state"),
     "invoice": ("Invoice", DataSensitivity.CONFIDENTIAL, "Billing invoice and line items"),
     "payment": ("Payment", DataSensitivity.RESTRICTED, "Payment transaction and settlement record"),
-    "subscription": ("Subscription", DataSensitivity.CONFIDENTIAL, "Recurring billing subscription"),
+    "subscription": (
+        "Subscription",
+        DataSensitivity.CONFIDENTIAL,
+        "Recurring billing subscription",
+    ),
     "billing": ("Subscription", DataSensitivity.CONFIDENTIAL, "Recurring billing subscription"),
-    "inventory": ("InventoryItem", DataSensitivity.INTERNAL, "Tracked inventory item and stock level"),
+    "inventory": (
+        "InventoryItem",
+        DataSensitivity.INTERNAL,
+        "Tracked inventory item and stock level",
+    ),
     "warehouse": ("Warehouse", DataSensitivity.INTERNAL, "Warehouse location and capacity"),
     "shipment": ("Shipment", DataSensitivity.INTERNAL, "Shipment tracking and carrier metadata"),
     "ticket": ("Ticket", DataSensitivity.INTERNAL, "Support ticket and resolution history"),
@@ -85,7 +149,11 @@ _ENTITY_PATTERNS: dict[str, tuple[str, DataSensitivity, str]] = {
     "notification": ("Notification", DataSensitivity.INTERNAL, "Outbound user notification"),
     "email": ("EmailAlert", DataSensitivity.INTERNAL, "Outbound email message record"),
     "workspace": ("Workspace", DataSensitivity.INTERNAL, "Isolated team or tenant workspace"),
-    "audit": ("AuditLog", DataSensitivity.CONFIDENTIAL, "Immutable security and action audit trail"),
+    "audit": (
+        "AuditLog",
+        DataSensitivity.CONFIDENTIAL,
+        "Immutable security and action audit trail",
+    ),
     "sensor": ("SensorReading", DataSensitivity.INTERNAL, "Time-series IoT sensor telemetry"),
     "device": ("Device", DataSensitivity.INTERNAL, "Registered edge or IoT device"),
     "deal": ("Deal", DataSensitivity.CONFIDENTIAL, "Sales opportunity and stage"),
@@ -139,34 +207,153 @@ _ROLE_PATTERNS: dict[str, tuple[str, list[str]]] = {
 }
 
 _WORKFLOW_PATTERNS: tuple[tuple[str, str, list[str]], ...] = (
-    ("onboarding", "User Onboarding", ["Register account", "Verify identity", "Complete initial setup"]),
+    (
+        "onboarding",
+        "User Onboarding",
+        ["Register account", "Verify identity", "Complete initial setup"],
+    ),
     ("checkout", "Checkout & Payment", ["Review cart", "Submit payment", "Receive confirmation"]),
-    ("triage", "Ticket Triage & Escalation", ["Ingest ticket", "Classify priority", "Assign and resolve"]),
-    ("approval", "Approval Workflow", ["Submit request", "Review by approver", "Record decision and notify"]),
-    ("export", "Data Export", ["Select filters", "Generate export", "Download or deliver artifact"]),
-    ("sync", "External Data Sync", ["Authenticate provider", "Fetch delta records", "Reconcile and log"]),
-    ("alert", "Alerting & Notification", ["Detect threshold breach", "Dispatch alert", "Acknowledge incident"]),
-    ("search", "Search & Retrieval", ["Submit query", "Rank matching records", "Display filtered results"]),
-    ("report", "Scheduled Reporting", ["Aggregate metrics", "Render report", "Distribute to stakeholders"]),
-    ("ingest", "Document / Data Ingestion", ["Upload payload", "Validate schema", "Index and persist"]),
+    (
+        "triage",
+        "Ticket Triage & Escalation",
+        ["Ingest ticket", "Classify priority", "Assign and resolve"],
+    ),
+    (
+        "approval",
+        "Approval Workflow",
+        ["Submit request", "Review by approver", "Record decision and notify"],
+    ),
+    (
+        "export",
+        "Data Export",
+        ["Select filters", "Generate export", "Download or deliver artifact"],
+    ),
+    (
+        "sync",
+        "External Data Sync",
+        ["Authenticate provider", "Fetch delta records", "Reconcile and log"],
+    ),
+    (
+        "alert",
+        "Alerting & Notification",
+        ["Detect threshold breach", "Dispatch alert", "Acknowledge incident"],
+    ),
+    (
+        "search",
+        "Search & Retrieval",
+        ["Submit query", "Rank matching records", "Display filtered results"],
+    ),
+    (
+        "report",
+        "Scheduled Reporting",
+        ["Aggregate metrics", "Render report", "Distribute to stakeholders"],
+    ),
+    (
+        "ingest",
+        "Document / Data Ingestion",
+        ["Upload payload", "Validate schema", "Index and persist"],
+    ),
 )
 
 _NFR_INDICATORS: dict[str, tuple[str, ...]] = {
-    "performance": ("latency", "ms", "millisecond", "response time", "p95", "p99", "throughput", "rps", "qps", "fast"),
-    "availability": ("uptime", "availability", "sla", "99.", "high availability", "failover", "disaster recovery", "zero downtime"),
-    "security": ("rbac", "auth", "oauth", "sso", "mfa", "encrypt", "tls", "https", "rate limit", "audit log", "zero trust", "owasp", "secret"),
-    "privacy": ("pii", "gdpr", "ccpa", "redaction", "anonymize", "right to be forgotten", "consent", "data residency", "retention"),
+    "performance": (
+        "latency",
+        "ms",
+        "millisecond",
+        "response time",
+        "p95",
+        "p99",
+        "throughput",
+        "rps",
+        "qps",
+        "fast",
+    ),
+    "availability": (
+        "uptime",
+        "availability",
+        "sla",
+        "99.",
+        "high availability",
+        "failover",
+        "disaster recovery",
+        "zero downtime",
+    ),
+    "security": (
+        "rbac",
+        "auth",
+        "oauth",
+        "sso",
+        "mfa",
+        "encrypt",
+        "tls",
+        "https",
+        "rate limit",
+        "audit log",
+        "zero trust",
+        "owasp",
+        "secret",
+    ),
+    "privacy": (
+        "pii",
+        "gdpr",
+        "ccpa",
+        "redaction",
+        "anonymize",
+        "right to be forgotten",
+        "consent",
+        "data residency",
+        "retention",
+    ),
     "compliance": ("hipaa", "soc2", "soc 2", "pci", "pci-dss", "iso 27001", "fedramp", "ferpa"),
-    "scalability": ("scale", "scalable", "concurrent", "multi-tenant", "horizontal", "auto-scaling"),
+    "scalability": (
+        "scale",
+        "scalable",
+        "concurrent",
+        "multi-tenant",
+        "horizontal",
+        "auto-scaling",
+    ),
     "accessibility": ("wcag", "accessibility", "a11y", "screen reader", "keyboard navigation"),
     "reliability": ("backup", "idempotent", "retry", "dead letter", "durable", "immutable"),
 }
 
 _TECH_STACK_TOKENS: tuple[str, ...] = (
-    "python", "fastapi", "django", "flask", "node", "nodejs", "typescript", "javascript",
-    "react", "nextjs", "next.js", "vue", "svelte", "go", "golang", "rust", "java", "spring",
-    "postgres", "postgresql", "mysql", "sqlite", "mongodb", "redis", "kafka", "rabbitmq",
-    "docker", "kubernetes", "k8s", "terraform", "aws", "gcp", "azure", "graphql", "grpc", "php",
+    "python",
+    "fastapi",
+    "django",
+    "flask",
+    "node",
+    "nodejs",
+    "typescript",
+    "javascript",
+    "react",
+    "nextjs",
+    "next.js",
+    "vue",
+    "svelte",
+    "go",
+    "golang",
+    "rust",
+    "java",
+    "spring",
+    "postgres",
+    "postgresql",
+    "mysql",
+    "sqlite",
+    "mongodb",
+    "redis",
+    "kafka",
+    "rabbitmq",
+    "docker",
+    "kubernetes",
+    "k8s",
+    "terraform",
+    "aws",
+    "gcp",
+    "azure",
+    "graphql",
+    "grpc",
+    "php",
 )
 
 _COMPLIANCE_MAP: dict[str, str] = {
@@ -182,9 +369,26 @@ _COMPLIANCE_MAP: dict[str, str] = {
 }
 
 _VAGUE_TERMS: tuple[str, ...] = (
-    "fast", "scalable", "cheap", "modern", "clean", "nice", "soon", "asap",
-    "etc", "tbd", "maybe", "possibly", "somehow", "stuff", "things", "good enough",
-    "world-class", "enterprise-grade", "seamless", "intuitive",
+    "fast",
+    "scalable",
+    "cheap",
+    "modern",
+    "clean",
+    "nice",
+    "soon",
+    "asap",
+    "etc",
+    "tbd",
+    "maybe",
+    "possibly",
+    "somehow",
+    "stuff",
+    "things",
+    "good enough",
+    "world-class",
+    "enterprise-grade",
+    "seamless",
+    "intuitive",
 )
 
 
@@ -270,7 +474,9 @@ class ConfidenceCalibrator:
         self.intercept = intercept
         self.is_fitted = False
 
-    def fit(self, raw_confidences: list[float], empirical_accuracies: list[float]) -> ConfidenceCalibrator:
+    def fit(
+        self, raw_confidences: list[float], empirical_accuracies: list[float]
+    ) -> ConfidenceCalibrator:
         if not raw_confidences or len(raw_confidences) != len(empirical_accuracies):
             return self
         n = len(raw_confidences)
@@ -334,8 +540,17 @@ def _detect_domain(lower: str) -> str:
 def _classify_priority(clause_lower: str) -> tuple[RequirementPriority, bool]:
     """Return (priority, is_deferred) for a clause."""
     wont_markers = (
-        "won't", "wont", "out of scope", "not in v1", "exclude", "do not build",
-        "don't build", "defer", "phase 2", "post-mvp", "not required in v1",
+        "won't",
+        "wont",
+        "out of scope",
+        "not in v1",
+        "exclude",
+        "do not build",
+        "don't build",
+        "defer",
+        "phase 2",
+        "post-mvp",
+        "not required in v1",
     )
     if any(m in clause_lower for m in wont_markers):
         return RequirementPriority.WONT, True
@@ -360,10 +575,31 @@ def _classify_kind(clause_lower: str) -> tuple[RequirementKind, list[str]]:
 
     # Check if clause is primarily non-functional.
     nfr_strong = (
-        "latency", "uptime", "availability", "sla", "99.", "ms", "millisecond",
-        "hipaa", "soc2", "soc 2", "gdpr", "pci", "wcag", "encrypt", "rbac",
-        "rate limit", "audit log", "data residency", "budget", "must not use",
-        "forbidden", "zero downtime", "failover", "backup", "retention",
+        "latency",
+        "uptime",
+        "availability",
+        "sla",
+        "99.",
+        "ms",
+        "millisecond",
+        "hipaa",
+        "soc2",
+        "soc 2",
+        "gdpr",
+        "pci",
+        "wcag",
+        "encrypt",
+        "rbac",
+        "rate limit",
+        "audit log",
+        "data residency",
+        "budget",
+        "must not use",
+        "forbidden",
+        "zero downtime",
+        "failover",
+        "backup",
+        "retention",
     )
     if matched_nfr_tags and any(s in clause_lower for s in nfr_strong):
         return RequirementKind.NON_FUNCTIONAL, matched_nfr_tags
@@ -424,7 +660,9 @@ def _extract_constraints(lower: str) -> OperationalConstraints:
         lower,
     )
     if not m_budget:
-        m_budget = re.search(r"\$\s*([\d,]+(?:\.\d+)?)\s*(?:/\s*mo|/\s*month|per\s+month|monthly)", lower)
+        m_budget = re.search(
+            r"\$\s*([\d,]+(?:\.\d+)?)\s*(?:/\s*mo|/\s*month|per\s+month|monthly)", lower
+        )
     if m_budget:
         budget = float(m_budget.group(1).replace(",", ""))
     elif "zero budget" in lower or "$0" in lower:
@@ -529,7 +767,9 @@ def _extract_nl_contradictions(
     found: list[Contradiction] = []
 
     # 1. Air-gapped / no external APIs vs external cloud integrations.
-    if ("air-gapped" in lower or "no external api" in lower or "fully offline" in lower) and integrations:
+    if (
+        "air-gapped" in lower or "no external api" in lower or "fully offline" in lower
+    ) and integrations:
         names = [i.name for i in integrations]
         found.append(
             Contradiction(
@@ -549,7 +789,10 @@ def _extract_nl_contradictions(
         constraints.budget_usd_monthly is not None
         and constraints.budget_usd_monthly == 0.0
         and (
-            (constraints.availability_slo_pct is not None and constraints.availability_slo_pct >= 99.9)
+            (
+                constraints.availability_slo_pct is not None
+                and constraints.availability_slo_pct >= 99.9
+            )
             or "multi-region" in lower
         )
     ):
@@ -563,14 +806,11 @@ def _extract_nl_contradictions(
         )
 
     # 3. No authentication / public anonymous vs RBAC / HIPAA / strict access control.
-    if (
-        ("no authentication" in lower or "no auth" in lower or "completely public" in lower)
-        and (
-            "rbac" in lower
-            or "HIPAA" in security.compliance_frameworks
-            or "SOC2" in security.compliance_frameworks
-            or "role-based" in lower
-        )
+    if ("no authentication" in lower or "no auth" in lower or "completely public" in lower) and (
+        "rbac" in lower
+        or "HIPAA" in security.compliance_frameworks
+        or "SOC2" in security.compliance_frameworks
+        or "role-based" in lower
     ):
         found.append(
             Contradiction(
@@ -582,9 +822,8 @@ def _extract_nl_contradictions(
         )
 
     # 4. No database / stateless vs long-term data retention.
-    if (
-        ("no database" in lower or "stateless only" in lower or "store no data" in lower)
-        and ("retain" in lower or "retention" in lower or "audit log" in lower or "7 year" in lower)
+    if ("no database" in lower or "stateless only" in lower or "store no data" in lower) and (
+        "retain" in lower or "retention" in lower or "audit log" in lower or "7 year" in lower
     ):
         found.append(
             Contradiction(
@@ -635,12 +874,17 @@ class NaturalLanguageRequirementsCompiler:
         # 1. Problem statement & naming
         domain = _detect_domain(lower)
         summary = clauses[0] if clauses else (raw or "Unspecified project brief")
-        inferred_name = project_name or " ".join(re.findall(r"[A-Za-z0-9]+", summary)[:5]) or "Untitled Project"
+        inferred_name = (
+            project_name or " ".join(re.findall(r"[A-Za-z0-9]+", summary)[:5]) or "Untitled Project"
+        )
         inferred_slug = slug or _slugify(inferred_name)
 
         success_metrics: list[str] = []
         for c in clauses:
-            if any(k in c.lower() for k in ("kpi", "metric", "reduce ", "increase ", "achieve ", "target ", "%")):
+            if any(
+                k in c.lower()
+                for k in ("kpi", "metric", "reduce ", "increase ", "achieve ", "target ", "%")
+            ):
                 success_metrics.append(c)
 
         problem = ProblemStatement(
@@ -740,7 +984,9 @@ class NaturalLanguageRequirementsCompiler:
                     title=clause[:120],
                     description=clause,
                     priority=priority,
-                    status=RequirementStatus.DEFERRED if is_deferred else RequirementStatus.PROPOSED,
+                    status=RequirementStatus.DEFERRED
+                    if is_deferred
+                    else RequirementStatus.PROPOSED,
                     tags=tags,
                 )
             )
@@ -780,8 +1026,14 @@ class NaturalLanguageRequirementsCompiler:
             if req.status == RequirementStatus.DEFERRED:
                 continue
             if req.kind == RequirementKind.NON_FUNCTIONAL:
-                method = "security_scan" if any(t in req.tags for t in ("security", "privacy", "compliance")) else "load_test"
-                evidence = ["security_report"] if method == "security_scan" else ["benchmark_report"]
+                method = (
+                    "security_scan"
+                    if any(t in req.tags for t in ("security", "privacy", "compliance"))
+                    else "load_test"
+                )
+                evidence = (
+                    ["security_report"] if method == "security_scan" else ["benchmark_report"]
+                )
             else:
                 method = "pytest"
                 evidence = ["automated_test"]
@@ -804,7 +1056,9 @@ class NaturalLanguageRequirementsCompiler:
 
         if constraints.hosting_target == "unspecified":
             assumptions.append(
-                Assumption(statement="Default container-based deployment target assumed until confirmed.")
+                Assumption(
+                    statement="Default container-based deployment target assumed until confirmed."
+                )
             )
             unknowns.append(
                 UnknownItem(
@@ -888,7 +1142,11 @@ class NaturalLanguageRequirementsCompiler:
             0.10,
             min(0.95, raw_overall - 0.10 * blocking_unknowns - 0.12 * len(contract.contradictions)),
         )
-        overall = self.calibrator.calibrate(raw_overall) if self.calibrator.is_fitted else round(raw_overall, 4)
+        overall = (
+            self.calibrator.calibrate(raw_overall)
+            if self.calibrator.is_fitted
+            else round(raw_overall, 4)
+        )
 
         rationale: list[str] = []
         if word_count < 15:
@@ -945,8 +1203,12 @@ class NaturalLanguageRequirementsCompiler:
             return round(max(0.10, min(0.95, v)), 4)
 
         return {
-            "functional": _clamp(0.45 + 0.35 * length_factor + (0.10 if func_count >= 2 else 0.0) - vague_penalty),
-            "non_functional": _clamp(0.40 + (0.35 if nfr_count > 0 else 0.0) + 0.15 * length_factor - vague_penalty),
+            "functional": _clamp(
+                0.45 + 0.35 * length_factor + (0.10 if func_count >= 2 else 0.0) - vague_penalty
+            ),
+            "non_functional": _clamp(
+                0.40 + (0.35 if nfr_count > 0 else 0.0) + 0.15 * length_factor - vague_penalty
+            ),
             "entities": _clamp(0.40 + min(0.45, 0.15 * len(data_entities))),
             "workflows": _clamp(0.35 + min(0.50, 0.20 * len(workflows))),
             "integrations": _clamp(0.50 + min(0.40, 0.15 * len(integrations))),
@@ -1002,7 +1264,7 @@ def evaluate_compiler_benchmark(
     comp = compiler or NaturalLanguageRequirementsCompiler()
 
     counts: dict[str, list[int]] = {
-        "functional": [0, 0, 0],      # tp, fp, fn
+        "functional": [0, 0, 0],  # tp, fp, fn
         "non_functional": [0, 0, 0],
         "entity": [0, 0, 0],
         "integration": [0, 0, 0],
@@ -1023,7 +1285,9 @@ def evaluate_compiler_benchmark(
             r.description.lower() for r in c.requirements if r.kind == RequirementKind.FUNCTIONAL
         )
         nfr_text = " ".join(
-            r.description.lower() for r in c.requirements if r.kind == RequirementKind.NON_FUNCTIONAL
+            r.description.lower()
+            for r in c.requirements
+            if r.kind == RequirementKind.NON_FUNCTIONAL
         )
         ent_names = {e.name.lower() for e in c.data_entities}
         int_names = {i.name.lower() for i in c.integrations}
@@ -1085,8 +1349,10 @@ def evaluate_compiler_benchmark(
             if len(c.unknowns) > 0:
                 ambig_detected += 1
 
-        emp_acc = (ex_tp / ex_total) if ex_total > 0 else (
-            1.0 if (not ex.expect_ambiguous or len(c.unknowns) > 0) else 0.0
+        emp_acc = (
+            (ex_tp / ex_total)
+            if ex_total > 0
+            else (1.0 if (not ex.expect_ambiguous or len(c.unknowns) > 0) else 0.0)
         )
         raw_confs.append(res.confidence.raw_overall)
         emp_accs.append(emp_acc)
@@ -1095,8 +1361,7 @@ def evaluate_compiler_benchmark(
         comp.calibrator.fit(raw_confs, emp_accs)
 
     calibrated_confs = [
-        comp.calibrator.calibrate(rc) if comp.calibrator.is_fitted else rc
-        for rc in raw_confs
+        comp.calibrator.calibrate(rc) if comp.calibrator.is_fitted else rc for rc in raw_confs
     ]
 
     # Expected Calibration Error (ECE) over 5 bins.
@@ -1104,15 +1369,16 @@ def evaluate_compiler_benchmark(
     n = max(len(examples), 1)
     for b in range(5):
         lo, hi = b * 0.2, (b + 1) * 0.2
-        idxs = [i for i, cf in enumerate(calibrated_confs) if lo <= cf < hi or (b == 4 and cf == 1.0)]
+        idxs = [
+            i for i, cf in enumerate(calibrated_confs) if lo <= cf < hi or (b == 4 and cf == 1.0)
+        ]
         if idxs:
             avg_conf = sum(calibrated_confs[i] for i in idxs) / len(idxs)
             avg_acc = sum(emp_accs[i] for i in idxs) / len(idxs)
             ece += (len(idxs) / n) * abs(avg_conf - avg_acc)
 
     metrics_by_type = {
-        t: _compute_type_metrics(t, tp, fp, fn)
-        for t, (tp, fp, fn) in counts.items()
+        t: _compute_type_metrics(t, tp, fp, fn) for t, (tp, fp, fn) in counts.items()
     }
     macro_p = sum(m.precision for m in metrics_by_type.values()) / len(metrics_by_type)
     macro_r = sum(m.recall for m in metrics_by_type.values()) / len(metrics_by_type)
@@ -1126,6 +1392,10 @@ def evaluate_compiler_benchmark(
         macro_f1=round(macro_f1, 4),
         mean_confidence=round(sum(calibrated_confs) / n, 4),
         calibration_ece=round(ece, 4),
-        contradiction_detection_rate=round(contra_detected / contra_expected, 4) if contra_expected else 1.0,
-        ambiguity_detection_rate=round(ambig_detected / ambig_expected, 4) if ambig_expected else 1.0,
+        contradiction_detection_rate=round(contra_detected / contra_expected, 4)
+        if contra_expected
+        else 1.0,
+        ambiguity_detection_rate=round(ambig_detected / ambig_expected, 4)
+        if ambig_expected
+        else 1.0,
     )

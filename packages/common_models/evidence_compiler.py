@@ -307,7 +307,9 @@ def validate_criterion_quality(
     for pattern in _CIRCULAR_PATTERNS:
         if pattern.search(normalized):
             is_non_circular = False
-            issues.append(f"Criterion uses circular or vague phrasing matching '{pattern.pattern}'.")
+            issues.append(
+                f"Criterion uses circular or vague phrasing matching '{pattern.pattern}'."
+            )
             break
 
     if requirement_title:
@@ -315,7 +317,9 @@ def validate_criterion_quality(
         norm_stmt = re.sub(r"[^a-z0-9]+", " ", normalized.lower()).strip()
         if norm_title and norm_stmt == norm_title:
             is_non_circular = False
-            issues.append("Criterion merely restates the requirement title without observable behavior.")
+            issues.append(
+                "Criterion merely restates the requirement title without observable behavior."
+            )
 
     is_measurable = any(p.search(normalized) for p in _MEASURABLE_PATTERNS)
     if not is_measurable:
@@ -356,7 +360,9 @@ def select_evidence_types(requirement: Requirement) -> list[EvidenceType]:
     return selected
 
 
-def _build_observable_statement(requirement: Requirement, evidence_types: list[EvidenceType]) -> str:
+def _build_observable_statement(
+    requirement: Requirement, evidence_types: list[EvidenceType]
+) -> str:
     """Synthesize a measurable, non-circular observable acceptance statement."""
     primary = evidence_types[0]
     subject = requirement.title.strip().rstrip(".")
@@ -598,9 +604,7 @@ def compile_verification_plan(
                     ac.description, requirement_title=req.title
                 )
                 ev_types = select_evidence_types(req)
-                assertions = [
-                    _build_assertion_spec(req, ac.id, ev_type) for ev_type in ev_types
-                ]
+                assertions = [_build_assertion_spec(req, ac.id, ev_type) for ev_type in ev_types]
                 criterion = CompiledCriterion(
                     criterion_id=ac.id,
                     requirement_id=req.id,
@@ -626,9 +630,7 @@ def compile_verification_plan(
 
     # Also ensure every mandatory requirement is either covered or waived
     covered_req_ids = {
-        c.requirement_id
-        for c in compiled
-        if c.is_measurable and c.is_non_circular and c.test_ids
+        c.requirement_id for c in compiled if c.is_measurable and c.is_non_circular and c.test_ids
     }
     for req in contract.requirements:
         if (

@@ -113,21 +113,70 @@ def _normalize_phrase(text: str) -> str:
 
 def _infer_category(sentence: str) -> BriefRequirementCategory:
     low = sentence.lower()
-    if any(k in low for k in ("database", "schema", "storage", "retention", "dataset", "warehouse", "postgres")):
+    if any(
+        k in low
+        for k in ("database", "schema", "storage", "retention", "dataset", "warehouse", "postgres")
+    ):
         return BriefRequirementCategory.DATA
-    if any(k in low for k in ("auth", "rbac", "encrypt", "security", "privacy", "compliance", "hipaa", "gdpr", "soc2", "audit")):
+    if any(
+        k in low
+        for k in (
+            "auth",
+            "rbac",
+            "encrypt",
+            "security",
+            "privacy",
+            "compliance",
+            "hipaa",
+            "gdpr",
+            "soc2",
+            "audit",
+        )
+    ):
         return BriefRequirementCategory.SECURITY
     if "pii" in low:
         return BriefRequirementCategory.DATA
-    if any(k in low for k in ("ui", "ux", "dashboard", "accessible", "wcag", "mobile", "screen", "layout")):
+    if any(
+        k in low
+        for k in ("ui", "ux", "dashboard", "accessible", "wcag", "mobile", "screen", "layout")
+    ):
         return BriefRequirementCategory.UX
-    if any(k in low for k in ("webhook", "api", "slack", "stripe", "github", "integrate", "sync", "oauth")):
+    if any(
+        k in low
+        for k in ("webhook", "api", "slack", "stripe", "github", "integrate", "sync", "oauth")
+    ):
         return BriefRequirementCategory.INTEGRATION
-    if any(k in low for k in ("deploy", "uptime", "sla", "monitor", "observability", "backup", "ci/cd", "docker")):
+    if any(
+        k in low
+        for k in (
+            "deploy",
+            "uptime",
+            "sla",
+            "monitor",
+            "observability",
+            "backup",
+            "ci/cd",
+            "docker",
+        )
+    ):
         return BriefRequirementCategory.OPERATIONAL
-    if any(k in low for k in ("latency", "throughput", "p95", "concurrent", "scale", "performance", "availability")):
+    if any(
+        k in low
+        for k in (
+            "latency",
+            "throughput",
+            "p95",
+            "concurrent",
+            "scale",
+            "performance",
+            "availability",
+        )
+    ):
         return BriefRequirementCategory.NON_FUNCTIONAL
-    if any(k in low for k in ("must not", "budget", "deadline", "constraint", "limit", "hosting", "residency")):
+    if any(
+        k in low
+        for k in ("must not", "budget", "deadline", "constraint", "limit", "hosting", "residency")
+    ):
         return BriefRequirementCategory.CONSTRAINT
     return BriefRequirementCategory.FUNCTIONAL
 
@@ -295,9 +344,7 @@ class ProjectBriefStudioEngine:
     ) -> ProjectBrief:
         brief = self.get_brief(brief_id)
         if req.action == AssumptionStatus.INFERRED:
-            raise BriefValidationError(
-                "Review action must be 'accepted', 'edited', or 'rejected'."
-            )
+            raise BriefValidationError("Review action must be 'accepted', 'edited', or 'rejected'.")
 
         target = next((a for a in brief.assumptions if a.id == assumption_id), None)
         if target is None:
@@ -305,9 +352,7 @@ class ProjectBriefStudioEngine:
 
         if req.action == AssumptionStatus.EDITED:
             if not req.edited_statement or not req.edited_statement.strip():
-                raise BriefValidationError(
-                    "edited_statement is required when action is 'edited'."
-                )
+                raise BriefValidationError("edited_statement is required when action is 'edited'.")
             target.statement = req.edited_statement.strip()
 
         target.status = req.action
@@ -472,9 +517,7 @@ class ProjectBriefStudioEngine:
                 + "."
             )
         if inputs.explicit_exclusions:
-            parts.append(
-                f"Explicitly excluded: {', '.join(inputs.explicit_exclusions[:3])}."
-            )
+            parts.append(f"Explicitly excluded: {', '.join(inputs.explicit_exclusions[:3])}.")
         return " ".join(parts)
 
     def _infer_assumptions_from_text(self, brief: ProjectBrief, text: str) -> None:
@@ -482,9 +525,7 @@ class ProjectBriefStudioEngine:
         low = text.lower()
         candidates: list[tuple[str, str, str]] = []
 
-        if not brief.inputs.security_compliance.strip() and any(
-            k in low for k in _SENSITIVE_TERMS
-        ):
+        if not brief.inputs.security_compliance.strip() and any(k in low for k in _SENSITIVE_TERMS):
             candidates.append(
                 (
                     "System will enforce role-based access control and audit logging for sensitive workflows.",
@@ -551,7 +592,9 @@ class ProjectBriefStudioEngine:
             if not excl_n:
                 continue
             for r_norm, r_orig in req_norm.items():
-                if excl_n == r_norm or (len(excl_n) >= 4 and (excl_n in r_norm or r_norm in excl_n)):
+                if excl_n == r_norm or (
+                    len(excl_n) >= 4 and (excl_n in r_norm or r_norm in excl_n)
+                ):
                     diagnostics.append(
                         BriefDiagnostic(
                             kind=DiagnosticKind.CONTRADICTION,
@@ -572,7 +615,10 @@ class ProjectBriefStudioEngine:
                 *inp.core_workflows,
             ]
         ).lower()
-        if any(k in combined_text for k in _SENSITIVE_TERMS) and not inp.security_compliance.strip():
+        if (
+            any(k in combined_text for k in _SENSITIVE_TERMS)
+            and not inp.security_compliance.strip()
+        ):
             diagnostics.append(
                 BriefDiagnostic(
                     kind=DiagnosticKind.MISSING_CONSTRAINT,
@@ -585,7 +631,11 @@ class ProjectBriefStudioEngine:
 
         # 4. Ambiguity detection for unquantified terms
         matched_ambiguous = sorted(
-            {term for term in _AMBIGUOUS_TERMS if re.search(rf"\b{re.escape(term)}\b", combined_text)}
+            {
+                term
+                for term in _AMBIGUOUS_TERMS
+                if re.search(rf"\b{re.escape(term)}\b", combined_text)
+            }
         )
         if matched_ambiguous and not inp.scale_performance.strip() and not inp.success_criteria:
             diagnostics.append(
@@ -639,7 +689,10 @@ class ProjectBriefStudioEngine:
         ]
         has_problem = bool(brief.inputs.problem_and_outcome.strip())
         accepted_reqs = [
-            r for r in brief.requirements if r.status in {
+            r
+            for r in brief.requirements
+            if r.status
+            in {
                 BriefRequirementStatus.ACCEPTED,
                 BriefRequirementStatus.IN_PROGRESS,
                 BriefRequirementStatus.IMPLEMENTED,
@@ -663,9 +716,7 @@ class ProjectBriefStudioEngine:
         if not accepted_reqs:
             bp_missing.append("Accept at least one structured requirement")
         if unreviewed_assumptions:
-            bp_missing.append(
-                f"Review {len(unreviewed_assumptions)} inferred assumption(s)"
-            )
+            bp_missing.append(f"Review {len(unreviewed_assumptions)} inferred assumption(s)")
         bp_ready = not bp_missing and not blocking_contradictions
 
         # 3. Start Build

@@ -285,7 +285,11 @@ def _default_runbook() -> DisasterRecoveryRunbook:
                         owner_role="platform-ops",
                     ),
                 ],
-                escalation_contacts=["oncall-platform-ops", "security-lead", "engineering-director"],
+                escalation_contacts=[
+                    "oncall-platform-ops",
+                    "security-lead",
+                    "engineering-director",
+                ],
             ),
         ],
     )
@@ -332,9 +336,7 @@ class OperationalSloDrManager:
         self._evaluate_slo_alert(evaluation)
         return evaluation
 
-    def evaluate_slo(
-        self, workflow_id: str, *, now: datetime | None = None
-    ) -> SloEvaluation:
+    def evaluate_slo(self, workflow_id: str, *, now: datetime | None = None) -> SloEvaluation:
         """Evaluate an SLO strictly from recorded samples within its sliding window."""
         slo = self._slos.get(workflow_id)
         if slo is None:
@@ -342,9 +344,7 @@ class OperationalSloDrManager:
 
         ref_now = now or datetime.now(UTC)
         cutoff = ref_now - timedelta(minutes=slo.window_minutes)
-        window_samples = [
-            s for s in self._samples.get(workflow_id, []) if s.recorded_at >= cutoff
-        ]
+        window_samples = [s for s in self._samples.get(workflow_id, []) if s.recorded_at >= cutoff]
         total = len(window_samples)
         if total == 0:
             return SloEvaluation(
@@ -883,9 +883,7 @@ class OperationalSloDrManager:
     ) -> CapacityPlanProjection:
         """Record resource utilization/cost telemetry and compute deterministic forecast."""
         self._capacity_observations.setdefault(observation.service_name, []).append(observation)
-        projection = self.project_capacity(
-            observation.service_name, horizon_months=horizon_months
-        )
+        projection = self.project_capacity(observation.service_name, horizon_months=horizon_months)
         if projection.headroom_status == "critical":
             self._emit_alert(
                 source="capacity_planner",

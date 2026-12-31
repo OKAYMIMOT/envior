@@ -308,9 +308,7 @@ def _load_isolated_fastapi_app(workspace_dir: Path) -> Any | None:
         return None
     ws_str = str(workspace_dir.resolve())
     saved_path = list(sys.path)
-    saved_app_modules = {
-        k: v for k, v in sys.modules.items() if k == "app" or k.startswith("app.")
-    }
+    saved_app_modules = {k: v for k, v in sys.modules.items() if k == "app" or k.startswith("app.")}
     try:
         # Remove any cached `app` modules so each workspace loads cleanly in isolation.
         for mod_name in list(sys.modules):
@@ -418,7 +416,10 @@ class _A11yHTMLInspector(HTMLParser):
             if attr_map.get("for", "").strip():
                 self.label_fors.add(attr_map["for"].strip())
         elif t == "input" and attr_map.get("type", "").lower() not in {"hidden", "submit"}:
-            has_aria = bool(attr_map.get("aria-label", "").strip() or attr_map.get("aria-labelledby", "").strip())
+            has_aria = bool(
+                attr_map.get("aria-label", "").strip()
+                or attr_map.get("aria-labelledby", "").strip()
+            )
             self.input_ids.append((attr_map.get("id", "").strip(), has_aria))
         elif t == "button":
             self._in_button = True
@@ -452,7 +453,9 @@ def _check_requirement_coverage(ctx: VerificationContext) -> GateCheckResult:
     criteria = list(ctx.acceptance_criteria)
     expected = "Every acceptance criterion is backed by domain implementation (never satisfied by generic /health)."
     if not criteria:
-        art = _make_json_artifact("requirement_coverage.json", {"criteria": [], "status": "not_run"})
+        art = _make_json_artifact(
+            "requirement_coverage.json", {"criteria": [], "status": "not_run"}
+        )
         return _build_gate_result(
             gate_id=gate_id,
             status=GateStatus.NOT_RUN,
@@ -539,7 +542,11 @@ def _check_build_dependency_integrity(ctx: VerificationContext) -> GateCheckResu
     status = GateStatus.PASSED if not errors else GateStatus.FAILED
     art = _make_json_artifact(
         "build_integrity.json",
-        {"manifest_exists": manifest_path.exists(), "app_files": sorted(app_files.keys()), "errors": errors},
+        {
+            "manifest_exists": manifest_path.exists(),
+            "app_files": sorted(app_files.keys()),
+            "errors": errors,
+        },
         path=str(manifest_path) if manifest_path.exists() else None,
     )
     return _build_gate_result(
@@ -550,11 +557,15 @@ def _check_build_dependency_integrity(ctx: VerificationContext) -> GateCheckResu
         actual_result="build and import succeeded" if not errors else "; ".join(errors),
         artifacts=[art],
         meta=ctx.meta,
-        evidence_summary="build & dependency integrity verified" if not errors else f"failed: {'; '.join(errors)}",
+        evidence_summary="build & dependency integrity verified"
+        if not errors
+        else f"failed: {'; '.join(errors)}",
     )
 
 
-def _check_test_bucket(ctx: VerificationContext, *, gate_id: str, bucket: str, label: str) -> GateCheckResult:
+def _check_test_bucket(
+    ctx: VerificationContext, *, gate_id: str, bucket: str, label: str
+) -> GateCheckResult:
     files = _classify_test_files(ctx.workspace_dir)[bucket]
     expected = f"At least one {label} test file exists and passes via pytest."
     if not files:
@@ -594,11 +605,15 @@ def _check_unit_tests(ctx: VerificationContext) -> GateCheckResult:
 
 
 def _check_integration_tests(ctx: VerificationContext) -> GateCheckResult:
-    return _check_test_bucket(ctx, gate_id="integration_tests", bucket="integration", label="integration")
+    return _check_test_bucket(
+        ctx, gate_id="integration_tests", bucket="integration", label="integration"
+    )
 
 
 def _check_e2e_user_journeys(ctx: VerificationContext) -> GateCheckResult:
-    return _check_test_bucket(ctx, gate_id="e2e_user_journeys", bucket="e2e", label="end-to-end user journey")
+    return _check_test_bucket(
+        ctx, gate_id="e2e_user_journeys", bucket="e2e", label="end-to-end user journey"
+    )
 
 
 def _check_api_contracts(ctx: VerificationContext) -> GateCheckResult:
@@ -638,7 +653,12 @@ def _check_api_contracts(ctx: VerificationContext) -> GateCheckResult:
     status = GateStatus.PASSED if ok else GateStatus.FAILED
     art = _make_json_artifact(
         "api_contracts.json",
-        {"openapi": schema.get("openapi"), "domain_paths": domain_paths, "probed": probed, "server_errors": server_errors},
+        {
+            "openapi": schema.get("openapi"),
+            "domain_paths": domain_paths,
+            "probed": probed,
+            "server_errors": server_errors,
+        },
     )
     return _build_gate_result(
         gate_id=gate_id,
@@ -663,7 +683,11 @@ def _check_persistence_migrations(ctx: VerificationContext) -> GateCheckResult:
     driver_markers = ("sqlite3", "sqlalchemy", "psycopg", "asyncpg", "TenantStore")
     schema_markers = ("CREATE TABLE", "Base.metadata", "alembic", "db_path", "TenantStore")
     has_driver = any(m in combined for m in driver_markers)
-    has_schema = any(m in combined for m in schema_markers) or migrations_dir.is_dir() or alembic_dir.is_dir()
+    has_schema = (
+        any(m in combined for m in schema_markers)
+        or migrations_dir.is_dir()
+        or alembic_dir.is_dir()
+    )
     ok = has_driver and has_schema
     status = GateStatus.PASSED if ok else GateStatus.FAILED
     art = _make_json_artifact(
@@ -678,7 +702,9 @@ def _check_persistence_migrations(ctx: VerificationContext) -> GateCheckResult:
         actual_result=f"has_driver={has_driver}, has_schema={has_schema}",
         artifacts=[art],
         meta=ctx.meta,
-        evidence_summary="persistent storage & schema verified" if ok else "missing persistent DB driver or schema/migration",
+        evidence_summary="persistent storage & schema verified"
+        if ok
+        else "missing persistent DB driver or schema/migration",
     )
 
 
@@ -687,7 +713,14 @@ def _check_auth_authorization(ctx: VerificationContext) -> GateCheckResult:
     expected = "Authentication or tenant-isolation guard is implemented in app routes."
     app_files = _read_app_py_files(ctx.workspace_dir)
     combined = "\n".join(app_files.values())
-    auth_markers = ("X-Tenant-ID", "x_tenant_id", "HTTPBearer", "OAuth2PasswordBearer", "Authorization", "Depends(")
+    auth_markers = (
+        "X-Tenant-ID",
+        "x_tenant_id",
+        "HTTPBearer",
+        "OAuth2PasswordBearer",
+        "Authorization",
+        "Depends(",
+    )
     matched_markers = [m for m in auth_markers if m in combined]
     ok = bool(matched_markers)
     status = GateStatus.PASSED if ok else GateStatus.FAILED
@@ -703,7 +736,9 @@ def _check_auth_authorization(ctx: VerificationContext) -> GateCheckResult:
         actual_result=f"matched_markers={matched_markers}",
         artifacts=[art],
         meta=ctx.meta,
-        evidence_summary=f"auth/tenancy markers={matched_markers}" if ok else "no auth or tenant isolation enforcement found",
+        evidence_summary=f"auth/tenancy markers={matched_markers}"
+        if ok
+        else "no auth or tenant isolation enforcement found",
     )
 
 
@@ -712,7 +747,9 @@ def _check_security_vulnerability(ctx: VerificationContext) -> GateCheckResult:
     expected = "Zero critical static security vulnerabilities (eval, exec, shell=True, pickle.loads, unsafe yaml.load)."
     app_files = _read_app_py_files(ctx.workspace_dir)
     if not app_files:
-        art = _make_json_artifact("security_vulnerability.json", {"files": [], "findings": ["no app source"]})
+        art = _make_json_artifact(
+            "security_vulnerability.json", {"files": [], "findings": ["no app source"]}
+        )
         return _build_gate_result(
             gate_id=gate_id,
             status=GateStatus.NOT_RUN,
@@ -750,13 +787,17 @@ def _check_security_vulnerability(ctx: VerificationContext) -> GateCheckResult:
         actual_result="0 critical findings" if not findings else "; ".join(findings),
         artifacts=[art],
         meta=ctx.meta,
-        evidence_summary="0 critical security vulnerabilities" if not findings else f"findings: {', '.join(findings)}",
+        evidence_summary="0 critical security vulnerabilities"
+        if not findings
+        else f"findings: {', '.join(findings)}",
     )
 
 
 def _check_privacy_secret_handling(ctx: VerificationContext) -> GateCheckResult:
     gate_id = "privacy_secret_handling"
-    expected = "Zero hardcoded secrets, private keys, or credentials in workspace source or env files."
+    expected = (
+        "Zero hardcoded secrets, private keys, or credentials in workspace source or env files."
+    )
     scan_targets: dict[str, str] = _read_app_py_files(ctx.workspace_dir)
     env_file = ctx.workspace_dir / ".env"
     if env_file.exists():
@@ -780,7 +821,10 @@ def _check_privacy_secret_handling(ctx: VerificationContext) -> GateCheckResult:
         (r"sk-[A-Za-z0-9_-]{12,}", "hardcoded API secret key"),
         (r"ghp_[A-Za-z0-9]{12,}", "hardcoded GitHub token"),
         (r"-----BEGIN [A-Z ]*PRIVATE KEY-----", "hardcoded private key"),
-        (r"""(?i)\b(?:api_key|secret_key|password)\s*=\s*["'][^"']{8,}["']""", "hardcoded credential literal"),
+        (
+            r"""(?i)\b(?:api_key|secret_key|password)\s*=\s*["'][^"']{8,}["']""",
+            "hardcoded credential literal",
+        ),
     ]
     findings: list[str] = []
     for rel, content in scan_targets.items():
@@ -801,7 +845,9 @@ def _check_privacy_secret_handling(ctx: VerificationContext) -> GateCheckResult:
         actual_result="0 secret/privacy leaks" if not findings else "; ".join(findings),
         artifacts=[art],
         meta=ctx.meta,
-        evidence_summary="0 hardcoded secrets detected" if not findings else f"secret findings: {', '.join(findings)}",
+        evidence_summary="0 hardcoded secrets detected"
+        if not findings
+        else f"secret findings: {', '.join(findings)}",
     )
 
 
@@ -859,7 +905,9 @@ def _check_accessibility(ctx: VerificationContext) -> GateCheckResult:
         actual_result="0 accessibility issues" if not issues else "; ".join(issues),
         artifacts=[art],
         meta=ctx.meta,
-        evidence_summary="accessibility checks passed" if not issues else f"a11y issues: {'; '.join(issues)}",
+        evidence_summary="accessibility checks passed"
+        if not issues
+        else f"a11y issues: {'; '.join(issues)}",
     )
 
 
@@ -883,7 +931,17 @@ def _check_responsive_cross_browser(ctx: VerificationContext) -> GateCheckResult
     lower = ui_html.lower()
     has_doctype = "<!doctype html>" in lower
     has_viewport = 'name="viewport"' in lower or "name='viewport'" in lower
-    has_responsive_css = any(tok in lower for tok in ("@media", "display:grid", "display: grid", "display:flex", "display: flex", "grid-template"))
+    has_responsive_css = any(
+        tok in lower
+        for tok in (
+            "@media",
+            "display:grid",
+            "display: grid",
+            "display:flex",
+            "display: flex",
+            "grid-template",
+        )
+    )
     missing: list[str] = []
     if not has_doctype:
         missing.append("missing <!doctype html>")
@@ -895,17 +953,26 @@ def _check_responsive_cross_browser(ctx: VerificationContext) -> GateCheckResult
     status = GateStatus.PASSED if not missing else GateStatus.FAILED
     art = _make_json_artifact(
         "responsive_cross_browser.json",
-        {"has_doctype": has_doctype, "has_viewport": has_viewport, "has_responsive_css": has_responsive_css, "missing": missing},
+        {
+            "has_doctype": has_doctype,
+            "has_viewport": has_viewport,
+            "has_responsive_css": has_responsive_css,
+            "missing": missing,
+        },
     )
     return _build_gate_result(
         gate_id=gate_id,
         status=status,
         inputs={"ui_route": "/"},
         expected_result=expected,
-        actual_result="standards mode + viewport + responsive CSS present" if not missing else "; ".join(missing),
+        actual_result="standards mode + viewport + responsive CSS present"
+        if not missing
+        else "; ".join(missing),
         artifacts=[art],
         meta=ctx.meta,
-        evidence_summary="responsive/cross-browser markers verified" if not missing else "; ".join(missing),
+        evidence_summary="responsive/cross-browser markers verified"
+        if not missing
+        else "; ".join(missing),
     )
 
 
@@ -1013,7 +1080,9 @@ def _check_reproducibility_provenance(ctx: VerificationContext) -> GateCheckResu
             reused_count = len(caps)
             for cap in caps:
                 if not str(cap.get("source_sha256") or "").strip():
-                    issues.append(f"missing source_sha256 for {cap.get('capability_name', 'unknown')}")
+                    issues.append(
+                        f"missing source_sha256 for {cap.get('capability_name', 'unknown')}"
+                    )
         except (OSError, json.JSONDecodeError) as exc:
             issues.append(f"invalid manifest: {exc}")
 
@@ -1023,7 +1092,12 @@ def _check_reproducibility_provenance(ctx: VerificationContext) -> GateCheckResu
     status = GateStatus.PASSED if not issues else GateStatus.FAILED
     art = _make_json_artifact(
         "reproducibility_provenance.json",
-        {"manifest_exists": manifest_path.exists(), "design_md_exists": design_path.exists(), "reused_count": reused_count, "issues": issues},
+        {
+            "manifest_exists": manifest_path.exists(),
+            "design_md_exists": design_path.exists(),
+            "reused_count": reused_count,
+            "issues": issues,
+        },
     )
     return _build_gate_result(
         gate_id=gate_id,
@@ -1033,13 +1107,17 @@ def _check_reproducibility_provenance(ctx: VerificationContext) -> GateCheckResu
         actual_result="provenance & reproducibility verified" if not issues else "; ".join(issues),
         artifacts=[art],
         meta=ctx.meta,
-        evidence_summary="provenance verified" if not issues else f"provenance issues: {'; '.join(issues)}",
+        evidence_summary="provenance verified"
+        if not issues
+        else f"provenance issues: {'; '.join(issues)}",
     )
 
 
 def _check_license_compliance(ctx: VerificationContext) -> GateCheckResult:
     gate_id = "license_compliance"
-    expected = "All reused capabilities declare permissive licenses with zero blocked copyleft licenses."
+    expected = (
+        "All reused capabilities declare permissive licenses with zero blocked copyleft licenses."
+    )
     manifest_path = ctx.workspace_dir / "assembly.manifest.json"
     if not manifest_path.exists():
         art = _make_json_artifact("license_compliance.json", {"manifest_exists": False})
@@ -1082,7 +1160,9 @@ def _check_license_compliance(ctx: VerificationContext) -> GateCheckResult:
         actual_result=f"checked={len(caps)}, violations={violations}",
         artifacts=[art],
         meta=ctx.meta,
-        evidence_summary=f"verified {len(caps)} permissive capabilities" if not violations else f"license violations: {', '.join(violations)}",
+        evidence_summary=f"verified {len(caps)} permissive capabilities"
+        if not violations
+        else f"license violations: {', '.join(violations)}",
     )
 
 
@@ -1093,7 +1173,9 @@ def _check_deployment_rollback(ctx: VerificationContext) -> GateCheckResult:
     health_detail = "health check not executed"
     if ctx.preview_url:
         try:
-            with urllib.request.urlopen(f"{ctx.preview_url.rstrip('/')}/health", timeout=5.0) as resp:
+            with urllib.request.urlopen(
+                f"{ctx.preview_url.rstrip('/')}/health", timeout=5.0
+            ) as resp:
                 health_ok = resp.status == 200
                 health_detail = f"GET {ctx.preview_url}/health -> HTTP {resp.status}"
         except Exception as exc:
@@ -1108,12 +1190,18 @@ def _check_deployment_rollback(ctx: VerificationContext) -> GateCheckResult:
         else:
             health_detail = "app unavailable for /health probe"
 
-    has_deploy_spec = (ctx.workspace_dir / "Dockerfile").exists() or (ctx.workspace_dir / "docker-compose.yml").exists()
+    has_deploy_spec = (ctx.workspace_dir / "Dockerfile").exists() or (
+        ctx.workspace_dir / "docker-compose.yml"
+    ).exists()
     manifest_path = ctx.workspace_dir / "assembly.manifest.json"
     if not has_deploy_spec and manifest_path.exists():
         try:
             manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-            has_deploy_spec = bool(manifest.get("version") or manifest.get("rollback_strategy") or manifest.get("deployment"))
+            has_deploy_spec = bool(
+                manifest.get("version")
+                or manifest.get("rollback_strategy")
+                or manifest.get("deployment")
+            )
         except (OSError, json.JSONDecodeError):
             has_deploy_spec = False
 
@@ -1121,12 +1209,19 @@ def _check_deployment_rollback(ctx: VerificationContext) -> GateCheckResult:
     status = GateStatus.PASSED if ok else GateStatus.FAILED
     art = _make_json_artifact(
         "deployment_rollback.json",
-        {"health_ok": health_ok, "health_detail": health_detail, "has_deploy_spec": has_deploy_spec},
+        {
+            "health_ok": health_ok,
+            "health_detail": health_detail,
+            "has_deploy_spec": has_deploy_spec,
+        },
     )
     return _build_gate_result(
         gate_id=gate_id,
         status=status,
-        inputs={"preview_url": ctx.preview_url, "dockerfile_exists": (ctx.workspace_dir / "Dockerfile").exists()},
+        inputs={
+            "preview_url": ctx.preview_url,
+            "dockerfile_exists": (ctx.workspace_dir / "Dockerfile").exists(),
+        },
         expected_result=expected,
         actual_result=f"{health_detail}; deploy_rollback_metadata={has_deploy_spec}",
         artifacts=[art],
@@ -1140,7 +1235,14 @@ def _check_observability_operational_readiness(ctx: VerificationContext) -> Gate
     expected = "App includes structured logging/metrics/tracing instrumentation and exposes structured JSON status."
     app_files = _read_app_py_files(ctx.workspace_dir)
     combined = "\n".join(app_files.values())
-    obs_markers = ("import logging", "getLogger", "structlog", "opentelemetry", "/metrics", "X-Request-ID")
+    obs_markers = (
+        "import logging",
+        "getLogger",
+        "structlog",
+        "opentelemetry",
+        "/metrics",
+        "X-Request-ID",
+    )
     matched = [m for m in obs_markers if m in combined]
 
     json_health = False
@@ -1242,9 +1344,15 @@ class EvidenceContractVerifier:
             else:
                 normalized[gate_id] = supplied
 
-        passed_gates = [g for g in EVIDENCE_CONTRACT_GATES if normalized[g].status == GateStatus.PASSED]
-        failed_gates = [g for g in EVIDENCE_CONTRACT_GATES if normalized[g].status == GateStatus.FAILED]
-        not_run_gates = [g for g in EVIDENCE_CONTRACT_GATES if normalized[g].status == GateStatus.NOT_RUN]
+        passed_gates = [
+            g for g in EVIDENCE_CONTRACT_GATES if normalized[g].status == GateStatus.PASSED
+        ]
+        failed_gates = [
+            g for g in EVIDENCE_CONTRACT_GATES if normalized[g].status == GateStatus.FAILED
+        ]
+        not_run_gates = [
+            g for g in EVIDENCE_CONTRACT_GATES if normalized[g].status == GateStatus.NOT_RUN
+        ]
 
         # Evaluate acceptance criteria strictly: cannot auto-verify from generic health gates.
         criteria = list(acceptance_criteria or [])

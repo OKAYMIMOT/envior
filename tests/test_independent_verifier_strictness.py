@@ -17,7 +17,9 @@ def _write_minimal_app(ws: Path, *, main_code: str, manifest: dict, design_md: b
     (ws / "tests").mkdir(parents=True, exist_ok=True)
     (ws / "app" / "__init__.py").write_text("", encoding="utf-8")
     (ws / "app" / "main.py").write_text(main_code, encoding="utf-8")
-    (ws / "tests" / "test_basic.py").write_text("def test_ok():\n    assert True\n", encoding="utf-8")
+    (ws / "tests" / "test_basic.py").write_text(
+        "def test_ok():\n    assert True\n", encoding="utf-8"
+    )
     (ws / "assembly.manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     if design_md:
         (ws / "DESIGN.md").write_text("# Design\n", encoding="utf-8")
@@ -60,7 +62,7 @@ def test_dead_button_fails_ui_controls_gate(tmp_path: Path):
             "@app.get('/health')\n"
             "def health(): return {'status': 'ok'}\n"
             "@app.get('/', response_class=HTMLResponse)\n"
-            "def ui(): return '<html><head><meta name=\"viewport\" content=\"width=device-width\"></head><body><h1>Demo</h1><button>Dead</button></body></html>'\n"
+            'def ui(): return \'<html><head><meta name="viewport" content="width=device-width"></head><body><h1>Demo</h1><button>Dead</button></body></html>\'\n'
         ),
         manifest={"project_slug": "dead-btn-app", "reused_capabilities": []},
     )
@@ -85,7 +87,11 @@ def test_copyleft_license_fails_provenance_gate(tmp_path: Path):
         manifest={
             "project_slug": "agpl-app",
             "reused_capabilities": [
-                {"capability_name": "neo4j-graph", "license_id": "AGPL-3.0", "source_sha256": "abc123"}
+                {
+                    "capability_name": "neo4j-graph",
+                    "license_id": "AGPL-3.0",
+                    "source_sha256": "abc123",
+                }
             ],
         },
     )
@@ -114,14 +120,18 @@ def test_complete_compliant_app_passes_all_14_gates(tmp_path: Path):
             "def list_inventory(x_tenant_id: str = Header(default='t1')): return {'tenant_id': x_tenant_id, 'items': []}\n"
             "@app.get('/', response_class=HTMLResponse)\n"
             "def ui():\n"
-            "    return ('<!doctype html><html><head><meta name=\"viewport\" content=\"width=device-width\"></head>'\n"
+            '    return (\'<!doctype html><html><head><meta name="viewport" content="width=device-width"></head>\'\n'
             "            '<body><main><h1>Inventory Ops</h1><button onclick=\"refresh()\">Refresh</button></main>'\n"
             "            '<script>function refresh(){return true;}</script></body></html>')\n"
         ),
         manifest={
             "project_slug": "full-app",
             "reused_capabilities": [
-                {"capability_name": "temporal-workflow", "license_id": "MIT", "source_sha256": "deadbeef1234"}
+                {
+                    "capability_name": "temporal-workflow",
+                    "license_id": "MIT",
+                    "source_sha256": "deadbeef1234",
+                }
             ],
         },
     )
@@ -130,5 +140,7 @@ def test_complete_compliant_app_passes_all_14_gates(tmp_path: Path):
         workspace_dir=ws,
         acceptance_criteria=["Expose inventory endpoint with tenant isolation"],
     )
-    assert report.approved is True, f"Expected approval, got failed={report.failed_gates}, unmet={report.unmet_acceptance_criteria}"
+    assert report.approved is True, (
+        f"Expected approval, got failed={report.failed_gates}, unmet={report.unmet_acceptance_criteria}"
+    )
     assert len(report.passed_gates) == 14

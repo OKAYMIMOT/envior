@@ -258,8 +258,7 @@ def test_dependency_and_compatibility_overlays() -> None:
     compat_graph = service.get_graph(overlay="compatibility")
     assert len(compat_graph.edges) > 0
     assert all(
-        e.kind in {EdgeKind.COMPATIBLE_WITH, EdgeKind.INTEGRATES_WITH}
-        for e in compat_graph.edges
+        e.kind in {EdgeKind.COMPATIBLE_WITH, EdgeKind.INTEGRATES_WITH} for e in compat_graph.edges
     )
     # stripe repo (python) should be compatible with instructor-data-models (python, L3, MIT)
     compat_pairs = {(e.source_id, e.target_id) for e in compat_graph.edges}

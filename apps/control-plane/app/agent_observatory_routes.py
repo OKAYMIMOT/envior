@@ -5,11 +5,11 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Any
 
-from app.auth import require_permission
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+from app.auth import require_permission
 from packages.common_models.rbac import Permission, Role
 from packages.foundry_ui.agent_observatory import (
     L3_VERIFIED_CAPABILITIES,
@@ -330,9 +330,7 @@ def create_approval_request(
     return updated.model_dump(mode="json")
 
 
-@router.post(
-    "/api/v1/agent-observatory/assignments/{assignment_id}/approvals/{request_id}/resolve"
-)
+@router.post("/api/v1/agent-observatory/assignments/{assignment_id}/approvals/{request_id}/resolve")
 def resolve_approval_request(
     assignment_id: str,
     request_id: str,

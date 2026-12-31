@@ -173,7 +173,9 @@ class VerificationProfile(BaseModel):
     @classmethod
     def _validate_maturity(cls, value: str) -> str:
         if value not in _VALID_MATURITY:
-            raise ValueError(f"Invalid maturity '{value}'. Must be one of {sorted(_VALID_MATURITY)}.")
+            raise ValueError(
+                f"Invalid maturity '{value}'. Must be one of {sorted(_VALID_MATURITY)}."
+            )
         return value
 
     @model_validator(mode="after")
@@ -323,8 +325,7 @@ def validate_capability_contract(
         )
     except ValidationError as exc:
         errors = [
-            f"{'.'.join(str(loc) for loc in err['loc'])}: {err['msg']}"
-            for err in exc.errors()
+            f"{'.'.join(str(loc) for loc in err['loc'])}: {err['msg']}" for err in exc.errors()
         ]
         return CapabilityContractValidationReport(
             valid=False,

@@ -277,9 +277,7 @@ def get_billing_summary(tenant_id: str) -> dict[str, Any]:
 
 
 @router.post("/{tenant_id}/approvals", status_code=status.HTTP_201_CREATED)
-def request_approval(
-    tenant_id: str, request: CollaborationApprovalCreateRequest
-) -> dict[str, Any]:
+def request_approval(tenant_id: str, request: CollaborationApprovalCreateRequest) -> dict[str, Any]:
     """Request a tenant-scoped human approval for a sensitive collaboration action."""
     try:
         approval = get_tenant_governance_engine().request_collaboration_approval(

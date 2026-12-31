@@ -124,9 +124,7 @@ def _compute_topological_layers(nodes: list[WorkflowTaskNode]) -> dict[str, int]
             memo[task_id] = 0
             return 0
         visiting.add(task_id)
-        parent_depths = [
-            depth(dep, visiting) for dep in node.dependencies if dep in by_id
-        ]
+        parent_depths = [depth(dep, visiting) for dep in node.dependencies if dep in by_id]
         visiting.remove(task_id)
         layer = (max(parent_depths) + 1) if parent_depths else 0
         memo[task_id] = layer
@@ -170,7 +168,9 @@ class ObservatoryEngine:
         )
         meta = _WorkflowMeta(
             workflow_id=workflow_id,
-            project_id=project_id if project_id is not None else (existing.project_id if existing else None),
+            project_id=project_id
+            if project_id is not None
+            else (existing.project_id if existing else None),
             title=clean_title,
             current_stage=clean_stage,
             correlation_id=corr,
@@ -491,9 +491,7 @@ class ObservatoryEngine:
 
         if project_id:
             assignments = [
-                a
-                for a in assignments
-                if self._project_id_for_assignment(a) == project_id
+                a for a in assignments if self._project_id_for_assignment(a) == project_id
             ]
 
         all_nodes = [self._to_task_node(a) for a in assignments]
@@ -523,9 +521,7 @@ class ObservatoryEngine:
         interventions = self._collect_interventions(
             assignments=assignments, project_id=project_id, workflow_id=workflow_id
         )
-        traces = self._build_traces(
-            workflow_id=workflow_id, project_id=project_id, limit=100
-        )
+        traces = self._build_traces(workflow_id=workflow_id, project_id=project_id, limit=100)
 
         project_ids = {
             pid
@@ -551,7 +547,9 @@ class ObservatoryEngine:
                 if n.status in {WorkflowTaskStatus.RUNNING, WorkflowTaskStatus.RETRYING}
             ),
             paused_tasks=sum(1 for n in all_nodes if n.status == WorkflowTaskStatus.PAUSED),
-            waiting_approvals=sum(1 for i in interventions if i.state == ApprovalState.PENDING.value),
+            waiting_approvals=sum(
+                1 for i in interventions if i.state == ApprovalState.PENDING.value
+            ),
             failed_tasks=sum(1 for n in all_nodes if n.status == WorkflowTaskStatus.FAILED),
             completed_tasks=sum(1 for n in all_nodes if n.status == WorkflowTaskStatus.COMPLETED),
             total_tokens=sum(n.input_tokens + n.output_tokens for n in all_nodes),
@@ -594,13 +592,10 @@ class ObservatoryEngine:
         wf_id = assignment.workflow_id or "unassigned-workflow"
         wf_meta = self._workflows.get(wf_id)
         tmeta = self._task_meta.get(assignment.assignment_id)
-        corr = (
-            (tmeta.correlation_id if tmeta and tmeta.correlation_id else None)
-            or (wf_meta.correlation_id if wf_meta else f"corr-{assignment.assignment_id}")
+        corr = (tmeta.correlation_id if tmeta and tmeta.correlation_id else None) or (
+            wf_meta.correlation_id if wf_meta else f"corr-{assignment.assignment_id}"
         )
-        artifact_links = [
-            e.uri or e.artifact_id for e in assignment.evidence
-        ]
+        artifact_links = [e.uri or e.artifact_id for e in assignment.evidence]
         return WorkflowTaskNode(
             task_id=assignment.assignment_id,
             assignment_id=assignment.assignment_id,
@@ -698,7 +693,11 @@ class ObservatoryEngine:
 
         current_stage = wf_meta.current_stage if wf_meta else "execution"
         for n in nodes:
-            if n.status in {WorkflowTaskStatus.RUNNING, WorkflowTaskStatus.RETRYING, WorkflowTaskStatus.BLOCKED}:
+            if n.status in {
+                WorkflowTaskStatus.RUNNING,
+                WorkflowTaskStatus.RETRYING,
+                WorkflowTaskStatus.BLOCKED,
+            }:
                 current_stage = n.stage
                 break
 
@@ -868,15 +867,13 @@ class ObservatoryEngine:
         for evt in events:
             tmeta = self._task_meta.get(evt.assignment_id)
             wf_meta = self._workflows.get(evt.workflow_id or "")
-            evt_project_id = (
-                (tmeta.project_id if tmeta else None)
-                or (wf_meta.project_id if wf_meta else None)
+            evt_project_id = (tmeta.project_id if tmeta else None) or (
+                wf_meta.project_id if wf_meta else None
             )
             if project_id and evt_project_id != project_id:
                 continue
-            corr = (
-                (tmeta.correlation_id if tmeta and tmeta.correlation_id else None)
-                or (wf_meta.correlation_id if wf_meta else f"corr-{evt.assignment_id}")
+            corr = (tmeta.correlation_id if tmeta and tmeta.correlation_id else None) or (
+                wf_meta.correlation_id if wf_meta else f"corr-{evt.assignment_id}"
             )
             traces.append(
                 TraceRecord(
@@ -978,7 +975,7 @@ def render_observatory_html(state: ObservatoryWorkspaceState) -> str:
                     <strong>{e(wf.title)} <span class="muted mono">({e(wf.workflow_id)})</span></strong>
                     <span class="pill {e(wf.status.value)}">{e(wf.status.value)}</span>
                   </div>
-                  <div class="muted mono">stage: {e(wf.current_stage)} | corr: {e(wf.correlation_id)} | path: {e(' -> '.join(wf.active_execution_path) or 'idle')}</div>
+                  <div class="muted mono">stage: {e(wf.current_stage)} | corr: {e(wf.correlation_id)} | path: {e(" -> ".join(wf.active_execution_path) or "idle")}</div>
                   {body_html}
                 </div>"""
             )
@@ -991,7 +988,7 @@ def render_observatory_html(state: ObservatoryWorkspaceState) -> str:
             f"""<div class="row">
               <div class="row-head">
                 <strong class="mono">{e(r.provider)} / {e(r.model_name)}</strong>
-                <span class="pill {'failed' if r.budget_alert else 'completed'}">{'budget_alert' if r.budget_alert else e(r.routing_policy)}</span>
+                <span class="pill {"failed" if r.budget_alert else "completed"}">{"budget_alert" if r.budget_alert else e(r.routing_policy)}</span>
               </div>
               <div class="muted mono">
                 calls: {r.invocations} | failures: {r.failures} | fallbacks: {r.fallbacks} | cost: ${r.total_cost_usd:.4f} | redacted: {str(r.redaction_active).lower()}
@@ -1009,8 +1006,8 @@ def render_observatory_html(state: ObservatoryWorkspaceState) -> str:
                 <strong>{e(i.title)}</strong>
                 <span class="pill {e(i.state)}">{e(i.state)}</span>
               </div>
-              <div class="muted">Category: {e(i.category.value)} | Impact: {e(i.impact or 'unspecified')} | Requester: {e(i.requester)}</div>
-              <div class="muted mono">Options: {e(', '.join(i.options))}</div>
+              <div class="muted">Category: {e(i.category.value)} | Impact: {e(i.impact or "unspecified")} | Requester: {e(i.requester)}</div>
+              <div class="muted mono">Options: {e(", ".join(i.options))}</div>
             </div>"""
             for i in state.interventions
         )

@@ -58,16 +58,20 @@ _CLOUD_METADATA_HOSTS: frozenset[str] = frozenset(
 _SECRET_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("aws_access_key", re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b")),
     ("github_token", re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}\b")),
-    ("stripe_or_openai_key", re.compile(r"\b(?:sk|pk|rk)_(?:live|test|proj)?_?[A-Za-z0-9\-_]{16,}\b")),
+    (
+        "stripe_or_openai_key",
+        re.compile(r"\b(?:sk|pk|rk)_(?:live|test|proj)?_?[A-Za-z0-9\-_]{16,}\b"),
+    ),
     ("openai_sk_key", re.compile(r"\bsk-[A-Za-z0-9\-_]{20,}\b")),
     ("resend_key", re.compile(r"\bre_[A-Za-z0-9_]{16,}\b")),
     ("bearer_token", re.compile(r"(?i)\bBearer\s+[A-Za-z0-9\-._~+/]+=*")),
-    ("jwt_token", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b")),
+    (
+        "jwt_token",
+        re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b"),
+    ),
     (
         "private_key_block",
-        re.compile(
-            r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----"
-        ),
+        re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----"),
     ),
     (
         "kv_secret",
@@ -454,7 +458,9 @@ class ExecutionIsolationEnforcer:
             metadata={"matched_rule": decision.matched_rule},
         )
         if not decision.allowed and raise_on_deny:
-            raise NetworkEgressError(f"Egress to {normalized_host}:{port} denied: {decision.reason}")
+            raise NetworkEgressError(
+                f"Egress to {normalized_host}:{port} denied: {decision.reason}"
+            )
         return decision
 
     # 4. Credential isolation

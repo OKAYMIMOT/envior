@@ -102,10 +102,9 @@ def _evaluate_maturity_evidence(
         "dependency_manifest": len(dependencies) > 0 or completeness_status == "complete",
         "static_checks": len(evidence_refs) > 0 or completeness_status == "complete",
         "isolated_test_pass": tests_passed,
-        "security_scan_evidence": critical_findings == 0 and (tests_passed or len(evidence_refs) > 0),
-        "prior_project_e2e_pass": any(
-            u.verification_status.upper() == "PASS" for u in prior_usage
-        ),
+        "security_scan_evidence": critical_findings == 0
+        and (tests_passed or len(evidence_refs) > 0),
+        "prior_project_e2e_pass": any(u.verification_status.upper() == "PASS" for u in prior_usage),
         "compatibility_record": compatibility_outcome
         not in {CompatibilityOutcome.NOT_EVALUATED, CompatibilityOutcome.INSUFFICIENT_EVIDENCE},
         "multi_project_usage": len({u.project_id for u in prior_usage}) >= 2,
@@ -179,9 +178,7 @@ def build_capability_detail(
 
     raw_verif = contract_dict.get("verification")
     verification: dict[str, Any] = raw_verif if isinstance(raw_verif, dict) else {}
-    tests_passed = bool(
-        raw_capability.get("tests_passed", verification.get("tests_passed", False))
-    )
+    tests_passed = bool(raw_capability.get("tests_passed", verification.get("tests_passed", False)))
     evidence_refs = list(
         dict.fromkeys(
             [
@@ -249,9 +246,7 @@ def build_capability_detail(
 
     setup_raw = contract_dict.get("setup")
     usage_instructions = (
-        SetupProfile.model_validate(setup_raw)
-        if isinstance(setup_raw, dict)
-        else SetupProfile()
+        SetupProfile.model_validate(setup_raw) if isinstance(setup_raw, dict) else SetupProfile()
     )
 
     raw_adapt = contract_dict.get("adaptation")
@@ -261,9 +256,7 @@ def build_capability_detail(
 
     trust_raw = contract_dict.get("trust_profile")
     trust_profile = (
-        TrustProfile.model_validate(trust_raw)
-        if isinstance(trust_raw, dict)
-        else TrustProfile()
+        TrustProfile.model_validate(trust_raw) if isinstance(trust_raw, dict) else TrustProfile()
     )
 
     perf_raw = contract_dict.get("performance")
@@ -276,11 +269,7 @@ def build_capability_detail(
     raw_ops = contract_dict.get("operations")
     raw_op_alt = contract_dict.get("operational")
     ops_raw: dict[str, Any] = (
-        raw_ops
-        if isinstance(raw_ops, dict)
-        else raw_op_alt
-        if isinstance(raw_op_alt, dict)
-        else {}
+        raw_ops if isinstance(raw_ops, dict) else raw_op_alt if isinstance(raw_op_alt, dict) else {}
     )
     try:
         operational_burden = OperationalBurden(
@@ -297,11 +286,7 @@ def build_capability_detail(
     )
     missing_contract_fields = [
         str(x)
-        for x in (
-            raw_capability.get("missing_fields")
-            or contract_dict.get("missing_fields")
-            or []
-        )
+        for x in (raw_capability.get("missing_fields") or contract_dict.get("missing_fields") or [])
     ]
 
     scorecard_raw = raw_capability.get("scorecard")
@@ -316,10 +301,7 @@ def build_capability_detail(
         )
     scorecard = CapabilityScorecardView(
         overall_score=float(scorecard_raw.get("overall_score", 0.0)),
-        dimensions={
-            str(k): float(v)
-            for k, v in (scorecard_raw.get("dimensions") or {}).items()
-        },
+        dimensions={str(k): float(v) for k, v in (scorecard_raw.get("dimensions") or {}).items()},
         hard_gate_blockers=[str(x) for x in (scorecard_raw.get("hard_gate_blockers") or [])],
         reuse_allowed=bool(scorecard_raw.get("reuse_allowed", False)),
     )
@@ -344,9 +326,7 @@ def build_capability_detail(
         )
         compat_outcome = CompatibilityOutcome(str(compat_eval.get("outcome", "not_evaluated")))
         missing_adapters = list(
-            dict.fromkeys(
-                [*(compat_eval.get("adapters_required") or []), *required_adapters]
-            )
+            dict.fromkeys([*(compat_eval.get("adapters_required") or []), *required_adapters])
         )
         compatibility = CapabilityCompatibilityReport(
             outcome=compat_outcome,
@@ -359,7 +339,9 @@ def build_capability_detail(
         compatibility = CapabilityCompatibilityReport(
             outcome=CompatibilityOutcome.NOT_EVALUATED,
             target_stack={},
-            reasons=["Provide a target_stack (e.g. language, database, auth) to run compatibility evaluation."],
+            reasons=[
+                "Provide a target_stack (e.g. language, database, auth) to run compatibility evaluation."
+            ],
             missing_adapters=list(required_adapters),
             declared_required_adapters=required_adapters,
         )
@@ -387,9 +369,7 @@ def build_capability_detail(
         if blocker not in limitations:
             limitations.append(blocker)
     if missing_contract_fields:
-        limitations.append(
-            f"Incomplete contract fields: {', '.join(missing_contract_fields)}"
-        )
+        limitations.append(f"Incomplete contract fields: {', '.join(missing_contract_fields)}")
     if not maturity_evidence.evidence_verified:
         limitations.append(
             f"Missing {maturity.value} evidence: {', '.join(maturity_evidence.missing_evidence)}"
@@ -448,9 +428,7 @@ def build_capability_detail(
         original_source=source_repo or "unspecified-repository",
         exact_version_or_commit=source_commit or "unpinned",
         license_and_constraints=license_name,
-        extraction_or_analysis_version=str(
-            contract_dict.get("schema_version") or "2.0.0"
-        ),
+        extraction_or_analysis_version=str(contract_dict.get("schema_version") or "2.0.0"),
         evidence_and_tests=list(dict.fromkeys([*evidence_refs, *test_refs])),
         compatibility_assessment=compatibility.outcome.value,
         modifications_or_adapters=list(compatibility.missing_adapters),
@@ -557,9 +535,7 @@ def filter_capabilities(
             lang.lower() for lang in [*card.languages, *detail.supported_stacks]
         }:
             continue
-        if framework and framework.strip().lower() not in {
-            fw.lower() for fw in card.frameworks
-        }:
+        if framework and framework.strip().lower() not in {fw.lower() for fw in card.frameworks}:
             continue
         if level and card.level.lower() != level.strip().lower():
             continue
@@ -594,12 +570,8 @@ def filter_capabilities(
         reuse_allowed_count=sum(1 for c in all_cards if c.scorecard.reuse_allowed),
         available_maturities=sorted({c.maturity.value for c in all_cards}),
         available_licenses=sorted({c.license for c in all_cards if c.license}),
-        available_languages=sorted(
-            {lang for c in all_cards for lang in c.languages if lang}
-        ),
-        available_frameworks=sorted(
-            {fw for c in all_cards for fw in c.frameworks if fw}
-        ),
+        available_languages=sorted({lang for c in all_cards for lang in c.languages if lang}),
+        available_frameworks=sorted({fw for c in all_cards for fw in c.frameworks if fw}),
         available_levels=sorted({c.level for c in all_cards if c.level}),
         maturity_definitions=list(MATURITY_DEFINITIONS),
         capabilities=filtered,
@@ -614,9 +586,7 @@ def compare_capabilities(
 ) -> CapabilityComparisonResponse:
     """Compare two or more capabilities side-by-side across key engineering dimensions."""
     if len(details) < 2:
-        raise CapabilityExplorerPolicyError(
-            "Comparison requires at least 2 capabilities."
-        )
+        raise CapabilityExplorerPolicyError("Comparison requires at least 2 capabilities.")
 
     lang_sets = [{lang.lower() for lang in d.card.languages} for d in details]
     fw_sets = [{fw.lower() for fw in d.card.frameworks} for d in details]
@@ -629,22 +599,35 @@ def compare_capabilities(
     def _row(dimension: str, extractor: Any) -> CapabilityComparisonMatrixRow:
         values = {d.card.capability_id: str(extractor(d)) for d in details}
         differs = len(set(values.values())) > 1
-        return CapabilityComparisonMatrixRow(
-            dimension=dimension, values=values, differs=differs
-        )
+        return CapabilityComparisonMatrixRow(dimension=dimension, values=values, differs=differs)
 
     matrix = [
-        _row("Maturity & Evidence", lambda d: f"{d.card.maturity.value} ({'verified' if d.maturity_evidence.evidence_verified else 'incomplete'})"),
+        _row(
+            "Maturity & Evidence",
+            lambda d: (
+                f"{d.card.maturity.value} ({'verified' if d.maturity_evidence.evidence_verified else 'incomplete'})"
+            ),
+        ),
         _row("License", lambda d: d.card.license),
-        _row("Security Status", lambda d: f"{d.card.security_status.value} ({d.card.critical_findings} critical)"),
+        _row(
+            "Security Status",
+            lambda d: f"{d.card.security_status.value} ({d.card.critical_findings} critical)",
+        ),
         _row("Compatibility", lambda d: d.card.compatibility.outcome.value),
-        _row("Missing Adapters", lambda d: ", ".join(d.card.compatibility.missing_adapters) or "None"),
+        _row(
+            "Missing Adapters", lambda d: ", ".join(d.card.compatibility.missing_adapters) or "None"
+        ),
         _row("Languages", lambda d: ", ".join(d.card.languages) or "Unspecified"),
         _row("Frameworks", lambda d: ", ".join(d.card.frameworks) or "Unspecified"),
         _row("Dependencies", lambda d: str(len(d.dependencies))),
         _row("Source Commit", lambda d: d.card.source_commit or "unpinned"),
         _row("Prior Project Usage", lambda d: str(d.card.prior_project_count)),
-        _row("Scorecard", lambda d: f"{d.card.scorecard.overall_score} ({'reuse allowed' if d.card.scorecard.reuse_allowed else 'blocked'})"),
+        _row(
+            "Scorecard",
+            lambda d: (
+                f"{d.card.scorecard.overall_score} ({'reuse allowed' if d.card.scorecard.reuse_allowed else 'blocked'})"
+            ),
+        ),
     ]
 
     policy_warnings: list[str] = []
@@ -691,9 +674,7 @@ class CapabilityExplorerStore:
     def get_prior_usage(self, capability_id: str) -> list[PriorProjectUsageRecord]:
         return list(self._usage_by_capability.get(capability_id, []))
 
-    def list_project_attachments(
-        self, project_id: str
-    ) -> list[BlueprintCapabilityAttachment]:
+    def list_project_attachments(self, project_id: str) -> list[BlueprintCapabilityAttachment]:
         return [a for a in self._attachments if a.project_id == project_id]
 
     def attach_to_blueprint(
@@ -812,9 +793,9 @@ def render_capability_explorer_html(response: CapabilityExplorerListResponse) ->
                 </div>
                 <span class="pill {maturity_cls}">{esc(cap.maturity.value)}</span>
               </div>
-              <p class="cap-summary">{esc(cap.summary or 'No summary recorded.')}</p>
+              <p class="cap-summary">{esc(cap.summary or "No summary recorded.")}</p>
               <div class="meta-grid">
-                <div><span class="label">Source Commit</span><span class="mono-val">{esc(cap.source_commit or 'unpinned')}</span></div>
+                <div><span class="label">Source Commit</span><span class="mono-val">{esc(cap.source_commit or "unpinned")}</span></div>
                 <div><span class="label">License</span><span>{esc(cap.license)}</span></div>
                 <div><span class="label">Languages</span><span>{langs}</span></div>
                 <div><span class="label">Dependencies</span><span>{deps}</span></div>
@@ -835,10 +816,10 @@ def render_capability_explorer_html(response: CapabilityExplorerListResponse) ->
     maturity_rows = "".join(
         f"""
         <tr>
-          <td><span class="pill {'badge-emerald' if d.level in {MaturityLevel.L3, MaturityLevel.L4, MaturityLevel.L5} else 'badge-amber'}">{esc(d.level.value)}</span></td>
+          <td><span class="pill {"badge-emerald" if d.level in {MaturityLevel.L3, MaturityLevel.L4, MaturityLevel.L5} else "badge-amber"}">{esc(d.level.value)}</span></td>
           <td>{esc(d.label)}</td>
           <td>{esc(d.summary)}</td>
-          <td class="mono-val">{esc(', '.join(d.required_evidence))}</td>
+          <td class="mono-val">{esc(", ".join(d.required_evidence))}</td>
         </tr>
         """
         for d in response.maturity_definitions
@@ -993,7 +974,7 @@ def render_capability_explorer_html(response: CapabilityExplorerListResponse) ->
     </section>
 
     <section class="cap-grid" aria-label="Capabilities">
-      {''.join(cards_html)}
+      {"".join(cards_html)}
     </section>
 
     <section class="panel" aria-label="Documented Maturity Definitions">

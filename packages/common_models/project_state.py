@@ -693,9 +693,8 @@ class CanonicalProjectStateStore:
         """Create a new canonical project and append its genesis PROJECT_CREATED event."""
         with self._lock:
             if project_id in self._states:
-                if (
-                    idempotency_key is not None
-                    and idempotency_key in self._idempotency_index.get(project_id, {})
+                if idempotency_key is not None and idempotency_key in self._idempotency_index.get(
+                    project_id, {}
                 ):
                     existing_event = self._idempotency_index[project_id][idempotency_key]
                     return ProjectMutationResult(

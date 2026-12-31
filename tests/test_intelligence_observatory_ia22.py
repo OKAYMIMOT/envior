@@ -163,7 +163,9 @@ def test_all_12_views_and_five_truthfulness_states() -> None:
 
     assert snapshot.views["memory_explorer"].meta.state == ViewDataState.ERROR
     assert snapshot.views["memory_explorer"].meta.is_live is False
-    assert "Qdrant connection refused" in (snapshot.views["memory_explorer"].meta.error_message or "")
+    assert "Qdrant connection refused" in (
+        snapshot.views["memory_explorer"].meta.error_message or ""
+    )
 
     assert list(L3_VERIFIED_CAPABILITIES) == snapshot.l3_capabilities
 

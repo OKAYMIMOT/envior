@@ -5,12 +5,12 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated, Any
 
-from app.agent_observatory_routes import get_agent_observatory_service
-from app.auth import require_permission
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+from app.agent_observatory_routes import get_agent_observatory_service
+from app.auth import require_permission
 from packages.common_models.agent_task_detail import (
     InterventionCategory,
     InterventionImpact,

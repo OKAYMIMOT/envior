@@ -515,9 +515,7 @@ class StandardAgentContract(BaseModel):
     @classmethod
     def _validate_agent_id(cls, value: str) -> str:
         if not _AGENT_ID_RE.match(value):
-            raise ValueError(
-                f"Invalid agent_id '{value}'. Must match ^[a-z][a-z0-9_.-]{{1,63}}$."
-            )
+            raise ValueError(f"Invalid agent_id '{value}'. Must match ^[a-z][a-z0-9_.-]{{1,63}}$.")
         return value
 
     @field_validator("version")
@@ -573,15 +571,11 @@ class StandardAgentContract(BaseModel):
 
         # 4. Agents cannot verify their own work unless explicitly designated as independent verifiers,
         #    and even then verification of own tasks is blocked at runtime.
-        if (
-            self.quality_criteria.can_independently_verify
-            and self.role
-            not in {
-                CoreAgentRole.SECURITY_REVIEWER,
-                CoreAgentRole.QUALITY_REVIEWER,
-                CoreAgentRole.EVALUATOR,
-            }
-        ):
+        if self.quality_criteria.can_independently_verify and self.role not in {
+            CoreAgentRole.SECURITY_REVIEWER,
+            CoreAgentRole.QUALITY_REVIEWER,
+            CoreAgentRole.EVALUATOR,
+        }:
             raise ValueError(
                 f"Role '{self.role.value}' is not permitted to hold can_independently_verify=True."
             )

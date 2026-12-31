@@ -522,8 +522,8 @@ def audit_html_surface(
     has_touch_target_policy = bool(
         re.search(r"min-height\s*:\s*44px|min-width\s*:\s*44px", css_blob)
     )
-    has_overflow_guard = "overflow-x: hidden" in css_blob or "max-width: 100%" in css_blob or (
-        "minmax(" in css_blob
+    has_overflow_guard = (
+        "overflow-x: hidden" in css_blob or "max-width: 100%" in css_blob or ("minmax(" in css_blob)
     )
 
     viewport_results: list[ResponsiveViewportResult] = []
@@ -895,10 +895,30 @@ class UXAccessibilityBenchmarkService:
 
         critical_flows: list[tuple[str, str, str, int]] = [
             ("kb-create-brief", "create-new-project", "Create Project Brief (Keyboard-Only)", 4),
-            ("kb-approve-arch", "approve-architecture", "Approve Architecture Plan (Keyboard-Only)", 4),
-            ("kb-monitor-build", "monitor-autonomous-build", "Monitor Build & Next Action (Keyboard-Only)", 3),
-            ("kb-review-failure", "review-failed-verification", "Review Failed Gate & Retry (Keyboard-Only)", 4),
-            ("kb-export-bundle", "export-deliver-project", "Inspect Dossier & Export Deliverable (Keyboard-Only)", 3),
+            (
+                "kb-approve-arch",
+                "approve-architecture",
+                "Approve Architecture Plan (Keyboard-Only)",
+                4,
+            ),
+            (
+                "kb-monitor-build",
+                "monitor-autonomous-build",
+                "Monitor Build & Next Action (Keyboard-Only)",
+                3,
+            ),
+            (
+                "kb-review-failure",
+                "review-failed-verification",
+                "Review Failed Gate & Retry (Keyboard-Only)",
+                4,
+            ),
+            (
+                "kb-export-bundle",
+                "export-deliver-project",
+                "Inspect Dossier & Export Deliverable (Keyboard-Only)",
+                3,
+            ),
         ]
 
         results: list[KeyboardNavigationResult] = []
@@ -1010,7 +1030,8 @@ class UXAccessibilityBenchmarkService:
             )
 
         err_pass_rate = (
-            sum(1 for e in error_results if e.status == VerificationStatus.PASSED) / len(error_results)
+            sum(1 for e in error_results if e.status == VerificationStatus.PASSED)
+            / len(error_results)
             if error_results
             else 0.0
         )
@@ -1020,7 +1041,10 @@ class UXAccessibilityBenchmarkService:
                 f"({self._baseline.min_error_comprehension_rate:.0%})."
             )
 
-        if self._baseline.require_focus_visible_support and not visual_a11y.focus_visible_rule_present:
+        if (
+            self._baseline.require_focus_visible_support
+            and not visual_a11y.focus_visible_rule_present
+        ):
             regressions.append("Missing :focus-visible CSS indicator.")
 
         if (
@@ -1074,7 +1098,9 @@ class UXAccessibilityBenchmarkService:
         )
 
         return UXBenchmarkReport(
-            overall_status=VerificationStatus.PASSED if overall_passed else VerificationStatus.FAILED,
+            overall_status=VerificationStatus.PASSED
+            if overall_passed
+            else VerificationStatus.FAILED,
             automated_a11y=html_audit.automated_a11y,
             manual_review=self._manual_checklist,
             manual_review_supplements_automation=bool(self._manual_checklist.items),
@@ -1098,9 +1124,7 @@ def render_ux_benchmark_html(report: UXBenchmarkReport | None = None) -> str:
     overall_label = html.escape(report.overall_status.value if report else "ready")
     violations_count = len(report.automated_a11y.violations) if report else 0
     completion_pct = (
-        f"{round(report.usability_benchmark.completion_rate * 100)}%"
-        if report
-        else "100%"
+        f"{round(report.usability_benchmark.completion_rate * 100)}%" if report else "100%"
     )
     kb_pct = (
         f"{round(report.usability_benchmark.keyboard_only_completion_rate * 100)}%"
@@ -1108,9 +1132,7 @@ def render_ux_benchmark_html(report: UXBenchmarkReport | None = None) -> str:
         else "100%"
     )
     manual_pending = report.manual_review.pending_count if report else 4
-    gate_label = (
-        "PASSED" if (report is None or report.regression_gate.passed) else "FAILED"
-    )
+    gate_label = "PASSED" if (report is None or report.regression_gate.passed) else "FAILED"
 
     return f"""<!DOCTYPE html>
 <html lang="en">

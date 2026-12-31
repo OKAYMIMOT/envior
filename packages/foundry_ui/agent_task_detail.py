@@ -242,9 +242,7 @@ class AgentTaskDetailService:
             duration_seconds = max(0.0, (current - assignment.started_at).total_seconds())
 
         linked_interventions = [
-            item
-            for item in self._interventions.values()
-            if item.assignment_id == assignment_id
+            item for item in self._interventions.values() if item.assignment_id == assignment_id
         ]
         linked_interventions.sort(
             key=lambda x: (_STATUS_RANK[x.status], _IMPACT_RANK[x.impact], x.created_at)
@@ -551,9 +549,7 @@ class AgentTaskDetailService:
             InterventionStatus.DEFERRED,
             InterventionStatus.CANCELLED,
         }:
-            raise InterventionStateError(
-                f"Unsupported resolution decision '{decision.value}'."
-            )
+            raise InterventionStateError(f"Unsupported resolution decision '{decision.value}'.")
 
         if item.status == InterventionStatus.EXPIRED:
             raise InterventionExpiredError(
@@ -655,30 +651,39 @@ def render_agent_task_detail_html(
         assignment_pills = '<span class="muted">No active agent executions recorded yet.</span>'
 
     if detail is not None:
-        validation_rows = "".join(
-            f'<div class="list-row">'
-            f'<div><strong>{escape(v.check_name)}</strong>'
-            f'<div class="muted">{escape(v.summary)}</div></div>'
-            f'<span class="badge {_status_badge_class(v.status.value)}">{escape(v.status.value)}</span>'
-            f"</div>"
-            for v in detail.validation_results
-        ) or '<div class="muted">No validation checks recorded yet.</div>'
+        validation_rows = (
+            "".join(
+                f'<div class="list-row">'
+                f"<div><strong>{escape(v.check_name)}</strong>"
+                f'<div class="muted">{escape(v.summary)}</div></div>'
+                f'<span class="badge {_status_badge_class(v.status.value)}">{escape(v.status.value)}</span>'
+                f"</div>"
+                for v in detail.validation_results
+            )
+            or '<div class="muted">No validation checks recorded yet.</div>'
+        )
 
-        trail_rows = "".join(
-            f'<div class="list-row">'
-            f'<div><span class="badge badge-sky">{escape(item.kind.value)}</span> '
-            f'<strong>{escape(item.summary)}</strong>'
-            f'<div class="muted">{escape(item.rationale_summary)}</div></div>'
-            f'<span class="mono muted">{escape(item.timestamp.strftime("%H:%M:%S UTC"))}</span>'
-            f"</div>"
-            for item in detail.action_evidence_trail
-        ) or '<div class="muted">No observable actions or evidence recorded yet.</div>'
+        trail_rows = (
+            "".join(
+                f'<div class="list-row">'
+                f'<div><span class="badge badge-sky">{escape(item.kind.value)}</span> '
+                f"<strong>{escape(item.summary)}</strong>"
+                f'<div class="muted">{escape(item.rationale_summary)}</div></div>'
+                f'<span class="mono muted">{escape(item.timestamp.strftime("%H:%M:%S UTC"))}</span>'
+                f"</div>"
+                for item in detail.action_evidence_trail
+            )
+            or '<div class="muted">No observable actions or evidence recorded yet.</div>'
+        )
 
-        inputs_html = "".join(
-            f'<div class="kv-cell"><span class="kv-label">{escape(str(k))}</span>'
-            f'<span class="mono">{escape(str(v))}</span></div>'
-            for k, v in detail.accepted_inputs.items()
-        ) or '<div class="muted">No accepted inputs registered.</div>'
+        inputs_html = (
+            "".join(
+                f'<div class="kv-cell"><span class="kv-label">{escape(str(k))}</span>'
+                f'<span class="mono">{escape(str(v))}</span></div>'
+                for k, v in detail.accepted_inputs.items()
+            )
+            or '<div class="muted">No accepted inputs registered.</div>'
+        )
 
         deps_html = ", ".join(escape(d) for d in detail.dependencies) or "None"
         dependents_html = ", ".join(escape(d) for d in detail.dependent_tasks) or "None"

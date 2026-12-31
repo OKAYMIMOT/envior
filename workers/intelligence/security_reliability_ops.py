@@ -134,9 +134,7 @@ class SecurityReliabilityOpsService:
             audited_at=datetime.now(UTC),
         )
 
-    def issue_partner_token(
-        self, request: PartnerTokenIssueRequest
-    ) -> PartnerTokenIssueResponse:
+    def issue_partner_token(self, request: PartnerTokenIssueRequest) -> PartnerTokenIssueResponse:
         """Issue a high-entropy, SHA-256 hashed, expiring, revocable, single-use token."""
         token_id = f"ptk_{uuid.uuid4().hex[:16]}"
         raw_token = secrets.token_urlsafe(32)
@@ -247,9 +245,7 @@ class SecurityReliabilityOpsService:
             stored.revoked = True
             return True
 
-    def replicate_audit_events(
-        self, request: AuditReplicationRequest
-    ) -> AuditReplicationResult:
+    def replicate_audit_events(self, request: AuditReplicationRequest) -> AuditReplicationResult:
         """Replicate ordered audit events idempotently with SHA-256 chain integrity."""
         with self._lock:
             if request.batch_id in self._processed_batches:
@@ -316,7 +312,10 @@ class SecurityReliabilityOpsService:
         """Verify backup SHA-256 checksum, encryption posture, and isolated restore readiness."""
         computed = self._sha256_hex(request.payload_sample)
         checksum_valid = secrets.compare_digest(computed, request.expected_sha256.lower())
-        encryption_valid = bool(request.encrypted and (request.kms_key_id is None or len(request.kms_key_id.strip()) > 0))
+        encryption_valid = bool(
+            request.encrypted
+            and (request.kms_key_id is None or len(request.kms_key_id.strip()) > 0)
+        )
         restore_verified = checksum_valid and encryption_valid
 
         if not checksum_valid:

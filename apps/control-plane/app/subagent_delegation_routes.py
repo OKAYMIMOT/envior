@@ -64,7 +64,12 @@ def create_delegation_plan(request: CreateDelegationPlanRequest) -> dict[str, An
             auto_decompose_roles=request.auto_decompose_roles,
             max_parallel=request.max_parallel,
         )
-    except (DelegationError, ContractValidationError, CyclicDependencyError, UnknownDependencyError) as exc:
+    except (
+        DelegationError,
+        ContractValidationError,
+        CyclicDependencyError,
+        UnknownDependencyError,
+    ) as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
         ) from exc

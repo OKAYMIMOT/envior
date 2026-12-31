@@ -26,7 +26,13 @@ def test_overview_lists_canonical_modules_and_authoritative_core() -> None:
     assert overview["authoritative_tenant_module"] == "platform_core"
     assert overview["registered_module_count"] >= 5
     module_ids = {m["module_id"] for m in overview["modules"]}
-    assert {"platform_core", "resource_engine", "operations_engine", "intelligence_engine", "integration_engine"} <= module_ids
+    assert {
+        "platform_core",
+        "resource_engine",
+        "operations_engine",
+        "intelligence_engine",
+        "integration_engine",
+    } <= module_ids
 
 
 def test_audit_detects_duplicated_security_and_rls_bypass(tmp_path: Path) -> None:
@@ -52,8 +58,7 @@ def test_audit_detects_duplicated_security_and_rls_bypass(tmp_path: Path) -> Non
 def test_audit_passes_clean_directory(tmp_path: Path) -> None:
     clean_file = tmp_path / "clean_service.py"
     clean_file.write_text(
-        "def compute_total(a: int, b: int) -> int:\n"
-        "    return a + b\n",
+        "def compute_total(a: int, b: int) -> int:\n    return a + b\n",
         encoding="utf-8",
     )
     engine = ModularMonolithEngine()

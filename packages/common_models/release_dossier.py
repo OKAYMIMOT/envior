@@ -183,9 +183,7 @@ class ReleaseWaiver(BaseModel):
         if expires <= issued:
             raise ValueError("Waiver expires_at must be strictly after issued_at.")
         if expires - issued > timedelta(days=MAX_WAIVER_DURATION_DAYS):
-            raise ValueError(
-                f"Waiver duration cannot exceed {MAX_WAIVER_DURATION_DAYS} days."
-            )
+            raise ValueError(f"Waiver duration cannot exceed {MAX_WAIVER_DURATION_DAYS} days.")
         return self
 
     def is_active_at(self, reference_time: datetime) -> bool:

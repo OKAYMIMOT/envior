@@ -91,7 +91,9 @@ def _sample_contract(
         else [DependencySpec(name="pydantic", version_spec=">=2.0.0")],
         conflicts=conflicts or [],
         trust_profile=TrustProfile(
-            permissions=permissions if permissions is not None else ["billing:write", "webhook:verify"],
+            permissions=permissions
+            if permissions is not None
+            else ["billing:write", "webhook:verify"],
             data_access=["billing_events"],
             trust_assumptions=["webhook signing secret injected via secret manager"],
         ),
@@ -164,7 +166,9 @@ def _setup_two_projects(
             runtime=dest_runtime,
             languages=["python"],
             frameworks=["fastapi"],
-            dependencies=dest_dependencies if dest_dependencies is not None else {"pydantic": "2.9.0"},
+            dependencies=dest_dependencies
+            if dest_dependencies is not None
+            else {"pydantic": "2.9.0"},
             installed_capabilities=dest_installed or [],
             env_vars=dest_env_vars if dest_env_vars is not None else ["STRIPE_WEBHOOK_SECRET"],
             configuration={"webhook_tolerance_sec": "300"},
@@ -397,7 +401,9 @@ def test_migration_and_security_gates_enforce_breaking_and_permission_policies()
     assert len(report.security.blocking_advisories) == 1
 
 
-def test_independent_verification_rejects_non_independent_or_evidenceless_claims_and_supports_rollback() -> None:
+def test_independent_verification_rejects_non_independent_or_evidenceless_claims_and_supports_rollback() -> (
+    None
+):
     engine = PortfolioCapabilityTransferEngine()
     _setup_two_projects(engine)
     engine.register_capability(
@@ -449,7 +455,10 @@ def test_independent_verification_rejects_non_independent_or_evidenceless_claims
         ),
     )
     assert failed.status == TransferStatus.VERIFICATION_FAILED
-    assert engine.get_project_capability("project-beta", "stripe-billing-webhook").destination_verified is False
+    assert (
+        engine.get_project_capability("project-beta", "stripe-billing-webhook").destination_verified
+        is False
+    )
 
     rolled_back = engine.rollback_transfer(
         transfer.transfer_id,

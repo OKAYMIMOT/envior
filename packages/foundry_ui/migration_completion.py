@@ -95,20 +95,52 @@ class MigrationStateError(ValueError):
 
 _DEFAULT_DOD_CRITERIA: tuple[tuple[str, str, str], ...] = (
     ("DOD-01", "Users can understand ENVIOR's purpose and current state from Home", "UI-05"),
-    ("DOD-02", "A project can be created and managed through a consistent Project Workspace", "UI-06"),
-    ("DOD-03", "Requirements trace to Blueprint elements, implementation tasks, and independent evidence", "UI-08"),
-    ("DOD-04", "Blueprint supports both interactive graph and accessible structured inspection", "UI-09"),
-    ("DOD-05", "Intelligence sources and reused capabilities have clear provenance and quality state", "UI-14"),
+    (
+        "DOD-02",
+        "A project can be created and managed through a consistent Project Workspace",
+        "UI-06",
+    ),
+    (
+        "DOD-03",
+        "Requirements trace to Blueprint elements, implementation tasks, and independent evidence",
+        "UI-08",
+    ),
+    (
+        "DOD-04",
+        "Blueprint supports both interactive graph and accessible structured inspection",
+        "UI-09",
+    ),
+    (
+        "DOD-05",
+        "Intelligence sources and reused capabilities have clear provenance and quality state",
+        "UI-14",
+    ),
     ("DOD-06", "Discovery research is integrated into the same project lifecycle", "UI-18"),
     ("DOD-07", "Workshop and Observatory show actual durable execution state", "UI-19"),
-    ("DOD-08", "Verification reports independent results and never infers unrelated gates", "UI-12"),
-    ("DOD-09", "Evolution proposals are evidence-backed, isolated, evaluated, approved, and reversible", "UI-22"),
+    (
+        "DOD-08",
+        "Verification reports independent results and never infers unrelated gates",
+        "UI-12",
+    ),
+    (
+        "DOD-09",
+        "Evolution proposals are evidence-backed, isolated, evaluated, approved, and reversible",
+        "UI-22",
+    ),
     ("DOD-10", "Guided, Builder, and Expert modes share one source of truth", "UI-04"),
-    ("DOD-11", "All major workflows have loading, empty, error, stale, simulated, permission, and success states", "UI-23"),
+    (
+        "DOD-11",
+        "All major workflows have loading, empty, error, stale, simulated, permission, and success states",
+        "UI-23",
+    ),
     ("DOD-12", "The interface is responsive and accessible (WCAG 2.2 AA)", "UI-23"),
     ("DOD-13", "Existing functioning features remain available through migration", "UI-24"),
     ("DOD-14", "Automated tests cover critical end-to-end workflows", "UI-23"),
-    ("DOD-15", "Documentation accurately describes what is live, partial, experimental, and planned", "UI-24"),
+    (
+        "DOD-15",
+        "Documentation accurately describes what is live, partial, experimental, and planned",
+        "UI-24",
+    ),
 )
 
 
@@ -455,7 +487,9 @@ class MigrationCompletionService:
     def get_route_disposition(self, route_id: str) -> LegacyRouteDispositionRecord:
         record = self._routes.get(route_id)
         if record is None:
-            raise MigrationNotFoundError(f"Route '{route_id}' not found in UI-24 disposition registry.")
+            raise MigrationNotFoundError(
+                f"Route '{route_id}' not found in UI-24 disposition registry."
+            )
         return record
 
     def record_route_parity(
@@ -744,7 +778,9 @@ class MigrationCompletionService:
         routes = list(self._routes.values())
         lifecycle_counts: dict[str, int] = {state.value: 0 for state in LegacyRouteLifecycleState}
         for r in routes:
-            lifecycle_counts[r.lifecycle_state.value] = lifecycle_counts.get(r.lifecycle_state.value, 0) + 1
+            lifecycle_counts[r.lifecycle_state.value] = (
+                lifecycle_counts.get(r.lifecycle_state.value, 0) + 1
+            )
 
         cap_counts: dict[str, int] = {tag.value: 0 for tag in CapabilityMaturityTag}
         for c in self._capability_matrix:
@@ -759,7 +795,9 @@ class MigrationCompletionService:
             parity_not_run_count=sum(1 for r in routes if r.parity_status == ParityStatus.NOT_RUN),
             parity_failed_count=sum(1 for r in routes if r.parity_status == ParityStatus.FAILED),
             routes_by_lifecycle=lifecycle_counts,
-            dod_passed_count=sum(1 for d in self._dod.values() if d.status == DoDCriterionStatus.PASSED),
+            dod_passed_count=sum(
+                1 for d in self._dod.values() if d.status == DoDCriterionStatus.PASSED
+            ),
             dod_total_count=len(self._dod),
             capability_matrix_counts=cap_counts,
             eligible_for_signoff=signoff.eligible_for_signoff,
@@ -843,8 +881,8 @@ def render_migration_completion_html(
         flag_label = f"{r.feature_flag_key} ({'ON' if r.feature_flag_enabled else 'OFF'})"
         route_rows.append(
             "<tr>"
-            f"<td><code>{escape(r.legacy_route)}</code><div class=\"sub\">{escape(r.current_label)}</div></td>"
-            f"<td><code>{escape(r.canonical_route)}</code><div class=\"sub\">{escape(r.target_destination.value)} &middot; {escape(r.surface_type)}</div></td>"
+            f'<td><code>{escape(r.legacy_route)}</code><div class="sub">{escape(r.current_label)}</div></td>'
+            f'<td><code>{escape(r.canonical_route)}</code><div class="sub">{escape(r.target_destination.value)} &middot; {escape(r.surface_type)}</div></td>'
             f"<td>{_status_pill(r.disposition.value.upper(), 'sky')}</td>"
             f"<td>{_status_pill(r.lifecycle_state.value.upper(), 'muted' if r.lifecycle_state == LegacyRouteLifecycleState.ACTIVE_LEGACY else 'emerald')}</td>"
             f"<td>{_status_pill(r.parity_status.value.upper(), _parity_tone(r.parity_status))}</td>"

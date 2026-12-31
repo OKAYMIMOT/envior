@@ -223,7 +223,11 @@ def _extract_python_details(
                 )
             if any(b in {"TypedDict", "NamedTuple"} for b in bases) or any(
                 (isinstance(d, ast.Name) and d.id == "dataclass")
-                or (isinstance(d, ast.Call) and isinstance(d.func, ast.Name) and d.func.id == "dataclass")
+                or (
+                    isinstance(d, ast.Call)
+                    and isinstance(d.func, ast.Name)
+                    and d.func.id == "dataclass"
+                )
                 for d in node.decorator_list
             ):
                 extra_schemas.append(
@@ -245,7 +249,10 @@ def _extract_python_details(
                             "evidence": f"{rel_path}:{node.lineno}",
                         }
                     )
-                if any(tok in dec_text.lower() for tok in ("permission", "require_role", "require_scope", "authorize")):
+                if any(
+                    tok in dec_text.lower()
+                    for tok in ("permission", "require_role", "require_scope", "authorize")
+                ):
                     permissions.append(
                         {
                             "symbol": node.name,
@@ -269,9 +276,21 @@ def _extract_python_details(
                 for sub in ast.walk(node):
                     if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute):
                         sink = sub.func.attr
-                        if sink in {"save", "write", "write_text", "insert", "execute", "commit", "publish", "emit", "send"}:
+                        if sink in {
+                            "save",
+                            "write",
+                            "write_text",
+                            "insert",
+                            "execute",
+                            "commit",
+                            "publish",
+                            "emit",
+                            "send",
+                        }:
                             arg_names = {
-                                a.id for a in sub.args if isinstance(a, ast.Name) and a.id in param_names
+                                a.id
+                                for a in sub.args
+                                if isinstance(a, ast.Name) and a.id in param_names
                             }
                             for kw in sub.keywords:
                                 if isinstance(kw.value, ast.Name) and kw.value.id in param_names:
@@ -308,7 +327,15 @@ def _compile_single_file(
         or sf.path.startswith(".github/workflows/")
         or fpath.suffix in {".tf", ".tfvars"}
     ):
-        kind = "deployment" if (name in _DEPLOYMENT_FILES or sf.path.startswith(".github/workflows/") or fpath.suffix in {".tf", ".tfvars"}) else "config"
+        kind = (
+            "deployment"
+            if (
+                name in _DEPLOYMENT_FILES
+                or sf.path.startswith(".github/workflows/")
+                or fpath.suffix in {".tf", ".tfvars"}
+            )
+            else "config"
+        )
         deployment_files.append({"path": sf.path, "kind": kind, "evidence": sf.path})
 
     # Unsupported languages are reported, never guessed.
@@ -355,9 +382,16 @@ def _compile_single_file(
         )
 
     entrypoints: list[dict[str, Any]] = []
-    if name in {"main.py", "app.py", "server.py", "cli.py", "index.ts", "index.js", "main.go", "main.rs"} or (
-        'if __name__ == "__main__"' in text or "if __name__ == '__main__'" in text
-    ):
+    if name in {
+        "main.py",
+        "app.py",
+        "server.py",
+        "cli.py",
+        "index.ts",
+        "index.js",
+        "main.go",
+        "main.rs",
+    } or ('if __name__ == "__main__"' in text or "if __name__ == '__main__'" in text):
         line = 1
         for idx, raw_line in enumerate(text.splitlines(), start=1):
             if "__main__" in raw_line or "func main(" in raw_line or "fn main(" in raw_line:
@@ -392,15 +426,21 @@ def _compile_single_file(
     elif res.language == "TypeScript":
         for m in _TS_INTERFACE_RE.finditer(text):
             line = text.count("\n", 0, m.start()) + 1
-            interfaces.append({"name": m.group(1), "kind": "interface", "evidence": f"{sf.path}:{line}"})
+            interfaces.append(
+                {"name": m.group(1), "kind": "interface", "evidence": f"{sf.path}:{line}"}
+            )
     elif res.language == "Go":
         for m in _GO_INTERFACE_RE.finditer(text):
             line = text.count("\n", 0, m.start()) + 1
-            interfaces.append({"name": m.group(1), "kind": "interface", "evidence": f"{sf.path}:{line}"})
+            interfaces.append(
+                {"name": m.group(1), "kind": "interface", "evidence": f"{sf.path}:{line}"}
+            )
     elif res.language == "Rust":
         for m in _RUST_TRAIT_RE.finditer(text):
             line = text.count("\n", 0, m.start()) + 1
-            interfaces.append({"name": m.group(1), "kind": "trait", "evidence": f"{sf.path}:{line}"})
+            interfaces.append(
+                {"name": m.group(1), "kind": "trait", "evidence": f"{sf.path}:{line}"}
+            )
 
     return CompiledFileRecord(
         path=sf.path,
@@ -429,7 +469,9 @@ def _compile_single_file(
 
 
 def _build_test_to_source_map(records: list[CompiledFileRecord]) -> list[dict[str, Any]]:
-    source_records = [r for r in records if not r.is_test and r.coverage_status in {"full", "partial"}]
+    source_records = [
+        r for r in records if not r.is_test and r.coverage_status in {"full", "partial"}
+    ]
     test_records = [r for r in records if r.is_test and r.coverage_status in {"full", "partial"}]
 
     stem_to_sources: dict[str, list[str]] = {}
@@ -527,7 +569,11 @@ class RepositoryAnalysisCompiler:
         for sf in sorted(snapshot.files, key=lambda x: x.path):
             cached = prev_cache.get(sf.path)
             pkg = _detect_package_boundary(sf.path, package_roots)
-            if cached is not None and cached.get("sha256") == sf.sha256 and cached.get("package") == pkg:
+            if (
+                cached is not None
+                and cached.get("sha256") == sf.sha256
+                and cached.get("package") == pkg
+            ):
                 records.append(CompiledFileRecord.from_dict(cached))
                 reused += 1
             else:

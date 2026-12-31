@@ -421,9 +421,7 @@ def check_upstream_release_and_security_changes(
     # 1. Security advisories
     for adv in advisories or []:
         installed_ver = installed_dependencies.get(adv.package_name)
-        if installed_ver and (
-            not adv.affected_versions or installed_ver in adv.affected_versions
-        ):
+        if installed_ver and (not adv.affected_versions or installed_ver in adv.affected_versions):
             alerts.append(
                 {
                     "type": "security_advisory" if adv.is_security else "upstream_notice",
@@ -540,8 +538,7 @@ class IncrementalIngestionEngine:
 
         # Build current file_imports map from cache
         file_imports = {
-            p: (self.cache.get(p).imports if self.cache.get(p) else ())
-            for p in self.cache.paths()
+            p: (self.cache.get(p).imports if self.cache.get(p) else ()) for p in self.cache.paths()
         }
 
         invalidation = compute_dependency_invalidation(

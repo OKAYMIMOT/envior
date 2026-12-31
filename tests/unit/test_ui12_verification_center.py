@@ -231,7 +231,9 @@ def test_passing_health_check_never_implies_other_gates_passed() -> None:
     payload = VerificationCenterInput(
         project_slug="health-only-app",
         gate_records=[_make_gate("basic_health_check", GateStatus.PASSED)],
-        gate_contracts={gid: DEFAULT_GATE_EVIDENCE_CONTRACTS[gid] for gid in BASELINE_INDEPENDENT_GATES},
+        gate_contracts={
+            gid: DEFAULT_GATE_EVIDENCE_CONTRACTS[gid] for gid in BASELINE_INDEPENDENT_GATES
+        },
     )
     snap = build_verification_center_snapshot(payload)
     by_gate = {g.gate_id: g for g in snap.gates}
@@ -246,7 +248,9 @@ def test_passing_health_check_never_implies_other_gates_passed() -> None:
         "browser_e2e",
     ):
         assert by_gate[independent_gate].canonical_status == CanonicalVerificationStatus.NOT_RUN
-        assert independent_gate in by_gate["basic_health_check"].evidence_contract.independent_of_gates
+        assert (
+            independent_gate in by_gate["basic_health_check"].evidence_contract.independent_of_gates
+        )
     assert snap.readiness.is_ready is False
 
 

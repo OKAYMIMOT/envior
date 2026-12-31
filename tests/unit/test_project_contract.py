@@ -56,7 +56,9 @@ def _sample_contract() -> ProjectContract:
             success_metrics=["median_frt_minutes <= 5", "audit_coverage == 100%"],
         ),
         users=[
-            UserRole(id="role-agent", name="Support Agent", permissions=["tickets:read", "tickets:reply"]),
+            UserRole(
+                id="role-agent", name="Support Agent", permissions=["tickets:read", "tickets:reply"]
+            ),
             UserRole(id="role-admin", name="Ops Admin", permissions=["sla:manage"]),
         ],
         user_journeys=[
@@ -130,8 +132,14 @@ def _sample_contract() -> ProjectContract:
             )
         ],
         assumptions=[Assumption(id="ASM-001", statement="Inbound volume < 50k tickets/month.")],
-        unknowns=[UnknownItem(id="UNK-001", question="Should EU data residency be enforced?", blocking=False)],
-        deferred_scope=[DeferredItem(id="DEF-001", title="Voice call transcription", target_phase="Phase 2")],
+        unknowns=[
+            UnknownItem(
+                id="UNK-001", question="Should EU data residency be enforced?", blocking=False
+            )
+        ],
+        deferred_scope=[
+            DeferredItem(id="DEF-001", title="Voice call transcription", target_phase="Phase 2")
+        ],
         approvals=[
             UserApproval(
                 id="APR-001",
@@ -250,9 +258,7 @@ def test_structural_invalidity_is_rejected() -> None:
     # User journey referencing unknown role rejected.
     bad_journey_payload = {
         **payload,
-        "user_journeys": [
-            {"id": "J-BAD", "role_id": "role-ghost", "title": "Ghost journey"}
-        ],
+        "user_journeys": [{"id": "J-BAD", "role_id": "role-ghost", "title": "Ghost journey"}],
     }
     with pytest.raises(ValidationError, match="unknown role_id"):
         ProjectContract.model_validate(bad_journey_payload)

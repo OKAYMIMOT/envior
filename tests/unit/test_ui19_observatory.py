@@ -184,7 +184,9 @@ def test_workflow_dependency_graph_layers_retry_branch_and_table_view(
     assert layers["task-plan"] == 0
     assert layers["task-code"] == 1
 
-    edge_relations = {(e["source_task_id"], e["target_task_id"], e["relation"]) for e in wf["edges"]}
+    edge_relations = {
+        (e["source_task_id"], e["target_task_id"], e["relation"]) for e in wf["edges"]
+    }
     assert ("task-plan", "task-code", "depends_on") in edge_relations
     assert ("task-code", "task-code", "retry_branch") in edge_relations
     assert "task-plan" in wf["active_execution_path"]

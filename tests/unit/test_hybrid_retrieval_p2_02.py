@@ -262,7 +262,10 @@ def test_graph_neighborhood_expansion_promotes_connected_assets() -> None:
     assert "instructor-api-subsystem" in by_id
     # instructor-container-blueprint depends on instructor-api-subsystem
     assert "instructor-container-blueprint" in by_id
-    assert "instructor-api-subsystem" in by_id["instructor-container-blueprint"].explanation.expanded_from
+    assert (
+        "instructor-api-subsystem"
+        in by_id["instructor-container-blueprint"].explanation.expanded_from
+    )
     assert by_id["instructor-container-blueprint"].explanation.graph_boost > 0.0
 
 

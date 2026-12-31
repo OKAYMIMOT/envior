@@ -18,9 +18,7 @@ from packages.common_models.permission_boundaries import Capability
 from workers.security.secrets_management import SecretScope
 
 PLUGIN_CONTRACT_SCHEMA_VERSION = "1.0.0"
-SUPPORTED_PLUGIN_CONTRACT_VERSIONS: frozenset[str] = frozenset(
-    {PLUGIN_CONTRACT_SCHEMA_VERSION}
-)
+SUPPORTED_PLUGIN_CONTRACT_VERSIONS: frozenset[str] = frozenset({PLUGIN_CONTRACT_SCHEMA_VERSION})
 PLATFORM_API_VERSION = "1.0.0"
 SDK_CONTRACT_VERSION = "1.0.0"
 
@@ -150,11 +148,7 @@ class ToolSchemaProperty(BaseModel):
             and self.min_length > self.max_length
         ):
             raise ValueError("min_length must be <= max_length")
-        if (
-            self.minimum is not None
-            and self.maximum is not None
-            and self.minimum > self.maximum
-        ):
+        if self.minimum is not None and self.maximum is not None and self.minimum > self.maximum:
             raise ValueError("minimum must be <= maximum")
         if self.items_type is not None and self.type != SchemaFieldType.ARRAY:
             raise ValueError("items_type is only valid when type == 'array'")
@@ -221,9 +215,7 @@ class ToolContract(BaseModel):
     @classmethod
     def _validate_tool_id(cls, value: str) -> str:
         if not _SLUG_RE.match(value):
-            raise ValueError(
-                f"Invalid tool_id {value!r}; must match {_SLUG_RE.pattern}"
-            )
+            raise ValueError(f"Invalid tool_id {value!r}; must match {_SLUG_RE.pattern}")
         return value
 
     @field_validator("version")
@@ -356,14 +348,11 @@ class DeprecationPolicy(BaseModel):
     def _validate_deprecation_consistency(self) -> DeprecationPolicy:
         if self.deprecated:
             if self.sunset_version is None and self.sunset_date is None:
-                raise ValueError(
-                    "Deprecated plugins must specify sunset_version or sunset_date"
-                )
+                raise ValueError("Deprecated plugins must specify sunset_version or sunset_date")
             if (
                 self.deprecated_in_version is not None
                 and self.sunset_version is not None
-                and parse_semver(self.sunset_version)
-                <= parse_semver(self.deprecated_in_version)
+                and parse_semver(self.sunset_version) <= parse_semver(self.deprecated_in_version)
             ):
                 raise ValueError(
                     "sunset_version must be strictly greater than deprecated_in_version"
@@ -404,9 +393,7 @@ class PluginManifest(BaseModel):
     @classmethod
     def _validate_plugin_id(cls, value: str) -> str:
         if not _SLUG_RE.match(value):
-            raise ValueError(
-                f"Invalid plugin_id {value!r}; must match {_SLUG_RE.pattern}"
-            )
+            raise ValueError(f"Invalid plugin_id {value!r}; must match {_SLUG_RE.pattern}")
         return value
 
     @field_validator("version")

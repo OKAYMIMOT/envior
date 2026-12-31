@@ -47,9 +47,7 @@ def _load_workspace_asgi(ws_dir: Path) -> Any | None:
 
     ws_str = str(ws_dir.resolve())
     saved_path = list(sys.path)
-    saved_app_mods = {
-        k: v for k, v in sys.modules.items() if k == "app" or k.startswith("app.")
-    }
+    saved_app_mods = {k: v for k, v in sys.modules.items() if k == "app" or k.startswith("app.")}
     try:
         for k in list(saved_app_mods):
             del sys.modules[k]
@@ -73,7 +71,7 @@ def _inject_preview_shim(raw_html: str, prefix: str) -> str:
     shim = (
         f'<script>(function(){{var p="{prefix}";var o=window.fetch;'
         'window.fetch=function(u,opts){if(typeof u==="string"&&u.startsWith("/"))u=p+u;'
-        'return o.call(this,u,opts);};})();</script>'
+        "return o.call(this,u,opts);};})();</script>"
     )
     if "<head>" in raw_html:
         return raw_html.replace("<head>", f"<head>{shim}", 1)
@@ -99,7 +97,9 @@ def _render_project_snapshot_html(slug: str) -> str:
                 proj_name = proj.name
                 proj_desc = proj.description or proj_desc
                 owner = proj.owner_team
-                envs = db.scalars(select(Environment).where(Environment.project_id == proj.id)).all()
+                envs = db.scalars(
+                    select(Environment).where(Environment.project_id == proj.id)
+                ).all()
                 for e in envs:
                     env_rows.append(
                         f"<tr><td><strong>{html.escape(e.name)}</strong></td>"
@@ -324,8 +324,14 @@ def probe_workspace(slug: str, path: str = Query(default="/health")) -> JSONResp
     )
 
 
-@router.api_route("/{slug}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
-@router.api_route("/{slug}/{subpath:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
+@router.api_route(
+    "/{slug}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False
+)
+@router.api_route(
+    "/{slug}/{subpath:path}",
+    methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    include_in_schema=False,
+)
 async def serve_workspace_preview(slug: str, request: Request, subpath: str = "") -> Response:
     """Serve a workspace's live UI & API endpoints same-origin, or a live project snapshot."""
     safe = _safe_slug(slug)
@@ -345,7 +351,9 @@ async def serve_workspace_preview(slug: str, request: Request, subpath: str = ""
         if "text/html" in ctype:
             patched = _inject_preview_shim(resp.text, f"/api/v1/preview/{safe}")
             return HTMLResponse(content=patched, status_code=resp.status_code)
-        return Response(content=resp.content, status_code=resp.status_code, media_type=ctype.split(";")[0])
+        return Response(
+            content=resp.content, status_code=resp.status_code, media_type=ctype.split(";")[0]
+        )
 
     # Static index.html workspace fallback
     index_file = ws_dir / "index.html"

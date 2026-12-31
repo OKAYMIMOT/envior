@@ -180,7 +180,9 @@ class OutcomeLearningFlywheel:
             explicit_share_authorized=request.explicit_share_authorized,
             is_held_out=request.is_held_out
             or request.task_id in self._held_out_cases
-            or (request.benchmark_id in self._held_out_benchmarks if request.benchmark_id else False),
+            or (
+                request.benchmark_id in self._held_out_benchmarks if request.benchmark_id else False
+            ),
             benchmark_id=request.benchmark_id,
             content_fingerprint=fp,
             tags=list(request.tags),
@@ -278,7 +280,9 @@ class OutcomeLearningFlywheel:
         if proposal is None:
             raise ValueError(f"Proposal not found: {proposal_id}")
 
-        outcomes = [self._outcomes[oid] for oid in proposal.source_outcome_ids if oid in self._outcomes]
+        outcomes = [
+            self._outcomes[oid] for oid in proposal.source_outcome_ids if oid in self._outcomes
+        ]
         meta = self._proposal_meta.get(proposal_id, {})
         explicit_share = bool(meta.get("explicit_share_authorized", False)) or all(
             rec.explicit_share_authorized for rec in outcomes
@@ -316,11 +320,11 @@ class OutcomeLearningFlywheel:
             and contains_private
             and (proposal.memory_type == "user_preference" or not explicit_share)
         ):
-                privacy_violation = True
-                effective_scope = "private_user"
-                violations.append(
-                    "Shared knowledge cannot include private user data without explicit authorization."
-                )
+            privacy_violation = True
+            effective_scope = "private_user"
+            violations.append(
+                "Shared knowledge cannot include private user data without explicit authorization."
+            )
 
         # Check failed/neutral outcomes cannot be stored as successful_pattern
         has_non_success = any(
@@ -476,16 +480,10 @@ class OutcomeLearningFlywheel:
         )
 
         # Update calibrated confidence via Bayesian shrinkage toward empirical win rate
-        wins = sum(
-            1
-            for t in proposal.trials
-            if t.helped and t.status == OutcomeStatus.SUCCESS
-        )
+        wins = sum(1 for t in proposal.trials if t.helped and t.status == OutcomeStatus.SUCCESS)
         total = len(proposal.trials)
         prior_weight = 2.0
-        calibrated = (proposal.predicted_confidence * prior_weight + wins) / (
-            prior_weight + total
-        )
+        calibrated = (proposal.predicted_confidence * prior_weight + wins) / (prior_weight + total)
         # Apply extra penalty for explicit regressions
         regressions = sum(1 for t in proposal.trials if t.status == OutcomeStatus.REGRESSION)
         calibrated = max(0.05, min(0.98, calibrated - 0.1 * regressions))
@@ -623,9 +621,7 @@ class OutcomeLearningFlywheel:
                 f"{hit.entry.subject} {hit.entry.summary}".lower() for hit in hits
             )
             if case.expected_keywords and hits:
-                matched = sum(
-                    1 for kw in case.expected_keywords if kw.lower() in combined_mem_text
-                )
+                matched = sum(1 for kw in case.expected_keywords if kw.lower() in combined_mem_text)
                 coverage = matched / len(case.expected_keywords)
                 # Verified memories contribute more reliably than unverified ones
                 avg_conf = sum(hit.effective_confidence for hit in hits) / len(hits)

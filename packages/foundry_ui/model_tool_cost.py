@@ -89,9 +89,7 @@ def _provider_credential_status() -> dict[str, str]:
         "openai": "OPENAI_API_KEY",
     }
     return {
-        provider: (
-            "configured (redacted)" if bool(os.environ.get(var_name)) else "not_configured"
-        )
+        provider: ("configured (redacted)" if bool(os.environ.get(var_name)) else "not_configured")
         for provider, var_name in env_map.items()
     }
 
@@ -120,9 +118,7 @@ class ModelToolCostInspectionService:
     def cost_service(self) -> CostPerformanceTelemetryService:
         return self._cost_service
 
-    def record_invocation(
-        self, record: RoutingInvocationRecord
-    ) -> RoutingInvocationRecord:
+    def record_invocation(self, record: RoutingInvocationRecord) -> RoutingInvocationRecord:
         """Record a measured model/tool invocation with automatic secret redaction."""
         reason_clean, r1 = _sanitize_text(record.reason_summary)
         error_clean, r2 = _sanitize_text(record.error_summary)
@@ -282,11 +278,7 @@ class ModelToolCostInspectionService:
                 spent = round(spend_by_task.get(scope_id, 0.0), 6)
 
             warn_pct = self._warning_thresholds.get((scope, scope_id), 80.0)
-            util_pct = (
-                round((spent / limit_usd) * 100.0, 2)
-                if limit_usd and limit_usd > 0
-                else 0.0
-            )
+            util_pct = round((spent / limit_usd) * 100.0, 2) if limit_usd and limit_usd > 0 else 0.0
 
             if limit_usd is not None and spent >= limit_usd:
                 severity = AlertSeverity.CRITICAL
@@ -328,14 +320,10 @@ class ModelToolCostInspectionService:
         return alerts
 
     def build_permission_status(self, role: Role) -> PermissionStatusView:
-        can_write = has_permission(
-            role, Permission.PROJECT_CREATE, is_project_member=True
-        )
+        can_write = has_permission(role, Permission.PROJECT_CREATE, is_project_member=True)
         return PermissionStatusView(
             role=role.value,
-            can_inspect=has_permission(
-                role, Permission.PROJECT_READ, is_project_member=True
-            ),
+            can_inspect=has_permission(role, Permission.PROJECT_READ, is_project_member=True),
             can_select_model=can_write,
             can_update_budgets=can_write,
             allowed_remote_models=sorted(ALLOWED_REMOTE_MODELS),
@@ -445,7 +433,9 @@ class ModelToolCostInspectionService:
         budget_alerts = self._build_budget_alerts(filtered, project_id)
         active_selections = [
             sel
-            for (pid, _), sel in sorted(self._selections.items(), key=lambda x: (x[0][0], x[0][1].value))
+            for (pid, _), sel in sorted(
+                self._selections.items(), key=lambda x: (x[0][0], x[0][1].value)
+            )
             if project_id is None or pid == project_id
         ]
 
@@ -502,23 +492,27 @@ def render_model_tool_cost_html(state: ModelToolCostInspectionState) -> str:
     s = state.summary
     scope_label = f"project: {state.project_id}" if state.project_id else "all projects"
 
-    model_rows = "".join(
-        f"""
+    model_rows = (
+        "".join(
+            f"""
         <tr>
           <td><span class="mono">{_esc(m.provider)}</span></td>
           <td><span class="mono">{_esc(m.model_id)}</span></td>
           <td>{_esc(", ".join(m.capabilities) or "—")}</td>
           <td class="mono">{m.context_limit:,}</td>
           <td class="mono">${m.input_cost_per_1k_usd:.5f} / ${m.output_cost_per_1k_usd:.5f}</td>
-          <td><span class="pill {'pill-sky' if m.is_local else 'pill-neutral'}">{'local' if m.is_local else 'remote'}</span></td>
-          <td><span class="pill {'pill-emerald' if m.policy_allowed and m.available else 'pill-rose'}">{'allowed · available' if m.policy_allowed and m.available else 'restricted / unavailable'}</span></td>
+          <td><span class="pill {"pill-sky" if m.is_local else "pill-neutral"}">{"local" if m.is_local else "remote"}</span></td>
+          <td><span class="pill {"pill-emerald" if m.policy_allowed and m.available else "pill-rose"}">{"allowed · available" if m.policy_allowed and m.available else "restricted / unavailable"}</span></td>
         </tr>
         """
-        for m in state.models
-    ) or '<tr><td colspan="7" class="muted">No models registered.</td></tr>'
+            for m in state.models
+        )
+        or '<tr><td colspan="7" class="muted">No models registered.</td></tr>'
+    )
 
-    usage_rows = "".join(
-        f"""
+    usage_rows = (
+        "".join(
+            f"""
         <tr>
           <td class="mono">{_esc(u.provider)}/{_esc(u.model_id)}</td>
           <td class="mono">{u.invocations}</td>
@@ -526,14 +520,17 @@ def render_model_tool_cost_html(state: ModelToolCostInspectionState) -> str:
           <td class="mono">{u.total_tokens:,}</td>
           <td class="mono">${u.total_cost_usd:.5f}</td>
           <td class="mono">{u.cache_hit_rate * 100:.1f}% ({u.cache_hits})</td>
-          <td class="mono"><span class="pill {'pill-rose' if u.failures else 'pill-emerald'}">{u.failures} fail · {u.retries} retry</span></td>
+          <td class="mono"><span class="pill {"pill-rose" if u.failures else "pill-emerald"}">{u.failures} fail · {u.retries} retry</span></td>
         </tr>
         """
-        for u in state.model_usage
-    ) or '<tr><td colspan="7" class="muted">Not measured yet — zero model invocations recorded.</td></tr>'
+            for u in state.model_usage
+        )
+        or '<tr><td colspan="7" class="muted">Not measured yet — zero model invocations recorded.</td></tr>'
+    )
 
-    tool_rows = "".join(
-        f"""
+    tool_rows = (
+        "".join(
+            f"""
         <tr>
           <td class="mono">{_esc(t.tool_name)}</td>
           <td class="mono">{t.invocations}</td>
@@ -544,11 +541,14 @@ def render_model_tool_cost_html(state: ModelToolCostInspectionState) -> str:
           <td class="mono">{_esc(", ".join(t.models_used))}</td>
         </tr>
         """
-        for t in state.tool_usage
-    ) or '<tr><td colspan="7" class="muted">No tool invocations recorded.</td></tr>'
+            for t in state.tool_usage
+        )
+        or '<tr><td colspan="7" class="muted">No tool invocations recorded.</td></tr>'
+    )
 
-    fallback_rows = "".join(
-        f"""
+    fallback_rows = (
+        "".join(
+            f"""
         <div class="row-item">
           <div>
             <span class="mono">{_esc(fb.from_model)}</span> → <span class="mono">{_esc(fb.to_model)}</span>
@@ -557,21 +557,26 @@ def render_model_tool_cost_html(state: ModelToolCostInspectionState) -> str:
           <div class="muted">{_esc(fb.reason)} · {fb.latency_ms:.1f}ms · ${fb.cost_usd:.5f}</div>
         </div>
         """
-        for fb in state.fallbacks
-    ) or '<div class="muted">No fallbacks recorded.</div>'
+            for fb in state.fallbacks
+        )
+        or '<div class="muted">No fallbacks recorded.</div>'
+    )
 
-    budget_rows = "".join(
-        f"""
+    budget_rows = (
+        "".join(
+            f"""
         <div class="row-item">
           <div class="row-head">
             <span class="mono">{_esc(b.scope)}:{_esc(b.scope_id)}</span>
-            <span class="pill {'pill-rose' if b.severity == AlertSeverity.CRITICAL else ('pill-amber' if b.severity == AlertSeverity.WARNING else 'pill-emerald')}">{_esc(b.severity.value)} · {_esc(b.overrun_action)}</span>
+            <span class="pill {"pill-rose" if b.severity == AlertSeverity.CRITICAL else ("pill-amber" if b.severity == AlertSeverity.WARNING else "pill-emerald")}">{_esc(b.severity.value)} · {_esc(b.overrun_action)}</span>
           </div>
           <div class="muted">{_esc(b.message)} (spent ${b.spent_usd:.5f})</div>
         </div>
         """
-        for b in state.budget_alerts
-    ) or '<div class="muted">No budget policies configured.</div>'
+            for b in state.budget_alerts
+        )
+        or '<div class="muted">No budget policies configured.</div>'
+    )
 
     cred_rows = "".join(
         f'<span class="pill pill-neutral mono">{_esc(k)}: {_esc(v)}</span>'

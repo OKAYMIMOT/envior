@@ -35,9 +35,7 @@ def _sample_contract(
         project_id="proj-p1-04",
         slug="evidence-compiler-test",
         name="Evidence Compiler Test Project",
-        problem=ProblemStatement(
-            summary="Compile requirements into verifiable evidence plans."
-        ),
+        problem=ProblemStatement(summary="Compile requirements into verifiable evidence plans."),
         requirements=requirements,
         acceptance_criteria=acceptance_criteria or [],
     )
@@ -179,7 +177,9 @@ def test_compile_requirement_produces_observable_criteria_and_non_trivial_assert
     assert all(a.requirement_id == "req-auth-01" for a in compiled.assertions)
 
 
-def test_mandatory_requirement_cannot_reach_implementation_ready_without_evidence_or_waiver() -> None:
+def test_mandatory_requirement_cannot_reach_implementation_ready_without_evidence_or_waiver() -> (
+    None
+):
     req_must = Requirement(
         id="req-must-01",
         title="Persist audit events",

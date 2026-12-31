@@ -74,7 +74,9 @@ def create_data_architecture_plan(payload: DataArchitecturePlanRequest) -> dict[
             existing_data_assumptions=payload.existing_data_assumptions,
         )
     except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        ) from exc
 
     tenant_check = verify_tenant_and_auth_boundaries(plan)
     result = plan.model_dump(mode="json")

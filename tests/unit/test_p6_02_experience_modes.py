@@ -194,7 +194,9 @@ def test_sync_connected_routes_matches_live_control_plane_openapi() -> None:
     openapi_paths = set(control_plane_app.openapi().get("paths", {}).keys()) | {"/openapi.json"}
     status_map = engine.sync_connected_routes(openapi_paths)
 
-    disconnected = [ep for ep, st in status_map.items() if st != BackendConnectivityStatus.CONNECTED]
+    disconnected = [
+        ep for ep, st in status_map.items() if st != BackendConnectivityStatus.CONNECTED
+    ]
     assert not disconnected, f"Feature endpoints missing from Control Plane OpenAPI: {disconnected}"
 
 
@@ -254,7 +256,10 @@ def test_control_plane_ux_modes_api_end_to_end() -> None:
     )
     assert sw_builder.status_code == 200
     assert sw_builder.json()["session"]["active_mode"] == "builder"
-    assert sw_builder.json()["session"]["context"]["intake_prompt"] == "Create a real-time order tracker"
+    assert (
+        sw_builder.json()["session"]["context"]["intake_prompt"]
+        == "Create a real-time order tracker"
+    )
 
     sw_expert = client.post(
         "/api/v1/ux/modes/sessions/proj-api-1/switch",

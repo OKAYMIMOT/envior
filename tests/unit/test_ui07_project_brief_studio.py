@@ -324,9 +324,7 @@ def test_fastapi_brief_studio_routes_end_to_end() -> None:
     assert vers_resp.json()["count"] >= 1
 
     # Trigger Start Build now that prerequisites pass
-    build_resp = client.post(
-        f"/api/v1/ux/brief-studio/briefs/{brief_id}/actions/start_build"
-    )
+    build_resp = client.post(f"/api/v1/ux/brief-studio/briefs/{brief_id}/actions/start_build")
     assert build_resp.status_code == 200
     assert build_resp.json()["status"] == "accepted"
 

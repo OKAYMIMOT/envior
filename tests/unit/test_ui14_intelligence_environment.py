@@ -281,12 +281,8 @@ def test_progressive_disclosure_preserves_one_source_of_truth() -> None:
             pinned_commit="abc123",
         )
     )
-    guided = engine.get_state(
-        mode=IntelligenceExperienceMode.GUIDED, project_id="proj-ctx"
-    )
-    expert = engine.get_state(
-        mode=IntelligenceExperienceMode.EXPERT, project_id="proj-ctx"
-    )
+    guided = engine.get_state(mode=IntelligenceExperienceMode.GUIDED, project_id="proj-ctx")
+    expert = engine.get_state(mode=IntelligenceExperienceMode.EXPERT, project_id="proj-ctx")
     assert guided.active_project_id == "proj-ctx"
     assert expert.active_project_id == "proj-ctx"
     assert guided.repositories == expert.repositories

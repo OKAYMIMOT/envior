@@ -57,9 +57,7 @@ def audit_engineering_memory(
         )
         by_key[key].append(entry["lesson_id"])
     duplicates = [
-        {"fingerprint": list(k), "lesson_ids": ids}
-        for k, ids in by_key.items()
-        if len(ids) > 1
+        {"fingerprint": list(k), "lesson_ids": ids} for k, ids in by_key.items() if len(ids) > 1
     ]
 
     # 3. Contradiction report (explicitly marked OR conflicting fix/failure overlap on same requirement)

@@ -60,9 +60,7 @@ class LocalInferenceConfig(BaseModel):
             or "http://localhost:11434"
         ).rstrip("/")
         resolved_model = (
-            default_model
-            or os.environ.get("ENVIOR_LOCAL_MODEL")
-            or "qwen2.5-coder:14b"
+            default_model or os.environ.get("ENVIOR_LOCAL_MODEL") or "qwen2.5-coder:14b"
         ).strip()
         if timeout_seconds is not None:
             resolved_timeout = float(timeout_seconds)

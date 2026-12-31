@@ -247,7 +247,9 @@ def _register_knowledge_capability(
             db.commit()
             all_caps = db.scalars(select(CapabilityRecord)).all()
             total_caps = len(all_caps)
-            l3_caps = sum(1 for c in all_caps if not c.quarantined and c.maturity in {"L3", "L4", "L5"})
+            l3_caps = sum(
+                1 for c in all_caps if not c.quarantined and c.maturity in {"L3", "L4", "L5"}
+            )
         finally:
             db.close()
     except Exception:
@@ -307,7 +309,9 @@ def _run_self_healing_audit() -> dict[str, Any]:
                 for slug, name, version, desc in starters:
                     db.add(ProjectTemplate(slug=slug, name=name, version=version, description=desc))
                 db.commit()
-                healed.append("Auto-seeded missing starter project templates (2 templates restored).")
+                healed.append(
+                    "Auto-seeded missing starter project templates (2 templates restored)."
+                )
                 templates = db.scalars(select(ProjectTemplate)).all()
             metrics["templates"] = len(templates)
             metrics["capabilities"] = len(db.scalars(select(CapabilityRecord)).all())
@@ -341,7 +345,11 @@ def _execute_autonomous_cycle(
     pr_name = f"PR-{run_num:03d}_{track['slug']}_{stamp}.md"
 
     prev = _read_status(root)
-    prev_knowledge = list(prev.get("knowledge_added", [])) if isinstance(prev.get("knowledge_added"), list) else []
+    prev_knowledge = (
+        list(prev.get("knowledge_added", []))
+        if isinstance(prev.get("knowledge_added"), list)
+        else []
+    )
 
     stages: list[dict[str, Any]] = [
         {
@@ -386,7 +394,9 @@ def _execute_autonomous_cycle(
         f"[{_utc_now()}] Autonomous Cycle #{run_num:03d} ({run_id}) started — Track: {track['title']}"
     ]
 
-    def _flush(running: bool = True, current_pr: str | None = pr_name, overall: str = "running") -> dict[str, Any]:
+    def _flush(
+        running: bool = True, current_pr: str | None = pr_name, overall: str = "running"
+    ) -> dict[str, Any]:
         all_prs = sorted(p.name for p in (root / "prs").glob("*.md"))
         state = {
             "running": running,
@@ -398,7 +408,9 @@ def _execute_autonomous_cycle(
             "overall_status": overall,
             "project_slug": "envior",
             "total_prs": max(1, len(all_prs)),
-            "completed_prs": all_prs if not running and overall == "verified_success" else [p for p in all_prs if p != pr_name],
+            "completed_prs": all_prs
+            if not running and overall == "verified_success"
+            else [p for p in all_prs if p != pr_name],
             "current_pr": current_pr,
             "latest_roadmap": rm_name if (root / "roadmap" / rm_name).exists() else None,
             "latest_pr": pr_name if (root / "prs" / pr_name).exists() else None,
@@ -430,7 +442,9 @@ def _execute_autonomous_cycle(
         f"{metrics['templates']} templates, {metrics['capabilities']} capabilities, "
         f"{metrics['open_findings']} open findings."
     )
-    logs.append(f"[{_utc_now()}] DscvrySrch selected track '{track['slug']}' (Capabilities={metrics['capabilities']})")
+    logs.append(
+        f"[{_utc_now()}] DscvrySrch selected track '{track['slug']}' (Capabilities={metrics['capabilities']})"
+    )
 
     # Stage 2: Fresh Roadmap & PR Generation
     s2_t0 = time.time()
@@ -474,7 +488,9 @@ def _execute_autonomous_cycle(
 
     stages[1]["status"] = "passed"
     stages[1]["duration_s"] = round(time.time() - s2_t0, 2)
-    stages[1]["output"] = f"Created fresh files:\n- project-inbox/roadmap/{rm_name}\n- project-inbox/prs/{pr_name}"
+    stages[1]["output"] = (
+        f"Created fresh files:\n- project-inbox/roadmap/{rm_name}\n- project-inbox/prs/{pr_name}"
+    )
     logs.append(f"[{_utc_now()}] Generated fresh Roadmap ({rm_name}) & PR ({pr_name})")
 
     # Stage 3: ENVIOR Self-Edit, Self-Heal & Discovery Status Sync
@@ -519,7 +535,9 @@ def _execute_autonomous_cycle(
         + "\n".join(f"- {item}" for item in audit_res["healed"])
         + f"\n- Synced discovery_loop_status.json (iteration #{disc_state['iterations']}, verified_success)"
     )
-    logs.append(f"[{_utc_now()}] ENVIOR self-heal & verification passed ({'; '.join(audit_res['healed'])})")
+    logs.append(
+        f"[{_utc_now()}] ENVIOR self-heal & verification passed ({'; '.join(audit_res['healed'])})"
+    )
 
     # Stage 4: Knowledge Library Growth
     s4_t0 = time.time()
@@ -709,7 +727,9 @@ def configure_auto_loop(body: AutoLoopRequest) -> dict[str, object]:
     if _AUTO_LOOP_ENABLED:
         _STOP_EVENT.clear()
         logs = list(state.get("logs", []))
-        logs.append(f"[{_utc_now()}] Continuous Auto-Loop ENABLED (every {_AUTO_LOOP_INTERVAL_S}s).")
+        logs.append(
+            f"[{_utc_now()}] Continuous Auto-Loop ENABLED (every {_AUTO_LOOP_INTERVAL_S}s)."
+        )
         state["logs"] = logs[-40:]
         _write_status(root, state)
         threading.Thread(target=_background_runner, args=(root, None), daemon=True).start()
@@ -835,12 +855,20 @@ def execute_control_plane_command(body: TerminalCommandRequest) -> dict[str, obj
             if cmd == "templates":
                 tmpls = db.scalars(select(ProjectTemplate)).all()
                 lines = [f"- {t.slug} v{t.version}: {t.name}" for t in tmpls]
-                return {"exit_code": 0, "stdout": "\n".join(lines) or "(no templates)", "stderr": ""}
+                return {
+                    "exit_code": 0,
+                    "stdout": "\n".join(lines) or "(no templates)",
+                    "stderr": "",
+                }
             if cmd == "capabilities":
-                caps = db.scalars(select(CapabilityRecord).order_by(CapabilityRecord.created_at.desc())).all()
+                caps = db.scalars(
+                    select(CapabilityRecord).order_by(CapabilityRecord.created_at.desc())
+                ).all()
                 l3 = sum(1 for c in caps if not c.quarantined and c.maturity in {"L3", "L4", "L5"})
                 head = [f"Knowledge Library: {len(caps)} total ({l3} L3-verified)"]
-                head.extend(f"- [{c.maturity}] {c.name} v{c.version}: {c.summary[:90]}" for c in caps[:12])
+                head.extend(
+                    f"- [{c.maturity}] {c.name} v{c.version}: {c.summary[:90]}" for c in caps[:12]
+                )
                 return {"exit_code": 0, "stdout": "\n".join(head), "stderr": ""}
             # health
             p_cnt = len(db.scalars(select(Project)).all())
@@ -877,7 +905,9 @@ def record_run_decision(run_id: str, body: RunDecisionBody) -> dict[str, object]
     }
     state["decisions"] = decisions
     logs = list(state.get("logs", [])) if isinstance(state.get("logs"), list) else []
-    logs.append(f"[{_utc_now()}] Run {run_id} marked {body.decision.upper()} ({body.notes or 'operator decision'}).")
+    logs.append(
+        f"[{_utc_now()}] Run {run_id} marked {body.decision.upper()} ({body.notes or 'operator decision'})."
+    )
     state["logs"] = logs[-40:]
     _write_status(root, state)
 
@@ -913,7 +943,9 @@ def scaffold_workspace_from_hub(body: WorkspaceScaffoldBody) -> dict[str, object
         raise HTTPException(status_code=422, detail="Invalid project slug.")
     ws_root = Path(os.environ.get("ENVIOR_WORKSPACES_ROOT", str(_REPO_ROOT / "workspaces")))
     ws_dir = ws_root / safe_slug
-    files = scaffold_harborlight_grade_app(ws_dir, safe_slug, body.name.strip(), body.prompt.strip())
+    files = scaffold_harborlight_grade_app(
+        ws_dir, safe_slug, body.name.strip(), body.prompt.strip()
+    )
     return {
         "status": "scaffolded",
         "slug": safe_slug,

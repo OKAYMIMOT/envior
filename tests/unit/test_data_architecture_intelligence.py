@@ -71,7 +71,9 @@ def test_domain_entity_and_relationship_design_injects_tenant_and_lifecycle_fiel
             DomainEntitySpec(
                 name="orders",
                 fields=[
-                    EntityFieldSpec(name="customer_id", data_type="TEXT", nullable=False, indexed=True),
+                    EntityFieldSpec(
+                        name="customer_id", data_type="TEXT", nullable=False, indexed=True
+                    ),
                     EntityFieldSpec(name="total_cents", data_type="INTEGER", nullable=False),
                 ],
             ),
@@ -98,7 +100,12 @@ def test_domain_entity_and_relationship_design_injects_tenant_and_lifecycle_fiel
 def test_domain_relationship_validation_rejects_unknown_column() -> None:
     with pytest.raises(ValueError, match="unknown column"):
         design_domain_entities_and_relationships(
-            entities=[DomainEntitySpec(name="orders", fields=[EntityFieldSpec(name="id", data_type="TEXT", primary_key=True)])],
+            entities=[
+                DomainEntitySpec(
+                    name="orders",
+                    fields=[EntityFieldSpec(name="id", data_type="TEXT", primary_key=True)],
+                )
+            ],
             relationships=[
                 RelationshipSpec(
                     name="fk_bad",
@@ -139,7 +146,11 @@ def test_generate_full_data_architecture_plan_with_lifecycle_and_l3_reuse() -> N
     assert "workspaces" in plan.lifecycle_plan.export_deletion.pii_anonymization_fields
 
     # Reuses L3-verified ENVIOR capabilities
-    for cap in ("instructor-data-models", "openai-swarm-data-models", "instructor-container-blueprint"):
+    for cap in (
+        "instructor-data-models",
+        "openai-swarm-data-models",
+        "instructor-container-blueprint",
+    ):
         assert cap in plan.reused_capabilities
 
 

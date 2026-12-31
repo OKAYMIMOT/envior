@@ -142,9 +142,7 @@ def verify_destination_transfer(
 ) -> dict[str, Any]:
     """Record independent verification in the destination project."""
     try:
-        record = get_portfolio_transfer_engine().verify_destination_transfer(
-            transfer_id, request
-        )
+        record = get_portfolio_transfer_engine().verify_destination_transfer(transfer_id, request)
     except TransferNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except TransferConflictError as exc:
@@ -155,9 +153,7 @@ def verify_destination_transfer(
 
 
 @router.post("/transfers/{transfer_id}/rollback")
-def rollback_transfer(
-    transfer_id: str, request: RollbackTransferRequest
-) -> dict[str, Any]:
+def rollback_transfer(transfer_id: str, request: RollbackTransferRequest) -> dict[str, Any]:
     """Roll back a transferred capability from the destination project."""
     try:
         record = get_portfolio_transfer_engine().rollback_transfer(transfer_id, request)

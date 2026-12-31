@@ -297,14 +297,27 @@ def _extract_html_metadata(body: str) -> dict[str, Any]:
             meta["title"] = cleaned[:500]
 
     for tag_match in _META_TAG_RE.finditer(body):
-        attrs = {k.lower(): html.unescape(v.strip()) for k, v in _ATTR_RE.findall(tag_match.group(1))}
+        attrs = {
+            k.lower(): html.unescape(v.strip()) for k, v in _ATTR_RE.findall(tag_match.group(1))
+        }
         key = (attrs.get("name") or attrs.get("property") or "").lower()
         content = attrs.get("content", "")
         if not key or not content:
             continue
-        if key in {"article:published_time", "pubdate", "date", "dc.date.issued", "citation_publication_date"}:
+        if key in {
+            "article:published_time",
+            "pubdate",
+            "date",
+            "dc.date.issued",
+            "citation_publication_date",
+        }:
             meta.setdefault("published_at", parse_timestamp(content))
-        elif key in {"article:modified_time", "last-modified", "og:updated_time", "dc.date.modified"}:
+        elif key in {
+            "article:modified_time",
+            "last-modified",
+            "og:updated_time",
+            "dc.date.modified",
+        }:
             meta.setdefault("updated_at", parse_timestamp(content))
         elif key in {"author", "dc.creator", "citation_author"}:
             meta.setdefault("author", content)
@@ -370,7 +383,9 @@ def _extract_json_metadata(body: str) -> dict[str, Any]:
     if isinstance(version_val, str) and version_val.strip():
         meta["source_version"] = version_val.strip()
 
-    excerpt_val = data.get("description") or data.get("summary") or data.get("abstract") or data.get("body")
+    excerpt_val = (
+        data.get("description") or data.get("summary") or data.get("abstract") or data.get("body")
+    )
     if isinstance(excerpt_val, str) and excerpt_val.strip():
         meta["excerpt"] = " ".join(excerpt_val.split())[:400]
     else:
@@ -558,7 +573,9 @@ class BaseLiveSourceAdapter:
         for attempt in range(1, max_attempts + 1):
             attempts = attempt
             try:
-                response = self._transport(validation.canonical_url, self.config.quota.timeout_seconds)
+                response = self._transport(
+                    validation.canonical_url, self.config.quota.timeout_seconds
+                )
             except TimeoutError as exc:
                 last_status = SourceFetchStatus.TIMEOUT
                 last_error_code = "timeout"
@@ -685,7 +702,9 @@ class BaseLiveSourceAdapter:
         checksum: str,
     ) -> LiveSourceRecord:
         retrieved_at = datetime.now(UTC)
-        content_type = (response.header("Content-Type") or "text/plain").split(";")[0].strip().lower()
+        content_type = (
+            (response.header("Content-Type") or "text/plain").split(";")[0].strip().lower()
+        )
         body = response.body
 
         extracted: dict[str, Any] = {}
@@ -696,14 +715,20 @@ class BaseLiveSourceAdapter:
         elif "html" in content_type or "<html" in body.lower() or "<title" in body.lower():
             extracted = _extract_html_metadata(body)
 
-        published_at = extracted.get("published_at") or parse_timestamp(response.header("X-Published-At"))
+        published_at = extracted.get("published_at") or parse_timestamp(
+            response.header("X-Published-At")
+        )
         updated_at = (
             extracted.get("updated_at")
             or parse_timestamp(response.header("Last-Modified"))
             or parse_timestamp(response.header("X-Updated-At"))
         )
 
-        title = request.title_hint or extracted.get("title") or f"{self.config.source_class.value}:{host}"
+        title = (
+            request.title_hint
+            or extracted.get("title")
+            or f"{self.config.source_class.value}:{host}"
+        )
         publisher = request.publisher_hint or extracted.get("publisher") or host
         license_id = request.license_hint or extracted.get("license") or self.config.default_license
         source_version = extracted.get("source_version") or request.source_version
@@ -992,7 +1017,9 @@ class LiveSourceAdapterRegistry:
     def get_adapter(self, source_class: SourceClass) -> BaseLiveSourceAdapter:
         adapter = self._adapters.get(source_class)
         if adapter is None:
-            raise KeyError(f"No live-source adapter registered for source_class='{source_class.value}'.")
+            raise KeyError(
+                f"No live-source adapter registered for source_class='{source_class.value}'."
+            )
         return adapter
 
     def list_adapters(self) -> list[dict[str, Any]]:

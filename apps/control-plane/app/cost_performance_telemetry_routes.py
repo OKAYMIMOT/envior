@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from app.auth import require_permission
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+from app.auth import require_permission
 from packages.common_models.cost_performance_telemetry import (
     AttributionReport,
     BudgetEvaluation,
@@ -68,9 +68,7 @@ def record_cost_event(
     try:
         sanitized, evaluation = get_cost_telemetry_service().record_event(payload)
     except ValueError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     return EventRecordResponse(event=sanitized, budget_evaluation=evaluation)
 
 

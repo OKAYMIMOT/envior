@@ -526,7 +526,8 @@ class AgentObservatoryService:
             assignment,
             TimelineEventType.TOOL_CALLED,
             f"Tool '{sanitized.tool_name}' ({sanitized.status.value})",
-            why_acted=sanitized.why_invoked or f"Executed '{sanitized.tool_name}' for {assignment.current_task}.",
+            why_acted=sanitized.why_invoked
+            or f"Executed '{sanitized.tool_name}' for {assignment.current_task}.",
             tool_name=sanitized.tool_name,
             model_used=sanitized.model_used or assignment.model_used,
             duration_ms=sanitized.duration_ms,
@@ -766,7 +767,9 @@ class AgentObservatoryService:
             assignment,
             TimelineEventType.APPROVAL_REQUESTED,
             f"Human approval requested: {sanitized.title}",
-            why_acted=sanitized.reason or sanitized.action_summary or "Action requires human approval.",
+            why_acted=sanitized.reason
+            or sanitized.action_summary
+            or "Action requires human approval.",
             details={
                 "request_id": sanitized.request_id,
                 "requested_by": sanitized.requested_by,
@@ -792,7 +795,9 @@ class AgentObservatoryService:
                 target = req
                 break
         if target is None:
-            raise KeyError(f"Approval request '{request_id}' not found on assignment '{assignment_id}'")
+            raise KeyError(
+                f"Approval request '{request_id}' not found on assignment '{assignment_id}'"
+            )
 
         note_red, _ = redact_sensitive_text(resolution_note)
         new_state = ApprovalState.APPROVED if approved else ApprovalState.REJECTED
@@ -816,7 +821,8 @@ class AgentObservatoryService:
             assignment,
             TimelineEventType.APPROVAL_RESOLVED,
             f"Approval '{target.title}' {new_state.value} by {resolved_by}",
-            why_acted=note_red or f"Human reviewer '{resolved_by}' marked request {new_state.value}.",
+            why_acted=note_red
+            or f"Human reviewer '{resolved_by}' marked request {new_state.value}.",
             details={
                 "request_id": request_id,
                 "state": new_state.value,
@@ -953,7 +959,8 @@ class AgentObservatoryService:
                 "tool_name": tc.tool_name,
                 "model_used": tc.model_used or assignment.model_used,
                 "status": tc.status.value,
-                "why_invoked": tc.why_invoked or f"Executed '{tc.tool_name}' during '{assignment.current_task}'.",
+                "why_invoked": tc.why_invoked
+                or f"Executed '{tc.tool_name}' during '{assignment.current_task}'.",
                 "arguments_summary": tc.arguments_summary,
                 "timestamp": tc.timestamp.isoformat(),
             }

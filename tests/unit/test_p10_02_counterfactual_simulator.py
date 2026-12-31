@@ -159,7 +159,9 @@ def test_reuses_all_eight_l3_verified_capabilities() -> None:
         assert COUNTERFACTUAL_L3_CAPABILITIES[cap]["maturity"] == "L3"
 
 
-def test_default_suite_runs_all_five_counterfactual_scenarios_and_distinguishes_evidence_modes() -> None:
+def test_default_suite_runs_all_five_counterfactual_scenarios_and_distinguishes_evidence_modes() -> (
+    None
+):
     simulator = CounterfactualSimulator()
     report = simulator.run_simulation(
         CounterfactualSimulationRequest(architecture=_fragile_architecture())

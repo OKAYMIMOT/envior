@@ -115,9 +115,7 @@ TERMINAL_WORKFLOW_STATES: frozenset[WorkflowStatus] = frozenset(
 )
 
 
-def validate_workflow_transition(
-    current: WorkflowStatus, target: WorkflowStatus
-) -> None:
+def validate_workflow_transition(current: WorkflowStatus, target: WorkflowStatus) -> None:
     """Validate a workflow lifecycle state transition or raise InvalidStateTransitionError."""
     if target not in ALLOWED_WORKFLOW_TRANSITIONS.get(current, frozenset()):
         raise InvalidStateTransitionError(
@@ -207,9 +205,7 @@ DEFAULT_STATE_OWNERSHIP_RULES: tuple[StateOwnershipRule, ...] = (
 )
 
 
-def get_authoritative_backend(
-    domain: StateDomain, mode: ExecutionMode
-) -> StateBackend:
+def get_authoritative_backend(domain: StateDomain, mode: ExecutionMode) -> StateBackend:
     """Return the authoritative backend for a given state domain and execution mode."""
     for rule in DEFAULT_STATE_OWNERSHIP_RULES:
         if rule.domain == domain:

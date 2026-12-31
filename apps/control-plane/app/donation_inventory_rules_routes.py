@@ -17,7 +17,9 @@ router = APIRouter(
 
 class CreateDonationItemRequest(BaseModel):
     organization_id: str = Field(..., description="Tenant organization identifier.")
-    source_system: str = Field(default="movingon", description="Source system (e.g. movingon, direct_portal).")
+    source_system: str = Field(
+        default="movingon", description="Source system (e.g. movingon, direct_portal)."
+    )
     item_name: str = Field(..., description="Human-readable item name.")
     category: str = Field(default="general", description="Resource category.")
     submitted_qty: int = Field(..., gt=0, description="Submitted quantity (NOT accepted stock).")
@@ -166,9 +168,7 @@ def inspect_and_accept(item_id: str, req: InspectAndAcceptRequest) -> dict[str, 
 
 
 @router.post("/items/{item_id}/events")
-def record_inventory_event(
-    item_id: str, req: RecordInventoryEventRequest
-) -> dict[str, Any]:
+def record_inventory_event(item_id: str, req: RecordInventoryEventRequest) -> dict[str, Any]:
     try:
         return donation_inventory_rules_engine.record_inventory_event(
             item_id,

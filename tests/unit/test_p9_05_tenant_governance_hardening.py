@@ -173,7 +173,9 @@ def test_rbac_permission_changes_are_tamper_evidently_audited() -> None:
     assert engine.audit_log.verify_integrity() is True
 
 
-def test_scoped_service_identities_enforce_tenant_project_permission_expiry_and_revocation() -> None:
+def test_scoped_service_identities_enforce_tenant_project_permission_expiry_and_revocation() -> (
+    None
+):
     """Scoped service identities cannot cross tenants, exceed permissions, or work after revocation/expiry."""
     engine = TenantGovernanceEngine()
     _seed_two_tenants(engine)
@@ -522,9 +524,7 @@ def test_control_plane_api_routes_end_to_end() -> None:
         ).status_code
         == 201
     )
-    exp = client.post(
-        "/api/v1/governance/tenants/t1/export", json={"requested_by": "u1"}
-    )
+    exp = client.post("/api/v1/governance/tenants/t1/export", json={"requested_by": "u1"})
     assert exp.status_code == 200
     assert exp.json()["tenant_id"] == "t1"
 

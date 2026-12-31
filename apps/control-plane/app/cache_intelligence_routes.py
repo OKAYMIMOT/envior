@@ -100,7 +100,9 @@ def get_immutable_artifact(
 ) -> dict[str, Any]:
     """Retrieve an immutable artifact with optional verification and epoch safety checks."""
     mgr = get_cache_manager()
-    effective_min_epoch = mgr.current_epoch if (for_verification and min_epoch is None) else min_epoch
+    effective_min_epoch = (
+        mgr.current_epoch if (for_verification and min_epoch is None) else min_epoch
+    )
     result = mgr.artifact_cache.get(
         cache_key,
         for_verification=for_verification,
@@ -162,7 +164,10 @@ def run_cold_vs_warm_benchmark(payload: ColdVsWarmBenchmarkRequest | None = None
             if safe_rel.is_absolute() or ".." in safe_rel.parts:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail={"error_code": "invalid_relative_path", "message": f"Invalid path: {rel_path}"},
+                    detail={
+                        "error_code": "invalid_relative_path",
+                        "message": f"Invalid path: {rel_path}",
+                    },
                 )
             target = root / safe_rel
             target.parent.mkdir(parents=True, exist_ok=True)

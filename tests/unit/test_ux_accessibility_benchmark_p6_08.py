@@ -119,7 +119,9 @@ def test_keyboard_only_critical_tasks_pass_and_detect_regressions() -> None:
     assert all(r.status == VerificationStatus.PASSED for r in good_results)
     assert all(r.keyboard_only_completable for r in good_results)
 
-    no_skip_html = "<html lang='en'><body><main><button tabindex='2'>Go</button></main></body></html>"
+    no_skip_html = (
+        "<html lang='en'><body><main><button tabindex='2'>Go</button></main></body></html>"
+    )
     bad_results = service.evaluate_keyboard_navigation(no_skip_html)
     assert all(r.status == VerificationStatus.FAILED for r in bad_results)
     assert any("Skip-to-main-content" in issue for issue in bad_results[0].issues)

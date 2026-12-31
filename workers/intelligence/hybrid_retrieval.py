@@ -512,8 +512,12 @@ class HybridRetriever:
             asset = self._by_id[aid]
             maturity = str(asset.get("maturity", "L0")).upper()
             maturity_bonus = _MATURITY_ORDER.get(maturity, 0) * 0.02
-            verified_bonus = 0.05 if bool(asset.get("verified", maturity in {"L3", "L4", "L5"})) else 0.0
-            custom_bonus = float(custom_scores.get(aid, custom_scores.get(str(asset.get("name", "")), 0.0)))
+            verified_bonus = (
+                0.05 if bool(asset.get("verified", maturity in {"L3", "L4", "L5"})) else 0.0
+            )
+            custom_bonus = float(
+                custom_scores.get(aid, custom_scores.get(str(asset.get("name", "")), 0.0))
+            )
 
             raw_score = (
                 rrf_scores[aid] * 10.0
@@ -590,7 +594,9 @@ class HybridRetriever:
                     continue
 
             asset = self._by_id[aid]
-            provenance = asset.get("provenance", {}) if isinstance(asset.get("provenance"), dict) else {}
+            provenance = (
+                asset.get("provenance", {}) if isinstance(asset.get("provenance"), dict) else {}
+            )
             citations = SourceCitation(
                 asset_id=aid,
                 source_paths=tuple(str(p) for p in asset.get("source_paths", [])),

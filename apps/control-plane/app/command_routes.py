@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from app.auth import require_permission
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
+from app.auth import require_permission
 from packages.command_orchestration import (
     CommandOrchestrator,
     CommandValidationError,

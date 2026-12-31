@@ -159,9 +159,10 @@ def test_commit_to_plan_updates_diagram_breakdown_and_file_links() -> None:
     link = next((fl for fl in updated.file_links if fl.component_id == "flags-service"), None)
     assert link is not None
     assert link.origin == CodeOrigin.REUSED
-    assert link.source_files == L3_VERIFIED_CAPABILITIES[
-        "unleash-client-python-container-blueprint"
-    ]["source_files"]
+    assert (
+        link.source_files
+        == L3_VERIFIED_CAPABILITIES["unleash-client-python-container-blueprint"]["source_files"]
+    )
     assert any("flags_service" in f for f in link.generated_files)
     assert (
         updated.code_breakdown.reused_count
@@ -364,9 +365,7 @@ def test_control_plane_api_routes_end_to_end() -> None:
         == 200
     )
     assert (
-        client.get(
-            f"/api/v1/ux/architecture-sandbox/sessions/{sandbox_id}/warnings"
-        ).status_code
+        client.get(f"/api/v1/ux/architecture-sandbox/sessions/{sandbox_id}/warnings").status_code
         == 200
     )
     assembly_resp = client.get(f"/api/v1/ux/architecture-sandbox/sessions/{sandbox_id}/assembly")

@@ -96,9 +96,7 @@ def load_model(payload: LoadModelRequest) -> dict[str, Any]:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc)
         ) from exc
     except SessionCapacityError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)) from exc
     except SessionManagerError as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=str(exc)
@@ -107,20 +105,14 @@ def load_model(payload: LoadModelRequest) -> dict[str, Any]:
 
 
 @router.delete("/{session_id}")
-def unload_model(
-    session_id: str, force: bool = Query(default=False)
-) -> dict[str, Any]:
+def unload_model(session_id: str, force: bool = Query(default=False)) -> dict[str, Any]:
     """Unload a model session."""
     try:
         session = get_model_session_manager().unload_model(session_id, force=force)
     except SessionNotFoundError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except SessionCapacityError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     return session.model_dump(mode="json")
 
 
@@ -136,9 +128,7 @@ def submit_request(payload: SubmitSessionRequest) -> dict[str, Any]:
             metadata=payload.metadata,
         )
     except SessionCapacityError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc)) from exc
     return req.model_dump(mode="json")
 
 
@@ -148,22 +138,17 @@ def list_requests(
 ) -> list[dict[str, Any]]:
     """List tracked inference requests."""
     return [
-        r.model_dump(mode="json")
-        for r in get_model_session_manager().list_requests(state=state)
+        r.model_dump(mode="json") for r in get_model_session_manager().list_requests(state=state)
     ]
 
 
 @router.post("/requests/{request_id}/complete")
-def complete_request(
-    request_id: str, error: str | None = Query(default=None)
-) -> dict[str, Any]:
+def complete_request(request_id: str, error: str | None = Query(default=None)) -> dict[str, Any]:
     """Mark a running request as completed or failed."""
     try:
         req = get_model_session_manager().complete_request(request_id, error=error)
     except SessionNotFoundError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return req.model_dump(mode="json")
 
 
@@ -175,9 +160,7 @@ def cancel_request(
     try:
         req = get_model_session_manager().cancel_request(request_id, reason=reason)
     except SessionNotFoundError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return req.model_dump(mode="json")
 
 
@@ -207,25 +190,18 @@ def enforce_timeouts() -> dict[str, Any]:
 @router.get("/health")
 def check_all_health() -> list[dict[str, Any]]:
     """Run health checks across all active sessions."""
-    return [
-        h.model_dump(mode="json")
-        for h in get_model_session_manager().check_all_health()
-    ]
+    return [h.model_dump(mode="json") for h in get_model_session_manager().check_all_health()]
 
 
 @router.post("/{session_id}/failure")
-def record_session_failure(
-    session_id: str, payload: SessionFailureRequest
-) -> dict[str, Any]:
+def record_session_failure(session_id: str, payload: SessionFailureRequest) -> dict[str, Any]:
     """Record a session failure and run recovery policy."""
     try:
         session = get_model_session_manager().record_session_failure(
             session_id, payload.error, auto_recover=payload.auto_recover
         )
     except SessionNotFoundError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return session.model_dump(mode="json")
 
 
@@ -241,13 +217,9 @@ def warm_up_session(session_id: str) -> dict[str, Any]:
     try:
         session = get_model_session_manager().warm_up_session(session_id)
     except SessionNotFoundError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except SessionManagerError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     return session.model_dump(mode="json")
 
 
@@ -257,7 +229,5 @@ def recover_session(session_id: str) -> dict[str, Any]:
     try:
         session = get_model_session_manager().recover_session(session_id)
     except SessionNotFoundError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
-        ) from exc
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     return session.model_dump(mode="json")

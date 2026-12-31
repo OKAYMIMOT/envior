@@ -89,14 +89,19 @@ def test_records_all_nine_section_7_7_categories_with_provenance() -> None:
                     HistoryEvidenceRef(
                         source_kind="audit_log",
                         source_ref=f"ref://{category.value}/{idx}",
-                        commit_sha="abc1234" if category == HistoryEventCategory.CODE_COMMIT else None,
+                        commit_sha="abc1234"
+                        if category == HistoryEventCategory.CODE_COMMIT
+                        else None,
                         verification_status=HistoryVerificationStatus.PASS
                         if category == HistoryEventCategory.VERIFICATION_TEST
                         else HistoryVerificationStatus.NOT_RUN,
                     )
                 ],
                 is_reversible=category
-                in {HistoryEventCategory.BLUEPRINT_REVISION, HistoryEventCategory.DEPLOYMENT_ROLLBACK},
+                in {
+                    HistoryEventCategory.BLUEPRINT_REVISION,
+                    HistoryEventCategory.DEPLOYMENT_ROLLBACK,
+                },
                 metadata={"step": str(idx)},
             ),
             project_name="Alpha Foundry",

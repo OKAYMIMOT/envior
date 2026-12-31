@@ -149,9 +149,7 @@ class RepositoryExplorerDetail(BaseModel):
     findings: list[RepositoryFinding] = Field(default_factory=list)
     snapshots: list[RepositorySnapshotSummary] = Field(default_factory=list)
     limitations: list[str] = Field(default_factory=list)
-    actions: RepositoryActionAvailability = Field(
-        default_factory=RepositoryActionAvailability
-    )
+    actions: RepositoryActionAvailability = Field(default_factory=RepositoryActionAvailability)
 
 
 class RepositoryExplorerListResponse(BaseModel):

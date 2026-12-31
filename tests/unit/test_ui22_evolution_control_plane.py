@@ -253,7 +253,9 @@ def test_safe_self_modification_guardrails_block_policy_and_production_mutations
     assert r4.status_code == 403
 
     # Valid proposal blocked from running experiment on protected branch 'main'
-    ok = client.post("/api/v1/ux/evolution/proposals", json=_valid_proposal_payload(proposal_id="evo-iso"))
+    ok = client.post(
+        "/api/v1/ux/evolution/proposals", json=_valid_proposal_payload(proposal_id="evo-iso")
+    )
     assert ok.status_code == 201
 
     bad_branch = client.post(
@@ -264,7 +266,11 @@ def test_safe_self_modification_guardrails_block_policy_and_production_mutations
 
     non_iso = client.post(
         "/api/v1/ux/evolution/proposals/evo-iso/experiment",
-        json={"isolated_branch": "evolution/evo-iso", "isolated_environment": False, "actor": "alice"},
+        json={
+            "isolated_branch": "evolution/evo-iso",
+            "isolated_environment": False,
+            "actor": "alice",
+        },
     )
     assert non_iso.status_code == 403
 
@@ -275,7 +281,9 @@ def test_safe_self_modification_guardrails_block_policy_and_production_mutations
 def test_failed_experiment_becomes_evidence_and_rejects_unproven_learning_claim(
     client: TestClient,
 ) -> None:
-    client.post("/api/v1/ux/evolution/proposals", json=_valid_proposal_payload(proposal_id="evo-fail"))
+    client.post(
+        "/api/v1/ux/evolution/proposals", json=_valid_proposal_payload(proposal_id="evo-fail")
+    )
     client.post(
         "/api/v1/ux/evolution/proposals/evo-fail/experiment",
         json={"isolated_branch": "evolution/evo-fail", "isolated_environment": True},
@@ -329,7 +337,9 @@ def test_failed_experiment_becomes_evidence_and_rejects_unproven_learning_claim(
 
 
 def test_rbac_blocks_viewer_approval_and_logs_unauthorized_attempt(client: TestClient) -> None:
-    client.post("/api/v1/ux/evolution/proposals", json=_valid_proposal_payload(proposal_id="evo-rbac"))
+    client.post(
+        "/api/v1/ux/evolution/proposals", json=_valid_proposal_payload(proposal_id="evo-rbac")
+    )
     client.post(
         "/api/v1/ux/evolution/proposals/evo-rbac/experiment",
         json={"isolated_branch": "evolution/evo-rbac", "isolated_environment": True},

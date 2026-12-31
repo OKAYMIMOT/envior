@@ -222,7 +222,9 @@ class EvolutionControlPlaneEngine:
     ) -> MonitoredDomainSnapshot:
         """Record actual telemetry for a monitored domain (never fabricated)."""
         if sample_count <= 0:
-            raise ValueError("Telemetry sample_count must be >= 1; leave domain uninstrumented otherwise.")
+            raise ValueError(
+                "Telemetry sample_count must be >= 1; leave domain uninstrumented otherwise."
+            )
         if not telemetry_source.strip():
             raise ValueError("telemetry_source is required for real telemetry provenance.")
         if score >= 85.0:
@@ -280,7 +282,9 @@ class EvolutionControlPlaneEngine:
     ) -> EvolutionProposal:
         """Create an evidence-backed, versioned, policy-checked evolution proposal."""
         if not evidence_refs:
-            raise EvolutionGuardrailError("Evolution proposals must include at least one evidence_ref.")
+            raise EvolutionGuardrailError(
+                "Evolution proposals must include at least one evidence_ref."
+            )
         if not rollback_plan.strip():
             raise EvolutionGuardrailError("Evolution proposals must include a rollback_plan.")
 
@@ -317,7 +321,9 @@ class EvolutionControlPlaneEngine:
             scope_files_and_services=[s.strip() for s in scope_files_and_services if s.strip()],
             required_tests=[t.strip() for t in required_tests if t.strip()],
             evaluation_dataset=evaluation_dataset.strip(),
-            resource_cost_estimate=resource_cost_estimate.strip() if resource_cost_estimate else None,
+            resource_cost_estimate=resource_cost_estimate.strip()
+            if resource_cost_estimate
+            else None,
             approval_policy=ApprovalPolicySpec(),
             rollback_plan=rollback_plan.strip(),
             touches_production_config=False,
@@ -606,7 +612,8 @@ class EvolutionControlPlaneEngine:
                 from_stage=prev,
                 to_stage=ImprovementStage.APPROVE.value,
                 outcome="approved",
-                detail=rationale.strip() or "Approved after passing tests and independent verification.",
+                detail=rationale.strip()
+                or "Approved after passing tests and independent verification.",
             )
         )
         return proposal.model_copy(deep=True)
@@ -871,9 +878,7 @@ class EvolutionControlPlaneEngine:
             instrumented_domain_count=instrumented,
             uninstrumented_domain_count=len(domains) - instrumented,
             proposals=self.list_proposals(),
-            failed_experiment_evidence=[
-                e.model_copy(deep=True) for e in self._failed_evidence
-            ],
+            failed_experiment_evidence=[e.model_copy(deep=True) for e in self._failed_evidence],
             evaluation_dashboard=self.get_evaluation_dashboard(),
             safe_modification_status=SafeModificationStatus(
                 blocked_policy_mutation_attempts=self._blocked_policy_attempts,
@@ -904,7 +909,11 @@ def _stage_badge_class(stage: ImprovementStage) -> str:
         return "pill-emerald"
     if stage in {ImprovementStage.EXPERIMENT, ImprovementStage.EVALUATE}:
         return "pill-sky"
-    if stage in {ImprovementStage.ROLLED_BACK, ImprovementStage.FAILED_EVIDENCE, ImprovementStage.REJECTED}:
+    if stage in {
+        ImprovementStage.ROLLED_BACK,
+        ImprovementStage.FAILED_EVIDENCE,
+        ImprovementStage.REJECTED,
+    }:
         return "pill-rose"
     return "pill-amber"
 
@@ -986,7 +995,7 @@ def render_evolution_control_plane_html(
     else:
         proposals_html = (
             '<div class="empty-state">No evolution proposals recorded yet. '
-            'Submit an evidence-backed proposal via <code>POST /api/v1/ux/evolution/proposals</code>.</div>'
+            "Submit an evidence-backed proposal via <code>POST /api/v1/ux/evolution/proposals</code>.</div>"
         )
 
     # Evaluation Dashboard (Spec §10.4 — Strict Model vs Product-Quality Separation)
@@ -1013,9 +1022,7 @@ def render_evolution_control_plane_html(
             "<table><thead><tr>"
             "<th>Run ID</th><th>Dataset</th><th>Baseline &rarr; Candidate</th>"
             "<th>Pass Rate</th><th>Cost / Latency</th><th>Decision</th>"
-            "</tr></thead><tbody>"
-            + "".join(rows)
-            + "</tbody></table>"
+            "</tr></thead><tbody>" + "".join(rows) + "</tbody></table>"
         )
 
     model_eval_html = _render_eval_table(

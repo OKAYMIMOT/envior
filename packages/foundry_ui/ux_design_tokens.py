@@ -738,16 +738,11 @@ class UXDesignTokenRegistry:
 
     def get_audit(self) -> DesignSystemAudit:
         present_categories = {t.category for t in self._spec.tokens}
-        missing_categories = [
-            cat.value for cat in TokenCategory if cat not in present_categories
-        ]
+        missing_categories = [cat.value for cat in TokenCategory if cat not in present_categories]
         present_statuses = {s.status for s in self._spec.statuses}
-        missing_statuses = [
-            st.value for st in StatusKind if st not in present_statuses
-        ]
+        missing_statuses = [st.value for st in StatusKind if st not in present_statuses]
         non_color_only = all(
-            bool(s.label.strip()) and bool(s.icon_name.strip())
-            for s in self._spec.statuses
+            bool(s.label.strip()) and bool(s.icon_name.strip()) for s in self._spec.statuses
         )
         checks = {
             "all_token_categories_present": len(missing_categories) == 0,

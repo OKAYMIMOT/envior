@@ -84,7 +84,9 @@ def test_one_successful_task_cannot_automatically_qualify_model() -> None:
     assert evaluated.stage == ExperimentStage.CANARY_FAILED
     assert evaluated.canary_result is not None
     assert evaluated.canary_result.passed is False
-    assert any("one successful task" in r.lower() for r in evaluated.canary_result.regression_reasons)
+    assert any(
+        "one successful task" in r.lower() for r in evaluated.canary_result.regression_reasons
+    )
 
 
 def test_auto_fine_tuning_is_prohibited() -> None:

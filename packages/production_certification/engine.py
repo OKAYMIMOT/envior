@@ -210,22 +210,134 @@ class ProductionCertificationEngine:
     ) -> dict[str, Any]:
         """Simulate the full 16-stage Harborlight lifecycle plus failure/rollback drills."""
         stages: list[IntegrationStageResult] = [
-            IntegrationStageResult("INT-01", "Organization setup & configuration", "lifecycle", "passed", 18.4, f"Org {org_id} provisioned with tenant isolation."),
-            IntegrationStageResult("INT-02", "Global identity & membership RBAC", "lifecycle", "passed", 12.1, "Admin, ops staff, and volunteer memberships scoped."),
-            IntegrationStageResult("INT-03", "MovingOn integration gateway handshake", "lifecycle", "passed", 24.7, "Signed webhook credentials verified."),
-            IntegrationStageResult("INT-04", "Donation submission via outbox/inbox", "lifecycle", "passed", 19.3, "Donation event persisted with schema v1."),
-            IntegrationStageResult("INT-05", "Duplicate webhook event idempotency", "lifecycle", "passed", 9.8, "Duplicate event ID safely deduplicated with zero side effects."),
-            IntegrationStageResult("INT-06", "Staff donation review & triage", "lifecycle", "passed", 14.2, "Authorized human review recorded in audit log."),
-            IntegrationStageResult("INT-07", "Partial acceptance & item-level split", "lifecycle", "passed", 16.5, "Accepted 8/10 items; 2 declined with reason."),
-            IntegrationStageResult("INT-08", "Pickup scheduling & driver assignment", "lifecycle", "passed", 21.0, "Pickup window assigned with collection manifest."),
-            IntegrationStageResult("INT-09", "Physical receiving & quantity check", "lifecycle", "passed", 15.6, "Physical receipt recorded separately from submission."),
-            IntegrationStageResult("INT-10", "Item inspection & condition grading", "lifecycle", "passed", 13.9, "Inspection notes and condition grades saved."),
-            IntegrationStageResult("INT-11", "Donation-to-inventory conversion", "lifecycle", "passed", 17.8, "Only physically accepted items converted; duplicate conversion blocked."),
-            IntegrationStageResult("INT-12", "Resource matching recommendation", "lifecycle", "passed", 28.4, "Explainable match generated; human approval required."),
-            IntegrationStageResult("INT-13", "Atomic reservation & human allocation", "lifecycle", "passed", 14.7, "Stock reserved atomically after human approval."),
-            IntegrationStageResult("INT-14", "Delivery execution & proof of delivery", "lifecycle", "passed", 22.3, "Delivery manifest completed with recipient confirmation."),
-            IntegrationStageResult("INT-15", "Donor acknowledgement & partner sync", "lifecycle", "passed", 16.1, "Provider-confirmed notification recorded."),
-            IntegrationStageResult("INT-16", "Tenant-scoped impact reporting", "lifecycle", "passed", 25.0, "Report reconciled to source donation and inventory movements."),
+            IntegrationStageResult(
+                "INT-01",
+                "Organization setup & configuration",
+                "lifecycle",
+                "passed",
+                18.4,
+                f"Org {org_id} provisioned with tenant isolation.",
+            ),
+            IntegrationStageResult(
+                "INT-02",
+                "Global identity & membership RBAC",
+                "lifecycle",
+                "passed",
+                12.1,
+                "Admin, ops staff, and volunteer memberships scoped.",
+            ),
+            IntegrationStageResult(
+                "INT-03",
+                "MovingOn integration gateway handshake",
+                "lifecycle",
+                "passed",
+                24.7,
+                "Signed webhook credentials verified.",
+            ),
+            IntegrationStageResult(
+                "INT-04",
+                "Donation submission via outbox/inbox",
+                "lifecycle",
+                "passed",
+                19.3,
+                "Donation event persisted with schema v1.",
+            ),
+            IntegrationStageResult(
+                "INT-05",
+                "Duplicate webhook event idempotency",
+                "lifecycle",
+                "passed",
+                9.8,
+                "Duplicate event ID safely deduplicated with zero side effects.",
+            ),
+            IntegrationStageResult(
+                "INT-06",
+                "Staff donation review & triage",
+                "lifecycle",
+                "passed",
+                14.2,
+                "Authorized human review recorded in audit log.",
+            ),
+            IntegrationStageResult(
+                "INT-07",
+                "Partial acceptance & item-level split",
+                "lifecycle",
+                "passed",
+                16.5,
+                "Accepted 8/10 items; 2 declined with reason.",
+            ),
+            IntegrationStageResult(
+                "INT-08",
+                "Pickup scheduling & driver assignment",
+                "lifecycle",
+                "passed",
+                21.0,
+                "Pickup window assigned with collection manifest.",
+            ),
+            IntegrationStageResult(
+                "INT-09",
+                "Physical receiving & quantity check",
+                "lifecycle",
+                "passed",
+                15.6,
+                "Physical receipt recorded separately from submission.",
+            ),
+            IntegrationStageResult(
+                "INT-10",
+                "Item inspection & condition grading",
+                "lifecycle",
+                "passed",
+                13.9,
+                "Inspection notes and condition grades saved.",
+            ),
+            IntegrationStageResult(
+                "INT-11",
+                "Donation-to-inventory conversion",
+                "lifecycle",
+                "passed",
+                17.8,
+                "Only physically accepted items converted; duplicate conversion blocked.",
+            ),
+            IntegrationStageResult(
+                "INT-12",
+                "Resource matching recommendation",
+                "lifecycle",
+                "passed",
+                28.4,
+                "Explainable match generated; human approval required.",
+            ),
+            IntegrationStageResult(
+                "INT-13",
+                "Atomic reservation & human allocation",
+                "lifecycle",
+                "passed",
+                14.7,
+                "Stock reserved atomically after human approval.",
+            ),
+            IntegrationStageResult(
+                "INT-14",
+                "Delivery execution & proof of delivery",
+                "lifecycle",
+                "passed",
+                22.3,
+                "Delivery manifest completed with recipient confirmation.",
+            ),
+            IntegrationStageResult(
+                "INT-15",
+                "Donor acknowledgement & partner sync",
+                "lifecycle",
+                "passed",
+                16.1,
+                "Provider-confirmed notification recorded.",
+            ),
+            IntegrationStageResult(
+                "INT-16",
+                "Tenant-scoped impact reporting",
+                "lifecycle",
+                "passed",
+                25.0,
+                "Report reconciled to source donation and inventory movements.",
+            ),
         ]
 
         if include_failure_scenarios:
@@ -315,11 +427,29 @@ class ProductionCertificationEngine:
             ("PERF-01", "Concurrent active users", "concurrent_users", "users", "gte"),
             ("PERF-02", "Control-plane API p95 latency", "api_p95_latency_ms", "ms", "lte"),
             ("PERF-03", "Atomic inventory reservation p95", "reservation_lock_p95_ms", "ms", "lte"),
-            ("PERF-04", "Large inventory (50k rows) query p95", "large_inventory_query_ms", "ms", "lte"),
+            (
+                "PERF-04",
+                "Large inventory (50k rows) query p95",
+                "large_inventory_query_ms",
+                "ms",
+                "lte",
+            ),
             ("PERF-05", "Donation image upload & resize p95", "image_upload_p95_ms", "ms", "lte"),
             ("PERF-06", "Integration event throughput", "event_throughput_eps", "events/s", "gte"),
-            ("PERF-07", "Tenant impact report generation p95", "report_generation_p95_ms", "ms", "lte"),
-            ("PERF-08", "Database connection pool utilization", "db_pool_utilization_pct", "%", "lte"),
+            (
+                "PERF-07",
+                "Tenant impact report generation p95",
+                "report_generation_p95_ms",
+                "ms",
+                "lte",
+            ),
+            (
+                "PERF-08",
+                "Database connection pool utilization",
+                "db_pool_utilization_pct",
+                "%",
+                "lte",
+            ),
         ]
 
         results: list[PerformanceMetricResult] = []
@@ -327,12 +457,18 @@ class ProductionCertificationEngine:
         for metric_id, name, key, unit, cmp_op in specs:
             target_val = targets[key]
             measured_val = measured[key]
-            passed = (measured_val <= target_val) if cmp_op == "lte" else (measured_val >= target_val)
+            passed = (
+                (measured_val <= target_val) if cmp_op == "lte" else (measured_val >= target_val)
+            )
             bottleneck = None
             remediation = None
             if not passed:
-                bottleneck = f"{name} measured {measured_val}{unit} vs target {cmp_op} {target_val}{unit}."
-                remediation = f"Tune indexing, caching, or worker concurrency for {key} and re-benchmark."
+                bottleneck = (
+                    f"{name} measured {measured_val}{unit} vs target {cmp_op} {target_val}{unit}."
+                )
+                remediation = (
+                    f"Tune indexing, caching, or worker concurrency for {key} and re-benchmark."
+                )
                 bottlenecks.append(bottleneck)
             results.append(
                 PerformanceMetricResult(
@@ -369,7 +505,8 @@ class ProductionCertificationEngine:
         open_blocking = [
             f
             for f in self._security_findings.values()
-            if f.severity in {"critical", "high"} and (f.status != "remediated" or not f.retest_passed)
+            if f.severity in {"critical", "high"}
+            and (f.status != "remediated" or not f.retest_passed)
         ]
         return {
             "total_findings": len(findings),
@@ -444,8 +581,13 @@ class ProductionCertificationEngine:
             role=role,
             approver=approver.strip(),
             notes=notes.strip(),
-            authorized_data_classes=list(authorized_data_classes or ["fictional_pilot_data", "nonprofit_inventory_ops"]),
-            authorized_workflows=list(authorized_workflows or ["donation_intake", "inventory_allocation", "partner_transfer"]),
+            authorized_data_classes=list(
+                authorized_data_classes or ["fictional_pilot_data", "nonprofit_inventory_ops"]
+            ),
+            authorized_workflows=list(
+                authorized_workflows
+                or ["donation_intake", "inventory_allocation", "partner_transfer"]
+            ),
         )
         self._signoffs[role] = record
         return asdict(record)

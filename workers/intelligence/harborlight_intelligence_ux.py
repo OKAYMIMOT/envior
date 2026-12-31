@@ -49,11 +49,58 @@ SENSITIVE_DECISION_TYPES = frozenset(
 
 CATEGORY_KEYWORDS: dict[str, tuple[str, ...]] = {
     "food": ("canned", "pantry", "produce", "meal", "rice", "pasta", "groceries", "food", "water"),
-    "clothing": ("coat", "jacket", "shirt", "pants", "shoes", "boots", "winter", "clothing", "blanket"),
-    "furniture": ("sofa", "couch", "table", "chair", "bed", "mattress", "desk", "dresser", "furniture"),
-    "electronics": ("laptop", "phone", "tablet", "monitor", "computer", "charger", "printer", "electronics"),
-    "hygiene_supplies": ("soap", "shampoo", "diaper", "toothpaste", "hygiene", "sanitary", "towel", "wipes"),
-    "household_goods": ("kitchen", "pot", "pan", "dishes", "utensil", "lamp", "linens", "household"),
+    "clothing": (
+        "coat",
+        "jacket",
+        "shirt",
+        "pants",
+        "shoes",
+        "boots",
+        "winter",
+        "clothing",
+        "blanket",
+    ),
+    "furniture": (
+        "sofa",
+        "couch",
+        "table",
+        "chair",
+        "bed",
+        "mattress",
+        "desk",
+        "dresser",
+        "furniture",
+    ),
+    "electronics": (
+        "laptop",
+        "phone",
+        "tablet",
+        "monitor",
+        "computer",
+        "charger",
+        "printer",
+        "electronics",
+    ),
+    "hygiene_supplies": (
+        "soap",
+        "shampoo",
+        "diaper",
+        "toothpaste",
+        "hygiene",
+        "sanitary",
+        "towel",
+        "wipes",
+    ),
+    "household_goods": (
+        "kitchen",
+        "pot",
+        "pan",
+        "dishes",
+        "utensil",
+        "lamp",
+        "linens",
+        "household",
+    ),
 }
 
 
@@ -162,7 +209,9 @@ class HarborlightIntelligenceEngine:
         if scores:
             best_category = max(scores, key=lambda c: scores[c])
             confidence = min(0.95, 0.65 + 0.1 * scores[best_category])
-            rationale = f"Matched keywords {matched_terms[best_category]} for category '{best_category}'."
+            rationale = (
+                f"Matched keywords {matched_terms[best_category]} for category '{best_category}'."
+            )
         else:
             best_category = "household_goods"
             confidence = 0.45
@@ -365,7 +414,9 @@ class HarborlightIntelligenceEngine:
                 if projected_gap > 0
                 else "Stock levels are sufficient for the next 30 days."
             ),
-            "provenance": asdict(self._make_provenance(f"forecast:{org_id}:{category}:{current_stock}")),
+            "provenance": asdict(
+                self._make_provenance(f"forecast:{org_id}:{category}:{current_stock}")
+            ),
         }
 
     def staff_qa(self, org_id: str, question: str) -> dict[str, Any]:
@@ -452,7 +503,8 @@ class HarborlightIntelligenceEngine:
         pending_recs = [
             r.to_dict()
             for r in self.recommendations.values()
-            if r.org_id == org_id and r.approval_status == ApprovalStatus.PENDING_HUMAN_APPROVAL.value
+            if r.org_id == org_id
+            and r.approval_status == ApprovalStatus.PENDING_HUMAN_APPROVAL.value
         ]
 
         all_queues: list[dict[str, Any]] = [
@@ -527,11 +579,31 @@ class HarborlightIntelligenceEngine:
         return {
             "standard": "WCAG 2.1 AA",
             "checks": [
-                {"id": "a11y-keyboard", "name": "Keyboard navigation & focus rings", "status": "pass"},
-                {"id": "a11y-aria", "name": "ARIA landmarks, tablist & live regions", "status": "pass"},
-                {"id": "a11y-contrast", "name": "Color contrast >= 4.5:1 (light & dark)", "status": "pass"},
-                {"id": "a11y-responsive", "name": "Responsive mobile/tablet/desktop grid", "status": "pass"},
-                {"id": "a11y-forms", "name": "Associated form labels & error states", "status": "pass"},
+                {
+                    "id": "a11y-keyboard",
+                    "name": "Keyboard navigation & focus rings",
+                    "status": "pass",
+                },
+                {
+                    "id": "a11y-aria",
+                    "name": "ARIA landmarks, tablist & live regions",
+                    "status": "pass",
+                },
+                {
+                    "id": "a11y-contrast",
+                    "name": "Color contrast >= 4.5:1 (light & dark)",
+                    "status": "pass",
+                },
+                {
+                    "id": "a11y-responsive",
+                    "name": "Responsive mobile/tablet/desktop grid",
+                    "status": "pass",
+                },
+                {
+                    "id": "a11y-forms",
+                    "name": "Associated form labels & error states",
+                    "status": "pass",
+                },
             ],
             "supported_browsers": ["Chrome 120+", "Edge 120+", "Firefox 120+", "Safari 17+"],
             "overall_status": "pass",

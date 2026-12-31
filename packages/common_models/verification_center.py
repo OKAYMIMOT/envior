@@ -347,7 +347,9 @@ class ReleaseReadinessExplanation(BaseModel):
     def _enforce_no_hidden_critical_failures(self) -> ReleaseReadinessExplanation:
         if self.critical_failures_present:
             if self.is_ready:
-                raise ValueError("Release cannot be marked ready while critical failures are present.")
+                raise ValueError(
+                    "Release cannot be marked ready while critical failures are present."
+                )
             if self.pass_rate_pct is not None or not self.aggregate_score_suppressed:
                 raise ValueError(
                     "Aggregate pass_rate_pct must be suppressed (None) when critical failures are present."

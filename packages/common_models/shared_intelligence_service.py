@@ -121,9 +121,7 @@ class SharedIntelligenceConfig(BaseModel):
     default_model_provider: str = "local_qwen"
     enable_tracing: bool = True
     max_trace_history: int = Field(default=500, ge=10)
-    product_boundaries: dict[ProductScope, ProductPermissionBoundary] = Field(
-        default_factory=dict
-    )
+    product_boundaries: dict[ProductScope, ProductPermissionBoundary] = Field(default_factory=dict)
 
 
 class ServiceComponentHealth(BaseModel):

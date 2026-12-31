@@ -33,12 +33,32 @@ def _client_with_temp_db(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Tes
 def test_all_seven_memory_types_validate_and_persist(tmp_path: Path) -> None:
     store = EngineeringMemoryLifecycle(tmp_path / "mem.db")
     samples = [
-        ("project", {"goals": ["ship P2-07"], "constraints": ["sqlite"], "state": "active"}, "shared"),
+        (
+            "project",
+            {"goals": ["ship P2-07"], "constraints": ["sqlite"], "state": "active"},
+            "shared",
+        ),
         ("engineering", {"pattern_name": "retry", "successful_fixes": ["backoff"]}, "shared"),
-        ("capability", {"capability_id": "instructor-api-subsystem", "outcome": "worked"}, "shared"),
-        ("model", {"model_id": "gemini-hydrogen-low", "task_type": "repair", "pass_rate": 0.91}, "shared"),
-        ("operational", {"service": "control-plane", "latency_ms": 42.0, "failure_rate": 0.01}, "shared"),
-        ("user_preference", {"preference_key": "verbosity", "preference_value": "concise"}, "private_user"),
+        (
+            "capability",
+            {"capability_id": "instructor-api-subsystem", "outcome": "worked"},
+            "shared",
+        ),
+        (
+            "model",
+            {"model_id": "gemini-hydrogen-low", "task_type": "repair", "pass_rate": 0.91},
+            "shared",
+        ),
+        (
+            "operational",
+            {"service": "control-plane", "latency_ms": 42.0, "failure_rate": 0.01},
+            "shared",
+        ),
+        (
+            "user_preference",
+            {"preference_key": "verbosity", "preference_value": "concise"},
+            "private_user",
+        ),
         ("evaluation", {"benchmark_id": "bench-v1", "metric_scores": {"f1": 0.94}}, "shared"),
     ]
     for mtype, payload, expected_scope in samples:
@@ -304,7 +324,10 @@ def test_expiry_decay_consolidation_revalidation_correction_and_feedback(tmp_pat
             "memory_type": "capability",
             "subject": "resend rate limit",
             "summary": "Use exponential backoff for Resend 429.",
-            "typed_payload": {"capability_id": "resend-python-container-blueprint", "outcome": "worked"},
+            "typed_payload": {
+                "capability_id": "resend-python-container-blueprint",
+                "outcome": "worked",
+            },
             "evidence_refs": ["ev:1"],
             "outcome_links": ["out:1"],
             "verified": True,
@@ -318,7 +341,10 @@ def test_expiry_decay_consolidation_revalidation_correction_and_feedback(tmp_pat
             "memory_type": "capability",
             "subject": "resend rate limit",
             "summary": "Use exponential backoff with jitter for Resend 429.",
-            "typed_payload": {"capability_id": "resend-python-container-blueprint", "outcome": "worked"},
+            "typed_payload": {
+                "capability_id": "resend-python-container-blueprint",
+                "outcome": "worked",
+            },
             "evidence_refs": ["ev:2"],
             "outcome_links": ["out:2"],
             "verified": True,
@@ -423,7 +449,9 @@ def test_lifecycle_api_routes_end_to_end(monkeypatch: pytest.MonkeyPatch, tmp_pa
     mem_id = resp.json()["memory_id"]
 
     # Retrieve includes confidence and evidence
-    ret = client.get("/api/v1/engineering-memory/lifecycle/retrieve", params={"q": "instructor retries"})
+    ret = client.get(
+        "/api/v1/engineering-memory/lifecycle/retrieve", params={"q": "instructor retries"}
+    )
     assert ret.status_code == 200
     hits = ret.json()
     assert len(hits) == 1
@@ -434,7 +462,10 @@ def test_lifecycle_api_routes_end_to_end(monkeypatch: pytest.MonkeyPatch, tmp_pa
     corr = client.post(
         f"/api/v1/engineering-memory/lifecycle/{mem_id}/correct",
         headers=ADMIN,
-        json={"summary": "Use max_retries=3 and explicit Pydantic response_model.", "reason": "Clarify model"},
+        json={
+            "summary": "Use max_retries=3 and explicit Pydantic response_model.",
+            "reason": "Clarify model",
+        },
     )
     assert corr.status_code == 200
     new_id = corr.json()["memory_id"]
@@ -447,7 +478,12 @@ def test_lifecycle_api_routes_end_to_end(monkeypatch: pytest.MonkeyPatch, tmp_pa
     fb = client.post(
         f"/api/v1/engineering-memory/lifecycle/{new_id}/feedback",
         headers=ADMIN,
-        json={"outcome_ref": "run:api-2", "helped": True, "rework_avoided": 1, "cost_saved_usd": 0.08},
+        json={
+            "outcome_ref": "run:api-2",
+            "helped": True,
+            "rework_avoided": 1,
+            "cost_saved_usd": 0.08,
+        },
     )
     assert fb.status_code == 200
     assert fb.json()["confidence"] > 0.88

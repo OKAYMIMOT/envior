@@ -109,9 +109,7 @@ def identify_project_assumptions(
                 ProjectAssumption(
                     assumption_id=f"asm-override-{spec.key}",
                     category=(
-                        "security"
-                        if spec.impact_scope in {"security", "isolation"}
-                        else "domain"
+                        "security" if spec.impact_scope in {"security", "isolation"} else "domain"
                     ),
                     statement=(
                         f"Project overrode adaptation point '{spec.key}' from "
@@ -308,7 +306,12 @@ def _build_builtin_patterns() -> list[ProductPattern]:
                 UIPatternSpec(
                     name="Multi-Step Onboarding Wizard",
                     view_type="wizard",
-                    components=["StepperHeader", "SlugAvailabilityInput", "PlanSelector", "InviteList"],
+                    components=[
+                        "StepperHeader",
+                        "SlugAvailabilityInput",
+                        "PlanSelector",
+                        "InviteList",
+                    ],
                     accessibility_notes="Keyboard-navigable steps with ARIA live validation errors",
                 )
             ],
@@ -513,7 +516,12 @@ def _build_builtin_patterns() -> list[ProductPattern]:
                 UIPatternSpec(
                     name="Approval Queue and Decision Drawer",
                     view_type="table",
-                    components=["FilterableQueueTable", "RiskBadge", "DecisionDrawer", "AuditTimeline"],
+                    components=[
+                        "FilterableQueueTable",
+                        "RiskBadge",
+                        "DecisionDrawer",
+                        "AuditTimeline",
+                    ],
                 )
             ],
             permission_model=PermissionModelSpec(
@@ -540,7 +548,14 @@ def _build_builtin_patterns() -> list[ProductPattern]:
                 name="ApprovalStateMachine",
                 initial_state="draft",
                 terminal_states=["approved", "rejected", "cancelled"],
-                states=["draft", "pending_review", "escalated", "approved", "rejected", "cancelled"],
+                states=[
+                    "draft",
+                    "pending_review",
+                    "escalated",
+                    "approved",
+                    "rejected",
+                    "cancelled",
+                ],
                 transitions=[
                     WorkflowTransitionSpec(
                         from_state="draft",
@@ -1215,14 +1230,14 @@ class PatternLibrary:
     def measure_pattern_reuse(self, pattern_id: str) -> PatternReuseMetrics:
         """Measure reuse of a pattern across distinct projects and versions."""
         latest = self.get_pattern(pattern_id)
-        matching = [
-            inst for inst in self._instantiations.values() if inst.pattern_id == pattern_id
-        ]
+        matching = [inst for inst in self._instantiations.values() if inst.pattern_id == pattern_id]
         project_ids = sorted({inst.project_id for inst in matching})
         versions_used = sorted({inst.pattern_version for inst in matching}, key=_semver_key)
 
         verified = sum(
-            1 for inst in matching if inst.verification_status == VerificationStatus.PROJECT_VERIFIED
+            1
+            for inst in matching
+            if inst.verification_status == VerificationStatus.PROJECT_VERIFIED
         )
         failed = sum(
             1 for inst in matching if inst.verification_status == VerificationStatus.FAILED
@@ -1255,9 +1270,7 @@ class PatternLibrary:
 
     def get_library_reuse_summary(self) -> LibraryReuseSummary:
         """Compute cross-project reuse metrics across all registered patterns."""
-        per_pattern = [
-            self.measure_pattern_reuse(pid) for pid in sorted(self._patterns.keys())
-        ]
+        per_pattern = [self.measure_pattern_reuse(pid) for pid in sorted(self._patterns.keys())]
         all_projects = {inst.project_id for inst in self._instantiations.values()}
         total_versions = sum(len(versions) for versions in self._patterns.values())
         verified_total = sum(m.verified_instantiations for m in per_pattern)

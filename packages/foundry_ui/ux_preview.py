@@ -112,9 +112,7 @@ def _validate_preview_url(url: str | None) -> str | None:
     cleaned = url.strip()
     parsed = urlparse(cleaned)
     if parsed.scheme not in {"http", "https"} or not parsed.netloc:
-        raise PreviewValidationError(
-            "Preview URL must use http:// or https:// with a valid host."
-        )
+        raise PreviewValidationError("Preview URL must use http:// or https:// with a valid host.")
     return cleaned
 
 
@@ -139,7 +137,11 @@ def _enforce_data_mode_policy(
     Returns (sensitive_data_guard_active, synthetic_records_enforced, authorized_by, ticket).
     """
     if data_mode in _NON_SYNTHETIC_MODES:
-        if not authorized_for_real_data or not (actor and actor.strip()) or not (ticket and ticket.strip()):
+        if (
+            not authorized_for_real_data
+            or not (actor and actor.strip())
+            or not (ticket and ticket.strip())
+        ):
             raise PreviewAuthorizationError(
                 f"Data mode '{data_mode.value}' is blocked by server policy. "
                 "Real beneficiary/customer data is never exposed in preview by default; "
@@ -195,7 +197,9 @@ def _compute_supported_actions(
         PreviewActionCapability(
             action=PreviewActionKind.RECHECK_HEALTH,
             supported=recheck_ok,
-            reason=None if recheck_ok else "Health probe unavailable while no preview runtime is connected.",
+            reason=None
+            if recheck_ok
+            else "Health probe unavailable while no preview runtime is connected.",
         ),
     ]
 
@@ -226,7 +230,9 @@ class PreviewEngine:
     def __init__(self) -> None:
         self._previews: dict[str, PreviewWorkspace] = {}
 
-    def _default_preview(self, project_id: str, project_name: str | None = None) -> PreviewWorkspace:
+    def _default_preview(
+        self, project_id: str, project_name: str | None = None
+    ) -> PreviewWorkspace:
         actions = _compute_supported_actions(
             connection_status=PreviewConnectionStatus.UNAVAILABLE,
             simulated=False,
@@ -291,14 +297,20 @@ class PreviewEngine:
 
         now = datetime.now(UTC).isoformat()
         last_ok_id = req.last_successful_build_id or (
-            req.build_id if req.runtime_health == PreviewRuntimeHealth.HEALTHY and not is_simulated else ws.build_info.last_successful_build_id
+            req.build_id
+            if req.runtime_health == PreviewRuntimeHealth.HEALTHY and not is_simulated
+            else ws.build_info.last_successful_build_id
         )
         last_ok_at = req.last_successful_at or (
-            now if req.runtime_health == PreviewRuntimeHealth.HEALTHY and not is_simulated else ws.build_info.last_successful_at
+            now
+            if req.runtime_health == PreviewRuntimeHealth.HEALTHY and not is_simulated
+            else ws.build_info.last_successful_at
         )
 
         ws.environment_kind = env_kind
-        ws.environment_label = req.environment_label or f"{env_kind.value.replace('_', ' ').title()} Preview"
+        ws.environment_label = (
+            req.environment_label or f"{env_kind.value.replace('_', ' ').title()} Preview"
+        )
         ws.preview_url = validated_url
         ws.is_live_iframe_eligible = live_iframe
         ws.connection_status = conn_status
@@ -323,9 +335,7 @@ class PreviewEngine:
         )
         ws.simulated = is_simulated
         ws.unavailable_reason = (
-            req.unavailable_reason
-            if conn_status == PreviewConnectionStatus.UNAVAILABLE
-            else None
+            req.unavailable_reason if conn_status == PreviewConnectionStatus.UNAVAILABLE else None
         )
         ws.supported_actions = _compute_supported_actions(
             connection_status=conn_status,
@@ -432,7 +442,9 @@ class PreviewEngine:
         ws.updated_at = now
         return ws.model_copy(deep=True)
 
-    def record_runtime_error(self, project_id: str, req: RecordRuntimeErrorRequest) -> PreviewRuntimeError:
+    def record_runtime_error(
+        self, project_id: str, req: RecordRuntimeErrorRequest
+    ) -> PreviewRuntimeError:
         """Record a runtime error and truthfully degrade preview health."""
         ws = self._ensure_preview(project_id)
         err = PreviewRuntimeError(
@@ -488,7 +500,7 @@ def render_preview_html(preview: PreviewWorkspace) -> str:
     if preview.warning_banner:
         warning_html = (
             f'<div class="warning-banner" role="alert" data-testid="preview-warning">'
-            f'<strong>Notice:</strong> {escape(preview.warning_banner)}'
+            f"<strong>Notice:</strong> {escape(preview.warning_banner)}"
             f"</div>"
         )
 
@@ -525,8 +537,8 @@ def render_preview_html(preview: PreviewWorkspace) -> str:
     else:
         stage_html = (
             '<div class="unavailable-stage" data-testid="preview-unavailable-stage">'
-            '<h3>Live Application Surface Not Active</h3>'
-            f'<p>{escape(preview.warning_banner or "No live application runtime is connected.")}</p>'
+            "<h3>Live Application Surface Not Active</h3>"
+            f"<p>{escape(preview.warning_banner or 'No live application runtime is connected.')}</p>"
             '<p class="muted">ENVIOR never renders a static screenshot as a live running product.</p>'
             "</div>"
         )

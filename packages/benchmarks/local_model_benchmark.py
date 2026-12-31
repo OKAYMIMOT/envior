@@ -499,7 +499,9 @@ class LocalModelBenchmarkHarness:
         completion_rate = round(sum(1 for r in results if r.metrics.task_completed) / total, 4)
         failure_rate = round(sum(1 for r in results if r.metrics.failed) / total, 4)
 
-        schema_checks = [r.metrics.schema_valid for r in results if r.metrics.schema_valid is not None]
+        schema_checks = [
+            r.metrics.schema_valid for r in results if r.metrics.schema_valid is not None
+        ]
         schema_rate = (
             round(sum(1 for v in schema_checks if v) / len(schema_checks), 4)
             if schema_checks
@@ -512,9 +514,7 @@ class LocalModelBenchmarkHarness:
             if r.metrics.tool_call_accurate is not None
         ]
         tool_rate = (
-            round(sum(1 for v in tool_checks if v) / len(tool_checks), 4)
-            if tool_checks
-            else 1.0
+            round(sum(1 for v in tool_checks if v) / len(tool_checks), 4) if tool_checks else 1.0
         )
 
         category_scores: dict[str, float] = {}
@@ -540,7 +540,9 @@ class LocalModelBenchmarkHarness:
         # Normalize speed score: higher tokens/sec and lower latency yield higher score
         tps_component = min(1.0, avg_tps / 100.0)
         latency_component = max(0.0, 1.0 - (avg_latency / 5000.0))
-        overall_speed = round(max(0.0, min(1.0, 0.55 * tps_component + 0.45 * latency_component)), 4)
+        overall_speed = round(
+            max(0.0, min(1.0, 0.55 * tps_component + 0.45 * latency_component)), 4
+        )
 
         max_safe_mb = hardware.available_ram_gb * 1024.0 * 0.8
         hardware_compatible = peak_mem <= max_safe_mb
@@ -592,7 +594,9 @@ class LocalModelBenchmarkHarness:
         candidates = compatible if compatible else summaries
 
         def _rank_key(s: ModelBenchmarkSummary) -> tuple[float, float, float]:
-            composite = (0.7 * s.quality.overall_quality_score) + (0.3 * s.speed.overall_speed_score)
+            composite = (0.7 * s.quality.overall_quality_score) + (
+                0.3 * s.speed.overall_speed_score
+            )
             return (composite, s.quality.overall_quality_score, -s.quality.failure_rate)
 
         ranked = sorted(candidates, key=_rank_key, reverse=True)

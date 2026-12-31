@@ -103,7 +103,9 @@ def check_runtime_health() -> dict[str, Any]:
 
 @router.get("/models")
 def discover_runtime_models(
-    qwen_only: bool = Query(default=False, description="Filter results to Qwen-family models only."),
+    qwen_only: bool = Query(
+        default=False, description="Filter results to Qwen-family models only."
+    ),
 ) -> dict[str, Any]:
     """Discover models installed in the local runtime."""
     adapter = get_qwen_runtime_adapter()

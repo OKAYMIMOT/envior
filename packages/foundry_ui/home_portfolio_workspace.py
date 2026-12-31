@@ -88,9 +88,7 @@ def _derive_verification_summary(snap: FoundryHomeSnapshot | None) -> Verificati
     if snap is None:
         return VerificationSummary(passed=0, failed=0, not_run=0, unverified=0)
 
-    failed = sum(
-        1 for f in snap.recent_failures if f.recovery_state != RecoveryState.RECOVERED
-    )
+    failed = sum(1 for f in snap.recent_failures if f.recovery_state != RecoveryState.RECOVERED)
     passed = snap.completed_requirements + (1 if snap.last_verified_milestone else 0)
     unverified = len(snap.remaining_requirements)
     not_run = 0 if (passed > 0 or failed > 0) else max(0, unverified)
@@ -168,9 +166,7 @@ def _derive_next_action(
             supported=True,
         )
 
-    unrecovered = [
-        f for f in snap.recent_failures if f.recovery_state != RecoveryState.RECOVERED
-    ]
+    unrecovered = [f for f in snap.recent_failures if f.recovery_state != RecoveryState.RECOVERED]
     if unrecovered:
         top = unrecovered[0]
         return SuggestedNextAction(
@@ -297,11 +293,7 @@ class HomePortfolioWorkspaceEngine:
             snap: FoundryHomeSnapshot | None = snapshots_by_id.get(pid)
             db_proj = db_by_id.get(pid)
 
-            name = (
-                snap.project_name
-                if snap is not None
-                else str(getattr(db_proj, "name", pid))
-            )
+            name = snap.project_name if snap is not None else str(getattr(db_proj, "name", pid))
             slug = str(getattr(db_proj, "slug", pid))
             description = str(getattr(db_proj, "description", "") or "")
             lifecycle_state = (
@@ -309,9 +301,7 @@ class HomePortfolioWorkspaceEngine:
             )
             health_status = snap.health_status if snap is not None else "unverified"
             active_runs = len(snap.active_work) + len(snap.queued_work) if snap else 0
-            open_blockers = (
-                sum(1 for b in snap.blockers if not b.resolved) if snap else 0
-            )
+            open_blockers = sum(1 for b in snap.blockers if not b.resolved) if snap else 0
             pending_approvals = len(snap.pending_approvals) if snap else 0
             verification = _derive_verification_summary(snap)
             progress = _derive_progress(snap)
@@ -346,7 +336,11 @@ class HomePortfolioWorkspaceEngine:
                     continue
             if query:
                 q = query.strip().lower()
-                if q not in card.name.lower() and q not in card.slug.lower() and q not in card.project_id.lower():
+                if (
+                    q not in card.name.lower()
+                    and q not in card.slug.lower()
+                    and q not in card.project_id.lower()
+                ):
                     continue
 
             cards.append(card)
@@ -443,17 +437,11 @@ class HomePortfolioWorkspaceEngine:
         self._active_tabs[project_id] = resolved_tab
 
         name = (
-            snap.project_name
-            if snap is not None
-            else str(getattr(db_project, "name", project_id))
+            snap.project_name if snap is not None else str(getattr(db_project, "name", project_id))
         )
         purpose = str(getattr(db_project, "description", "") or "")
-        lifecycle_state = (
-            snap.lifecycle_state if snap is not None else ProjectLifecycleState.DRAFT
-        )
-        current_version = (
-            f"v{snap.version}.0-canonical" if snap is not None else "v0.1.0-draft"
-        )
+        lifecycle_state = snap.lifecycle_state if snap is not None else ProjectLifecycleState.DRAFT
+        current_version = f"v{snap.version}.0-canonical" if snap is not None else "v0.1.0-draft"
         progress = _derive_progress(snap)
         verification = _derive_verification_summary(snap)
         open_blockers = sum(1 for b in snap.blockers if not b.resolved) if snap else 0
@@ -485,7 +473,11 @@ class HomePortfolioWorkspaceEngine:
                 description="Lifecycle state, derived progress, blockers, verification rollup, and next action.",
                 available=True,
                 badge_count=open_blockers + pending_approvals,
-                badge_tone="rose" if open_blockers > 0 else "amber" if pending_approvals > 0 else "default",
+                badge_tone="rose"
+                if open_blockers > 0
+                else "amber"
+                if pending_approvals > 0
+                else "default",
                 min_mode="guided",
                 canonical_route=f"#/projects/{project_id}/overview",
             ),

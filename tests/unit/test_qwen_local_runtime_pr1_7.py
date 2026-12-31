@@ -172,8 +172,19 @@ def test_infer_structured_and_stream_endpoints() -> None:
         if payload.get("stream"):
             return _FakeHTTPResponse(
                 [
-                    json.dumps({"model": payload["model"], "response": "Hello ", "done": False}).encode("utf-8") + b"\n",
-                    json.dumps({"model": payload["model"], "response": "Qwen", "done": True, "done_reason": "stop"}).encode("utf-8") + b"\n",
+                    json.dumps(
+                        {"model": payload["model"], "response": "Hello ", "done": False}
+                    ).encode("utf-8")
+                    + b"\n",
+                    json.dumps(
+                        {
+                            "model": payload["model"],
+                            "response": "Qwen",
+                            "done": True,
+                            "done_reason": "stop",
+                        }
+                    ).encode("utf-8")
+                    + b"\n",
                 ]
             )
         if payload.get("format") is not None:
@@ -264,9 +275,9 @@ def test_gateway_integration_and_cancellation() -> None:
     token.cancel("caller aborted")
     with pytest.raises(LocalInferenceException) as exc_info:
         adapter.infer(
-            __import__("packages.common_models.local_inference", fromlist=["InferenceRequest"]).InferenceRequest(
-                prompt="should not run"
-            ),
+            __import__(
+                "packages.common_models.local_inference", fromlist=["InferenceRequest"]
+            ).InferenceRequest(prompt="should not run"),
             cancel_token=token,
         )
     assert isinstance(exc_info.value.error, InferenceError)

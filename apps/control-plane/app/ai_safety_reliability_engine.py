@@ -112,9 +112,7 @@ class AiEvaluationRecord:
         }
 
 
-def validate_structured_output(
-    action_type: str, output: dict[str, Any] | None
-) -> list[str]:
+def validate_structured_output(action_type: str, output: dict[str, Any] | None) -> list[str]:
     """Validate structured AI output against required schema and bounds."""
     errors: list[str] = []
     if not isinstance(output, dict) or not output:
@@ -268,8 +266,8 @@ class AiSafetyReliabilityEngine:
             validation_errors = validate_structured_output(normalized_action, raw_output)
             if validation_errors:
                 fallback_used = True
-                fallback_reason = (
-                    "Structured output validation failed: " + "; ".join(validation_errors)
+                fallback_reason = "Structured output validation failed: " + "; ".join(
+                    validation_errors
                 )
                 final_output = build_deterministic_fallback(
                     normalized_action, normalized_domain, input_text, fallback_reason
@@ -378,9 +376,7 @@ class AiSafetyReliabilityEngine:
             records = [r for r in records if r.status == status.upper()]
         return [r.to_dict() for r in records]
 
-    def list_provenance(
-        self, *, organization_id: str | None = None
-    ) -> list[dict[str, Any]]:
+    def list_provenance(self, *, organization_id: str | None = None) -> list[dict[str, Any]]:
         items = self._provenance
         if organization_id:
             items = [p for p in items if p.organization_id == organization_id]

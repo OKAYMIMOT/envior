@@ -175,8 +175,7 @@ def validate_workspace_path_isolation(
             p.replace("\\", "/").strip().strip("/") for p in allowed_target_paths if p.strip()
         ]
         if normalized_allowed and not any(
-            cleaned == prefix or cleaned.startswith(f"{prefix}/")
-            for prefix in normalized_allowed
+            cleaned == prefix or cleaned.startswith(f"{prefix}/") for prefix in normalized_allowed
         ):
             raise WorkspaceIsolationError(
                 f"Path '{rel_path}' is outside the approved proposal's target_paths "

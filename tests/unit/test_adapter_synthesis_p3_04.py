@@ -241,7 +241,9 @@ def test_synthesize_api_client_executes_contract_with_retry_auth_and_idempotency
     # Both generated files must parse cleanly as valid Python ASTs
     ast.parse(synthesized.adapter_file.content)
     ast.parse(synthesized.test_file.content)
-    assert "def test_invoice_to_stripe_schema_transformation_contract" in synthesized.test_file.content
+    assert (
+        "def test_invoice_to_stripe_schema_transformation_contract" in synthesized.test_file.content
+    )
     assert "def test_invoice_to_stripe_api_client_contract" in synthesized.test_file.content
 
     # Execute generated adapter module and verify real runtime contract behavior
@@ -252,7 +254,9 @@ def test_synthesize_api_client_executes_contract_with_retry_auth_and_idempotency
 
     # Fail closed when secret env var is absent
     monkeypatch.delenv("STRIPE_API_KEY", raising=False)
-    adapter_no_key = adapter_cls(lambda env: {"id": "ch_1", "status": "true"}, sleep_fn=lambda _: None)
+    adapter_no_key = adapter_cls(
+        lambda env: {"id": "ch_1", "status": "true"}, sleep_fn=lambda _: None
+    )
     with pytest.raises(auth_err):
         adapter_no_key.invoke(
             {"amount_dollars": "2500", "currency_code": "usd", "customer": {"email": "a@b.com"}}
@@ -338,8 +342,12 @@ def test_synthesize_event_adapter_dedup_and_dead_letter(monkeypatch: pytest.Monk
         dead_letter=lambda t, p, c: dead_letters.append((t, p, c)),
         sleep_fn=lambda _: None,
     )
-    first = adapter.emit({"recipient": "dev@envior.app", "summary": "<p>Done</p>"}, event_key="evt-1")
-    second = adapter.emit({"recipient": "dev@envior.app", "summary": "<p>Done</p>"}, event_key="evt-1")
+    first = adapter.emit(
+        {"recipient": "dev@envior.app", "summary": "<p>Done</p>"}, event_key="evt-1"
+    )
+    second = adapter.emit(
+        {"recipient": "dev@envior.app", "summary": "<p>Done</p>"}, event_key="evt-1"
+    )
 
     assert first == {"published": True}
     assert second["status"] == "duplicate_skipped"
@@ -393,7 +401,9 @@ def test_invalid_mappings_fail_before_runtime() -> None:
         target_contract=target,
         request_mappings=[
             # Type mismatch (STRING -> FLOAT) without coercion; document_id omitted
-            FieldMapping(source_path="score_text", target_field="score", coercion=CoercionRule.NONE),
+            FieldMapping(
+                source_path="score_text", target_field="score", coercion=CoercionRule.NONE
+            ),
         ],
         auth_boundary=AuthBoundaryMapping(
             scheme=AuthScheme.NONE,
@@ -434,7 +444,9 @@ def test_invalid_coercion_and_missing_event_topic_fail_validation() -> None:
         source_contract=source,
         target_contract=target,
         request_mappings=[
-            FieldMapping(source_path="flag_str", target_field="enabled", coercion=CoercionRule.TO_INT)
+            FieldMapping(
+                source_path="flag_str", target_field="enabled", coercion=CoercionRule.TO_INT
+            )
         ],
     )
     result = validate_adapter_mappings(bad_coercion)
@@ -509,8 +521,12 @@ def test_cost_and_maintenance_burden_recorded_deterministically() -> None:
 def test_apply_schema_transformation_nested_and_coercions() -> None:
     mappings = [
         FieldMapping(source_path="meta.count", target_field="total", coercion=CoercionRule.TO_INT),
-        FieldMapping(source_path="meta.active", target_field="is_active", coercion=CoercionRule.TO_BOOL),
-        FieldMapping(source_path="tags", target_field="tags_json", coercion=CoercionRule.JSON_SERIALIZE),
+        FieldMapping(
+            source_path="meta.active", target_field="is_active", coercion=CoercionRule.TO_BOOL
+        ),
+        FieldMapping(
+            source_path="tags", target_field="tags_json", coercion=CoercionRule.JSON_SERIALIZE
+        ),
         FieldMapping(source_path="", target_field="source", default_value="envior"),
     ]
     transformed = apply_schema_transformation(
@@ -604,7 +620,9 @@ def test_control_plane_adapter_synthesis_routes() -> None:
     assert cost_resp.json()["adapter_name"] == "invoice_to_stripe"
 
     # Invalid mapping returns 422
-    bad_payload = _make_resend_event_request().model_copy(update={"event_topic": ""}).model_dump(mode="json")
+    bad_payload = (
+        _make_resend_event_request().model_copy(update={"event_topic": ""}).model_dump(mode="json")
+    )
     bad_resp = client.post("/api/v1/foundry/adapters/synthesize", json=bad_payload)
     assert bad_resp.status_code == 422
     assert bad_resp.json()["detail"]["error"] == "adapter_mapping_invalid"

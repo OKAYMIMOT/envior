@@ -17,8 +17,12 @@ router = APIRouter(prefix="/api/v1/ai-safety", tags=["ai-safety-reliability"])
 
 class AiEvaluationRequest(BaseModel):
     organization_id: str = Field(default="org-harborlight-pilot", min_length=1)
-    action_type: str = Field(..., description="classify | extract | summarize | forecast | recommend")
-    domain: str = Field(..., description="e.g. donation_intake, eligibility, acceptance, allocation, distribution")
+    action_type: str = Field(
+        ..., description="classify | extract | summarize | forecast | recommend"
+    )
+    domain: str = Field(
+        ..., description="e.g. donation_intake, eligibility, acceptance, allocation, distribution"
+    )
     input_text: str = Field(default="")
     provider: str = Field(default="ollama-local")
     model_id: str = Field(default="qwen2.5-coder:14b")
@@ -49,9 +53,7 @@ def list_ai_evaluations(
     status: str | None = Query(default=None),
 ) -> list[dict[str, Any]]:
     """List AI evaluations with optional tenant and status filters."""
-    return ai_safety_engine.list_evaluations(
-        organization_id=organization_id, status=status
-    )
+    return ai_safety_engine.list_evaluations(organization_id=organization_id, status=status)
 
 
 @router.post("/evaluate", status_code=201)
@@ -77,9 +79,7 @@ def evaluate_ai_action(payload: AiEvaluationRequest) -> dict[str, Any]:
 
 
 @router.post("/evaluations/{evaluation_id}/approve")
-def approve_ai_evaluation(
-    evaluation_id: str, payload: HumanApprovalRequest
-) -> dict[str, Any]:
+def approve_ai_evaluation(evaluation_id: str, payload: HumanApprovalRequest) -> dict[str, Any]:
     """Approve or reject a sensitive AI recommendation as an authorized human."""
     try:
         record = ai_safety_engine.approve_decision(

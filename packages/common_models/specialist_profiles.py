@@ -108,9 +108,7 @@ class ModelQualificationRecord(BaseModel):
     def _enforce_qualification_evidence(self) -> ModelQualificationRecord:
         if self.qualification_status == QualificationStatus.QUALIFIED:
             if not self.benchmark_run_id:
-                raise ValueError(
-                    "A model cannot be marked 'qualified' without a benchmark_run_id."
-                )
+                raise ValueError("A model cannot be marked 'qualified' without a benchmark_run_id.")
             if self.quality_score is None:
                 raise ValueError(
                     "A model cannot be marked 'qualified' without a measured quality_score."

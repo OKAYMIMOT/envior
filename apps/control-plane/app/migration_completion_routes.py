@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from app.auth import require_permission
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+from app.auth import require_permission
 from packages.common_models.migration_completion import (
     CapabilityMaturityTag,
     DoDCriterionStatus,
@@ -175,9 +175,7 @@ def resolve_legacy_deep_link(
     legacy_route: str = Query(..., min_length=1),
 ) -> dict[str, Any]:
     """Resolve a legacy hash or /ui route into its canonical destination, preserving deep-link params."""
-    forwarded_params = {
-        k: v for k, v in request.query_params.items() if k != "legacy_route"
-    }
+    forwarded_params = {k: v for k, v in request.query_params.items() if k != "legacy_route"}
     try:
         result = get_migration_completion_service().resolve_deep_link(
             legacy_route,
@@ -191,7 +189,9 @@ def resolve_legacy_deep_link(
 @router.get("/dod")
 def list_definition_of_done(_role: ReadRole) -> list[dict[str, Any]]:
     """List all 15 Master Spec §19 Definition of Done verification criteria."""
-    return [d.model_dump(mode="json") for d in get_migration_completion_service().list_dod_criteria()]
+    return [
+        d.model_dump(mode="json") for d in get_migration_completion_service().list_dod_criteria()
+    ]
 
 
 @router.post("/dod/{dod_id}")
@@ -251,7 +251,9 @@ def submit_release_signoff(
     except MigrationParityGateError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
     except MigrationStateError as exc:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)) from exc
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=str(exc)
+        ) from exc
     return state.model_dump(mode="json")
 
 

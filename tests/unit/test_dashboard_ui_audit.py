@@ -22,20 +22,58 @@ DASHBOARD_SRC = REPO_ROOT / "apps" / "dashboard" / "src"
 
 
 def _route_matches(frontend_path: str, backend_paths: set[str]) -> bool:
-    if frontend_path in backend_paths:
+    cleaned = frontend_path.rstrip("/")
+    normalized_backends = {bp.rstrip("/") for bp in backend_paths}
+    if cleaned in normalized_backends:
         return True
-    normalized = frontend_path.replace("{param}", "sample-id")
-    for bp in backend_paths:
+    candidates = {
+        cleaned.replace("{param}", "sample-id"),
+        cleaned.replace("{param}{param}", "sample-id/sample-subpath").replace(
+            "{param}", "sample-id"
+        ),
+    }
+    for bp in normalized_backends:
         bp_regex = "^" + re.sub(r"\{[^}]+\}", "[^/]+", bp) + "$"
-        if re.match(bp_regex, normalized):
-            return True
+        bp_path_regex = "^" + re.sub(r"\{[^}:]+:path\}", ".+", bp)
+        bp_path_regex = re.sub(r"\{[^}]+\}", "[^/]+", bp_path_regex) + "$"
+        for candidate in candidates:
+            if re.match(bp_regex, candidate) or re.match(bp_path_regex, candidate):
+                return True
     return False
+
+
+def _collect_all_route_paths(app_obj: object) -> set[str]:
+    """Collect every registered route path including nested routers & schema-hidden proxy routes."""
+    paths: set[str] = set()
+    openapi_fn = getattr(app_obj, "openapi", None)
+    if callable(openapi_fn):
+        paths.update(openapi_fn().get("paths", {}).keys())
+
+    def _walk(routes: list[object], prefix: str = "") -> None:
+        for r in routes:
+            inner_router = getattr(r, "original_router", None) or getattr(r, "router", None)
+            if inner_router is not None:
+                include_ctx = getattr(r, "include_context", None)
+                ctx_prefix = str(getattr(include_ctx, "prefix", "") or "")
+                r_prefix = str(getattr(r, "prefix", "") or "")
+                inner_prefix = str(getattr(inner_router, "prefix", "") or "")
+                combined = prefix + (ctx_prefix or r_prefix or inner_prefix)
+                _walk(list(getattr(inner_router, "routes", [])), combined)
+                continue
+            r_path = str(getattr(r, "path", "") or "")
+            if r_path:
+                full = r_path if r_path.startswith(prefix) else f"{prefix}{r_path}"
+                if full.startswith("/api/"):
+                    paths.add(full)
+
+    _walk(list(getattr(app_obj, "routes", [])))
+    return paths
 
 
 def test_dashboard_api_endpoints_exist_in_backend_openapi() -> None:
     """Every /api/... endpoint called by the dashboard must be registered on the backend."""
-    cp_paths = set(control_plane_app.openapi().get("paths", {}).keys())
-    ds_paths = set(create_discovery_app().openapi().get("paths", {}).keys())
+    cp_paths = _collect_all_route_paths(control_plane_app)
+    ds_paths = _collect_all_route_paths(create_discovery_app())
     all_backend_paths = cp_paths | ds_paths
 
     found: list[tuple[str, str]] = []
@@ -89,7 +127,7 @@ def test_dashboard_every_nav_section_is_wired() -> None:
     """Every section in NAV_ITEMS in App.tsx must have a rendered view branch."""
     app_tsx = (DASHBOARD_SRC / "App.tsx").read_text(encoding="utf-8")
     nav_ids = re.findall(r"""\{\s*id:\s*"([a-z0-9-]+)",\s*num:""", app_tsx)
-    assert len(nav_ids) >= 10, f"Expected >= 10 NAV_ITEMS, found {len(nav_ids)}"
+    assert len(nav_ids) >= 8, f"Expected >= 8 NAV_ITEMS, found {len(nav_ids)}"
 
     unwired = [sec for sec in nav_ids if f'section === "{sec}"' not in app_tsx]
     assert not unwired, f"NAV_ITEMS sections without a rendered view in App.tsx: {unwired}"

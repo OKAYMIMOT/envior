@@ -56,7 +56,9 @@ def test_models_receive_equivalent_tasks_across_quantizations_and_context_sizes(
     ) -> ModelInferenceResponse:
         seen.setdefault(config.config_key, []).append(task.task_id)
         if task.expected_schema_keys:
-            payload = {k: (task.expected_tool if k == "tool" else "ok") for k in task.expected_schema_keys}
+            payload = {
+                k: (task.expected_tool if k == "tool" else "ok") for k in task.expected_schema_keys
+            }
             text = json.dumps(payload)
         else:
             text = " ".join(task.expected_keywords)
@@ -71,7 +73,9 @@ def test_models_receive_equivalent_tasks_across_quantizations_and_context_sizes(
     models = [
         ModelBenchmarkConfig(model_id="qwen2.5-coder:7b", quantization="Q4_K_M", context_size=8192),
         ModelBenchmarkConfig(model_id="qwen2.5-coder:7b", quantization="Q8_0", context_size=16384),
-        ModelBenchmarkConfig(model_id="qwen2.5-coder:14b", quantization="Q4_K_M", context_size=8192),
+        ModelBenchmarkConfig(
+            model_id="qwen2.5-coder:14b", quantization="Q4_K_M", context_size=8192
+        ),
     ]
     harness = LocalModelBenchmarkHarness(
         inference_fn=_recording_inference,

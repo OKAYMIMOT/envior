@@ -193,12 +193,9 @@ class _AssetCountingHTMLParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         tag_lower = tag.lower()
         attr_map = {k.lower(): (v or "") for k, v in attrs}
-        is_asset = (
-            (tag_lower in {"script", "img"} and bool(attr_map.get("src")))
-            or (
-                tag_lower == "link"
-                and attr_map.get("rel", "").lower() in {"stylesheet", "preload", "modulepreload"}
-            )
+        is_asset = (tag_lower in {"script", "img"} and bool(attr_map.get("src"))) or (
+            tag_lower == "link"
+            and attr_map.get("rel", "").lower() in {"stylesheet", "preload", "modulepreload"}
         )
         if is_asset:
             self.asset_count += 1
@@ -377,9 +374,7 @@ class ResourceLimitVerifier:
 
         violations: list[BudgetViolation] = []
         gate = "resource_limits"
-        _check_upper(
-            violations, gate, "peak_memory_kb", budget.max_peak_memory_kb, peak_memory_kb
-        )
+        _check_upper(violations, gate, "peak_memory_kb", budget.max_peak_memory_kb, peak_memory_kb)
         _check_upper(
             violations, gate, "memory_delta_kb", budget.max_memory_delta_kb, memory_delta_kb
         )
@@ -444,7 +439,11 @@ class DatabaseQueryProfiler:
             return False
         for row in plan_rows:
             detail = " ".join(str(col) for col in row).upper()
-            if "SCAN " in detail and "USING INDEX" not in detail and "USING COVERING INDEX" not in detail:
+            if (
+                "SCAN " in detail
+                and "USING INDEX" not in detail
+                and "USING COVERING INDEX" not in detail
+            ):
                 return True
         return False
 

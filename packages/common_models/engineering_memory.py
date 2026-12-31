@@ -193,7 +193,10 @@ class MemoryEntryCreate(BaseModel):
         self.outcome_links = [o.strip() for o in self.outcome_links if o and o.strip()]
 
         # 4. A failed attempt MUST NEVER be stored as a successful pattern.
-        if self.outcome_type in {"failure", "regression"} and self.pattern_kind == "successful_pattern":
+        if (
+            self.outcome_type in {"failure", "regression"}
+            and self.pattern_kind == "successful_pattern"
+        ):
             raise ValueError(
                 "A failed or regressed attempt cannot be stored as a successful_pattern; "
                 "use pattern_kind='failure_lesson' or 'observation'."
@@ -221,9 +224,7 @@ class MemoryEntryCreate(BaseModel):
                 "Unverified memory cannot exceed confidence 0.5; propose first and promote with verified outcomes."
             )
         if self.verified and not self.outcome_links:
-            raise ValueError(
-                "Verified/promoted memory requires at least one outcome_link."
-            )
+            raise ValueError("Verified/promoted memory requires at least one outcome_link.")
 
         # 7. Validate typed payload against the schema for memory_type.
         self.typed_payload = validate_typed_payload(self.memory_type, self.typed_payload)

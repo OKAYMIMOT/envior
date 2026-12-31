@@ -303,9 +303,10 @@ class SelfImprovementSignalDetector:
 
         if cat == SignalCategory.PRODUCTION_INCIDENT:
             if obs.severity_hint is not None:
-                return _SEVERITY_ORDER[obs.severity_hint] >= _SEVERITY_ORDER[
-                    thresholds.min_incident_severity
-                ]
+                return (
+                    _SEVERITY_ORDER[obs.severity_hint]
+                    >= _SEVERITY_ORDER[thresholds.min_incident_severity]
+                )
             return obs.observed_value >= threshold
 
         return obs.observed_value >= threshold
@@ -556,11 +557,7 @@ class SelfImprovementSignalDetector:
         blast_radius_penalty = min(0.20, max(0, len(affected_components) - 1) * 0.08)
         protected_penalty = 0.25 if protected_touched else 0.0
         risk_score = round(
-            _clamp(
-                _CATEGORY_BASE_RISK[category]
-                + protected_penalty
-                + blast_radius_penalty
-            ),
+            _clamp(_CATEGORY_BASE_RISK[category] + protected_penalty + blast_radius_penalty),
             4,
         )
         risk = RiskEstimate(

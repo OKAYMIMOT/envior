@@ -11,12 +11,12 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from app.capability_routes import CapabilityRecord, _serialize_cap
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import HTMLResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.capability_routes import CapabilityRecord, _serialize_cap
 from app.db import get_db
 from app.models import AuditEvent
 from packages.common_models.capability_explorer import (
@@ -87,9 +87,7 @@ def _load_all_details(
     *,
     target_stack: dict[str, str] | None = None,
 ) -> list[CapabilityExplorerDetail]:
-    rows = list(
-        db.scalars(select(CapabilityRecord).order_by(CapabilityRecord.created_at.desc()))
-    )
+    rows = list(db.scalars(select(CapabilityRecord).order_by(CapabilityRecord.created_at.desc())))
     store = get_capability_explorer_store()
     details: list[CapabilityExplorerDetail] = []
     for row in rows:
@@ -114,9 +112,7 @@ def _load_detail_by_id(
 ) -> CapabilityExplorerDetail:
     row = db.get(CapabilityRecord, capability_id)
     if row is None:
-        row = db.scalar(
-            select(CapabilityRecord).where(CapabilityRecord.name == capability_id)
-        )
+        row = db.scalar(select(CapabilityRecord).where(CapabilityRecord.name == capability_id))
     if row is None:
         raise HTTPException(
             status_code=404,
@@ -274,9 +270,7 @@ def record_capability_prior_usage(
 ) -> dict[str, Any]:
     """Record a prior project usage and verification outcome for a capability."""
     detail = _load_detail_by_id(db, capability_id)
-    record = get_capability_explorer_store().record_prior_usage(
-        detail.card.capability_id, payload
-    )
+    record = get_capability_explorer_store().record_prior_usage(detail.card.capability_id, payload)
     return record.model_dump(mode="json")
 
 

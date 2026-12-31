@@ -145,7 +145,9 @@ def get_trace_timeline(trace_id: str) -> dict[str, Any]:
 @router.get("/events")
 def list_events(trace_id: str | None = Query(default=None)) -> list[dict[str, Any]]:
     """List versioned cross-system integration events."""
-    return [e.model_dump(mode="json") for e in get_integration_gateway().list_events(trace_id=trace_id)]
+    return [
+        e.model_dump(mode="json") for e in get_integration_gateway().list_events(trace_id=trace_id)
+    ]
 
 
 @router.post("/failures", status_code=status.HTTP_201_CREATED)

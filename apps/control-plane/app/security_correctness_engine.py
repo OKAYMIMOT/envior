@@ -34,7 +34,13 @@ KV_SECRET_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-REQUIRED_INVARIANTS = ("rls_enforced", "auth_required", "mfa_enforced", "csrf_protected", "rbac_enforced")
+REQUIRED_INVARIANTS = (
+    "rls_enforced",
+    "auth_required",
+    "mfa_enforced",
+    "csrf_protected",
+    "rbac_enforced",
+)
 
 
 def _utcnow() -> datetime:
@@ -261,7 +267,9 @@ class SecurityCorrectnessEngine:
         if not source_org_id or not target_org_id or source_org_id == target_org_id:
             raise ValueError("source_org_id and target_org_id must be distinct non-empty IDs")
         if not resource_type or resource_type == "*":
-            raise ValueError("Cross-org grants must specify a narrow resource_type (wildcards forbidden)")
+            raise ValueError(
+                "Cross-org grants must specify a narrow resource_type (wildcards forbidden)"
+            )
         if not allowed_actions or "*" in allowed_actions:
             raise ValueError("Cross-org grants must specify explicit actions (wildcards forbidden)")
         if ttl_minutes <= 0 or ttl_minutes > 1440:
@@ -385,7 +393,9 @@ class SecurityCorrectnessEngine:
     ) -> dict[str, Any]:
         """Store external token / integration credential as a hashed secret without echoing plaintext."""
         if len(secret_value.strip()) < 16:
-            raise ValueError("External tokens and integration credentials must be at least 16 characters")
+            raise ValueError(
+                "External tokens and integration credentials must be at least 16 characters"
+            )
 
         digest = hashlib.sha256(secret_value.encode("utf-8")).hexdigest()
         fingerprint = f"{digest[:8]}...{digest[-4:]}"

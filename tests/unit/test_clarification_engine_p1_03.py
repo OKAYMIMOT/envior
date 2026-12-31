@@ -30,7 +30,10 @@ def test_skips_questions_already_answered_in_brief_or_state() -> None:
 
     decided_by_key = {d.key: d for d in session.decisions}
     assert decided_by_key["tenancy_model"].provenance.source_type == ProvenanceSource.BRIEF
-    assert decided_by_key["billing_integration"].provenance.source_type == ProvenanceSource.PROJECT_STATE
+    assert (
+        decided_by_key["billing_integration"].provenance.source_type
+        == ProvenanceSource.PROJECT_STATE
+    )
     assert not session.is_blocked
 
 
@@ -68,7 +71,9 @@ def test_does_not_block_on_optional_details_and_discloses_safe_defaults() -> Non
     assert not session.is_blocked
     assert len(session.assumptions) == 2
     assert all(a.disclosed for a in session.assumptions)
-    assert all(a.provenance.source_type == ProvenanceSource.SAFE_DEFAULT for a in session.assumptions)
+    assert all(
+        a.provenance.source_type == ProvenanceSource.SAFE_DEFAULT for a in session.assumptions
+    )
 
 
 def test_identifies_architecture_changing_ambiguity_and_ranks_and_groups() -> None:

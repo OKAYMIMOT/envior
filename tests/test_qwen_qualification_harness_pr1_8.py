@@ -255,9 +255,13 @@ def test_regression_detection_flags_quality_drop_against_baseline() -> None:
     assert baseline.candidates[0].qualification_status == QualificationStatus.QUALIFIED
 
     # Simulate regression on v1.0.1 (missing required schema key on 1 of 3 cases -> quality drops > 0.04)
-    def regressed_eval(_cfg: ModelBenchmarkConfig, case: QualificationCase) -> CandidateInvocationResult:
+    def regressed_eval(
+        _cfg: ModelBenchmarkConfig, case: QualificationCase
+    ) -> CandidateInvocationResult:
         if case.case_id == "ext-02":
-            return CandidateInvocationResult(raw_output="{}", latency_ms=150.0, tokens_per_second=35.0)
+            return CandidateInvocationResult(
+                raw_output="{}", latency_ms=150.0, tokens_per_second=35.0
+            )
         return CandidateInvocationResult(
             raw_output=_make_passing_json_output(case),
             latency_ms=150.0,

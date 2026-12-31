@@ -105,9 +105,7 @@ def extract_brief_requirements(
 ) -> dict[str, Any]:
     """Extract proposed requirements and inferred assumptions from free-form text."""
     try:
-        brief = get_brief_studio_engine().extract_from_freeform(
-            brief_id, payload.freeform_text
-        )
+        brief = get_brief_studio_engine().extract_from_freeform(brief_id, payload.freeform_text)
         return brief.model_dump(mode="json")
     except BriefNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
@@ -123,9 +121,7 @@ def review_assumption(
 ) -> dict[str, Any]:
     """Accept, edit, or reject an inferred assumption."""
     try:
-        brief = get_brief_studio_engine().review_assumption(
-            brief_id, assumption_id, payload
-        )
+        brief = get_brief_studio_engine().review_assumption(brief_id, assumption_id, payload)
         return brief.model_dump(mode="json")
     except BriefNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc

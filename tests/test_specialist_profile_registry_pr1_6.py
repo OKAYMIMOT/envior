@@ -71,7 +71,9 @@ def _setup_registry_with_models() -> tuple[QwenModelRegistry, object]:
         installed=True,
         loaded=False,
     )
-    qwen_reg.register(_make_qwen_profile("qwen2.5:32b", qwen_family="qwen2.5", parameter_billions=32.0))
+    qwen_reg.register(
+        _make_qwen_profile("qwen2.5:32b", qwen_family="qwen2.5", parameter_billions=32.0)
+    )
     # Leave qwen2.5:32b NOT installed / unavailable
     qwen_reg.update_runtime_availability(
         "qwen2.5:32b",
@@ -174,9 +176,7 @@ def test_failed_benchmark_prevents_qualification_and_routing() -> None:
         spec_reg.record_qualification(low_quality)
 
     # Record as degraded instead -> excluded from eligible models and assign_models
-    degraded = low_quality.model_copy(
-        update={"qualification_status": QualificationStatus.DEGRADED}
-    )
+    degraded = low_quality.model_copy(update={"qualification_status": QualificationStatus.DEGRADED})
     spec_reg.record_qualification(degraded)
     assert "qwen2.5-coder:7b" not in spec_reg.get_eligible_models(
         SpecialistProfileId.CODING_IMPLEMENTATION
@@ -305,4 +305,7 @@ def test_embedding_profile_rejects_generative_only_model() -> None:
         )
     )
     assert valid_emb.qualification_status == QualificationStatus.QUALIFIED
-    assert spec_reg.get_profile(SpecialistProfileId.EMBEDDING_RETRIEVAL).resource_class == ResourceClass.EMBEDDING
+    assert (
+        spec_reg.get_profile(SpecialistProfileId.EMBEDDING_RETRIEVAL).resource_class
+        == ResourceClass.EMBEDDING
+    )

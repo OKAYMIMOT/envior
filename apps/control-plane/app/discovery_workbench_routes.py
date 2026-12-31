@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.intelligence_environment_routes import get_intelligence_engine
-from app.project_brief_studio_routes import get_brief_studio_engine
 from fastapi import APIRouter, HTTPException, Query, status
 from fastapi.responses import HTMLResponse
 
+from app.intelligence_environment_routes import get_intelligence_engine
+from app.project_brief_studio_routes import get_brief_studio_engine
 from packages.common_models.discovery_workbench import (
     AddClaimRequest,
     AddDiscoverySourceRequest,
@@ -101,7 +101,9 @@ def create_opportunity(payload: CreateOpportunityRequest) -> dict[str, Any]:
 def get_opportunity(opportunity_id: str) -> dict[str, Any]:
     """Retrieve a single Discovery Workbench opportunity with full provenance and history."""
     try:
-        return get_discovery_workbench_engine().get_opportunity(opportunity_id).model_dump(mode="json")
+        return (
+            get_discovery_workbench_engine().get_opportunity(opportunity_id).model_dump(mode="json")
+        )
     except DiscoveryWorkbenchNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
@@ -158,9 +160,7 @@ def map_evidence_to_claim(
 
 
 @router.patch("/opportunities/{opportunity_id}/feasibility")
-def update_feasibility(
-    opportunity_id: str, payload: UpdateFeasibilityRequest
-) -> dict[str, Any]:
+def update_feasibility(opportunity_id: str, payload: UpdateFeasibilityRequest) -> dict[str, Any]:
     """Update market/technical feasibility grounded strictly in recorded source IDs."""
     try:
         opp = get_discovery_workbench_engine().update_feasibility(opportunity_id, payload)
@@ -195,9 +195,7 @@ def export_report(opportunity_id: str) -> dict[str, Any]:
     "/opportunities/{opportunity_id}/handoff-brief",
     status_code=status.HTTP_201_CREATED,
 )
-def handoff_to_brief_studio(
-    opportunity_id: str, payload: BriefHandoffRequest
-) -> dict[str, Any]:
+def handoff_to_brief_studio(opportunity_id: str, payload: BriefHandoffRequest) -> dict[str, Any]:
     """Hand off a validated opportunity into Project Brief Studio (UI-07)."""
     try:
         result = get_discovery_workbench_engine().handoff_to_brief_studio(

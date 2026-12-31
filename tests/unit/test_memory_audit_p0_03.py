@@ -91,7 +91,9 @@ def test_private_memory_separation_from_shared_retrieval_and_export(tmp_path: Pa
     assert private_user.lesson_id not in exported_ids
 
 
-def test_audit_detects_duplicates_contradictions_stale_unsupported_and_dry_run(tmp_path: Path) -> None:
+def test_audit_detects_duplicates_contradictions_stale_unsupported_and_dry_run(
+    tmp_path: Path,
+) -> None:
     mem = DurableEngineeringMemory(tmp_path / "memory.db")
     now = datetime(2026, 12, 14, 12, 0, tzinfo=UTC)
     old_ts = (now - timedelta(days=120)).isoformat()
@@ -161,15 +163,23 @@ def test_audit_detects_duplicates_contradictions_stale_unsupported_and_dry_run(t
 
     assert report["total_entries"] == 5
     assert report["private_exposed_in_shared_export"] is False
-    assert any(set(d["lesson_ids"]) == {dup1.lesson_id, dup2.lesson_id} for d in report["duplicates"])
-    assert any(set(c["lesson_ids"]) == {c1.lesson_id, c2.lesson_id} and c["retained"] for c in report["contradictions"])
+    assert any(
+        set(d["lesson_ids"]) == {dup1.lesson_id, dup2.lesson_id} for d in report["duplicates"]
+    )
+    assert any(
+        set(c["lesson_ids"]) == {c1.lesson_id, c2.lesson_id} and c["retained"]
+        for c in report["contradictions"]
+    )
     assert any(s["lesson_id"] == stale_unsupported.lesson_id for s in report["stale_entries"])
     assert any(u["lesson_id"] == stale_unsupported.lesson_id for u in report["unsupported_entries"])
     assert report["dry_run_cleanup"]["destructive"] is False
     assert report["dry_run_cleanup"]["total_recommended_actions"] >= 4
 
     # Verify non-destructive: all 5 records still exist
-    assert len(mem.query_lessons(verified_only=False, include_superseded=True, include_private=True)) == 5
+    assert (
+        len(mem.query_lessons(verified_only=False, include_superseded=True, include_private=True))
+        == 5
+    )
 
 
 def test_control_plane_memory_audit_export_and_privacy_routes() -> None:

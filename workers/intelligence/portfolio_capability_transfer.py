@@ -213,11 +213,7 @@ class PortfolioCapabilityTransferEngine:
     def list_project_capabilities(self, project_id: str) -> list[ProjectCapabilityRecord]:
         """List all capabilities registered under a project."""
         self.get_project(project_id)
-        return [
-            rec
-            for (pid, _), rec in sorted(self._capabilities.items())
-            if pid == project_id
-        ]
+        return [rec for (pid, _), rec in sorted(self._capabilities.items()) if pid == project_id]
 
     # ------------------------------------------------------------------
     # Pre-Transfer Evaluation (5 Governance Gates)
@@ -380,9 +376,7 @@ class PortfolioCapabilityTransferEngine:
                 )
             else:
                 outcome = CheckOutcome.WARNING
-                issues.append(
-                    f"License '{detected}' requires strong-copyleft compliance review."
-                )
+                issues.append(f"License '{detected}' requires strong-copyleft compliance review.")
         else:
             outcome = CheckOutcome.FAILED
             obligations.append("Manual legal clearance required before transfer.")
@@ -469,9 +463,7 @@ class PortfolioCapabilityTransferEngine:
         if required_adapters:
             if outcome == CheckOutcome.PASSED:
                 outcome = CheckOutcome.WARNING
-            issues.append(
-                f"Transfer requires adapter wiring: {', '.join(required_adapters)}."
-            )
+            issues.append(f"Transfer requires adapter wiring: {', '.join(required_adapters)}.")
 
         return CompatibilityCheckResult(
             outcome=outcome,
@@ -618,7 +610,9 @@ class PortfolioCapabilityTransferEngine:
             if adv.mitigated:
                 continue
             if adv.severity in {SecurityRiskLevel.CRITICAL, SecurityRiskLevel.HIGH}:
-                blocking_advisories.append(f"{adv.advisory_id} ({adv.severity.value}): {adv.summary}")
+                blocking_advisories.append(
+                    f"{adv.advisory_id} ({adv.severity.value}): {adv.summary}"
+                )
                 outcome = CheckOutcome.FAILED
                 risk_level = (
                     SecurityRiskLevel.CRITICAL
@@ -659,9 +653,7 @@ class PortfolioCapabilityTransferEngine:
     def execute_transfer(self, request: ExecuteTransferRequest) -> CapabilityTransferRecord:
         """Execute a capability transfer from source project to destination project."""
         evaluation = self.evaluate_transfer(request)
-        source_cap = self.get_project_capability(
-            request.source_project_id, request.capability_name
-        )
+        source_cap = self.get_project_capability(request.source_project_id, request.capability_name)
         destination = self.get_project(request.destination_project_id)
 
         transfer_id = f"xfer-{uuid.uuid4().hex[:12]}"
@@ -829,9 +821,7 @@ class PortfolioCapabilityTransferEngine:
         record.destination_verification = verification
         record.updated_at = now
 
-        dest_cap = self._capabilities.get(
-            (record.destination_project_id, record.capability_name)
-        )
+        dest_cap = self._capabilities.get((record.destination_project_id, record.capability_name))
         if request.tests_passed:
             record.status = TransferStatus.VERIFIED
             if dest_cap is not None:

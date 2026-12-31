@@ -100,7 +100,9 @@ def _sha256_hex(raw: str) -> str:
 
 
 def _canonical_digest(payload: dict[str, Any]) -> str:
-    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str).encode(
+        "utf-8"
+    )
     return hashlib.sha256(encoded).hexdigest()
 
 
@@ -255,7 +257,11 @@ class TenantGovernanceEngine:
             self._audit.record(
                 actor=owner_id,
                 action="resource:store",
-                inputs={"tenant_id": tenant_id, "project_id": project_id, "resource_id": resource_id},
+                inputs={
+                    "tenant_id": tenant_id,
+                    "project_id": project_id,
+                    "resource_id": resource_id,
+                },
                 outputs={"error": "project_not_in_tenant"},
                 policy_decision=PolicyDecision.DENY,
             )
@@ -716,7 +722,11 @@ class TenantGovernanceEngine:
                 reason=f"Service '{service_id}' lacks scoped permission '{permission.value}'.",
                 cross_tenant_blocked=False,
             )
-        if project_id is not None and svc.allowed_projects and project_id not in svc.allowed_projects:
+        if (
+            project_id is not None
+            and svc.allowed_projects
+            and project_id not in svc.allowed_projects
+        ):
             return self._deny_access(
                 actor_id=service_id,
                 actor_type=ActorType.SERVICE.value,
@@ -1036,11 +1046,7 @@ class TenantGovernanceEngine:
 
     def get_tenant_audit_records(self, tenant_id: str) -> list[AuditRecord]:
         """Return tamper-evident audit records scoped strictly to tenant_id."""
-        return [
-            rec
-            for rec in self._audit.records
-            if rec.inputs.get("tenant_id") == tenant_id
-        ]
+        return [rec for rec in self._audit.records if rec.inputs.get("tenant_id") == tenant_id]
 
     def run_access_review(self, *, tenant_id: str, reviewer_id: str) -> AccessReviewReport:
         """Generate a governance access review report with audit hash-chain verification."""
@@ -1055,13 +1061,9 @@ class TenantGovernanceEngine:
             raise TenantIsolationError(decision.reason)
 
         memberships = [
-            m
-            for (tid, _), m in self._memberships.items()
-            if tid == tenant_id and m.active
+            m for (tid, _), m in self._memberships.items() if tid == tenant_id and m.active
         ]
-        services = [
-            s for s in self._service_identities.values() if s.tenant_id == tenant_id
-        ]
+        services = [s for s in self._service_identities.values() if s.tenant_id == tenant_id]
         tenant_audit = self.get_tenant_audit_records(tenant_id)
         perm_changes = sum(
             1 for r in tenant_audit if r.action in {"rbac:membership_grant", "rbac:role_change"}

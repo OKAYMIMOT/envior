@@ -51,8 +51,16 @@ def _sample_input_schema() -> TypedContractSchema:
     return TypedContractSchema(
         schema_name="backend_task_input",
         fields=[
-            TypedFieldSpec(name="spec_id", field_type=FieldType.STRING, required=True, min_length=3),
-            TypedFieldSpec(name="priority", field_type=FieldType.INTEGER, required=True, min_value=1, max_value=5),
+            TypedFieldSpec(
+                name="spec_id", field_type=FieldType.STRING, required=True, min_length=3
+            ),
+            TypedFieldSpec(
+                name="priority",
+                field_type=FieldType.INTEGER,
+                required=True,
+                min_value=1,
+                max_value=5,
+            ),
             TypedFieldSpec(name="tags", field_type=FieldType.LIST, required=False),
         ],
         strict=True,
@@ -63,9 +71,15 @@ def _sample_output_schema() -> TypedContractSchema:
     return TypedContractSchema(
         schema_name="backend_task_output",
         fields=[
-            TypedFieldSpec(name="summary", field_type=FieldType.STRING, required=True, min_length=5),
-            TypedFieldSpec(name="files_changed", field_type=FieldType.LIST, required=True, min_length=1),
-            TypedFieldSpec(name="tests_passed", field_type=FieldType.INTEGER, required=True, min_value=1),
+            TypedFieldSpec(
+                name="summary", field_type=FieldType.STRING, required=True, min_length=5
+            ),
+            TypedFieldSpec(
+                name="files_changed", field_type=FieldType.LIST, required=True, min_length=1
+            ),
+            TypedFieldSpec(
+                name="tests_passed", field_type=FieldType.INTEGER, required=True, min_value=1
+            ),
             TypedFieldSpec(
                 name="status",
                 field_type=FieldType.STRING,
@@ -148,7 +162,9 @@ def test_l3_verified_capabilities_registered() -> None:
 
 def test_typed_payload_validation_enforces_types_bounds_and_strict_mode() -> None:
     schema = _sample_input_schema()
-    assert validate_typed_payload(schema, {"spec_id": "P7-04", "priority": 2}, direction="input") == []
+    assert (
+        validate_typed_payload(schema, {"spec_id": "P7-04", "priority": 2}, direction="input") == []
+    )
 
     # Bool must NOT satisfy INTEGER
     errs = validate_typed_payload(schema, {"spec_id": "P7-04", "priority": True}, direction="input")
@@ -167,7 +183,9 @@ def test_typed_payload_validation_enforces_types_bounds_and_strict_mode() -> Non
 
 def test_invalid_agent_output_is_rejected_and_marks_contract_rejected() -> None:
     engine, task_id = _make_engine_and_contract()
-    with pytest.raises(ContractValidationError, match="Missing required output field|allowed values"):
+    with pytest.raises(
+        ContractValidationError, match="Missing required output field|allowed values"
+    ):
         engine.complete_task(
             task_id,
             output_payload={
@@ -176,7 +194,9 @@ def test_invalid_agent_output_is_rejected_and_marks_contract_rejected() -> None:
                 "tests_passed": "ten",  # wrong type
                 "status": "self_approved",  # not in allowed_values
             },
-            usage=ExecutionUsage(tokens_used=500, cost_usd=0.05, steps_taken=3, elapsed_seconds=10.0),
+            usage=ExecutionUsage(
+                tokens_used=500, cost_usd=0.05, steps_taken=3, elapsed_seconds=10.0
+            ),
             evidence_artifacts=["pytest-report"],
         )
     contract = engine.get_contract(task_id)
@@ -195,7 +215,9 @@ def test_missing_required_evidence_is_rejected() -> None:
                 "tests_passed": 12,
                 "status": "ready_for_review",
             },
-            usage=ExecutionUsage(tokens_used=800, cost_usd=0.05, steps_taken=4, elapsed_seconds=12.0),
+            usage=ExecutionUsage(
+                tokens_used=800, cost_usd=0.05, steps_taken=4, elapsed_seconds=12.0
+            ),
             evidence_artifacts=["pytest-report"],
         )
 
@@ -414,7 +436,9 @@ def test_budget_and_deadline_enforcement() -> None:
         input_payload={"spec_id": "P7-04", "priority": 1},
         output_schema=_sample_output_schema(),
         deadline=deadline,
-        budget=TaskBudget(max_tokens=1000, max_cost_usd=0.10, max_steps=5, max_duration_seconds=60.0),
+        budget=TaskBudget(
+            max_tokens=1000, max_cost_usd=0.10, max_steps=5, max_duration_seconds=60.0
+        ),
     )
 
     with pytest.raises(BudgetExceededError, match="max_tokens"):
@@ -426,7 +450,9 @@ def test_budget_and_deadline_enforcement() -> None:
                 "tests_passed": 1,
                 "status": "ready_for_review",
             },
-            usage=ExecutionUsage(tokens_used=2500, cost_usd=0.05, steps_taken=2, elapsed_seconds=5.0),
+            usage=ExecutionUsage(
+                tokens_used=2500, cost_usd=0.05, steps_taken=2, elapsed_seconds=5.0
+            ),
         )
 
     with pytest.raises(ScopeViolationError, match="after deadline"):
@@ -438,7 +464,9 @@ def test_budget_and_deadline_enforcement() -> None:
                 "tests_passed": 1,
                 "status": "ready_for_review",
             },
-            usage=ExecutionUsage(tokens_used=500, cost_usd=0.02, steps_taken=2, elapsed_seconds=5.0),
+            usage=ExecutionUsage(
+                tokens_used=500, cost_usd=0.02, steps_taken=2, elapsed_seconds=5.0
+            ),
             now=deadline + timedelta(seconds=1),
         )
 
@@ -462,15 +490,21 @@ def test_retry_and_escalation_policy() -> None:
         ),
     )
 
-    d1 = engine.evaluate_failure("task-retry-1", error_category="timeout", error_message="timed out")
+    d1 = engine.evaluate_failure(
+        "task-retry-1", error_category="timeout", error_message="timed out"
+    )
     assert d1.outcome == RetryOutcome.RETRY
     assert d1.next_backoff_seconds == 4.0
 
-    d2 = engine.evaluate_failure("task-retry-1", error_category="timeout", error_message="timed out again")
+    d2 = engine.evaluate_failure(
+        "task-retry-1", error_category="timeout", error_message="timed out again"
+    )
     assert d2.outcome == RetryOutcome.RETRY
     assert d2.next_backoff_seconds == 8.0
 
-    d3 = engine.evaluate_failure("task-retry-1", error_category="timeout", error_message="still failing")
+    d3 = engine.evaluate_failure(
+        "task-retry-1", error_category="timeout", error_message="still failing"
+    )
     assert d3.outcome == RetryOutcome.ESCALATE
     assert d3.escalate_to == "architect"
     assert d3.requires_human_approval is True
@@ -739,7 +773,12 @@ def test_control_plane_agent_contracts_api_end_to_end() -> None:
         "/api/v1/agent-contracts/contracts/api-task-1/complete",
         json={
             "output_payload": {"summary": "bad"},
-            "usage": {"tokens_used": 100, "cost_usd": 0.01, "steps_taken": 1, "elapsed_seconds": 1.0},
+            "usage": {
+                "tokens_used": 100,
+                "cost_usd": 0.01,
+                "steps_taken": 1,
+                "elapsed_seconds": 1.0,
+            },
             "evidence_artifacts": ["pytest-report"],
         },
     )
@@ -755,7 +794,12 @@ def test_control_plane_agent_contracts_api_end_to_end() -> None:
                 "tests_passed": 20,
                 "status": "ready_for_review",
             },
-            "usage": {"tokens_used": 400, "cost_usd": 0.03, "steps_taken": 3, "elapsed_seconds": 5.0},
+            "usage": {
+                "tokens_used": 400,
+                "cost_usd": 0.03,
+                "steps_taken": 3,
+                "elapsed_seconds": 5.0,
+            },
             "evidence_artifacts": ["pytest-report"],
         },
     )

@@ -81,7 +81,7 @@ const apiUrl = process.env.NEXT_PUBLIC_API_URL;
         encoding="utf-8",
     )
     (root / "Dockerfile").write_text("FROM python:3.12-slim\n", encoding="utf-8")
-    (root / "legacy" ).mkdir(parents=True, exist_ok=True)
+    (root / "legacy").mkdir(parents=True, exist_ok=True)
     (root / "legacy" / "script.rb").write_text("puts 'hello ruby'\n", encoding="utf-8")
 
 
@@ -100,7 +100,10 @@ def test_full_compilation_extracts_all_evidence_linked_structures(tmp_path: Path
     assert "web" in pkg_names
 
     # APIs with file:line evidence
-    assert any(a["method"] == "POST" and a["path"] == "/v1/invoices" and ":" in a["evidence"] for a in analysis["apis"])
+    assert any(
+        a["method"] == "POST" and a["path"] == "/v1/invoices" and ":" in a["evidence"]
+        for a in analysis["apis"]
+    )
 
     # Events
     assert any(e["event"] == "invoice.created" and ":" in e["evidence"] for e in analysis["events"])
@@ -128,9 +131,13 @@ def test_full_compilation_extracts_all_evidence_linked_structures(tmp_path: Path
     assert "Dockerfile" in deploy_paths
 
     # Permissions & data flows
-    assert any("billing:write" in p["rule"] and ":" in p["evidence"] for p in analysis["permissions"])
     assert any(
-        df["function"] == "create_invoice" and df["source"] == "invoice_payload" and df["sink"] == "save"
+        "billing:write" in p["rule"] and ":" in p["evidence"] for p in analysis["permissions"]
+    )
+    assert any(
+        df["function"] == "create_invoice"
+        and df["source"] == "invoice_payload"
+        and df["sink"] == "save"
         for df in analysis["data_flows"]
     )
 
@@ -138,7 +145,9 @@ def test_full_compilation_extracts_all_evidence_linked_structures(tmp_path: Path
     assert any(ep["path"] == "services/billing/api.py" for ep in analysis["entrypoints"])
     ext_names = {ep["name"] for ep in analysis["extension_points"]}
     assert {"PaymentGateway", "register_billing_plugin"}.issubset(ext_names)
-    assert any(g["path"] == "services/billing/generated_pb2.py" for g in analysis["generated_files"])
+    assert any(
+        g["path"] == "services/billing/generated_pb2.py" for g in analysis["generated_files"]
+    )
 
     # Unsupported languages are reported, not guessed
     unsupported_exts = {u["extension"]: u["files"] for u in analysis["unsupported_languages"]}

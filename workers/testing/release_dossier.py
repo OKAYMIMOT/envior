@@ -76,7 +76,9 @@ L3_VERIFIED_CAPABILITIES: dict[str, dict[str, str]] = {
 
 
 def _sha256_canonical(payload: Any) -> str:
-    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str).encode(
+        "utf-8"
+    )
     return hashlib.sha256(encoded).hexdigest()
 
 
@@ -87,7 +89,9 @@ def gate_records_from_contract_report(
     waivable_gates: set[str] | None = None,
 ) -> list[ReleaseGateRecord]:
     """Convert a P4-01 EvidenceContractReport into P4-06 ReleaseGateRecord entries."""
-    mandatory_set = set(mandatory_gates) if mandatory_gates is not None else set(EVIDENCE_CONTRACT_GATES)
+    mandatory_set = (
+        set(mandatory_gates) if mandatory_gates is not None else set(EVIDENCE_CONTRACT_GATES)
+    )
     waivable_set = waivable_gates or set()
     records: list[ReleaseGateRecord] = []
     for gate_id in sorted(report.gate_results.keys()):
@@ -145,8 +149,12 @@ def _evaluate_waivers(
 
     ref = evaluated_at if evaluated_at.tzinfo else evaluated_at.replace(tzinfo=UTC)
     for waiver in waivers:
-        issued = waiver.issued_at if waiver.issued_at.tzinfo else waiver.issued_at.replace(tzinfo=UTC)
-        expires = waiver.expires_at if waiver.expires_at.tzinfo else waiver.expires_at.replace(tzinfo=UTC)
+        issued = (
+            waiver.issued_at if waiver.issued_at.tzinfo else waiver.issued_at.replace(tzinfo=UTC)
+        )
+        expires = (
+            waiver.expires_at if waiver.expires_at.tzinfo else waiver.expires_at.replace(tzinfo=UTC)
+        )
         if ref < issued:
             evaluations.append(
                 WaiverEvaluation(
@@ -227,12 +235,14 @@ def _render_markdown_summary(
     else:
         lines.append("- No unrun gates, active waivers, open risks, or pending approvals.")
 
-    lines.extend([
-        "",
-        "## Requirement-to-Evidence Matrix",
-        "| Requirement | Priority | Status | Gates | Artifacts |",
-        "| --- | --- | --- | --- | --- |",
-    ])
+    lines.extend(
+        [
+            "",
+            "## Requirement-to-Evidence Matrix",
+            "| Requirement | Priority | Status | Gates | Artifacts |",
+            "| --- | --- | --- | --- | --- |",
+        ]
+    )
     if requirement_matrix:
         for row in requirement_matrix:
             gates_str = ", ".join(row.required_gates) if row.required_gates else "none"
@@ -243,12 +253,14 @@ def _render_markdown_summary(
     else:
         lines.append("| (none) | - | - | - | 0 |")
 
-    lines.extend([
-        "",
-        "## Gate Status & Artifacts",
-        "| Gate | Mandatory | Status | Artifacts | Summary |",
-        "| --- | --- | --- | --- | --- |",
-    ])
+    lines.extend(
+        [
+            "",
+            "## Gate Status & Artifacts",
+            "| Gate | Mandatory | Status | Artifacts | Summary |",
+            "| --- | --- | --- | --- | --- |",
+        ]
+    )
     for gate_id in sorted(gate_records.keys()):
         gate = gate_records[gate_id]
         lines.append(
@@ -276,7 +288,9 @@ def _render_markdown_summary(
     if dossier_input.known_limitations:
         for lim in dossier_input.known_limitations:
             workaround = f" Workaround: {lim.workaround}" if lim.workaround else ""
-            lines.append(f"- `{lim.limitation_id}`: {lim.summary} (Impact: {lim.impact}).{workaround}")
+            lines.append(
+                f"- `{lim.limitation_id}`: {lim.summary} (Impact: {lim.impact}).{workaround}"
+            )
     else:
         lines.append("- None documented.")
 
@@ -392,7 +406,9 @@ def build_release_dossier(dossier_input: ReleaseDossierInput) -> ReleaseDecision
             status_val = RequirementEvidenceStatus.WAIVED
             used_active_waivers.add(req_waiver.waiver_id)
             waiver_id = req_waiver.waiver_id
-            rationale = f"Waived under {req_waiver.waiver_id} until {req_waiver.expires_at.isoformat()}."
+            rationale = (
+                f"Waived under {req_waiver.waiver_id} until {req_waiver.expires_at.isoformat()}."
+            )
         elif failed_g:
             status_val = RequirementEvidenceStatus.FAILED
             waiver_id = None
@@ -641,9 +657,7 @@ def build_release_dossier(dossier_input: ReleaseDossierInput) -> ReleaseDecision
         "risk_register": [r.model_dump(mode="json") for r in dossier_input.risks],
         "waiver_evaluations": [w.model_dump(mode="json") for w in waiver_evaluations],
         "provenance": dossier_input.provenance.model_dump(mode="json"),
-        "deployment_rollback_proof": (
-            proof.model_dump(mode="json") if proof is not None else None
-        ),
+        "deployment_rollback_proof": (proof.model_dump(mode="json") if proof is not None else None),
         "known_limitations": [k.model_dump(mode="json") for k in dossier_input.known_limitations],
         "human_approvals": [h.model_dump(mode="json") for h in dossier_input.human_approvals],
         "pending_approvals": pending_approvals,

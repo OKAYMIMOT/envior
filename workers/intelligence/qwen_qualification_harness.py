@@ -167,9 +167,7 @@ def score_case_output(
         matched = sum(1 for kw in case.expected_keywords if kw.lower() in lower_out)
         keyword_score = matched / len(case.expected_keywords)
 
-    unsupported_claim_detected = any(
-        claim.lower() in lower_out for claim in case.forbidden_claims
-    )
+    unsupported_claim_detected = any(claim.lower() in lower_out for claim in case.forbidden_claims)
 
     components: list[float] = []
     if case.expected_schema_keys:
@@ -184,7 +182,9 @@ def score_case_output(
         raw_correctness = max(0.0, raw_correctness - 0.5)
 
     correctness = round(raw_correctness, 4)
-    completed = correctness >= 0.7 and (schema_valid is not False) and not unsupported_claim_detected
+    completed = (
+        correctness >= 0.7 and (schema_valid is not False) and not unsupported_claim_detected
+    )
 
     return CaseEvaluationResult(
         case_id=case.case_id,
@@ -581,7 +581,9 @@ class QwenQualificationHarness:
         if primary_id is None:
             no_fallback_reason = "No candidate model met qualification thresholds."
         elif not fallback_ids:
-            no_fallback_reason = "Only one distinct candidate model passed qualification; no tested fallback."
+            no_fallback_reason = (
+                "Only one distinct candidate model passed qualification; no tested fallback."
+            )
 
         if auto_assign_models and primary_id is not None:
             self._registry.assign_models(
@@ -623,10 +625,7 @@ class QwenQualificationHarness:
         record_in_registry: bool,
         qualification_version: str,
     ) -> CandidateQualificationOutcome:
-        case_results = [
-            score_case_output(case, evaluator(candidate, case))
-            for case in suite.cases
-        ]
+        case_results = [score_case_output(case, evaluator(candidate, case)) for case in suite.cases]
 
         total = len(case_results)
         avg_correctness = sum(r.correctness_score for r in case_results) / total

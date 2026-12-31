@@ -155,9 +155,7 @@ def test_owner_controls_cadence_and_permissions(manager: ProjectMaintenanceManag
 
 
 def test_lifecycle_transitions_and_archived_guard(manager: ProjectMaintenanceManager) -> None:
-    manager.register_project(
-        RegisterProjectRequest(project_id="proj-life", owner_id="owner-alice")
-    )
+    manager.register_project(RegisterProjectRequest(project_id="proj-life", owner_id="owner-alice"))
 
     # Non-owner blocked
     with pytest.raises(MaintenancePermissionError):

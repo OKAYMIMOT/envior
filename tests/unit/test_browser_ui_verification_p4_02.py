@@ -190,7 +190,9 @@ def fixture_server():
         server.server_close()
 
 
-def _make_valid_plan(base_url: str, *, build_id: str = "build-p4-02-001") -> BrowserVerificationPlan:
+def _make_valid_plan(
+    base_url: str, *, build_id: str = "build-p4-02-001"
+) -> BrowserVerificationPlan:
     return BrowserVerificationPlan(
         project_slug="envior-fixture-app",
         build_id=build_id,
@@ -586,10 +588,13 @@ def test_control_plane_browser_verification_routes(fixture_server, tmp_path: Pat
     assert manual_res.status_code == 200
     updated = manual_res.json()
     reviewed_item = next(
-        i for i in updated["manual_a11y_checklist"]["items"] if i["item_id"] == "manual-a11y-screen-reader"
+        i
+        for i in updated["manual_a11y_checklist"]["items"]
+        if i["item_id"] == "manual-a11y-screen-reader"
     )
     assert reviewed_item["status"] == "passed"
     assert reviewed_item["reviewer"] == "qa-lead@envior.dev"
-    assert updated["metadata"]["manual_a11y_pending_count"] == len(
-        updated["manual_a11y_checklist"]["items"]
-    ) - 1
+    assert (
+        updated["metadata"]["manual_a11y_pending_count"]
+        == len(updated["manual_a11y_checklist"]["items"]) - 1
+    )

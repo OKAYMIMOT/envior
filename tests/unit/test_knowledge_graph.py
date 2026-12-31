@@ -39,7 +39,9 @@ def _load_kg_routes_module():
     return module
 
 
-def _repo_prov(repo_id: str, commit_sha: str, file_path: str = "pyproject.toml") -> ProvenanceRecord:
+def _repo_prov(
+    repo_id: str, commit_sha: str, file_path: str = "pyproject.toml"
+) -> ProvenanceRecord:
     return ProvenanceRecord(
         source_type=ProvenanceSourceType.REPO_ANALYSIS,
         repository_id=repo_id,

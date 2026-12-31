@@ -135,7 +135,9 @@ class RepoTruthEngine:
     """Authoritative repository inspection and claim-verification engine."""
 
     def __init__(self, repo_path: str | Path | None = None) -> None:
-        self.repo_path = Path(repo_path).resolve() if repo_path else Path(__file__).resolve().parents[2]
+        self.repo_path = (
+            Path(repo_path).resolve() if repo_path else Path(__file__).resolve().parents[2]
+        )
         self._evidence: dict[str, EvidenceRecord] = {}
         self._audits: dict[str, FeatureTruthAudit] = {}
 
@@ -188,7 +190,16 @@ class RepoTruthEngine:
         workflow_count = 0
         dashboard_component_count = 0
 
-        ignore_dirs = {".git", "node_modules", ".venv", "venv", "__pycache__", ".pytest_cache", "dist", "build"}
+        ignore_dirs = {
+            ".git",
+            "node_modules",
+            ".venv",
+            "venv",
+            "__pycache__",
+            ".pytest_cache",
+            "dist",
+            "build",
+        }
         if target.exists():
             for path in target.rglob("*"):
                 if any(part in ignore_dirs for part in path.parts):
@@ -206,7 +217,10 @@ class RepoTruthEngine:
                     migration_count += 1
                 if rel_posix.startswith(".github/workflows/") and path.suffix in {".yml", ".yaml"}:
                     workflow_count += 1
-                if rel_posix.startswith("apps/dashboard/src/components/") and path.suffix in {".tsx", ".ts"}:
+                if rel_posix.startswith("apps/dashboard/src/components/") and path.suffix in {
+                    ".tsx",
+                    ".ts",
+                }:
                     dashboard_component_count += 1
 
         snapshot = RepoSnapshot(
@@ -259,7 +273,11 @@ class RepoTruthEngine:
     ) -> FeatureTruthAudit:
         target_root = Path(repo_path).resolve() if repo_path else self.repo_path
         expected_tests = expected_tests or []
-        markers = simulated_markers or ["SIMULATED" + "_ONLY", "MOCK" + "_PROVIDER", "stub" + "_only"]
+        markers = simulated_markers or [
+            "SIMULATED" + "_ONLY",
+            "MOCK" + "_PROVIDER",
+            "stub" + "_only",
+        ]
         evidence_ids = evidence_ids or []
 
         existing_files: list[str] = []
@@ -293,7 +311,9 @@ class RepoTruthEngine:
         # Check recorded evidence for passing execution or production verification
         valid_evidence = [self._evidence[eid] for eid in evidence_ids if eid in self._evidence]
         has_failing_execution = any(
-            ev.kind == ClaimActionType.EXECUTED.value and ev.exit_code is not None and ev.exit_code != 0
+            ev.kind == ClaimActionType.EXECUTED.value
+            and ev.exit_code is not None
+            and ev.exit_code != 0
             for ev in valid_evidence
         )
         has_prod_verified = any(ev.kind == ClaimActionType.VERIFIED.value for ev in valid_evidence)
@@ -349,7 +369,10 @@ class RepoTruthEngine:
             if not ev:
                 continue
             if ev.kind == normalized_claim and ev.target == normalized_target:
-                if normalized_claim == ClaimActionType.EXECUTED.value and ev.exit_code not in (None, 0):
+                if normalized_claim == ClaimActionType.EXECUTED.value and ev.exit_code not in (
+                    None,
+                    0,
+                ):
                     continue
                 matched.append(eid)
 

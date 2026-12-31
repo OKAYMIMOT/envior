@@ -169,7 +169,10 @@ def evaluate_hardware_compatibility(
     if profile is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail={"error_code": "model_not_found", "message": f"Qwen model '{model_id}' not found."},
+            detail={
+                "error_code": "model_not_found",
+                "message": f"Qwen model '{model_id}' not found.",
+            },
         )
     compatible, reasons = profile.check_hardware_compatibility(
         payload.hardware,
@@ -195,7 +198,10 @@ def get_qwen_model(
     if profile is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail={"error_code": "model_not_found", "message": f"Qwen model '{model_id}' not found."},
+            detail={
+                "error_code": "model_not_found",
+                "message": f"Qwen model '{model_id}' not found.",
+            },
         )
     return {
         **profile.model_dump(mode="json"),

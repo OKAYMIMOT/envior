@@ -6,10 +6,10 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from app.auth import require_permission
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.responses import HTMLResponse
 
+from app.auth import require_permission
 from packages.common_models.rbac import Permission, Role
 from packages.common_models.ui_hardening import (
     E2EWorkflowRecordRequest,

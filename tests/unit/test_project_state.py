@@ -304,7 +304,9 @@ def test_local_and_durable_disk_store_have_consistent_semantics(tmp_path: Path) 
 
 def test_ui_and_report_read_models_derive_from_canonical_state() -> None:
     store = CanonicalProjectStateStore()
-    store.create_project(project_id="proj-ui", name="UIProject", actor="user:miles", source=EventSource.UI)
+    store.create_project(
+        project_id="proj-ui", name="UIProject", actor="user:miles", source=EventSource.UI
+    )
     store.transition_state(
         project_id="proj-ui",
         target_state=ProjectLifecycleState.PLANNING,

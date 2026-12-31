@@ -72,9 +72,7 @@ class CounterfactualSimulator:
         ]
 
         reused = list(
-            dict.fromkeys(
-                list(DEFAULT_REUSED_CAPABILITIES) + list(arch.reused_capabilities)
-            )
+            dict.fromkeys(list(DEFAULT_REUSED_CAPABILITIES) + list(arch.reused_capabilities))
         )
 
         report = self._assemble_report(
@@ -250,8 +248,7 @@ class CounterfactualSimulator:
         )
 
         rankings = [
-            ArchitectureRankingEntry(rank=idx + 1, **entry)
-            for idx, entry in enumerate(raw_entries)
+            ArchitectureRankingEntry(rank=idx + 1, **entry) for idx, entry in enumerate(raw_entries)
         ]
 
         return ArchitectureComparisonResult(
@@ -322,7 +319,9 @@ class CounterfactualSimulator:
             sla_breached = True
 
         mitigations = (
-            [f"Fallback/redundancy configured on '{target_id}'; verify failover drills periodically."]
+            [
+                f"Fallback/redundancy configured on '{target_id}'; verify failover drills periodically."
+            ]
             if has_protection
             else [
                 f"Add fallback or multi-region/standby replica for '{target_id}'.",
@@ -510,7 +509,9 @@ class CounterfactualSimulator:
         projected_cost = round(self._total_monthly_cost(arch) + extra_scale_cost, 2)
 
         if bottlenecks:
-            availability = max(50.0, round(arch.target_availability_pct - len(bottlenecks) * 6.0, 2))
+            availability = max(
+                50.0, round(arch.target_availability_pct - len(bottlenecks) * 6.0, 2)
+            )
             severity = "critical" if max_utilization >= 2.0 else "high"
             sla_breached = True
         elif affected:
@@ -528,7 +529,9 @@ class CounterfactualSimulator:
                 f"Budget +${extra_scale_cost:.2f}/mo for {spec.traffic_multiplier:.1f}x load headroom.",
             ]
             if bottlenecks
-            else [f"Architecture absorbs {spec.traffic_multiplier:.1f}x traffic within current capacity."]
+            else [
+                f"Architecture absorbs {spec.traffic_multiplier:.1f}x traffic within current capacity."
+            ]
         )
 
         prediction = ImpactPrediction(
@@ -648,7 +651,9 @@ class CounterfactualSimulator:
             bottleneck_components=shed_components if not still_over_budget else affected[:3],
             blast_radius_pct=blast_radius_pct,
             predicted_availability_pct=availability,
-            predicted_p95_latency_ms=round(arch.target_p95_latency_ms * (1.25 if still_over_budget else 1.0), 2),
+            predicted_p95_latency_ms=round(
+                arch.target_p95_latency_ms * (1.25 if still_over_budget else 1.0), 2
+            ),
             predicted_monthly_cost_usd=round(remaining_cost, 2),
             estimated_recovery_time_ms=0.0,
             predicted_recoverable=True,
@@ -708,7 +713,9 @@ class CounterfactualSimulator:
             if profile.stateful or profile.data_volume_gb > 0.0 or "db" in node.id.lower():
                 stateful_nodes.append((node, profile))
 
-        total_gb = sum(max(p.data_volume_gb, 10.0) for _, p in stateful_nodes) if stateful_nodes else 10.0
+        total_gb = (
+            sum(max(p.data_volume_gb, 10.0) for _, p in stateful_nodes) if stateful_nodes else 10.0
+        )
         min_mbps = (
             min(p.migration_throughput_mbps for _, p in stateful_nodes) if stateful_nodes else 100.0
         )
@@ -720,9 +727,7 @@ class CounterfactualSimulator:
             p.has_fallback or p.redundancy_factor > 1 for _, p in stateful_nodes
         )
         exceeds_window = estimated_transfer_minutes > spec.migration_window_minutes
-        affected = [n.id for n, _ in stateful_nodes] or [
-            n.id for n in arch.diagram.nodes[:1]
-        ]
+        affected = [n.id for n, _ in stateful_nodes] or [n.id for n in arch.diagram.nodes[:1]]
         total_nodes = max(len(arch.diagram.nodes), 1)
         blast_radius_pct = round((len(affected) / total_nodes) * 100.0, 2)
 
@@ -753,7 +758,9 @@ class CounterfactualSimulator:
             bottleneck_components=affected if exceeds_window else [],
             blast_radius_pct=blast_radius_pct,
             predicted_availability_pct=availability,
-            predicted_p95_latency_ms=round(arch.target_p95_latency_ms * (1.4 if exceeds_window else 1.1), 2),
+            predicted_p95_latency_ms=round(
+                arch.target_p95_latency_ms * (1.4 if exceeds_window else 1.1), 2
+            ),
             predicted_monthly_cost_usd=round(self._total_monthly_cost(arch) * 1.15, 2),
             estimated_recovery_time_ms=round(min(estimated_transfer_minutes * 10.0, 500.0), 2),
             predicted_recoverable=True,

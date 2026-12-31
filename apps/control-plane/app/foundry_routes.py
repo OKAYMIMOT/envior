@@ -5,10 +5,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from app.auth import require_permission
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
+from app.auth import require_permission
 from packages.common_models.evolution import (
     BehaviorInventory,
     EvolutionScope,

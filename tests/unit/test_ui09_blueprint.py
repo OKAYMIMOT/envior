@@ -144,9 +144,7 @@ def test_search_filter_subsystem_collapse_and_dependency_highlight() -> None:
 
     collapsed = svc.toggle_subsystem("proj-filter", "integrations", collapsed=True)
     assert "integrations" in collapsed.collapsed_subsystems
-    integrations_summary = next(
-        s for s in collapsed.subsystems if s.subsystem_id == "integrations"
-    )
+    integrations_summary = next(s for s in collapsed.subsystems if s.subsystem_id == "integrations")
     assert integrations_summary.collapsed is True
     assert integrations_summary.node_count == 2
 

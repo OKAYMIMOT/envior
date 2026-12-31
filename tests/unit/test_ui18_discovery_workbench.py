@@ -229,7 +229,9 @@ def test_corroboration_contradictions_freshness_and_real_world_validation() -> N
     assert claim.support_state == ClaimSupportState.CONTESTED
     assert claim.contradicting_evidence_count == 1
     opp_contested = engine.get_opportunity(opp.opportunity_id)
-    assert opp_contested.handoff_readiness == HandoffReadinessStatus.BLOCKED_UNRESOLVED_CONTRADICTIONS
+    assert (
+        opp_contested.handoff_readiness == HandoffReadinessStatus.BLOCKED_UNRESOLVED_CONTRADICTIONS
+    )
 
 
 def test_feasibility_requires_recorded_sources_and_report_exports_cleanly() -> None:
@@ -333,7 +335,9 @@ def test_handoff_to_project_brief_studio_and_intelligence_sync() -> None:
     )
     claim = wb.add_claim(
         live_opp.opportunity_id,
-        AddClaimRequest(statement="Automated timeline extraction cuts postmortem drafting time by half."),
+        AddClaimRequest(
+            statement="Automated timeline extraction cuts postmortem drafting time by half."
+        ),
     )
     wb.map_evidence_to_claim(
         live_opp.opportunity_id,

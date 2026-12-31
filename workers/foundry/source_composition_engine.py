@@ -876,9 +876,7 @@ def reproduce_from_manifest(
             )
         cap_name = str(step["capability_name"])
         cap_frags = fragments_by_cap.get(cap_name, [])
-        expected_hashes = {
-            str(f["origin_path"]): str(f["origin_sha256"]) for f in cap_frags
-        }
+        expected_hashes = {str(f["origin_path"]): str(f["origin_sha256"]) for f in cap_frags}
         symbols_by_path: dict[str, list[str]] = {}
         for sym in step.get("resolved_symbols", []):
             symbols_by_path.setdefault(str(sym["source_path"]), []).append(str(sym["symbol"]))

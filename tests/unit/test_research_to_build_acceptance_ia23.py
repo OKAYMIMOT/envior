@@ -57,7 +57,10 @@ def test_full_20_step_acceptance_workflow_with_repair(tmp_path: Path) -> None:
     assert len(report.recorded_memory_ids) == 1
     assert report.subsequent_task_benchmark is not None
     assert report.subsequent_task_benchmark.improved is True
-    assert report.subsequent_task_benchmark.assisted_tokens < report.subsequent_task_benchmark.baseline_tokens
+    assert (
+        report.subsequent_task_benchmark.assisted_tokens
+        < report.subsequent_task_benchmark.baseline_tokens
+    )
     assert report.recorded_memory_ids[0] in report.subsequent_task_benchmark.retrieved_memory_ids
 
     # All 11 acceptance criteria verified

@@ -142,17 +142,11 @@ def _compute_uncertainty_and_caution(
             "Conflicting evidence recorded: inspect counterexamples before applying this lesson."
         )
     elif "expired" in flags or "stale" in flags:
-        caution = (
-            "Stale or expired memory: revalidate against current codebase and runtime before relying on it."
-        )
+        caution = "Stale or expired memory: revalidate against current codebase and runtime before relying on it."
     elif "missing_evidence" in flags or "low_confidence" in flags:
-        caution = (
-            "Low-confidence or evidence-thin lesson: treat as a hypothesis rather than established truth."
-        )
+        caution = "Low-confidence or evidence-thin lesson: treat as a hypothesis rather than established truth."
     elif validation_state == MemoryValidationState.PROPOSED:
-        caution = (
-            "Proposed lesson awaiting outcome verification; confirm applicability to your project context."
-        )
+        caution = "Proposed lesson awaiting outcome verification; confirm applicability to your project context."
     else:
         caution = (
             "Evidence-backed memory, still bounded by its recorded context and known limitations."
@@ -389,15 +383,21 @@ def compute_memory_metrics(entries: list[EngineeringMemoryCard]) -> EngineeringM
     """Compute truthful aggregate counts across Engineering Memory entries."""
     return EngineeringMemoryMetrics(
         total_entries=len(entries),
-        verified_entries=sum(1 for e in entries if e.validation_state == MemoryValidationState.VERIFIED),
-        proposed_entries=sum(1 for e in entries if e.validation_state == MemoryValidationState.PROPOSED),
+        verified_entries=sum(
+            1 for e in entries if e.validation_state == MemoryValidationState.VERIFIED
+        ),
+        proposed_entries=sum(
+            1 for e in entries if e.validation_state == MemoryValidationState.PROPOSED
+        ),
         contradicted_entries=sum(
             1 for e in entries if e.validation_state == MemoryValidationState.CONTRADICTED
         ),
         stale_entries=sum(
             1 for e in entries if e.validation_state == MemoryValidationState.STALE or e.is_stale
         ),
-        archived_entries=sum(1 for e in entries if e.validation_state == MemoryValidationState.ARCHIVED),
+        archived_entries=sum(
+            1 for e in entries if e.validation_state == MemoryValidationState.ARCHIVED
+        ),
         changed_outcome_entries=sum(1 for e in entries if e.changed_future_decision is True),
         missing_evidence_entries=sum(1 for e in entries if not e.supporting_evidence),
         total_rework_avoided=sum(e.rework_avoided_total for e in entries),
@@ -572,13 +572,26 @@ def render_engineering_memory_html(
 
     inspector_html = '<div class="empty-state">Select a memory entry to inspect evidence, contradictions, limitations, and version history.</div>'
     if selected is not None:
-        ev_items = "".join(f"<li class='mono'>{escape(ref)}</li>" for ref in selected.supporting_evidence) or "<li>None recorded</li>"
-        lim_items = "".join(f"<li>{escape(lim)}</li>" for lim in selected.known_limitations) or "<li>None recorded</li>"
-        proj_items = "".join(f"<li class='mono'>{escape(p)}</li>" for p in selected.applied_in_projects) or "<li>Not yet applied in downstream projects</li>"
+        ev_items = (
+            "".join(f"<li class='mono'>{escape(ref)}</li>" for ref in selected.supporting_evidence)
+            or "<li>None recorded</li>"
+        )
+        lim_items = (
+            "".join(f"<li>{escape(lim)}</li>" for lim in selected.known_limitations)
+            or "<li>None recorded</li>"
+        )
+        proj_items = (
+            "".join(f"<li class='mono'>{escape(p)}</li>" for p in selected.applied_in_projects)
+            or "<li>Not yet applied in downstream projects</li>"
+        )
         contra_items = (
             "".join(
                 f"<li><strong>{escape(c.actor)}</strong> ({escape(c.recorded_at[:10])}): {escape(c.counterexample)}"
-                + (f" <span class='mono'>[{escape(c.evidence_ref)}]</span>" if c.evidence_ref else "")
+                + (
+                    f" <span class='mono'>[{escape(c.evidence_ref)}]</span>"
+                    if c.evidence_ref
+                    else ""
+                )
                 + "</li>"
                 for c in selected.contradictions
             )

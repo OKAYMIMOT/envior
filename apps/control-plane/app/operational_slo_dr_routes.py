@@ -239,9 +239,7 @@ def get_incident(incident_id: str) -> dict[str, Any]:
 
 
 @router.post("/incidents/{incident_id}/events", status_code=status.HTTP_201_CREATED)
-def append_incident_event(
-    incident_id: str, request: IncidentTimelineEventCreate
-) -> dict[str, Any]:
+def append_incident_event(incident_id: str, request: IncidentTimelineEventCreate) -> dict[str, Any]:
     """Append a timestamped event to an incident timeline."""
     try:
         return (
@@ -258,9 +256,7 @@ def create_postmortem(incident_id: str, request: PostmortemCreateRequest) -> dic
     """Attach a blameless postmortem to an incident."""
     try:
         return (
-            get_ops_slo_dr_manager()
-            .create_postmortem(incident_id, request)
-            .model_dump(mode="json")
+            get_ops_slo_dr_manager().create_postmortem(incident_id, request).model_dump(mode="json")
         )
     except ResourceNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc

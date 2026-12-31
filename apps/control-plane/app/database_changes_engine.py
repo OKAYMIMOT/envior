@@ -345,7 +345,9 @@ class DatabaseChangesEngine:
         if bypass_rls:
             violations.append("Runtime DB role must not have BYPASSRLS.")
         forbidden_found = [g for g in normalized_grants if g in _FORBIDDEN_RUNTIME_GRANTS]
-        can_create_schema_objects = any(g in {"CREATE", "ALTER", "DROP", "ALL", "ALL PRIVILEGES"} for g in forbidden_found)
+        can_create_schema_objects = any(
+            g in {"CREATE", "ALTER", "DROP", "ALL", "ALL PRIVILEGES"} for g in forbidden_found
+        )
         for g in forbidden_found:
             violations.append(f"Forbidden runtime grant detected: {g}.")
 
@@ -383,17 +385,23 @@ class DatabaseChangesEngine:
         violations: list[str] = []
         if tenant_scoped:
             if not has_organization_id:
-                violations.append("Tenant-scoped table must have an explicit organization_id column.")
+                violations.append(
+                    "Tenant-scoped table must have an explicit organization_id column."
+                )
             if not rls_enabled:
                 violations.append("Tenant-scoped table must enable PostgreSQL RLS.")
             if not rls_forced:
                 violations.append("Tenant-scoped table must enforce FORCE ROW LEVEL SECURITY.")
             if not fks:
-                violations.append("Tenant-scoped table should define a foreign key to organizations.")
+                violations.append(
+                    "Tenant-scoped table should define a foreign key to organizations."
+                )
         if not idxs:
             violations.append("Table should define at least one index for query/FK performance.")
         if dialect_verification != DialectVerification.POSTGRES_VERIFIED:
-            violations.append("Table constraints/RLS must be verified on PostgreSQL, not SQLite alone.")
+            violations.append(
+                "Table constraints/RLS must be verified on PostgreSQL, not SQLite alone."
+            )
 
         record = TableGovernanceRecord(
             table_name=table_name.strip(),
@@ -417,7 +425,9 @@ class DatabaseChangesEngine:
     def summary(self) -> dict[str, Any]:
         total_migrations = len(self._migrations)
         postgres_verified_migrations = sum(
-            1 for m in self._migrations if m.dialect_verification == DialectVerification.POSTGRES_VERIFIED
+            1
+            for m in self._migrations
+            if m.dialect_verification == DialectVerification.POSTGRES_VERIFIED
         )
         migrations_with_warnings = sum(1 for m in self._migrations if m.warnings)
 

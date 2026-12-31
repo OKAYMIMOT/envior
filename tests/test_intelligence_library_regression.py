@@ -26,17 +26,17 @@ def test_capability_search_default_limit_exceeds_200() -> None:
 
 def test_dashboard_requests_full_capability_catalog() -> None:
     """Dashboard views must request ?limit=1000 instead of bare /api/v1/capabilities."""
-    intel_view = (ROOT / "apps" / "dashboard" / "src" / "components" / "IntelligenceLibraryView.tsx").read_text(
-        encoding="utf-8"
-    )
-    assert '/api/v1/capabilities?limit=1000' in intel_view
+    intel_view = (
+        ROOT / "apps" / "dashboard" / "src" / "components" / "IntelligenceLibraryView.tsx"
+    ).read_text(encoding="utf-8")
+    assert "/api/v1/capabilities?limit=1000" in intel_view
     assert 'fetch("/api/v1/capabilities")' not in intel_view
     assert "mergeWithLocal" in intel_view
 
-    assembly_view = (ROOT / "apps" / "dashboard" / "src" / "components" / "AssemblyFloorView.tsx").read_text(
-        encoding="utf-8"
-    )
-    assert '/api/v1/capabilities?limit=1000' in assembly_view
+    assembly_view = (
+        ROOT / "apps" / "dashboard" / "src" / "components" / "AssemblyFloorView.tsx"
+    ).read_text(encoding="utf-8")
+    assert "/api/v1/capabilities?limit=1000" in assembly_view
     assert 'fetch("/api/v1/capabilities")' not in assembly_view
 
 
@@ -56,7 +56,11 @@ def test_ingested_knowledge_library_has_over_200_capabilities() -> None:
         caps_file = repo_dir / "capabilities.json"
         if repo_dir.is_dir() and caps_file.exists():
             raw = json.loads(caps_file.read_text(encoding="utf-8"))
-            cap_list = raw.get("capabilities", []) if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
+            cap_list = (
+                raw.get("capabilities", [])
+                if isinstance(raw, dict)
+                else (raw if isinstance(raw, list) else [])
+            )
             total += len(cap_list)
 
     assert total >= 200, f"Expected >= 200 ingested capabilities, found only {total}"
@@ -70,10 +74,11 @@ def test_dashboard_nav_has_no_duplicate_numbers_and_no_stale_48_fallback() -> No
     nav_nums = re.findall(r'num:\s*"([^"]+)"', app_tsx)
     assert len(nav_nums) == len(set(nav_nums)), f"Duplicate NAV_ITEMS numbers found: {nav_nums}"
 
-    bento = (ROOT / "apps" / "dashboard" / "src" / "components" / "BentoOverview.tsx").read_text(encoding="utf-8")
-    agent_obs = (ROOT / "apps" / "dashboard" / "src" / "components" / "AgentObservatoryView.tsx").read_text(
+    bento = (ROOT / "apps" / "dashboard" / "src" / "components" / "BentoOverview.tsx").read_text(
         encoding="utf-8"
     )
+    agent_obs = (
+        ROOT / "apps" / "dashboard" / "src" / "components" / "AgentObservatoryView.tsx"
+    ).read_text(encoding="utf-8")
     assert "?? 48" not in bento
     assert "?? 48" not in agent_obs
-

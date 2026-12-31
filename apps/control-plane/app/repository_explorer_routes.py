@@ -6,15 +6,15 @@ import json
 from pathlib import Path
 from typing import Annotated, Any
 
-from app.auth import require_permission
-from app.capability_routes import CapabilityRecord
-from app.intelligence_routes import RepositoryRecord, SoftwareDnaRecord
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import HTMLResponse
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
+from app.auth import require_permission
+from app.capability_routes import CapabilityRecord
 from app.db import get_db
+from app.intelligence_routes import RepositoryRecord, SoftwareDnaRecord
 from app.models import AuditEvent
 from packages.common_models.rbac import Permission, Role
 from packages.common_models.repository_explorer import (

@@ -247,7 +247,9 @@ def test_retry_exhaustion_and_pause_resume_cancel_controls() -> None:
     )
 
     # First failure triggers retry
-    a = service.record_retry("asgn-ctrl", "Timeout connecting with password=abc", failure_category="network")
+    a = service.record_retry(
+        "asgn-ctrl", "Timeout connecting with password=abc", failure_category="network"
+    )
     assert a.status == AssignmentStatus.RETRYING
     assert a.retry_state.is_retrying is True
     assert a.retry_state.attempt == 2
@@ -376,7 +378,12 @@ def test_control_plane_api_and_ui_routes() -> None:
         client.post(
             "/api/v1/agent-observatory/assignments/asgn-api-1/budget",
             headers=headers,
-            json={"elapsed_seconds": 12.4, "input_tokens": 500, "output_tokens": 250, "cost_usd": 0.004},
+            json={
+                "elapsed_seconds": 12.4,
+                "input_tokens": 500,
+                "output_tokens": 250,
+                "cost_usd": 0.004,
+            },
         ).status_code
         == 200
     )

@@ -370,8 +370,7 @@ class IntelligenceObservatoryService:
         """Build the complete 12-view Intelligence Observatory snapshot."""
         current_time = now or datetime.now(UTC)
         views = {
-            view_id.value: self.get_view(view_id, now=current_time)
-            for view_id in ObservatoryViewId
+            view_id.value: self.get_view(view_id, now=current_time) for view_id in ObservatoryViewId
         }
         return IntelligenceObservatorySnapshot(
             generated_at=current_time,
@@ -412,12 +411,8 @@ def render_intelligence_observatory_html(snapshot: IntelligenceObservatorySnapsh
     verified_count = sum(
         1 for v in snapshot.views.values() if v.meta.state == ViewDataState.VERIFIED
     )
-    error_count = sum(
-        1 for v in snapshot.views.values() if v.meta.state == ViewDataState.ERROR
-    )
-    stale_count = sum(
-        1 for v in snapshot.views.values() if v.meta.state == ViewDataState.STALE
-    )
+    error_count = sum(1 for v in snapshot.views.values() if v.meta.state == ViewDataState.ERROR)
+    stale_count = sum(1 for v in snapshot.views.values() if v.meta.state == ViewDataState.STALE)
 
     if active_payload.meta.state == ViewDataState.ERROR:
         active_body = (
@@ -594,7 +589,7 @@ def render_intelligence_observatory_html(snapshot: IntelligenceObservatorySnapsh
     </section>
 
     <nav class="tabbar" aria-label="Intelligence Observatory Views">
-      {''.join(tabs_html)}
+      {"".join(tabs_html)}
     </nav>
 
     <section class="card" aria-live="polite">
@@ -609,7 +604,7 @@ def render_intelligence_observatory_html(snapshot: IntelligenceObservatorySnapsh
         <thead>
           <tr><th>Task ID</th><th>Agent</th><th>Task</th><th>Model</th><th>Status</th><th>Controls</th></tr>
         </thead>
-        <tbody>{''.join(assignment_rows)}</tbody>
+        <tbody>{"".join(assignment_rows)}</tbody>
       </table>
     </section>
 

@@ -249,7 +249,9 @@ class TenantOwnershipEngine:
 
     def _seed_defaults(self) -> None:
         orgs = [
-            TenantOrganization("org_harborlight_metro", "Harborlight Metro Aid", "harborlight-metro"),
+            TenantOrganization(
+                "org_harborlight_metro", "Harborlight Metro Aid", "harborlight-metro"
+            ),
             TenantOrganization("org_cascade_relief", "Cascade Community Relief", "cascade-relief"),
             TenantOrganization("org_bayshore_aid", "Bayshore Family Support", "bayshore-aid"),
         ]
@@ -423,11 +425,17 @@ class TenantOwnershipEngine:
 
     def _find_active_membership(self, user_id: str, org_id: str) -> TenantMembership | None:
         for mem in self.memberships.values():
-            if mem.user_id == user_id and mem.org_id == org_id and mem.status == MembershipStatus.ACTIVE:
+            if (
+                mem.user_id == user_id
+                and mem.org_id == org_id
+                and mem.status == MembershipStatus.ACTIVE
+            ):
                 return mem
         return None
 
-    def _has_active_grant(self, record: TenantOwnedRecord, target_org_id: str, action: AccessAction) -> bool:
+    def _has_active_grant(
+        self, record: TenantOwnedRecord, target_org_id: str, action: AccessAction
+    ) -> bool:
         for grant in self.cross_tenant_grants.values():
             if (
                 grant.active
@@ -476,7 +484,9 @@ class TenantOwnershipEngine:
 
         is_cross_tenant = session_org_id != record.owner_org_id
         policy = self.table_policies.get(record.table_name)
-        has_grant = self._has_active_grant(record, session_org_id, act) if is_cross_tenant else False
+        has_grant = (
+            self._has_active_grant(record, session_org_id, act) if is_cross_tenant else False
+        )
 
         # Layer 1: Database RLS evaluation
         db_rls_ok = True
@@ -505,9 +515,7 @@ class TenantOwnershipEngine:
             allowed_perms = ROLE_PERMISSIONS.get(membership.role, set())
             if act not in allowed_perms:
                 app_auth_ok = False
-                app_reason = (
-                    f"Denied by application auth: role '{membership.role}' lacks '{act.value}' permission"
-                )
+                app_reason = f"Denied by application auth: role '{membership.role}' lacks '{act.value}' permission"
             elif is_cross_tenant and not has_grant:
                 app_auth_ok = False
                 app_reason = (
@@ -666,12 +674,16 @@ class TenantOwnershipEngine:
             "owned_records_count": len(self.records),
             "tables_total": len(policies),
             "tables_rls_compliant": len(compliant_policies),
-            "rls_compliance_pct": round((len(compliant_policies) / len(policies)) * 100, 1) if policies else 0.0,
+            "rls_compliance_pct": round((len(compliant_policies) / len(policies)) * 100, 1)
+            if policies
+            else 0.0,
             "runtime_role": self.runtime_role.to_dict(),
             "audit_decisions_total": len(self.audit_log),
             "cross_tenant_attempts": len(cross_tenant_decisions),
             "cross_tenant_denied": len(cross_tenant_denied),
-            "active_cross_tenant_grants": sum(1 for g in self.cross_tenant_grants.values() if g.active),
+            "active_cross_tenant_grants": sum(
+                1 for g in self.cross_tenant_grants.values() if g.active
+            ),
             "organizations": [o.to_dict() for o in self.organizations.values()],
             "table_policies": [p.to_dict() for p in policies],
             "records": [r.to_dict() for r in self.records.values()],

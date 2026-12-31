@@ -295,7 +295,9 @@ class EngineeringDigitalTwinEngine:
                 f"Target node '{request.target_id}' does not exist in twin '{project_id}'"
             )
 
-        edge_id = request.edge_id or f"{request.source_id}--{request.kind.value}-->{request.target_id}"
+        edge_id = (
+            request.edge_id or f"{request.source_id}--{request.kind.value}-->{request.target_id}"
+        )
         existing = state.edges.get(edge_id)
         incoming_evidence = _normalize_evidence(request.evidence_links)
         merged_evidence = (
@@ -320,8 +322,7 @@ class EngineeringDigitalTwinEngine:
             kind=request.kind,
             protocol=request.protocol or (existing.protocol if existing else ""),
             data_classification=(
-                request.data_classification
-                or (existing.data_classification if existing else "")
+                request.data_classification or (existing.data_classification if existing else "")
             ),
             crosses_trust_boundary=src_zone != tgt_zone,
             weight=request.weight,
@@ -466,9 +467,7 @@ class EngineeringDigitalTwinEngine:
         state = self._require_twin(project_id)
         node = state.nodes.get(request.node_id)
         if node is None:
-            raise TwinNotFoundError(
-                f"Node '{request.node_id}' not found in twin '{project_id}'"
-            )
+            raise TwinNotFoundError(f"Node '{request.node_id}' not found in twin '{project_id}'")
 
         observed_at = request.observed_at or _utcnow()
         slo = node.slo.model_copy() if node.slo is not None else SLOProfile()
@@ -576,9 +575,7 @@ class EngineeringDigitalTwinEngine:
         """Answer 'What breaks if I change this dependency or feature?'."""
         state = self._require_twin(project_id)
         if target_node_id not in state.nodes:
-            raise TwinNotFoundError(
-                f"Node '{target_node_id}' not found in twin '{project_id}'"
-            )
+            raise TwinNotFoundError(f"Node '{target_node_id}' not found in twin '{project_id}'")
         now = as_of or _utcnow()
 
         # Build impact adjacency:
@@ -705,18 +702,12 @@ class EngineeringDigitalTwinEngine:
             if stale_item is not None:
                 stale_in_scope.append(stale_item)
 
-        evidence_backed_ratio = (
-            1.0 if total_facts == 0 else round(evidenced_facts / total_facts, 4)
-        )
+        evidence_backed_ratio = 1.0 if total_facts == 0 else round(evidenced_facts / total_facts, 4)
 
         # Compute deterministic risk score (0-100).
-        boundary_crossings = sum(
-            1 for e in in_scope_edges.values() if e.crosses_trust_boundary
-        )
+        boundary_crossings = sum(1 for e in in_scope_edges.values() if e.crosses_trust_boundary)
         high_sev_modes = sum(
-            1
-            for m in known_failure_modes
-            if m.severity in {RiskLevel.HIGH, RiskLevel.CRITICAL}
+            1 for m in known_failure_modes if m.severity in {RiskLevel.HIGH, RiskLevel.CRITICAL}
         )
         untested_penalty = 15.0 if not affected_tests else 0.0
         raw_score = (
@@ -753,9 +744,7 @@ class EngineeringDigitalTwinEngine:
             risk_level=risk_level,
         )
 
-    def identify_bottlenecks(
-        self, project_id: str, top_n: int = 5
-    ) -> BottleneckAnalysisResult:
+    def identify_bottlenecks(self, project_id: str, top_n: int = 5) -> BottleneckAnalysisResult:
         """Answer 'Which service is the bottleneck?'."""
         state = self._require_twin(project_id)
         inbound_counts: dict[str, int] = {nid: 0 for nid in state.nodes}
@@ -843,9 +832,7 @@ class EngineeringDigitalTwinEngine:
         unique_targets = list(dict.fromkeys(target_node_ids))
         for nid in unique_targets:
             if nid not in state.nodes:
-                raise TwinNotFoundError(
-                    f"Node '{nid}' not found in twin '{project_id}'"
-                )
+                raise TwinNotFoundError(f"Node '{nid}' not found in twin '{project_id}'")
 
         target_set = set(unique_targets)
         # For safe migration: if A DEPENDS_ON B (both in target_set), migrate foundational
@@ -920,9 +907,7 @@ class EngineeringDigitalTwinEngine:
             stage_tests = sorted({t for nid in ready for t in tests_by_node[nid]})
             missing_tests = [nid for nid in ready if not tests_by_node[nid]]
             if missing_tests:
-                warnings.append(
-                    f"No verifying test suite linked for: {', '.join(missing_tests)}"
-                )
+                warnings.append(f"No verifying test suite linked for: {', '.join(missing_tests)}")
 
             stages.append(
                 MigrationStage(
@@ -946,9 +931,7 @@ class EngineeringDigitalTwinEngine:
             safe_to_proceed=(len(untested_nodes) == 0 and len(stale_facts) == 0),
         )
 
-    def _to_snapshot(
-        self, state: _TwinState, as_of: datetime | None = None
-    ) -> TwinSnapshot:
+    def _to_snapshot(self, state: _TwinState, as_of: datetime | None = None) -> TwinSnapshot:
         trust_boundaries: dict[str, list[str]] = {}
         for node in state.nodes.values():
             trust_boundaries.setdefault(node.trust_zone, []).append(node.node_id)
