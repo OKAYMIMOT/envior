@@ -17,7 +17,7 @@ export function AgyTerminalView() {
     {
       cmd: "info",
       output:
-        "AGY Live Terminal connected to ENVIOR Control Plane (/api/v1/inbox/command).\nType 'help', 'self-build', 'discover', 'capabilities', 'projects', 'templates', 'inbox', 'status', or 'health'.",
+        "AGY Live Terminal connected to ENVIOR Control Plane (/api/v1/inbox/command).\nType structured commands ('harvest <topic>', 'investigate <topic>', 'scaffold <slug> <desc>', 'capabilities', 'status') OR plain English (e.g. 'go online on github and get a bunch of features').",
       exitCode: 0,
     },
   ]);
@@ -69,7 +69,13 @@ export function AgyTerminalView() {
             <h2 style={{ margin: 0 }}>AGY Live Terminal</h2>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => void runCmd("self-build")} disabled={running}>
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => void runCmd("go online on github and get a bunch of features")} disabled={running}>
+              harvest github
+            </button>
+            <button type="button" className="btn btn-sm" onClick={() => void runCmd("investigate realtime workflow automation")} disabled={running}>
+              investigate
+            </button>
+            <button type="button" className="btn btn-sm" onClick={() => void runCmd("self-build")} disabled={running}>
               self-build
             </button>
             <button type="button" className="btn btn-sm" onClick={() => void runCmd("discover")} disabled={running}>
@@ -154,7 +160,7 @@ export function AgyTerminalView() {
         <input
           value={command}
           onChange={(e) => setCommand(e.target.value)}
-          placeholder="Type a command (help, self-build, discover, capabilities, status, health)..."
+          placeholder="Type any command or plain English (e.g. 'go online on github and get a bunch of features', 'investigate rbac', 'capabilities')..."
           disabled={running}
           style={{
             flex: 1,

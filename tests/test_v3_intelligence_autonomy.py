@@ -607,3 +607,120 @@ def test_v3_05_durable_control_plane_state_and_live_7_specialists(
     assert bs.status_code == 200
     assert "total_runs" in bs.json()
     assert UnifiedAutonomousBrain(tmp_path / "cp_brain.db").get_status()["total_runs"] == 0
+
+
+def test_v3_06_intent_routing_github_harvester_and_honest_bridge_failure(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """Verify natural-language commands obey user intent (GitHub harvest vs honest code-edit failure)."""
+    from packages.network_orchestration.live_github_harvester import (
+        classify_user_intent,
+        harvest_github_features,
+    )
+
+    assert (
+        classify_user_intent("go online on github and get a bunch of features") == "github_harvest"
+    )
+    assert classify_user_intent("investigate realtime vector search") == "investigate"
+    assert classify_user_intent("scaffold a new app for fleet dispatch") == "scaffold_app"
+    assert classify_user_intent("add /ping health endpoint to app/main.py") == "code_edit"
+
+    fake_items = [
+        {
+            "full_name": "tiangolo/fastapi",
+            "html_url": "https://github.com/tiangolo/fastapi",
+            "stargazers_count": 82000,
+            "license": {"spdx_id": "MIT"},
+            "language": "Python",
+            "description": "FastAPI web framework",
+            "topics": ["fastapi", "python", "api"],
+            "default_branch": "master",
+        },
+        {
+            "full_name": "copyleft-org/gpl-tool",
+            "html_url": "https://github.com/copyleft-org/gpl-tool",
+            "stargazers_count": 5000,
+            "license": {"spdx_id": "GPL-3.0"},
+            "language": "Python",
+            "description": "Copyleft tool",
+            "topics": ["gpl"],
+            "default_branch": "main",
+        },
+    ]
+    report = harvest_github_features(
+        "go online on github and get a bunch of features",
+        max_repos=5,
+        fetcher=lambda _q, _n: fake_items,
+    )
+    assert len(report.admitted_features) == 1
+    assert report.admitted_features[0].repo_full_name == "tiangolo/fastapi"
+    assert len(report.blocked_repos) == 1
+    assert report.blocked_repos[0].license_spdx == "GPL-3.0"
+
+    # Control Plane AGY Terminal obeys plain-English GitHub harvest command
+    cp_dir = ROOT / "apps" / "control-plane"
+    if str(cp_dir) not in sys.path:
+        sys.path.insert(0, str(cp_dir))
+    import app.project_inbox_routes as inbox_routes
+
+    from app.main import app as cp_app
+
+    monkeypatch.setenv("ENVIOR_INBOX_ROOT", str(tmp_path / "inbox"))
+    monkeypatch.setattr(
+        inbox_routes,
+        "harvest_github_features",
+        lambda prompt, **kw: harvest_github_features(prompt, fetcher=lambda _q, _n: fake_items),
+    )
+    cp_client = TestClient(cp_app)
+    term_resp = cp_client.post(
+        "/api/v1/inbox/command",
+        json={"command": "go online on github and get a bunch of features"},
+    )
+    assert term_resp.status_code == 200
+    assert term_resp.json()["exit_code"] == 0
+    assert "tiangolo/fastapi" in term_resp.json()["stdout"]
+
+    # Local AI Bridge: honest failure (NO fake docs/refinements stub!) + /catalog/capabilities 200
+    ws_root = tmp_path / "ws"
+    ws_root.mkdir()
+    monkeypatch.setenv("ENVIOR_WORKSPACES_ROOT", str(ws_root))
+    monkeypatch.setenv("ENVIOR_BRIDGE_DB_PATH", str(tmp_path / "bridge.db"))
+    monkeypatch.setenv("ENVIOR_UNIFIED_BRAIN_DB", str(tmp_path / "brain.db"))
+    monkeypatch.setenv("ENVIOR_BRIDGE_NO_AUTH", "true")
+
+    import scripts.envior_local_bridge as bridge
+
+    b_client = TestClient(bridge.app)
+    cat_resp = b_client.get("/catalog/capabilities")
+    assert cat_resp.status_code == 200
+    assert isinstance(cat_resp.json(), list)
+
+    sc = b_client.post(
+        "/projects/scaffold",
+        json={
+            "slug": "honest-repo",
+            "name": "Honest Repo",
+            "prompt": "Simple API",
+            "init_git": True,
+        },
+    )
+    assert sc.status_code == 200
+    repo_dir = ws_root / "honest-repo"
+    monkeypatch.setenv("ENVIOR_EXTRA_REPOS_JSON", json.dumps({"honest-repo": str(repo_dir)}))
+    monkeypatch.setattr(bridge, "_ollama_models", lambda: (True, ["qwen2.5-coder:14b"]))
+    monkeypatch.setattr(bridge, "_ollama_generate", lambda m, p, timeout=90: None)
+
+    fail_resp = b_client.post(
+        "/ai/think-and-edit",
+        json={
+            "repo_slug": "honest-repo",
+            "prompt": "Add a /ping endpoint to app/main.py",
+            "allow_tier4_escalation": False,
+        },
+    )
+    assert fail_resp.status_code == 200
+    fd = fail_resp.json()
+    assert fd["status"] == "failed_no_edits"
+    assert fd["tests_passed"] is False
+    assert fd["changed_files"] == []
+    assert not (repo_dir / "docs" / "refinements").exists()

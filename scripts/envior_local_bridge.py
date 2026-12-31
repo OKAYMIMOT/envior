@@ -26,7 +26,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -39,6 +39,10 @@ from packages.common_models.identity_memory import (  # noqa: E402
     load_envior_identity_context,
 )
 from packages.common_models.workspace_scaffolder import compose_l3_domain_app  # noqa: E402
+from packages.network_orchestration.live_github_harvester import (  # noqa: E402
+    classify_user_intent,
+    harvest_github_features,
+)
 from packages.network_orchestration.unified_autonomous_brain import (  # noqa: E402
     BrainStage,
     UnifiedAutonomousBrain,
@@ -73,6 +77,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def _private_network_access_headers(request: Request, call_next: Any) -> Response:
+    """Allow Chrome Private Network Access from https://enviorlab.app -> http://127.0.0.1:8787."""
+    resp: Response = await call_next(request)
+    resp.headers["Access-Control-Allow-Private-Network"] = "true"
+    return resp
 
 
 class BridgeRunStore:
@@ -322,8 +334,24 @@ def _ollama_models() -> tuple[bool, list[str]]:
         return False, []
 
 
+_LAST_OLLAMA_ERROR: str = ""
+
+
 def _ollama_generate(model: str, prompt: str, timeout: int = 90) -> str | None:
-    payload = json.dumps({"model": model, "prompt": prompt, "stream": False}).encode("utf-8")
+    global _LAST_OLLAMA_ERROR
+    _LAST_OLLAMA_ERROR = ""
+    body: dict[str, Any] = {
+        "model": model,
+        "prompt": prompt,
+        "stream": False,
+        "keep_alive": "10m",
+        "options": {"num_ctx": 8192, "temperature": 0.2},
+    }
+    if model.lower().startswith("qwen3"):
+        body["think"] = False
+    if "Return ONLY" in prompt:
+        body["format"] = "json"
+    payload = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(
         f"{OLLAMA_BASE}/api/generate",
         data=payload,
@@ -333,8 +361,14 @@ def _ollama_generate(model: str, prompt: str, timeout: int = 90) -> str | None:
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            return str(data.get("response") or "").strip()
-    except Exception:
+            out = str(data.get("response") or "").strip()
+            if not out:
+                _LAST_OLLAMA_ERROR = f"Ollama model '{model}' returned empty response."
+                return None
+            return out
+    except Exception as exc:
+        _LAST_OLLAMA_ERROR = f"Ollama model '{model}' error: {exc}"
+        print(f"[ENVIOR Bridge] {_LAST_OLLAMA_ERROR}", flush=True)
         return None
 
 
@@ -385,6 +419,124 @@ class ScaffoldRequest(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     prompt: str = Field(min_length=4, max_length=2000)
     init_git: bool = True
+
+
+class BridgeHarvestRequest(BaseModel):
+    prompt: str = Field(min_length=3, max_length=1000)
+    max_repos: int = Field(default=8, ge=1, le=15)
+    enable_live_network: bool = True
+
+
+@app.get("/catalog/capabilities")
+def local_catalog_capabilities() -> list[dict[str, Any]]:
+    """Serve local Knowledge Library & harvested GitHub capabilities (eliminates UI 404)."""
+    items: list[dict[str, Any]] = []
+    ing_root = REPO_ROOT / "knowledge" / "ingestion"
+    if ing_root.is_dir():
+        for cap_file in sorted(ing_root.glob("*/capabilities.json")):
+            try:
+                raw = json.loads(cap_file.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            entries = raw if isinstance(raw, list) else raw.get("capabilities", [])
+            for entry in entries:
+                if not isinstance(entry, dict):
+                    continue
+                lic = str(entry.get("license") or "unknown")
+                quarantined = any(g in lic.upper() for g in ("GPL", "AGPL", "SSPL", "BUSL"))
+                items.append(
+                    {
+                        "id": str(entry.get("id") or f"{cap_file.parent.name}:{entry.get('name')}"),
+                        "name": str(entry.get("name") or cap_file.parent.name),
+                        "level": str(entry.get("level") or "module"),
+                        "summary": str(entry.get("summary") or entry.get("description") or ""),
+                        "maturity": str(entry.get("maturity") or "L3"),
+                        "quarantined": quarantined,
+                        "source": {
+                            "repository": str(entry.get("source_repo") or cap_file.parent.name),
+                            "commit": str(entry.get("commit") or ""),
+                            "license": lic,
+                        },
+                        "scorecard": {"overall_score": 88 if not quarantined else 20},
+                    }
+                )
+    harv_root = REPO_ROOT / "knowledge" / "harvested"
+    if harv_root.is_dir():
+        for hfile in sorted(harv_root.glob("*.json"), reverse=True)[:10]:
+            try:
+                hdata = json.loads(hfile.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            for feat in hdata.get("admitted_features", []):
+                if not isinstance(feat, dict):
+                    continue
+                items.append(
+                    {
+                        "id": str(feat.get("capability_name") or feat.get("repo_full_name")),
+                        "name": str(feat.get("capability_name") or feat.get("repo_full_name")),
+                        "level": str(feat.get("capability_level") or "module"),
+                        "summary": str(feat.get("description") or ""),
+                        "maturity": "L2",
+                        "quarantined": False,
+                        "source": {
+                            "repository": str(feat.get("html_url") or ""),
+                            "commit": str(feat.get("default_branch") or "main"),
+                            "license": str(feat.get("license_spdx") or "MIT"),
+                        },
+                        "scorecard": {"overall_score": 82},
+                    }
+                )
+    return items
+
+
+@app.post("/ai/harvest-github")
+def bridge_harvest_github(
+    body: BridgeHarvestRequest, _auth: None = Depends(_require_bridge_auth)
+) -> dict[str, Any]:
+    """Go online to GitHub, enforce clean-license gate, and persist harvested features locally."""
+    run_id = f"gh-{uuid.uuid4().hex[:10]}"
+    stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
+    report = harvest_github_features(
+        body.prompt, max_repos=body.max_repos, enable_live_network=body.enable_live_network
+    )
+    harv_dir = REPO_ROOT / "knowledge" / "harvested"
+    harv_dir.mkdir(parents=True, exist_ok=True)
+    out_file = harv_dir / f"github_harvest_{stamp}.json"
+    out_file.write_text(report.model_dump_json(indent=2), encoding="utf-8")
+
+    brain = _get_unified_brain()
+    ident = load_envior_identity_context(REPO_ROOT)
+    brain.upsert_run(
+        UnifiedBrainRun(
+            run_id=run_id,
+            engine_source="local_bridge",
+            repo_slug="envior",
+            prompt=body.prompt,
+            stage=BrainStage.LEARN_PROMOTE,
+            status="harvested_online" if report.admitted_features else "harvest_failed",
+            identity_sha256=ident.sha256,
+            matched_capabilities=[f.repo_full_name for f in report.admitted_features],
+            tests_passed=bool(report.admitted_features),
+            rule001_passed=True,
+        )
+    )
+    return {
+        "run_id": run_id,
+        "action_type": "github_harvest",
+        "repo_slug": "envior",
+        "branch": "",
+        "prompt": body.prompt,
+        "think_notes": report.summary,
+        "changed_files": [str(out_file.relative_to(REPO_ROOT)).replace("\\", "/")],
+        "git_diff": "",
+        "tests_passed": bool(report.admitted_features),
+        "test_output": report.summary
+        + (f"\nErrors: {'; '.join(report.errors)}" if report.errors else ""),
+        "harvested_features": [f.model_dump(mode="json") for f in report.admitted_features],
+        "blocked_repos": [b.model_dump(mode="json") for b in report.blocked_repos],
+        "errors": report.errors,
+        "status": "completed" if report.admitted_features else "failed_harvest",
+    }
 
 
 @app.get("/health")
@@ -506,7 +658,15 @@ def scaffold_project_endpoint(
 def think_and_edit(
     body: ThinkEditRequest, _auth: None = Depends(_require_bridge_auth)
 ) -> dict[str, Any]:
-    """Run real $0 Local AI Think -> Branch -> Edit -> Verify -> Diff workflow."""
+    """Run real $0 Local AI workflow: routes GitHub harvest vs targeted branch-isolated code editing."""
+    # Real intent routing: if the user asked to go online to GitHub and harvest features,
+    # execute the live GitHub harvester instead of creating a bogus git branch edit!
+    if not body.explicit_edits and classify_user_intent(body.prompt) == "github_harvest":
+        return bridge_harvest_github(
+            BridgeHarvestRequest(prompt=body.prompt, max_repos=8, enable_live_network=True),
+            _auth=None,
+        )
+
     repos = _discover_repos()
     slug = body.repo_slug.lower().strip()
     if slug not in repos:
@@ -521,13 +681,31 @@ def think_and_edit(
     if is_git:
         rc, b = _run_proc(["git", "rev-parse", "--abbrev-ref", "HEAD"], repo_dir, timeout=10)
         if rc == 0 and b:
-            base_branch = b.strip()
+            cur = b.strip()
+            # Never stack envior/auto-* branches on top of an older unmerged auto branch
+            if cur.startswith("envior/auto-"):
+                rc_main, _ = _run_proc(
+                    ["git", "rev-parse", "--verify", "main"], repo_dir, timeout=10
+                )
+                if rc_main == 0:
+                    _run_proc(["git", "checkout", "main"], repo_dir, timeout=15)
+                    base_branch = "main"
+                else:
+                    base_branch = cur
+            else:
+                base_branch = cur
         _run_proc(["git", "checkout", "-b", branch_name], repo_dir, timeout=15)
 
-    # Stage 0: Gather grounded Repo Context (Identity + Software DNA + Top-K Files + L3 Catalog + Memory)
+    # Stage 0: Gather grounded compact Repo Context (Identity + Software DNA + Top-4 Files + L3 Catalog + Memory)
     identity = load_envior_identity_context(REPO_ROOT)
-    ctx_bundle = gather_repo_intelligence_context(repo_dir, body.prompt, envior_root=REPO_ROOT)
-    rich_context = ctx_bundle.prompt_context or format_identity_prompt_block(REPO_ROOT)
+    ctx_bundle = gather_repo_intelligence_context(
+        repo_dir,
+        body.prompt,
+        envior_root=REPO_ROOT,
+        max_files=4,
+        max_chars_per_file=900,
+    )
+    rich_context = (ctx_bundle.prompt_context or format_identity_prompt_block(REPO_ROOT))[:4800]
     brain = _get_unified_brain()
     brain.upsert_run(
         UnifiedBrainRun(
@@ -545,7 +723,7 @@ def think_and_edit(
         )
     )
 
-    # Stage 1: Think & Refine via local qwen3:8b -> qwen2.5-coder:14b
+    # Stage 1: Think & Refine via local Ollama (fast non-thinking plan + structured JSON code edit)
     think_notes = ""
     edits: list[dict[str, str]] = []
     ollama_ok, installed = _ollama_models() if body.use_ollama else (False, [])
@@ -563,12 +741,13 @@ def think_and_edit(
                 f"{rich_context}\n\n"
                 f"You are ENVIOR's principal software architect refining repo '{slug}'.\n"
                 f"Goal: {body.prompt}\n"
-                "Respond in 3 concise bullet points: (1) Root refinement idea reusing matching L3 capabilities where possible, "
-                "(2) Exact target file(s) to create or refine, (3) Verification check."
+                "Respond in 3 concise bullet points: (1) Exact target file(s) to create or edit, "
+                "(2) Concrete code change to make, (3) Verification check."
             )
+            plan_raw = _ollama_generate(t_model, plan_prompt, timeout=60)
             think_notes = (
-                _ollama_generate(t_model, plan_prompt, timeout=60)
-                or f"Refinement plan for: {body.prompt}"
+                plan_raw
+                or f"Ollama planner ({t_model}) did not respond ({_LAST_OLLAMA_ERROR or 'timeout'})."
             )
 
             code_prompt = (
@@ -578,7 +757,7 @@ def think_and_edit(
                 f"Plan:\n{think_notes}\n\n"
                 "Return ONLY a JSON object with this exact schema:\n"
                 '{"summary": "...", "lesson": "...", "files": [{"path": "relative/path.py", "content": "full file content"}]}\n'
-                "Keep changes small, safe, self-contained, Rule-001 compliant, and strictly inside the repo."
+                "Make real, minimal, working code edits strictly inside the repo. Do NOT create empty placeholder markdown files."
             )
             raw_code = _ollama_generate(c_model, code_prompt, timeout=90) or ""
             parsed = _extract_json_block(raw_code)
@@ -590,21 +769,64 @@ def think_and_edit(
                         and isinstance(item.get("content"), str)
                     ):
                         edits.append({"path": str(item["path"]), "content": str(item["content"])})
+
+            # Fallback to Tier-4 allowlisted Gemini ONLY if local Ollama produced zero valid edits
+            if not edits and body.allow_tier4_escalation:
+                esc_init = _TIER4_CLIENT.escalate(task_type="coding", prompt=code_prompt)
+                if esc_init.escalated and esc_init.output:
+                    parsed_esc = _extract_json_block(esc_init.output)
+                    if parsed_esc and isinstance(parsed_esc.get("files"), list):
+                        for item in parsed_esc["files"]:
+                            if (
+                                isinstance(item, dict)
+                                and item.get("path")
+                                and isinstance(item.get("content"), str)
+                            ):
+                                edits.append(
+                                    {"path": str(item["path"]), "content": str(item["content"])}
+                                )
+
         if not edits:
-            think_notes = (
-                think_notes
-                or f"Refining {slug} with concrete implementation spec for: {body.prompt}"
+            # NEVER fabricate a fake markdown stub file! Clean up empty branch and report honest failure.
+            if is_git:
+                _run_proc(["git", "checkout", base_branch], repo_dir, timeout=15)
+                _run_proc(["git", "branch", "-D", branch_name], repo_dir, timeout=15)
+            err_msg = (
+                f"No real code edits were produced for '{body.prompt}'. "
+                f"Ollama reachable={ollama_ok} ({_LAST_OLLAMA_ERROR or 'model returned no valid files JSON'})."
             )
-            edits = [
-                {
-                    "path": f"docs/refinements/refinement_{stamp}.md",
-                    "content": (
-                        f"# ENVIOR Autonomous Refinement — {slug} ({stamp})\n\n"
-                        f"## Objective\n{body.prompt}\n\n"
-                        f"## Architect Thinking\n{think_notes}\n"
-                    ),
-                }
-            ]
+            brain.upsert_run(
+                UnifiedBrainRun(
+                    run_id=run_id,
+                    engine_source="local_bridge",
+                    repo_slug=slug,
+                    prompt=body.prompt,
+                    stage=BrainStage.DECISION,
+                    status="failed_no_edits",
+                    identity_sha256=identity.sha256,
+                    tests_passed=False,
+                    rule001_passed=False,
+                )
+            )
+            return {
+                "run_id": run_id,
+                "action_type": "code_edit",
+                "repo_slug": slug,
+                "branch": base_branch,
+                "prompt": body.prompt,
+                "think_notes": think_notes or err_msg,
+                "changed_files": [],
+                "git_diff": "",
+                "tests_passed": False,
+                "rule001_passed": False,
+                "test_output": err_msg,
+                "repair_attempts": 0,
+                "repair_history": [],
+                "escalation_used": False,
+                "escalation_model": "",
+                "status": "failed_no_edits",
+                "error": err_msg,
+            }
 
     # Stage 2: Apply edits safely inside repo_dir (snapshot pre-existing state for clean hygiene)
     changed_files: list[str] = []

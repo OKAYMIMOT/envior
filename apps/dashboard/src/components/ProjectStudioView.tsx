@@ -123,14 +123,21 @@ export function ProjectStudioView({
         setEditMsg(`Bridge returned ${res.status}: ${txt}`);
         return;
       }
-      const data = (await res.json()) as LocalEditRun;
+      const data = (await res.json()) as LocalEditRun & { error?: string; action_type?: string };
       setEditRun(data);
-      setEditPrompt("");
-      setEditMsg(
-        data.tests_passed
-          ? `Ready on branch ${data.branch} — Tests PASSED. Approve & Push or Reject & Revert below.`
-          : `Edited on branch ${data.branch} — inspect test output or Reject & Revert.`
-      );
+      if (data.status === "failed_no_edits") {
+        setEditMsg(data.error || "Local AI did not produce valid edits. Check Ollama / prompt specificity.");
+      } else if (data.action_type === "github_harvest") {
+        setEditPrompt("");
+        setEditMsg(data.think_notes || "Harvested GitHub features.");
+      } else {
+        setEditPrompt("");
+        setEditMsg(
+          data.tests_passed
+            ? `Ready on branch ${data.branch} — Tests PASSED. Approve & Push or Reject & Revert below.`
+            : `Edited on branch ${data.branch} — inspect test output or Reject & Revert.`
+        );
+      }
     } catch {
       setEditMsg(
         "Local AI Bridge (127.0.0.1:8787) is offline. Run `python scripts/envior_local_bridge.py` locally to enable $0 Ollama live code editing."

@@ -38,12 +38,34 @@ interface KnowledgeAddition {
   created_at: string;
 }
 
+interface HarvestedFeature {
+  repo_full_name: string;
+  html_url: string;
+  stars: number;
+  license_spdx: string;
+  language: string;
+  description: string;
+  topics: string[];
+  extracted_features: string[];
+  capability_name: string;
+  capability_level: string;
+}
+
+interface BlockedRepo {
+  repo_full_name: string;
+  html_url: string;
+  license_spdx: string;
+  reason: string;
+}
+
 interface SelfBuildStatus {
   running: boolean;
   auto_loop?: boolean;
   auto_loop_interval_seconds?: number;
   run_number?: number;
   run_id?: string;
+  intent?: string;
+  user_prompt?: string;
   overall_status?: string;
   total_prs: number;
   completed_prs: string[];
@@ -53,6 +75,9 @@ interface SelfBuildStatus {
   catalog_capabilities?: number;
   catalog_verified_l3?: number;
   knowledge_added?: KnowledgeAddition[];
+  harvested_features?: HarvestedFeature[];
+  blocked_repos?: BlockedRepo[];
+  errors?: string[];
   stages?: StageInfo[];
   logs: string[];
 }
@@ -65,6 +90,7 @@ interface InboxFile {
 
 interface LocalEditRun {
   run_id: string;
+  action_type?: string;
   repo_slug: string;
   branch: string;
   prompt: string;
@@ -73,6 +99,9 @@ interface LocalEditRun {
   git_diff: string;
   tests_passed: boolean;
   test_output: string;
+  harvested_features?: HarvestedFeature[];
+  blocked_repos?: BlockedRepo[];
+  error?: string;
   status: string;
 }
 
@@ -96,12 +125,28 @@ export function SelfBuildObservatoryView() {
   const [customGoal, setCustomGoal] = useState("");
   const [targetRepo, setTargetRepo] = useState("envior");
   const [busy, setBusy] = useState(false);
+  const [elapsedSec, setElapsedSec] = useState(0);
   const [notice, setNotice] = useState("");
+  const [noticeError, setNoticeError] = useState(false);
 
   // Local AI Bridge ($0 Ollama) state
   const [bridge, setBridge] = useState<BridgeHealth | null>(null);
   const [localRun, setLocalRun] = useState<LocalEditRun | null>(null);
+  const [harvestedFeatures, setHarvestedFeatures] = useState<HarvestedFeature[]>([]);
+  const [blockedRepos, setBlockedRepos] = useState<BlockedRepo[]>([]);
   const [deciding, setDeciding] = useState(false);
+
+  useEffect(() => {
+    if (!busy) {
+      setElapsedSec(0);
+      return;
+    }
+    const t0 = Date.now();
+    const timer = window.setInterval(() => {
+      setElapsedSec(Math.floor((Date.now() - t0) / 1000));
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [busy]);
 
   function bridgeHeaders(): Record<string, string> {
     const token = getApiToken();
@@ -130,7 +175,12 @@ export function SelfBuildObservatoryView() {
         fetch(`${API_INBOX}/list`),
       ]);
       if (stRes.ok) {
-        setStatus((await stRes.json()) as SelfBuildStatus);
+        const stData = (await stRes.json()) as SelfBuildStatus;
+        setStatus(stData);
+        if (stData.harvested_features && stData.harvested_features.length > 0) {
+          setHarvestedFeatures(stData.harvested_features);
+          setBlockedRepos(stData.blocked_repos ?? []);
+        }
       }
       if (listRes.ok) {
         const data = (await listRes.json()) as { roadmap?: InboxFile[]; prs?: InboxFile[] };
@@ -149,19 +199,82 @@ export function SelfBuildObservatoryView() {
     return () => window.clearInterval(id);
   }, []);
 
-  async function runSelfBuild() {
+  function isGitHubHarvestPrompt(text: string): boolean {
+    const p = text.toLowerCase();
+    return (
+      (p.includes("github") || p.includes("online") || p.includes("harvest") || p.includes("open source")) &&
+      (p.includes("feature") || p.includes("repo") || p.includes("get ") || p.includes("find") || p.includes("search") || p.includes("fetch") || p.includes("harvest"))
+    );
+  }
+
+  async function runGitHubHarvest(overridePrompt?: string) {
+    const goalText = (overridePrompt ?? customGoal).trim() || "go online on github and get a bunch of features";
     setBusy(true);
+    setNoticeError(false);
+    setLocalRun(null);
+    setNotice(`Searching GitHub online for permissive features: "${goalText}"...`);
+    try {
+      const res = await fetch(`${API_INBOX}/harvest-github`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: goalText, max_repos: 8, enable_live_network: true }),
+      });
+      if (!res.ok) {
+        const detail = await res.text().catch(() => res.statusText);
+        setNoticeError(true);
+        setNotice(`GitHub harvest failed (${res.status}): ${detail}`);
+        return;
+      }
+      const data = (await res.json()) as {
+        harvested_features?: HarvestedFeature[];
+        blocked_repos?: BlockedRepo[];
+        errors?: string[];
+        catalog_capabilities?: number;
+      };
+      const feats = data.harvested_features ?? [];
+      const blocked = data.blocked_repos ?? [];
+      setHarvestedFeatures(feats);
+      setBlockedRepos(blocked);
+      if (feats.length > 0) {
+        setNotice(
+          `Harvested ${feats.length} real permissive GitHub repo(s) into Knowledge Library (total: ${data.catalog_capabilities ?? "?"}; blocked ${blocked.length} non-permissive).`
+        );
+        setCustomGoal("");
+      } else {
+        setNoticeError(true);
+        setNotice(
+          `No permissive GitHub repos admitted${data.errors?.length ? `: ${data.errors.join("; ")}` : "."}`
+        );
+      }
+      await refreshAll();
+    } catch (err) {
+      setNoticeError(true);
+      setNotice(`GitHub harvest error: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function runSelfBuild() {
+    const typed = customGoal.trim();
+    if (typed && isGitHubHarvestPrompt(typed)) {
+      await runGitHubHarvest(typed);
+      return;
+    }
+
+    setBusy(true);
+    setNoticeError(false);
     setLocalRun(null);
     const goalText =
-      customGoal.trim() ||
+      typed ||
       `Analyze ${targetRepo}, think through the highest-leverage refinement, edit cleanly, verify with tests, and grow the Knowledge Library.`;
     setNotice(
       bridge?.ollama_reachable
-        ? `Running $0 Local AI (${bridge.think_model ?? "qwen3:8b"} + ${bridge.code_model ?? "qwen2.5-coder:14b"}) Think -> Edit -> Test + Fresh PR/Roadmap + Knowledge Library...`
-        : "Starting fresh DscvrySrch -> PR & Roadmap -> ENVIOR Self-Heal -> Knowledge Library cycle..."
+        ? `Running $0 Local AI (${bridge.think_model ?? "qwen3:8b"} + ${bridge.code_model ?? "qwen2.5-coder:14b"}) on '${targetRepo}' for: "${goalText.slice(0, 90)}"...`
+        : `Executing control-plane cycle for: "${goalText.slice(0, 90)}"...`
     );
     try {
-      // 1. Always run Control-Plane Fresh Roadmap + PR + Knowledge Library growth
+      // 1. Run Control-Plane cycle with the user's actual goal
       const res = await fetch(`${API_INBOX}/self-build`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -180,22 +293,41 @@ export function SelfBuildObservatoryView() {
             use_ollama: bridge.ollama_reachable,
           }),
         });
-        if (bRes.ok) {
+        if (!bRes.ok) {
+          const detail = await bRes.text().catch(() => bRes.statusText);
+          setNoticeError(true);
+          setNotice(`Local AI Bridge returned ${bRes.status}: ${detail}`);
+        } else {
           const runData = (await bRes.json()) as LocalEditRun;
           setLocalRun(runData);
-          setNotice(
-            runData.tests_passed
-              ? `Local AI finished editing ${runData.changed_files.length} file(s) on branch ${runData.branch} (Tests PASSED). Review the diff below to Approve & Push or Reject & Revert.`
-              : `Local AI finished on branch ${runData.branch} with test failures — review diff or Reject & Revert.`
-          );
+          if (runData.action_type === "github_harvest" && runData.harvested_features) {
+            setHarvestedFeatures(runData.harvested_features);
+            setBlockedRepos(runData.blocked_repos ?? []);
+            setNotice(runData.think_notes);
+            setCustomGoal("");
+          } else if (runData.status === "failed_no_edits") {
+            setNoticeError(true);
+            setNotice(runData.error || "Local AI did not produce valid code edits. See details below.");
+          } else {
+            setNotice(
+              runData.tests_passed
+                ? `Local AI edited ${runData.changed_files.length} file(s) on branch ${runData.branch} (Tests PASSED). Review diff to Approve & Push or Reject & Revert.`
+                : `Local AI edited ${runData.changed_files.length} file(s) on branch ${runData.branch} with test failures — review diff or Reject & Revert.`
+            );
+            setCustomGoal("");
+          }
         }
       } else if (res.ok) {
-        setNotice("Autonomous self-build cycle running — watch all 4 stages update live below.");
+        setNotice("Autonomous cycle running on Control Plane — watch stages update live below.");
+        setCustomGoal("");
+      } else {
+        setNoticeError(true);
+        setNotice(`Control Plane returned HTTP ${res.status}.`);
       }
 
-      setCustomGoal("");
       await refreshAll();
     } catch (err) {
+      setNoticeError(true);
       setNotice(`Run error: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setBusy(false);
@@ -355,20 +487,79 @@ export function SelfBuildObservatoryView() {
           <input
             value={customGoal}
             onChange={(e) => setCustomGoal(e.target.value)}
-            placeholder="Optional refinement goal (leave blank for automatic DscvrySrch track rotation)..."
+            placeholder="Command ENVIOR (e.g. 'go online on github and get a bunch of features' or 'add a /ping route to app/main.py')..."
             style={{ flex: 1, minWidth: 260, padding: "8px 12px", borderRadius: 8, border: "1px solid var(--border)", fontSize: 13 }}
           />
-          <button type="submit" className="btn" disabled={busy || isRunning}>
-            Think, Edit &amp; Verify
+          <button type="submit" className="btn btn-primary" disabled={busy || isRunning}>
+            {busy ? `Working... (${elapsedSec}s)` : "Run Command"}
+          </button>
+          <button
+            type="button"
+            className="btn"
+            disabled={busy || isRunning}
+            onClick={() => void runGitHubHarvest()}
+          >
+            Harvest GitHub Online
           </button>
         </form>
 
         {notice && (
-          <div style={{ marginTop: 10, fontSize: 12.5, color: "var(--accent)", fontWeight: 600 }}>
+          <div
+            style={{
+              marginTop: 10,
+              fontSize: 12.5,
+              color: noticeError ? "#f87171" : "var(--accent)",
+              fontWeight: 600,
+            }}
+          >
             {notice}
           </div>
         )}
       </div>
+
+      {/* Live Harvested GitHub Features & Clean-License Gate Results */}
+      {harvestedFeatures.length > 0 && (
+        <div className="card" style={{ padding: 18, borderColor: "var(--emerald)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <Sparkles size={16} color="var(--emerald)" />
+              <strong>Live Harvested GitHub Features ({harvestedFeatures.length} Permissive Repos Added)</strong>
+            </div>
+            {blockedRepos.length > 0 && (
+              <span className="badge" style={{ background: "rgba(248,113,113,0.16)", color: "#f87171" }}>
+                {blockedRepos.length} Non-Permissive / Copyleft Blocked
+              </span>
+            )}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 10 }}>
+            {harvestedFeatures.map((feat) => (
+              <div key={feat.repo_full_name} style={{ padding: 12, borderRadius: 8, border: "1px solid var(--border)", fontSize: 12.5 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
+                  <a
+                    href={feat.html_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ fontWeight: 700, color: "var(--accent)", textDecoration: "none" }}
+                  >
+                    {feat.repo_full_name}
+                  </a>
+                  <span className="badge" style={{ background: "rgba(16,185,129,0.18)", color: "#34d399" }}>
+                    {feat.license_spdx} · ★{feat.stars.toLocaleString()}
+                  </span>
+                </div>
+                <div style={{ color: "var(--text-secondary)", marginTop: 6 }}>
+                  {feat.description || "Permissive OSS repository"}
+                </div>
+                {feat.topics.length > 0 && (
+                  <div style={{ marginTop: 6, fontSize: 11, opacity: 0.75 }}>
+                    Stack: {feat.language} · Topics: {feat.topics.slice(0, 5).join(", ")}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Live Local AI Diff + Approve & Push / Reject & Revert Gate */}
       {localRun && (
