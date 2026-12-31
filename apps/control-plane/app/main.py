@@ -973,7 +973,48 @@ def create_template(
     return template
 
 
+_DEFAULT_TEMPLATES = (
+    (
+        "fastapi-react-fullstack",
+        "FastAPI + React Full-Stack App",
+        "1.0.0",
+        "Production-ready FastAPI control plane + Vite React TypeScript dashboard with RBAC, health checks, and CI.",
+    ),
+    (
+        "multi-tenant-saas-api",
+        "Multi-Tenant SaaS API",
+        "1.0.0",
+        "Tenant-isolated REST API with OIDC/JWT auth, audit trail, rate limiting, and Postgres/SQLite migrations.",
+    ),
+    (
+        "nextjs-enterprise-app",
+        "Next.js Enterprise Web App",
+        "1.0.0",
+        "App Router Next.js starter with design tokens, server actions, telemetry, and automated E2E gates.",
+    ),
+    (
+        "python-worker-pipeline",
+        "Autonomous Python Worker Pipeline",
+        "1.0.0",
+        "Background job runner with retry policies, structured logging, SBOM generation, and health probes.",
+    ),
+)
+
+
 @app.get("/api/v1/templates", response_model=list[TemplateRead])
 def list_templates(db: DbSession) -> list[ProjectTemplate]:
-    """List all registered project templates."""
-    return list(db.scalars(select(ProjectTemplate).order_by(ProjectTemplate.created_at.desc())))
+    """List all registered project templates, seeding starter templates if empty."""
+    rows = list(db.scalars(select(ProjectTemplate).order_by(ProjectTemplate.created_at.desc())))
+    if not rows:
+        for slug, name, version, description in _DEFAULT_TEMPLATES:
+            db.add(
+                ProjectTemplate(
+                    slug=slug,
+                    name=name,
+                    version=version,
+                    description=description,
+                )
+            )
+        db.commit()
+        rows = list(db.scalars(select(ProjectTemplate).order_by(ProjectTemplate.created_at.desc())))
+    return rows
