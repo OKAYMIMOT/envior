@@ -1,0 +1,272 @@
+{
+  "snapshot_id": "snap_ec2e3bbb685ab14fcee78ecf",
+  "commit_sha": "2c912245a15881e3a1bb5ccf7dc0643a11459747",
+  "state_transition_count": 1419,
+  "sample_state_transitions": [
+    {
+      "target_state": "working",
+      "confidence": "observed",
+      "evidence": "litellm/a2a_protocol/litellm_completion_bridge/handler.py:266"
+    },
+    {
+      "target_state": "completed",
+      "confidence": "observed",
+      "evidence": "litellm/a2a_protocol/litellm_completion_bridge/handler.py:302"
+    },
+    {
+      "target_state": "submitted",
+      "confidence": "observed",
+      "evidence": "litellm/a2a_protocol/providers/watsonx_orchestrate/transformation.py:166"
+    },
+    {
+      "target_state": "working",
+      "confidence": "observed",
+      "evidence": "litellm/a2a_protocol/providers/watsonx_orchestrate/transformation.py:167"
+    },
+    {
+      "target_state": "completed",
+      "confidence": "observed",
+      "evidence": "litellm/a2a_protocol/providers/watsonx_orchestrate/transformation.py:169"
+    },
+    {
+      "target_state": "success",
+      "confidence": "observed",
+      "evidence": "litellm/batches/batch_line_items.py:157"
+    },
+    {
+      "target_state": "complete",
+      "confidence": "observed",
+      "evidence": "litellm/chat/a2a.py:143"
+    },
+    {
+      "target_state": "failed",
+      "confidence": "observed",
+      "evidence": "litellm/chat/a2a.py:145"
+    },
+    {
+      "target_state": "complete",
+      "confidence": "observed",
+      "evidence": "litellm/chat/core.py:227"
+    },
+    {
+      "target_state": "failed",
+      "confidence": "observed",
+      "evidence": "litellm/chat/core.py:229"
+    },
+    {
+      "target_state": "validating",
+      "confidence": "observed",
+      "evidence": "litellm/enterprise/litellm_enterprise/proxy/common_utils/check_batch_cost.py:1198"
+    },
+    {
+      "target_state": "queued",
+      "confidence": "observed",
+      "evidence": "litellm/enterprise/litellm_enterprise/proxy/common_utils/check_responses_cost.py:523"
+    },
+    {
+      "target_state": "processed",
+      "confidence": "observed",
+      "evidence": "litellm/enterprise/litellm_enterprise/proxy/hooks/managed_files.py:216"
+    },
+    {
+      "target_state": "uploaded",
+      "confidence": "observed",
+      "evidence": "litellm/enterprise/litellm_enterprise/proxy/hooks/managed_files.py:2658"
+    },
+    {
+      "target_state": "success",
+      "confidence": "observed",
+      "evidence": "litellm/files/streaming.py:196"
+    },
+    {
+      "target_state": "unhealthy",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/galileo.py:209"
+    },
+    {
+      "target_state": "unhealthy",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/galileo.py:215"
+    },
+    {
+      "target_state": "unhealthy",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/galileo.py:221"
+    },
+    {
+      "target_state": "unhealthy",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/galileo.py:229"
+    },
+    {
+      "target_state": "unhealthy",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/galileo.py:239"
+    },
+    {
+      "target_state": "healthy",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/galileo.py:243"
+    },
+    {
+      "target_state": "unhealthy",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/galileo.py:246"
+    },
+    {
+      "target_state": "healthy",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/sqs.py:337"
+    },
+    {
+      "target_state": "unhealthy",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/sqs.py:339"
+    },
+    {
+      "target_state": "failed",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/code_interpreter_interception/handler.py:784"
+    }
+  ],
+  "event_job_count": 870,
+  "sample_events_and_jobs": [
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "litellm/utils.py:2048"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "litellm/caching/evicted_client_closer.py:223"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "litellm/caching/llm_caching_handler.py:42"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "litellm/enterprise/litellm_enterprise/enterprise_callbacks/pagerduty/pagerduty.py:332"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/rubrik.py:948"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/shadow_eval_logger.py:1273"
+    },
+    {
+      "mechanism": "sqs",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/sqs.py:83"
+    },
+    {
+      "mechanism": "sqs",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/sqs.py:115"
+    },
+    {
+      "mechanism": "sqs",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/sqs.py:115"
+    },
+    {
+      "mechanism": "sqs",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/sqs.py:128"
+    },
+    {
+      "mechanism": "sqs",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/sqs.py:225"
+    },
+    {
+      "mechanism": "sqs",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/sqs.py:230"
+    },
+    {
+      "mechanism": "sqs",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/sqs.py:244"
+    },
+    {
+      "mechanism": "sqs",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/sqs.py:253"
+    },
+    {
+      "mechanism": "sqs",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/sqs.py:311"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/SlackAlerting/budget_digest.py:38"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/SlackAlerting/slack_alerting.py:1546"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/clickhouse/clickhouse_batch_logger.py:71"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/clickhouse/clickhouse_spend_logger.py:266"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/email_templates/model_deprecation_email.py:168"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/email_templates/model_deprecation_email.py:179"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/lens/exporter.py:212"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/lens/exporter.py:260"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/lens/sdk_callback.py:299"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "litellm/integrations/lens/sdk_callback.py:307"
+    }
+  ],
+  "auth_boundary_count": 1426,
+  "roles_and_permissions": [
+    "Role.ASSISTANT",
+    "Role.ORG_ADMIN",
+    "Role.PLATFORM_ADMIN",
+    "Role.PLATFORM_VIEWER",
+    "Role.ROLE_AGENT",
+    "Role.ROLE_USER",
+    "Role.SYSTEM",
+    "Role.USER"
+  ],
+  "ownership_rule_count": 3432
+}

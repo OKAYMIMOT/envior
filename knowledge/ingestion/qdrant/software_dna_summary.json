@@ -1,0 +1,87 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_671be9c46671514dd6596e14",
+  "commit_sha": "9195906acdca6701c8cff9e348e3779ba7be4a9e",
+  "module_count": 2495,
+  "dependency_edge_count": 24937,
+  "entrypoint_count": 8,
+  "entrypoints": [
+    {
+      "path": "lib/edge/publish/amalgamate.py",
+      "confidence": "observed",
+      "evidence": "lib/edge/publish/amalgamate.py"
+    },
+    {
+      "path": "lib/edge/python/examples/optimize.py",
+      "confidence": "observed",
+      "evidence": "lib/edge/python/examples/optimize.py"
+    },
+    {
+      "path": "tests/e2e_tests/test_data/compatibility/populate_db.py",
+      "confidence": "observed",
+      "evidence": "tests/e2e_tests/test_data/compatibility/populate_db.py"
+    },
+    {
+      "path": "tests/manual/slow_snapshot_download.py",
+      "confidence": "observed",
+      "evidence": "tests/manual/slow_snapshot_download.py"
+    },
+    {
+      "path": "tests/manual/test_memory_reporting.py",
+      "confidence": "observed",
+      "evidence": "tests/manual/test_memory_reporting.py"
+    },
+    {
+      "path": "tools/smaps-view.py",
+      "confidence": "observed",
+      "evidence": "tools/smaps-view.py"
+    },
+    {
+      "path": "tools/callgraph/callgraph.py",
+      "confidence": "observed",
+      "evidence": "tools/callgraph/callgraph.py"
+    },
+    {
+      "path": "tools/ci/affected_packages.py",
+      "confidence": "observed",
+      "evidence": "tools/ci/affected_packages.py"
+    }
+  ],
+  "route_count": 0,
+  "model_count": 3702,
+  "migration_count": 2,
+  "config_requirement_count": 2,
+  "build_deployment": [
+    ".github/workflows/codespell.yml",
+    ".github/workflows/coverage.yml",
+    ".github/workflows/debug-tools.yml",
+    ".github/workflows/dev-docker-image-build-gpu.yml",
+    ".github/workflows/dev-docker-image-build.yml",
+    ".github/workflows/dev-docker-image-prune.yml",
+    ".github/workflows/docker-image.yml",
+    ".github/workflows/edge-py-release.yml",
+    ".github/workflows/edge-rust-release.yml",
+    ".github/workflows/edge-test.yml",
+    ".github/workflows/integration-tests.yml",
+    ".github/workflows/io-bridge-object-store-tests.yml",
+    ".github/workflows/long-e2e-tests.yml",
+    ".github/workflows/nightly-model-testing.yml",
+    ".github/workflows/release-artifacts.yml",
+    ".github/workflows/rust-gpu.yml",
+    ".github/workflows/rust-lint.yml",
+    ".github/workflows/rust.yml",
+    "Dockerfile",
+    "lib/edge/python/pyproject.toml",
+    "tests/consensus_tests/docker-compose.yaml",
+    "tests/pyproject.toml",
+    "tools/compose/docker-compose.yaml",
+    "tools/schema2openapi/Dockerfile",
+    "tools/schema2openapi/package.json"
+  ],
+  "coverage": {
+    "full": 261,
+    "partial": 2234,
+    "unsupported": 263,
+    "parse_error": 0
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "snapshot_id": "snap_b08fd5b875a2c154ba61ac9c",
+  "repo_url": "https://github.com/aquasecurity/trivy",
+  "commit_sha": "c022cf9513159bda7ac6774d6b58a67a65c253b6",
+  "content_sha256": "2995343e99ed6420af3fbc0980440698038611bf20e29c6d0b069dba610b2b62",
+  "file_count": 3359,
+  "excluded_count": 27,
+  "licenses": [
+    {
+      "path": "LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "NOTICE",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "docs/guide/scanner/license.md",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "integration/testdata/license-cyclonedx.json.golden",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "integration/testdata/fixtures/sbom/license-cyclonedx.json",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "pkg/dependency/parser/java/jar/testdata/license-from-jenkins-plugin.jar",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "pkg/dependency/parser/ruby/gemspec/testdata/license.gemspec",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "pkg/fanal/analyzer/language/nodejs/license/license.go",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "pkg/fanal/analyzer/language/nodejs/license/license_test.go",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "pkg/fanal/analyzer/language/python/packaging/testdata/license-file-dist/typing_extensions-4.4.0.dist-info/LICENSE.txt",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "pkg/fanal/analyzer/licensing/license.go",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "pkg/fanal/analyzer/licensing/license_test.go",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "pkg/fanal/analyzer/licensing/testdata/licensed.c",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "pkg/fanal/analyzer/pkg/dpkg/testdata/license-pattern-and-classifier-copyright",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "pkg/fanal/types/license.go",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "pkg/flag/license_flags.go",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "pkg/licensing/expression/licenses.json",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "pkg/licensing/testdata/LICENSE_apache2",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "pkg/licensing/testdata/LICENSE_creativecommons",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "pkg/licensing/testdata/licensed.c",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "pkg/notification/notice.go",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "pkg/notification/notice_test.go",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "pkg/types/license.go",
+      "spdx_id": "detected"
+    }
+  ]
+}

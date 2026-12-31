@@ -1,0 +1,11 @@
+{
+  "snapshot_id": "snap_f5e2a22c6a4089c533a82425",
+  "commit_sha": "06d0ff2c5f9bcb493d976b76f885e37e41ce845d",
+  "state_transition_count": 0,
+  "sample_state_transitions": [],
+  "event_job_count": 0,
+  "sample_events_and_jobs": [],
+  "auth_boundary_count": 0,
+  "roles_and_permissions": [],
+  "ownership_rule_count": 0
+}

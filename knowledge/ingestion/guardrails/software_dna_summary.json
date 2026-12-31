@@ -1,0 +1,72 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_acf59e4f7bdec8ea68678926",
+  "commit_sha": "06d0ff2c5f9bcb493d976b76f885e37e41ce845d",
+  "module_count": 372,
+  "dependency_edge_count": 1891,
+  "entrypoint_count": 7,
+  "entrypoints": [
+    {
+      "path": ".github/actions/validator_pypi_publish/add_build_prefix.py",
+      "confidence": "observed",
+      "evidence": ".github/actions/validator_pypi_publish/add_build_prefix.py"
+    },
+    {
+      "path": ".github/actions/validator_pypi_publish/concat_name.py",
+      "confidence": "observed",
+      "evidence": ".github/actions/validator_pypi_publish/concat_name.py"
+    },
+    {
+      "path": ".github/actions/validator_pypi_publish/package_name_normalization.py",
+      "confidence": "observed",
+      "evidence": ".github/actions/validator_pypi_publish/package_name_normalization.py"
+    },
+    {
+      "path": "guardrails/cli/__init__.py",
+      "confidence": "observed",
+      "evidence": "guardrails/cli/__init__.py"
+    },
+    {
+      "path": "tests/unit_tests/redaction/test_matching_key.py",
+      "confidence": "observed",
+      "evidence": "tests/unit_tests/redaction/test_matching_key.py"
+    },
+    {
+      "path": "tests/unit_tests/redaction/test_recursive_redaction.py",
+      "confidence": "observed",
+      "evidence": "tests/unit_tests/redaction/test_recursive_redaction.py"
+    },
+    {
+      "path": "tests/unit_tests/redaction/test_redaction.py",
+      "confidence": "observed",
+      "evidence": "tests/unit_tests/redaction/test_redaction.py"
+    }
+  ],
+  "route_count": 0,
+  "model_count": 89,
+  "migration_count": 3,
+  "config_requirement_count": 8,
+  "build_deployment": [
+    ".github/workflows/autoclose_stale_issues_and_prs.yml",
+    ".github/workflows/ci.yml",
+    ".github/workflows/cli-compatibility.yml",
+    ".github/workflows/dependency-audit.yml",
+    ".github/workflows/examples_check.yml",
+    ".github/workflows/find_dead_links.yml",
+    ".github/workflows/install_from_hub.yml",
+    ".github/workflows/premerge.yml",
+    ".github/workflows/release_version.yml",
+    ".github/workflows/scripts/run_notebooks.sh",
+    ".github/workflows/scripts/update_notebook_matrix.sh",
+    ".github/workflows/server_ci.yml",
+    "Makefile",
+    "pyproject.toml",
+    "server_ci/Dockerfile"
+  ],
+  "coverage": {
+    "full": 354,
+    "partial": 18,
+    "unsupported": 191,
+    "parse_error": 0
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "snapshot_id": "snap_6cba2ed0ac062d7e0a43275d",
+  "repo_url": "https://github.com/open-telemetry/opentelemetry-collector",
+  "commit_sha": "f66eded4285028b31342469b35bf7ea081b646e7",
+  "content_sha256": "340fcadc0f3b09e15a36ad0f33b93b88bb49f988c4db49445f70e38128848ee1",
+  "file_count": 2995,
+  "excluded_count": 12,
+  "licenses": [
+    {
+      "path": "LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "cmd/mdatagen/third_party/golint/LICENSE",
+      "spdx_id": "BSD-3-Clause"
+    },
+    {
+      "path": "internal/memorylimiter/cgroups/LICENSE",
+      "spdx_id": "MIT"
+    }
+  ]
+}

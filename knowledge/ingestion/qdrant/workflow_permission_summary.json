@@ -1,0 +1,22 @@
+{
+  "snapshot_id": "snap_6d27df4848422202e4da4cf6",
+  "commit_sha": "9195906acdca6701c8cff9e348e3779ba7be4a9e",
+  "state_transition_count": 0,
+  "sample_state_transitions": [],
+  "event_job_count": 2,
+  "sample_events_and_jobs": [
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tools/callgraph/callgraph.py:415"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tools/callgraph/callgraph.py:421"
+    }
+  ],
+  "auth_boundary_count": 0,
+  "roles_and_permissions": [],
+  "ownership_rule_count": 0
+}

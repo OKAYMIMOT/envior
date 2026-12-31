@@ -1,0 +1,263 @@
+{
+  "snapshot_id": "snap_9cedbe38447737515a43fa82",
+  "commit_sha": "097165b2a8939d9842e2bbfd3ac24a6bb8454e2b",
+  "state_transition_count": 89,
+  "sample_state_transitions": [
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsCodeStatus.stories.ts:66"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsCodeStatus.stories.ts:67"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsCodeStatus.stories.ts:68"
+    },
+    {
+      "target_state": "valid",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsCodeStatus.stories.ts:80"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsCodeStatus.stories.ts:81"
+    },
+    {
+      "target_state": "warning",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsCodeStatus.stories.ts:82"
+    },
+    {
+      "target_state": "info",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsCodeStatus.stories.ts:83"
+    },
+    {
+      "target_state": "valid",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsCodeStatus.stories.ts:98"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsCodeStatus.stories.ts:99"
+    },
+    {
+      "target_state": "valid",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsCodeStatus.stories.ts:111"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsCodeStatus.stories.ts:112"
+    },
+    {
+      "target_state": "warning",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsCodeStatus.stories.ts:113"
+    },
+    {
+      "target_state": "info",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsCodeStatus.stories.ts:114"
+    },
+    {
+      "target_state": "success",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsProgress.stories.ts:47"
+    },
+    {
+      "target_state": "warning",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsProgress.stories.ts:49"
+    },
+    {
+      "target_state": "exception",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsProgress.stories.ts:50"
+    },
+    {
+      "target_state": "success",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsProgress.stories.ts:64"
+    },
+    {
+      "target_state": "warning",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsProgress.stories.ts:65"
+    },
+    {
+      "target_state": "success",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsProgress.stories.ts:112"
+    },
+    {
+      "target_state": "warning",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsProgress.stories.ts:126"
+    },
+    {
+      "target_state": "success",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsProgress.stories.ts:127"
+    },
+    {
+      "target_state": "success",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsProgress.stories.ts:140"
+    },
+    {
+      "target_state": "exception",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsProgress.stories.ts:141"
+    },
+    {
+      "target_state": "success",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsProgress.stories.ts:155"
+    },
+    {
+      "target_state": "s",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsExecutionStatus/KsExecutionStatus.stories.ts:54"
+    }
+  ],
+  "event_job_count": 122,
+  "sample_events_and_jobs": [
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "e2e/ai-copilot.spec.ts:169"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:270"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:347"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:695"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:1120"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:1545"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:1970"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:2395"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:2472"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:2820"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:3245"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:3670"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:4095"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:4520"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:4945"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:5370"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:5447"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsDataTable/KsFilter.locale.ts:5795"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsMarkdown/KsMarkdown.stories.ts:98"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/design-system/src/components/Data/KsMarkdown/KsMarkdown.stories.ts:358"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/kestra-sdk/src/openapi/types.gen.ts:222"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/kestra-sdk/src/openapi/types.gen.ts:12646"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/topology/src/utils/vueFlowUtils.test.ts:386"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/packages/topology/src/utils/vueFlowUtils.test.ts:1720"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "ui/scripts/translations/generateTranslations.spec.ts:189"
+    }
+  ],
+  "auth_boundary_count": 0,
+  "roles_and_permissions": [],
+  "ownership_rule_count": 0
+}

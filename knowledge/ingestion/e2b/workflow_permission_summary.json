@@ -1,0 +1,108 @@
+{
+  "snapshot_id": "snap_bef39d5ac2f93e307ab6acc3",
+  "commit_sha": "67221bb43a8e1acb4c2eeeafa48ecc04cae3a670",
+  "state_transition_count": 4,
+  "sample_state_transitions": [
+    {
+      "target_state": "unknown",
+      "confidence": "observed",
+      "evidence": "packages/js-sdk/tests/sandbox/lifecyclePayload.test.ts:127"
+    },
+    {
+      "target_state": "untracked",
+      "confidence": "observed",
+      "evidence": "packages/python-sdk/e2b/sandbox/_git/parse.py:149"
+    },
+    {
+      "target_state": "exited",
+      "confidence": "observed",
+      "evidence": "packages/python-sdk/tests/test_command_handle.py:43"
+    },
+    {
+      "target_state": "exited",
+      "confidence": "observed",
+      "evidence": "packages/python-sdk/tests/test_github_mcp_config.py:31"
+    }
+  ],
+  "event_job_count": 15,
+  "sample_events_and_jobs": [
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/acp-js/src/transport.ts:273"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/code-interpreter-js/tests/utils.test.ts:9"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/code-interpreter-js/tests/utils.test.ts:34"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/code-interpreter-js/tests/utils.test.ts:55"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/js-sdk/src/connectionConfig.ts:390"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/js-sdk/src/utils.ts:148"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/js-sdk/src/utils.ts:249"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/js-sdk/src/api/schema.gen.ts:1265"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/js-sdk/src/envd/streamingTransport.ts:21"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/js-sdk/tests/connectionConfig.test.ts:487"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/js-sdk/tests/sandbox/files/write.test.ts:236"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/python-sdk/e2b/api/client/api/secrets/delete_secrets_secret_id.py:89"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/python-sdk/e2b/api/client/api/secrets/delete_secrets_secret_id.py:121"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/python-sdk/e2b/api/client/api/secrets/delete_secrets_secret_id.py:148"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/python-sdk/e2b/api/client/api/secrets/delete_secrets_secret_id.py:178"
+    }
+  ],
+  "auth_boundary_count": 0,
+  "roles_and_permissions": [],
+  "ownership_rule_count": 0
+}

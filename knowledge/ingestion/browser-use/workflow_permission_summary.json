@@ -1,0 +1,83 @@
+{
+  "snapshot_id": "snap_22b06d2d179da1daf6d9793f",
+  "commit_sha": "b9e14693e63f32154d30ba1959d7f83ac35800ab",
+  "state_transition_count": 13,
+  "sample_state_transitions": [
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "browser_use/legacy.py:33"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "browser_use/legacy.py:171"
+    },
+    {
+      "target_state": "max_steps",
+      "confidence": "observed",
+      "evidence": "browser_use/agent/loop.py:1385"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "browser_use/agent/service.py:874"
+    },
+    {
+      "target_state": "crashed",
+      "confidence": "observed",
+      "evidence": "browser_use/telemetry/service.py:563"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "tests/ci/test_browser.py:381"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "tests/ci/test_browser.py:416"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "tests/ci/test_browser.py:417"
+    },
+    {
+      "target_state": "completed",
+      "confidence": "observed",
+      "evidence": "tests/ci/test_compat.py:389"
+    },
+    {
+      "target_state": "timeout",
+      "confidence": "observed",
+      "evidence": "tests/ci/test_compat.py:854"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "tests/ci/test_compat.py:1034"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "tests/ci/test_llm.py:1098"
+    },
+    {
+      "target_state": "completed",
+      "confidence": "observed",
+      "evidence": "tests/ci/test_loop.py:685"
+    }
+  ],
+  "event_job_count": 1,
+  "sample_events_and_jobs": [
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "browser_use/agent/loop.py:483"
+    }
+  ],
+  "auth_boundary_count": 0,
+  "roles_and_permissions": [],
+  "ownership_rule_count": 0
+}

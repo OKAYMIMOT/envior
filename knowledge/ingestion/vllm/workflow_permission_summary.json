@@ -1,0 +1,271 @@
+{
+  "snapshot_id": "snap_1ceb46d68e3cd2f4706ea48b",
+  "commit_sha": "7a2304db7dc751449684034cb4cf943aafeead9b",
+  "state_transition_count": 103,
+  "sample_state_transitions": [
+    {
+      "target_state": "closed",
+      "confidence": "observed",
+      "evidence": ".github/workflows/scripts/test_run_ci_command.py:2246"
+    },
+    {
+      "target_state": "closed",
+      "confidence": "observed",
+      "evidence": ".github/workflows/scripts/test_run_ci_command.py:2327"
+    },
+    {
+      "target_state": "passed",
+      "confidence": "observed",
+      "evidence": ".github/workflows/scripts/test_run_ci_command.py:2343"
+    },
+    {
+      "target_state": "running",
+      "confidence": "observed",
+      "evidence": ".github/workflows/scripts/test_run_ci_command.py:2386"
+    },
+    {
+      "target_state": "passed",
+      "confidence": "observed",
+      "evidence": ".github/workflows/scripts/test_run_ci_command.py:2392"
+    },
+    {
+      "target_state": "passed",
+      "confidence": "observed",
+      "evidence": ".github/workflows/scripts/test_run_ci_command.py:2397"
+    },
+    {
+      "target_state": "running",
+      "confidence": "observed",
+      "evidence": ".github/workflows/scripts/test_run_ci_command.py:2478"
+    },
+    {
+      "target_state": "running",
+      "confidence": "observed",
+      "evidence": ".github/workflows/scripts/test_run_ci_command.py:2562"
+    },
+    {
+      "target_state": "running",
+      "confidence": "observed",
+      "evidence": ".github/workflows/scripts/test_run_ci_command.py:2576"
+    },
+    {
+      "target_state": "PASS",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_selective_state_update.py:431"
+    },
+    {
+      "target_state": "faster",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/deepgemm/benchmark_fp8_block_dense_gemm.py:412"
+    },
+    {
+      "target_state": "incomplete",
+      "confidence": "observed",
+      "evidence": "tests/benchmarks/test_responses_request_func.py:367"
+    },
+    {
+      "target_state": "completed",
+      "confidence": "observed",
+      "evidence": "tests/entrypoints/e2e/openai/responses/test_simple.py:152"
+    },
+    {
+      "target_state": "completed",
+      "confidence": "observed",
+      "evidence": "tests/entrypoints/e2e/openai/responses/test_simple.py:154"
+    },
+    {
+      "target_state": "evidence",
+      "confidence": "observed",
+      "evidence": "tests/entrypoints/unit_tests/generate/structured_decisions/test_strategies.py:1173"
+    },
+    {
+      "target_state": "x",
+      "confidence": "observed",
+      "evidence": "tests/entrypoints/unit_tests/generate/structured_decisions/test_strategies.py:1458"
+    },
+    {
+      "target_state": "s",
+      "confidence": "observed",
+      "evidence": "tests/entrypoints/unit_tests/generate/structured_decisions/test_strategies.py:1744"
+    },
+    {
+      "target_state": "state",
+      "confidence": "observed",
+      "evidence": "tests/entrypoints/unit_tests/generate/structured_decisions/test_strategies.py:1865"
+    },
+    {
+      "target_state": "short",
+      "confidence": "observed",
+      "evidence": "tests/entrypoints/unit_tests/generate/structured_decisions/test_strategies.py:2039"
+    },
+    {
+      "target_state": "ticket",
+      "confidence": "observed",
+      "evidence": "tests/entrypoints/unit_tests/generate/structured_decisions/test_strategies.py:2583"
+    },
+    {
+      "target_state": "completed",
+      "confidence": "observed",
+      "evidence": "tests/entrypoints/unit_tests/openai/responses/test_responses_utils.py:158"
+    },
+    {
+      "target_state": "completed",
+      "confidence": "observed",
+      "evidence": "tests/entrypoints/unit_tests/openai/responses/test_responses_utils.py:220"
+    },
+    {
+      "target_state": "completed",
+      "confidence": "observed",
+      "evidence": "tests/entrypoints/unit_tests/openai/responses/test_responses_utils.py:261"
+    },
+    {
+      "target_state": "completed",
+      "confidence": "observed",
+      "evidence": "tests/entrypoints/unit_tests/openai/responses/test_responses_utils.py:275"
+    },
+    {
+      "target_state": "completed",
+      "confidence": "observed",
+      "evidence": "tests/entrypoints/unit_tests/openai/responses/test_responses_utils.py:699"
+    }
+  ],
+  "event_job_count": 1674,
+  "sample_events_and_jobs": [
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_machete.py:256"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_machete.py:277"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_machete.py:277"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_machete.py:282"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_machete.py:296"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_machete.py:418"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_machete.py:434"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_machete.py:435"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_machete.py:447"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_machete.py:447"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_machete.py:458"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_machete.py:458"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_machete.py:465"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_machete.py:468"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_machete.py:469"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_muse_spark_qknorm_rope_kv_insert.py:5"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_per_token_group_quant.py:125"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_vit_fp8_attn.py:215"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_vit_fp8_attn.py:217"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_vit_fp8_attn.py:220"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_vit_fp8_attn.py:236"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "benchmarks/kernels/benchmark_vit_fp8_attn.py:239"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "csrc/quantization/machete/generate.py:65"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py:40"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py:237"
+    }
+  ],
+  "auth_boundary_count": 1,
+  "roles_and_permissions": [
+    "Role.ACT",
+    "Role.ASSISTANT",
+    "Role.DEVELOPER",
+    "Role.SYSTEM",
+    "Role.TOOL",
+    "Role.USER",
+    "Role.WEIGHT"
+  ],
+  "ownership_rule_count": 39
+}

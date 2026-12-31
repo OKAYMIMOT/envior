@@ -187,12 +187,13 @@ def safe_resolve_path(base_dir: str | Path, user_path: str | Path) -> Path:
         raise PathTraversalError("Null byte in path is forbidden")
 
     # Reject explicit absolute paths or Windows drive-letter paths before joining.
-    candidate_raw = Path(raw)
+    normalized = raw.replace("\\", "/")
+    candidate_raw = Path(normalized)
     if candidate_raw.is_absolute() or (len(raw) >= 2 and raw[1] == ":"):
         raise PathTraversalError(f"Absolute paths are forbidden: {raw}")
 
     base = Path(base_dir).resolve()
-    resolved = (base / raw).resolve()
+    resolved = (base / normalized).resolve()
     if not resolved.is_relative_to(base):
         raise PathTraversalError(f"Path '{raw}' escapes allowed root '{base}'")
     return resolved

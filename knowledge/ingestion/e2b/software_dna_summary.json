@@ -1,0 +1,177 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_175f6850c5e9161eca41fb8b",
+  "commit_sha": "67221bb43a8e1acb4c2eeeafa48ecc04cae3a670",
+  "module_count": 1069,
+  "dependency_edge_count": 4298,
+  "entrypoint_count": 58,
+  "entrypoints": [
+    {
+      "path": "packages/acp-js/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/acp-js/src/index.ts"
+    },
+    {
+      "path": "packages/cli/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/cli/src/index.ts"
+    },
+    {
+      "path": "packages/cli/src/commands/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/cli/src/commands/index.ts"
+    },
+    {
+      "path": "packages/cli/src/commands/auth/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/cli/src/commands/auth/index.ts"
+    },
+    {
+      "path": "packages/cli/src/commands/project/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/cli/src/commands/project/index.ts"
+    },
+    {
+      "path": "packages/cli/src/commands/sandbox/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/cli/src/commands/sandbox/index.ts"
+    },
+    {
+      "path": "packages/cli/src/commands/template/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/cli/src/commands/template/index.ts"
+    },
+    {
+      "path": "packages/cli/src/commands/template/generators/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/cli/src/commands/template/generators/index.ts"
+    },
+    {
+      "path": "packages/cli/src/commands/workspace/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/cli/src/commands/workspace/index.ts"
+    },
+    {
+      "path": "packages/cli/src/config/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/cli/src/config/index.ts"
+    },
+    {
+      "path": "packages/cli/tests/commands/template/fixtures/complex-python/expected/python-async/build_dev.py",
+      "confidence": "observed",
+      "evidence": "packages/cli/tests/commands/template/fixtures/complex-python/expected/python-async/build_dev.py"
+    },
+    {
+      "path": "packages/cli/tests/commands/template/fixtures/complex-python/expected/python-async/build_prod.py",
+      "confidence": "observed",
+      "evidence": "packages/cli/tests/commands/template/fixtures/complex-python/expected/python-async/build_prod.py"
+    },
+    {
+      "path": "packages/cli/tests/commands/template/fixtures/complex-python/expected/python-sync/build_dev.py",
+      "confidence": "observed",
+      "evidence": "packages/cli/tests/commands/template/fixtures/complex-python/expected/python-sync/build_dev.py"
+    },
+    {
+      "path": "packages/cli/tests/commands/template/fixtures/complex-python/expected/python-sync/build_prod.py",
+      "confidence": "observed",
+      "evidence": "packages/cli/tests/commands/template/fixtures/complex-python/expected/python-sync/build_prod.py"
+    },
+    {
+      "path": "packages/cli/tests/commands/template/fixtures/copy-variations/expected/python-async/build_dev.py",
+      "confidence": "observed",
+      "evidence": "packages/cli/tests/commands/template/fixtures/copy-variations/expected/python-async/build_dev.py"
+    },
+    {
+      "path": "packages/cli/tests/commands/template/fixtures/copy-variations/expected/python-async/build_prod.py",
+      "confidence": "observed",
+      "evidence": "packages/cli/tests/commands/template/fixtures/copy-variations/expected/python-async/build_prod.py"
+    },
+    {
+      "path": "packages/cli/tests/commands/template/fixtures/copy-variations/expected/python-sync/build_dev.py",
+      "confidence": "observed",
+      "evidence": "packages/cli/tests/commands/template/fixtures/copy-variations/expected/python-sync/build_dev.py"
+    },
+    {
+      "path": "packages/cli/tests/commands/template/fixtures/copy-variations/expected/python-sync/build_prod.py",
+      "confidence": "observed",
+      "evidence": "packages/cli/tests/commands/template/fixtures/copy-variations/expected/python-sync/build_prod.py"
+    },
+    {
+      "path": "packages/cli/tests/commands/template/fixtures/custom-commands/expected/python-async/build_dev.py",
+      "confidence": "observed",
+      "evidence": "packages/cli/tests/commands/template/fixtures/custom-commands/expected/python-async/build_dev.py"
+    },
+    {
+      "path": "packages/cli/tests/commands/template/fixtures/custom-commands/expected/python-async/build_prod.py",
+      "confidence": "observed",
+      "evidence": "packages/cli/tests/commands/template/fixtures/custom-commands/expected/python-async/build_prod.py"
+    },
+    {
+      "path": "packages/cli/tests/commands/template/fixtures/custom-commands/expected/python-sync/build_dev.py",
+      "confidence": "observed",
+      "evidence": "packages/cli/tests/commands/template/fixtures/custom-commands/expected/python-sync/build_dev.py"
+    },
+    {
+      "path": "packages/cli/tests/commands/template/fixtures/custom-commands/expected/python-sync/build_prod.py",
+      "confidence": "observed",
+      "evidence": "packages/cli/tests/commands/template/fixtures/custom-commands/expected/python-sync/build_prod.py"
+    },
+    {
+      "path": "packages/cli/tests/commands/template/fixtures/minimal-dockerfile/expected/python-async/build_dev.py",
+      "confidence": "observed",
+      "evidence": "packages/cli/tests/commands/template/fixtures/minimal-dockerfile/expected/python-async/build_dev.py"
+    },
+    {
+      "path": "packages/cli/tests/commands/template/fixtures/minimal-dockerfile/expected/python-async/build_prod.py",
+      "confidence": "observed",
+      "evidence": "packages/cli/tests/commands/template/fixtures/minimal-dockerfile/expected/python-async/build_prod.py"
+    },
+    {
+      "path": "packages/cli/tests/commands/template/fixtures/minimal-dockerfile/expected/python-sync/build_dev.py",
+      "confidence": "observed",
+      "evidence": "packages/cli/tests/commands/template/fixtures/minimal-dockerfile/expected/python-sync/build_dev.py"
+    }
+  ],
+  "route_count": 0,
+  "model_count": 734,
+  "migration_count": 0,
+  "config_requirement_count": 82,
+  "build_deployment": [
+    ".github/workflows/acp_js_tests.yml",
+    ".github/workflows/acp_python_tests.yml",
+    ".github/workflows/cli_tests.yml",
+    ".github/workflows/code_interpreter_js_tests.yml",
+    ".github/workflows/code_interpreter_python_tests.yml",
+    ".github/workflows/codegen_image_cache.yml",
+    ".github/workflows/desktop_js_tests.yml",
+    ".github/workflows/desktop_python_tests.yml",
+    ".github/workflows/dockerfile_utils_js_tests.yml",
+    ".github/workflows/dockerfile_utils_python_tests.yml",
+    ".github/workflows/generated_files.yml",
+    ".github/workflows/js_sdk_tests.yml",
+    ".github/workflows/lint.yml",
+    ".github/workflows/pkg_artifacts.yml",
+    ".github/workflows/publish_packages.yml",
+    ".github/workflows/python_sdk_tests.yml",
+    ".github/workflows/release.yml",
+    ".github/workflows/sdk_tests.yml",
+    ".github/workflows/templates.yml",
+    ".github/workflows/typecheck.yml",
+    "Makefile",
+    "package.json",
+    "packages/acp-js/package.json",
+    "packages/acp-python/Makefile",
+    "packages/acp-python/package.json",
+    "packages/acp-python/pyproject.toml",
+    "packages/cli/package.json",
+    "packages/cli/testground/demo-basic/Dockerfile",
+    "packages/cli/testground/demo-basic/package.json",
+    "packages/code-interpreter-js/package.json"
+  ],
+  "coverage": {
+    "full": 569,
+    "partial": 500,
+    "unsupported": 240,
+    "parse_error": 0
+  }
+}

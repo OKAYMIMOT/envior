@@ -1,0 +1,46 @@
+{
+  "snapshot_id": "snap_f000b6a3c4b563de36e5420f",
+  "repo_url": "https://github.com/microsoft/playwright",
+  "commit_sha": "5b2e4316f09a0dd4f2284ada2fbbbdd5eac1efb2",
+  "content_sha256": "0c9026f0a06d69b49048f1ebb71ae7761e4e9197920099bcf74785d19a9f3f7c",
+  "file_count": 3153,
+  "excluded_count": 18,
+  "licenses": [
+    {
+      "path": "LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "NOTICE",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "examples/mock-battery/demo-battery-api/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "packages/playwright-core/src/server/bidi/third_party/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "packages/web/src/third_party/vscode/LICENSE.txt",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "tests/assets/axe-core/LICENSE",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "tests/assets/to-do-notifications/LICENSE",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "tests/assets/wpt/LICENSE.md",
+      "spdx_id": "BSD-3-Clause"
+    },
+    {
+      "path": "tests/third_party/proxy/LICENSE",
+      "spdx_id": "MIT"
+    }
+  ]
+}

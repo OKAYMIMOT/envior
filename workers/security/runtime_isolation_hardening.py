@@ -275,12 +275,15 @@ class HostFilesystemGuard:
         raw = str(target)
         if "\x00" in raw:
             raise HostFilesystemEscapeError("Null byte in filesystem path is blocked.")
+        if (len(raw) >= 2 and raw[1] == ":" and raw[0].isalpha()) or raw.startswith("\\\\"):
+            raise HostFilesystemEscapeError(f"Host drive/UNC path is blocked: '{raw}'.")
 
-        candidate = Path(target)
+        normalized_raw = raw.replace("\\", "/")
+        candidate = Path(normalized_raw)
         if not candidate.is_absolute():
             candidate = self.workspace_root / candidate
 
-        if ".." in Path(raw).parts:
+        if ".." in Path(normalized_raw).parts:
             resolved_check = candidate.resolve()
             if not self._is_within_root(resolved_check):
                 raise HostFilesystemEscapeError(

@@ -1,0 +1,107 @@
+{
+  "source": "https://stitch.google.com/docs/cli/mcp-and-skills/",
+  "package": "@google/stitch",
+  "version": "0.14.1",
+  "skill_path": "C:\\Users\\miles\\.agents\\skills\\stitch\\SKILL.md",
+  "ingested_at": "2026-12-14T21:30:00Z",
+  "capabilities": [
+    {
+      "id": "stitch-design-flow-state-machine",
+      "name": "Stitch Design Flow State Machine",
+      "category": "design-ops",
+      "level": "L3",
+      "command": "stitch status --flow=design --json",
+      "description": "Evaluates repository, dev server, auth, Canvas, and DESIGN.md state machine before UI work.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "stitch-design-md-extractor",
+      "name": "DESIGN.md Specification Extractor & Sync",
+      "category": "design-system",
+      "level": "L3",
+      "reference": "references/design-md.md",
+      "description": "Extracts canonical design tokens (colors, typography, spacing, radii), layout structure, and component patterns from existing frontend code into DESIGN.md.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "stitch-canvas-collaboration",
+      "name": "Stitch Canvas Project & ETag File Sync",
+      "category": "design-collaboration",
+      "level": "L3",
+      "reference": "references/canvas-projects.md",
+      "description": "Creates Canvas projects, reads/writes DESIGN.md & HTML assets with optimistic ETag concurrency, places/resizes canvas nodes, and manages anchored comments.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "stitch-browser-screen-capture",
+      "name": "Live Browser DOM & Screenshot Capture",
+      "category": "ui-verification",
+      "level": "L3",
+      "command": "stitch capture browser --url=\"http://localhost:PORT/ROUTE\" -o .stitch/captured-dom.html --json",
+      "description": "Captures clean DOM snapshots and verification screenshots (.stitch/verify-capture.png) from running local dev servers without mutating repository source files.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "stitch-visual-design-review",
+      "name": "Automated Running-App vs DESIGN.md Review",
+      "category": "ui-verification",
+      "level": "L3",
+      "reference": "flows/review.md",
+      "description": "Reviews a captured live app snapshot against DESIGN.md tokens, layout hierarchy, and component standards to catch unstyled or broken UIs.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "stitch-code-to-design-import",
+      "name": "Codebase-to-Stitch Design Importer",
+      "category": "design-ops",
+      "level": "L3",
+      "reference": "references/code-to-design.md",
+      "description": "Turns an existing codebase into a Stitch project by capturing real rendered views and uploading screens + DESIGN.md rather than regenerating from scratch.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "stitch-design-system-manager",
+      "name": "Stitch Design System Management",
+      "category": "design-system",
+      "level": "L3",
+      "reference": "references/design-system.md",
+      "description": "Lists, inspects, creates, updates, and applies reusable design systems across Stitch Canvas and generated web applications.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "stitch-prompt-vocabulary-enhancer",
+      "name": "UI Design Prompt Vocabulary & Style Enhancer",
+      "category": "design-generation",
+      "level": "L3",
+      "reference": "references/prompt-keywords.md",
+      "description": "Enhances rough UI specifications with structured design vocabulary, typography, color hierarchy, and layout style terms.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "stitch-product-layout-mappings",
+      "name": "Product-Type to Component & Layout Mappings",
+      "category": "design-architecture",
+      "level": "L3",
+      "reference": "references/design-mappings.md",
+      "description": "Maps product categories to proven component patterns, navigation shells, and layout grids prior to UI generation.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    },
+    {
+      "id": "stitch-mcp-tool-suite",
+      "name": "Stitch MCP Server Tool Suite",
+      "category": "mcp-integration",
+      "level": "L3",
+      "tools": [
+        "stitch_find",
+        "stitch_get",
+        "stitch_create",
+        "stitch_delete",
+        "stitch_edit",
+        "stitch_generate",
+        "stitch_url"
+      ],
+      "description": "Native MCP server integration exposing Stitch project, screen, and Canvas operations directly to autonomous agents.",
+      "reuse_verdict": "PERMISSIVE_REUSE_ELIGIBLE"
+    }
+  ]
+}

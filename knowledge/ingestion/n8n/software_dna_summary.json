@@ -1,0 +1,177 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_adbb135b54fdd7bfff995adb",
+  "commit_sha": "3e40455ee7d56fd767587339190eb5bb10a5a5f9",
+  "module_count": 29295,
+  "dependency_edge_count": 124299,
+  "entrypoint_count": 885,
+  "entrypoints": [
+    {
+      "path": ".agents/skills/testmax-assistant-ui/scripts/baseline.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-assistant-ui/scripts/baseline.py"
+    },
+    {
+      "path": ".agents/skills/testmax-assistant-ui/scripts/live_page.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-assistant-ui/scripts/live_page.py"
+    },
+    {
+      "path": ".agents/skills/testmax-assistant-ui/scripts/report.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-assistant-ui/scripts/report.py"
+    },
+    {
+      "path": ".agents/skills/testmax-assistant-ui/scripts/run.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-assistant-ui/scripts/run.py"
+    },
+    {
+      "path": ".agents/skills/testmax-n8n-ai/scripts/build_report.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-n8n-ai/scripts/build_report.py"
+    },
+    {
+      "path": ".agents/skills/testmax-n8n-ai/scripts/claims.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-n8n-ai/scripts/claims.py"
+    },
+    {
+      "path": ".agents/skills/testmax-n8n-ai/scripts/compare.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-n8n-ai/scripts/compare.py"
+    },
+    {
+      "path": ".agents/skills/testmax-n8n-ai/scripts/langsmith_usage.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-n8n-ai/scripts/langsmith_usage.py"
+    },
+    {
+      "path": ".agents/skills/testmax-n8n-ai/scripts/live_server.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-n8n-ai/scripts/live_server.py"
+    },
+    {
+      "path": ".agents/skills/testmax-n8n-ai/scripts/merge_verdicts.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-n8n-ai/scripts/merge_verdicts.py"
+    },
+    {
+      "path": ".agents/skills/testmax-n8n-ai/scripts/prepare.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-n8n-ai/scripts/prepare.py"
+    },
+    {
+      "path": ".agents/skills/testmax-n8n-ai/scripts/run_cli_builder.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-n8n-ai/scripts/run_cli_builder.py"
+    },
+    {
+      "path": ".agents/skills/testmax-n8n-ai/scripts/run_instance_ai.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-n8n-ai/scripts/run_instance_ai.py"
+    },
+    {
+      "path": ".agents/skills/testmax-n8n-ai/scripts/run_scenarios.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-n8n-ai/scripts/run_scenarios.py"
+    },
+    {
+      "path": ".agents/skills/testmax-n8n-ai/scripts/summarize_runs.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-n8n-ai/scripts/summarize_runs.py"
+    },
+    {
+      "path": "packages/@n8n/agents/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/@n8n/agents/src/index.ts"
+    },
+    {
+      "path": "packages/@n8n/agents/src/context-cues/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/@n8n/agents/src/context-cues/index.ts"
+    },
+    {
+      "path": "packages/@n8n/agents/src/evals/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/@n8n/agents/src/evals/index.ts"
+    },
+    {
+      "path": "packages/@n8n/agents/src/sdk/guardrails/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/@n8n/agents/src/sdk/guardrails/index.ts"
+    },
+    {
+      "path": "packages/@n8n/agents/src/skills/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/@n8n/agents/src/skills/index.ts"
+    },
+    {
+      "path": "packages/@n8n/agents/src/types/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/@n8n/agents/src/types/index.ts"
+    },
+    {
+      "path": "packages/@n8n/agents/src/workspace/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/@n8n/agents/src/workspace/index.ts"
+    },
+    {
+      "path": "packages/@n8n/agents/src/workspace/sandbox/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/@n8n/agents/src/workspace/sandbox/index.ts"
+    },
+    {
+      "path": "packages/@n8n/ai-gym-ts/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/@n8n/ai-gym-ts/src/index.ts"
+    },
+    {
+      "path": "packages/@n8n/ai-gym-ts/src/providers/google-sheets/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/@n8n/ai-gym-ts/src/providers/google-sheets/index.ts"
+    }
+  ],
+  "route_count": 62,
+  "model_count": 36090,
+  "migration_count": 588,
+  "config_requirement_count": 1368,
+  "build_deployment": [
+    ".agents/skills/testmax-n8n-ai/sandbox/Dockerfile",
+    ".devcontainer/Dockerfile",
+    ".devcontainer/codespaces/Dockerfile",
+    ".devcontainer/codespaces/docker-compose.yml",
+    ".devcontainer/docker-compose.yml",
+    ".devcontainer/preview/Dockerfile",
+    ".github/docker-compose.yml",
+    ".github/scripts/package.json",
+    ".github/workflows/backport.yml",
+    ".github/workflows/build-base-image.yml",
+    ".github/workflows/build-benchmark-image.yml",
+    ".github/workflows/build-node-pc-image.yml",
+    ".github/workflows/build-windows.yml",
+    ".github/workflows/ci-check-pr-title.yml",
+    ".github/workflows/ci-check-release-from-fork.yml",
+    ".github/workflows/ci-cla-check.yml",
+    ".github/workflows/ci-docs-backend.yml",
+    ".github/workflows/ci-instance-ai-evals.yml",
+    ".github/workflows/ci-master.yml",
+    ".github/workflows/ci-mcp-evals.yml",
+    ".github/workflows/ci-owners-assign-reviewers.yml",
+    ".github/workflows/ci-owners-required-reviews.yml",
+    ".github/workflows/ci-owners-validation.yml",
+    ".github/workflows/ci-pr-policy-reusable.yml",
+    ".github/workflows/ci-pr-quality.yml",
+    ".github/workflows/ci-pull-requests.yml",
+    ".github/workflows/ci-python.yml",
+    ".github/workflows/ci-restrict-private-merges.yml",
+    ".github/workflows/ci-terraform.yml",
+    ".github/workflows/clean-stale-branches.yml"
+  ],
+  "coverage": {
+    "full": 88,
+    "partial": 29207,
+    "unsupported": 9602,
+    "parse_error": 0
+  }
+}

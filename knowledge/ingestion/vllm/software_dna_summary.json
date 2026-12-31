@@ -1,0 +1,177 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_4a67681052b08018f280e519",
+  "commit_sha": "7a2304db7dc751449684034cb4cf943aafeead9b",
+  "module_count": 8472,
+  "dependency_edge_count": 77053,
+  "entrypoint_count": 439,
+  "entrypoints": [
+    {
+      "path": ".agents/skills/kernel-microbenchmark/benchmarks/cupti_microbenchmark.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/kernel-microbenchmark/benchmarks/cupti_microbenchmark.py"
+    },
+    {
+      "path": ".agents/skills/kernel-microbenchmark/benchmarks/graph_replay_benchmark.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/kernel-microbenchmark/benchmarks/graph_replay_benchmark.py"
+    },
+    {
+      "path": ".agents/skills/kernel-microbenchmark/benchmarks/multi_gpu_gemm_rs.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/kernel-microbenchmark/benchmarks/multi_gpu_gemm_rs.py"
+    },
+    {
+      "path": ".agents/skills/transformers-upgrade/scripts/dump_model.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/transformers-upgrade/scripts/dump_model.py"
+    },
+    {
+      "path": ".agents/skills/transformers-upgrade/scripts/find_upstreamed.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/transformers-upgrade/scripts/find_upstreamed.py"
+    },
+    {
+      "path": ".buildkite/check-torch-abi.py",
+      "confidence": "observed",
+      "evidence": ".buildkite/check-torch-abi.py"
+    },
+    {
+      "path": ".buildkite/check-wheel-size.py",
+      "confidence": "observed",
+      "evidence": ".buildkite/check-wheel-size.py"
+    },
+    {
+      "path": ".buildkite/performance-benchmarks/scripts/compare-json-results.py",
+      "confidence": "observed",
+      "evidence": ".buildkite/performance-benchmarks/scripts/compare-json-results.py"
+    },
+    {
+      "path": ".buildkite/performance-benchmarks/scripts/convert-results-json-to-markdown.py",
+      "confidence": "observed",
+      "evidence": ".buildkite/performance-benchmarks/scripts/convert-results-json-to-markdown.py"
+    },
+    {
+      "path": ".buildkite/scripts/check-hybrid-test-deps.py",
+      "confidence": "observed",
+      "evidence": ".buildkite/scripts/check-hybrid-test-deps.py"
+    },
+    {
+      "path": ".buildkite/scripts/crcr_report.py",
+      "confidence": "observed",
+      "evidence": ".buildkite/scripts/crcr_report.py"
+    },
+    {
+      "path": ".buildkite/scripts/detect-manylinux-tag.py",
+      "confidence": "observed",
+      "evidence": ".buildkite/scripts/detect-manylinux-tag.py"
+    },
+    {
+      "path": ".buildkite/scripts/generate-nightly-index.py",
+      "confidence": "observed",
+      "evidence": ".buildkite/scripts/generate-nightly-index.py"
+    },
+    {
+      "path": ".buildkite/scripts/ci-otel/ci_gpu.py",
+      "confidence": "observed",
+      "evidence": ".buildkite/scripts/ci-otel/ci_gpu.py"
+    },
+    {
+      "path": ".buildkite/scripts/ci-otel/ci_otel.py",
+      "confidence": "observed",
+      "evidence": ".buildkite/scripts/ci-otel/ci_otel.py"
+    },
+    {
+      "path": ".buildkite/scripts/rocm/select_aiter_nightly_wheel.py",
+      "confidence": "observed",
+      "evidence": ".buildkite/scripts/rocm/select_aiter_nightly_wheel.py"
+    },
+    {
+      "path": ".github/workflows/scripts/run_ci_command.py",
+      "confidence": "observed",
+      "evidence": ".github/workflows/scripts/run_ci_command.py"
+    },
+    {
+      "path": ".github/workflows/scripts/test_run_ci_command.py",
+      "confidence": "observed",
+      "evidence": ".github/workflows/scripts/test_run_ci_command.py"
+    },
+    {
+      "path": "benchmarks/benchmark_batch_invariance.py",
+      "confidence": "observed",
+      "evidence": "benchmarks/benchmark_batch_invariance.py"
+    },
+    {
+      "path": "benchmarks/benchmark_block_pool.py",
+      "confidence": "observed",
+      "evidence": "benchmarks/benchmark_block_pool.py"
+    },
+    {
+      "path": "benchmarks/benchmark_hash.py",
+      "confidence": "observed",
+      "evidence": "benchmarks/benchmark_hash.py"
+    },
+    {
+      "path": "benchmarks/benchmark_hidden_state_extraction.py",
+      "confidence": "observed",
+      "evidence": "benchmarks/benchmark_hidden_state_extraction.py"
+    },
+    {
+      "path": "benchmarks/benchmark_latency.py",
+      "confidence": "observed",
+      "evidence": "benchmarks/benchmark_latency.py"
+    },
+    {
+      "path": "benchmarks/benchmark_long_document_qa_throughput.py",
+      "confidence": "observed",
+      "evidence": "benchmarks/benchmark_long_document_qa_throughput.py"
+    },
+    {
+      "path": "benchmarks/benchmark_pin_memory.py",
+      "confidence": "observed",
+      "evidence": "benchmarks/benchmark_pin_memory.py"
+    }
+  ],
+  "route_count": 141,
+  "model_count": 1189,
+  "migration_count": 0,
+  "config_requirement_count": 665,
+  "build_deployment": [
+    ".github/workflows/_reusable-add-label-automerge.yml",
+    ".github/workflows/_reusable-notify-ci-authorized.yml",
+    ".github/workflows/_reusable-pre-commit.yml",
+    ".github/workflows/_reusable-record-ci-approval.yml",
+    ".github/workflows/_reusable-rocm-image-cache.yml",
+    ".github/workflows/_reusable-run-ci-command.yml",
+    ".github/workflows/add_label_automerge.yml",
+    ".github/workflows/buf.yml",
+    ".github/workflows/ci-command-tests.yml",
+    ".github/workflows/issue_autolabel.yml",
+    ".github/workflows/macos-smoke-test.yml",
+    ".github/workflows/matchers/actionlint.json",
+    ".github/workflows/matchers/markdownlint.json",
+    ".github/workflows/matchers/mypy.json",
+    ".github/workflows/matchers/shellcheck.json",
+    ".github/workflows/new_pr_bot.yml",
+    ".github/workflows/notify-ci-authorized.yml",
+    ".github/workflows/pip-compile-drift.yml",
+    ".github/workflows/pr-title.yml",
+    ".github/workflows/pre-commit.yml",
+    ".github/workflows/proto-crate.yml",
+    ".github/workflows/recipes-preview.yml",
+    ".github/workflows/recipes.yml",
+    ".github/workflows/record-ci-approval.yml",
+    ".github/workflows/rocm-image-cache.yml",
+    ".github/workflows/run-ci-command.yml",
+    ".github/workflows/scripts/build.sh",
+    ".github/workflows/scripts/create_release.js",
+    ".github/workflows/scripts/cuda-install.sh",
+    ".github/workflows/scripts/env.sh"
+  ],
+  "coverage": {
+    "full": 7346,
+    "partial": 1126,
+    "unsupported": 2175,
+    "parse_error": 0
+  }
+}

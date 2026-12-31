@@ -1,0 +1,177 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_f000b6a3c4b563de36e5420f",
+  "commit_sha": "5b2e4316f09a0dd4f2284ada2fbbbdd5eac1efb2",
+  "module_count": 1687,
+  "dependency_edge_count": 6632,
+  "entrypoint_count": 32,
+  "entrypoints": [
+    {
+      "path": "examples/mock-battery/demo-battery-api/src/index.js",
+      "confidence": "inferred",
+      "evidence": "examples/mock-battery/demo-battery-api/src/index.js"
+    },
+    {
+      "path": "packages/isomorphic/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/isomorphic/index.ts"
+    },
+    {
+      "path": "packages/playwright/index.js",
+      "confidence": "inferred",
+      "evidence": "packages/playwright/index.js"
+    },
+    {
+      "path": "packages/playwright/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/playwright/src/index.ts"
+    },
+    {
+      "path": "packages/playwright/src/common/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/playwright/src/common/index.ts"
+    },
+    {
+      "path": "packages/playwright/src/isomorphic/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/playwright/src/isomorphic/index.ts"
+    },
+    {
+      "path": "packages/playwright/src/plugins/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/playwright/src/plugins/index.ts"
+    },
+    {
+      "path": "packages/playwright/src/runner/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/playwright/src/runner/index.ts"
+    },
+    {
+      "path": "packages/playwright-browser-chromium/index.js",
+      "confidence": "inferred",
+      "evidence": "packages/playwright-browser-chromium/index.js"
+    },
+    {
+      "path": "packages/playwright-browser-firefox/index.js",
+      "confidence": "inferred",
+      "evidence": "packages/playwright-browser-firefox/index.js"
+    },
+    {
+      "path": "packages/playwright-browser-webkit/index.js",
+      "confidence": "inferred",
+      "evidence": "packages/playwright-browser-webkit/index.js"
+    },
+    {
+      "path": "packages/playwright-chromium/index.js",
+      "confidence": "inferred",
+      "evidence": "packages/playwright-chromium/index.js"
+    },
+    {
+      "path": "packages/playwright-client/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/playwright-client/src/index.ts"
+    },
+    {
+      "path": "packages/playwright-core/index.js",
+      "confidence": "inferred",
+      "evidence": "packages/playwright-core/index.js"
+    },
+    {
+      "path": "packages/playwright-core/src/server/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/playwright-core/src/server/index.ts"
+    },
+    {
+      "path": "packages/playwright-core/src/server/registry/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/playwright-core/src/server/registry/index.ts"
+    },
+    {
+      "path": "packages/playwright-core/src/tools/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/playwright-core/src/tools/index.ts"
+    },
+    {
+      "path": "packages/playwright-core/src/tools/mcp/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/playwright-core/src/tools/mcp/index.ts"
+    },
+    {
+      "path": "packages/playwright-firefox/index.js",
+      "confidence": "inferred",
+      "evidence": "packages/playwright-firefox/index.js"
+    },
+    {
+      "path": "packages/playwright-test/index.js",
+      "confidence": "inferred",
+      "evidence": "packages/playwright-test/index.js"
+    },
+    {
+      "path": "packages/playwright-webkit/index.js",
+      "confidence": "inferred",
+      "evidence": "packages/playwright-webkit/index.js"
+    },
+    {
+      "path": "packages/utils/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/utils/index.ts"
+    },
+    {
+      "path": "tests/assets/extension-mv3-simple/index.js",
+      "confidence": "inferred",
+      "evidence": "tests/assets/extension-mv3-simple/index.js"
+    },
+    {
+      "path": "tests/config/testserver/index.ts",
+      "confidence": "inferred",
+      "evidence": "tests/config/testserver/index.ts"
+    },
+    {
+      "path": "tests/electron/index.js",
+      "confidence": "inferred",
+      "evidence": "tests/electron/index.js"
+    }
+  ],
+  "route_count": 0,
+  "model_count": 7167,
+  "migration_count": 0,
+  "config_requirement_count": 376,
+  "build_deployment": [
+    ".github/workflows/agent-review.yml",
+    ".github/workflows/agent-task.yml",
+    ".github/workflows/agent-triage.yml",
+    ".github/workflows/copilot-setup-steps.yml",
+    ".github/workflows/cq1-tests-secondary.yml",
+    ".github/workflows/daily-roll-chromium-tip-of-tree.yml",
+    ".github/workflows/daily-roll-chromium.yml",
+    ".github/workflows/daily-roll-deps.yml",
+    ".github/workflows/daily-roll-nodejs.yml",
+    ".github/workflows/daily-roll-stable-test-runner.yml",
+    ".github/workflows/daily-tests-bidi.yml",
+    ".github/workflows/daily-update-test-results-db.yml",
+    ".github/workflows/manual-list-copilot-models.yml",
+    ".github/workflows/manual-make-release-branch.yml",
+    ".github/workflows/manual-publish-extension.yml",
+    ".github/workflows/merge.config.ts",
+    ".github/workflows/pr-infra.yml",
+    ".github/workflows/pr-publish-test-results.yml",
+    ".github/workflows/pr-tests-bidi.yml",
+    ".github/workflows/pr-tests-chromium-roll.yml",
+    ".github/workflows/pr-tests-docker.yml",
+    ".github/workflows/pr-tests-extension.yml",
+    ".github/workflows/pr-tests-mcp.yml",
+    ".github/workflows/pr-tests-primary.yml",
+    ".github/workflows/pr-tests-webview-simulator.yml",
+    ".github/workflows/publish_manual.yml",
+    ".github/workflows/publish_release.yml",
+    ".github/workflows/release-tests-docker.yml",
+    ".github/workflows/reusable-tests-docker.yml",
+    "browser_patches/webkit/embedder/Playwright/Makefile"
+  ],
+  "coverage": {
+    "full": 2,
+    "partial": 1685,
+    "unsupported": 1466,
+    "parse_error": 0
+  }
+}

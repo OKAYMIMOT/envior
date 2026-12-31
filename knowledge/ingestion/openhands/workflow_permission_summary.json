@@ -1,0 +1,246 @@
+{
+  "snapshot_id": "snap_66329ab6c84332eb973fa163",
+  "commit_sha": "efaf7d955e02fc329b830150ce9637a005786689",
+  "state_transition_count": 21,
+  "sample_state_transitions": [
+    {
+      "target_state": "Error",
+      "confidence": "observed",
+      "evidence": "__tests__/components/chat-status-indicator.test.tsx:29"
+    },
+    {
+      "target_state": "Loading",
+      "confidence": "observed",
+      "evidence": "__tests__/components/chat-status-indicator.test.tsx:41"
+    },
+    {
+      "target_state": "reconnecting",
+      "confidence": "observed",
+      "evidence": "__tests__/components/chat/connection-recovery-notice.test.tsx:8"
+    },
+    {
+      "target_state": "retryable",
+      "confidence": "observed",
+      "evidence": "__tests__/components/chat/connection-recovery-notice.test.tsx:13"
+    },
+    {
+      "target_state": "idle",
+      "confidence": "observed",
+      "evidence": "__tests__/components/chat/connection-recovery-notice.test.tsx:17"
+    },
+    {
+      "target_state": "all",
+      "confidence": "observed",
+      "evidence": "__tests__/components/features/automations/dashboard/automations-dashboard-controls.test.tsx:27"
+    },
+    {
+      "target_state": "all",
+      "confidence": "observed",
+      "evidence": "__tests__/components/features/automations/dashboard/automations-dashboard-controls.test.tsx:84"
+    },
+    {
+      "target_state": "authenticated",
+      "confidence": "observed",
+      "evidence": "__tests__/components/settings/acp-auth-status-banner.test.tsx:11"
+    },
+    {
+      "target_state": "unknown",
+      "confidence": "observed",
+      "evidence": "__tests__/components/settings/acp-auth-status-banner.test.tsx:26"
+    },
+    {
+      "target_state": "unknown",
+      "confidence": "observed",
+      "evidence": "__tests__/components/settings/acp-auth-status-banner.test.tsx:38"
+    },
+    {
+      "target_state": "unknown",
+      "confidence": "observed",
+      "evidence": "__tests__/components/settings/acp-auth-status-banner.test.tsx:53"
+    },
+    {
+      "target_state": "unknown",
+      "confidence": "observed",
+      "evidence": "__tests__/components/settings/acp-auth-status-banner.test.tsx:65"
+    },
+    {
+      "target_state": "running",
+      "confidence": "observed",
+      "evidence": "src/components/features/automations/git-sync/git-sync-activity-row.test.tsx:28"
+    },
+    {
+      "target_state": "running",
+      "confidence": "observed",
+      "evidence": "src/components/features/automations/git-sync/git-sync-activity-row.test.tsx:50"
+    },
+    {
+      "target_state": "succeeded",
+      "confidence": "observed",
+      "evidence": "src/components/features/automations/git-sync/git-sync-activity-row.test.tsx:59"
+    },
+    {
+      "target_state": "COMPLETED",
+      "confidence": "observed",
+      "evidence": "src/components/features/automations/setup/automation-setup-panel.tsx:304"
+    },
+    {
+      "target_state": "unavailable",
+      "confidence": "observed",
+      "evidence": "src/components/features/backends/backend-status-dot.tsx:25"
+    },
+    {
+      "target_state": "connected",
+      "confidence": "observed",
+      "evidence": "src/components/features/backends/backend-status-dot.tsx:29"
+    },
+    {
+      "target_state": "disconnected",
+      "confidence": "observed",
+      "evidence": "src/components/features/backends/backend-status-dot.tsx:33"
+    },
+    {
+      "target_state": "checking",
+      "confidence": "observed",
+      "evidence": "src/components/features/backends/backend-status-dot.tsx:37"
+    },
+    {
+      "target_state": "help",
+      "confidence": "observed",
+      "evidence": "src/routes/automation-setup-new.tsx:157"
+    }
+  ],
+  "event_job_count": 342,
+  "sample_events_and_jobs": [
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "vitest.node-suites.ts:90"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/vite-config.test.ts:559"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/api/automation-handlers.test.ts:205"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/api/automation-handlers.test.ts:208"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/api/automation-handlers.test.ts:228"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/api/automation-handlers.test.ts:236"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/api/automation-handlers.test.ts:240"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/api/automation-service.test.ts:122"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-list-row.permissions.test.tsx:52"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:441"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:480"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:530"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:736"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:1980"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:2007"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:2014"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:2028"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:2034"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:2041"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:3976"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:4147"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:4731"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:4812"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:4857"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "__tests__/components/automations/automation-setup-panel.test.tsx:4880"
+    }
+  ],
+  "auth_boundary_count": 0,
+  "roles_and_permissions": [
+    "Permission.EDIT_ORG_SETTINGS",
+    "Permission.MANAGE_SUPER_ADMINS"
+  ],
+  "ownership_rule_count": 0
+}

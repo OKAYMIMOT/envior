@@ -1,0 +1,263 @@
+{
+  "snapshot_id": "snap_7ba9fb32ab429e827ef53fd3",
+  "commit_sha": "3e40455ee7d56fd767587339190eb5bb10a5a5f9",
+  "state_transition_count": 318,
+  "sample_state_transitions": [
+    {
+      "target_state": "skipped",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-assistant-ui/scripts/run.py:189"
+    },
+    {
+      "target_state": "running",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-assistant-ui/scripts/run.py:279"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-assistant-ui/scripts/run.py:286"
+    },
+    {
+      "target_state": "starting",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-assistant-ui/scripts/run.py:764"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-assistant-ui/scripts/run.py:768"
+    },
+    {
+      "target_state": "skipped",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-assistant-ui/scripts/run.py:788"
+    },
+    {
+      "target_state": "passed",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-assistant-ui/scripts/run.py:804"
+    },
+    {
+      "target_state": "running",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-n8n-ai/scripts/compare.py:218"
+    },
+    {
+      "target_state": "done",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-n8n-ai/scripts/compare.py:232"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": ".agents/skills/testmax-n8n-ai/scripts/run_scenarios.py:144"
+    },
+    {
+      "target_state": "OLD_STATUS",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/__tests__/integration/workspace-agent.test.ts:301"
+    },
+    {
+      "target_state": "started",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/__tests__/workspace/sandbox/daytona-sandbox.test.ts:58"
+    },
+    {
+      "target_state": "active",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/memory/memory-lifecycle.ts:24"
+    },
+    {
+      "target_state": "dropped",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/memory/memory-lifecycle.ts:29"
+    },
+    {
+      "target_state": "superseded",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/memory/memory-lifecycle.ts:34"
+    },
+    {
+      "target_state": "running",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/memory/memory-orchestrator.ts:1511"
+    },
+    {
+      "target_state": "completed",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/memory/memory-store.ts:586"
+    },
+    {
+      "target_state": "failed",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/memory/memory-store.ts:600"
+    },
+    {
+      "target_state": "running",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/memory/scoped-memory-task-runner.ts:156"
+    },
+    {
+      "target_state": "resolved",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/model/message-list.ts:320"
+    },
+    {
+      "target_state": "rejected",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/model/message-list.ts:348"
+    },
+    {
+      "target_state": "resolved",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/model/messages.ts:766"
+    },
+    {
+      "target_state": "resolved",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/model/messages.ts:770"
+    },
+    {
+      "target_state": "rejected",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/model/messages.ts:774"
+    },
+    {
+      "target_state": "rejected",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/model/messages.ts:778"
+    }
+  ],
+  "event_job_count": 2301,
+  "sample_events_and_jobs": [
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/agent-runtime.test.ts:4300"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/agent-runtime.test.ts:9817"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/agent-runtime.test.ts:12786"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/memory-orchestrator-mid-run.test.ts:401"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/memory-orchestrator-mid-run.test.ts:761"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/observation-log-observer.test.ts:1470"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/openai-api-style.test.ts:153"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/openai-api-style.test.ts:155"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/openai-api-style.test.ts:170"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/openai-api-style.test.ts:1173"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/openai-api-style.test.ts:1248"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/openai-api-style.test.ts:2096"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/openai-api-style.test.ts:2817"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/scoped-memory-task-runner.test.ts:52"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/scoped-memory-task-runner.test.ts:60"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/scoped-memory-task-runner.test.ts:86"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/scoped-memory-task-runner.test.ts:103"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/scoped-memory-task-runner.test.ts:119"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/scoped-memory-task-runner.test.ts:133"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/scoped-memory-task-runner.test.ts:153"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/scoped-memory-task-runner.test.ts:166"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/scoped-memory-task-runner.test.ts:189"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/scoped-memory-task-runner.test.ts:219"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/scoped-memory-task-runner.test.ts:267"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/@n8n/agents/src/runtime/__tests__/scoped-memory-task-runner.test.ts:317"
+    }
+  ],
+  "auth_boundary_count": 0,
+  "roles_and_permissions": [],
+  "ownership_rule_count": 140
+}

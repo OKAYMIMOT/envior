@@ -1,0 +1,160 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_c570175e4d6afbdcd957081e",
+  "commit_sha": "8c63f10d500c44efbf24fdb9e2920de2104c321c",
+  "module_count": 405,
+  "dependency_edge_count": 2528,
+  "entrypoint_count": 38,
+  "entrypoints": [
+    {
+      "path": "docs/alfred.py",
+      "confidence": "observed",
+      "evidence": "docs/alfred.py"
+    },
+    {
+      "path": "docs/ipynb_to_md.py",
+      "confidence": "observed",
+      "evidence": "docs/ipynb_to_md.py"
+    },
+    {
+      "path": "examples/gdrive_append_example.py",
+      "confidence": "observed",
+      "evidence": "examples/gdrive_append_example.py"
+    },
+    {
+      "path": "examples/gdrive_backend_example.py",
+      "confidence": "observed",
+      "evidence": "examples/gdrive_backend_example.py"
+    },
+    {
+      "path": "examples/oci_genai_example.py",
+      "confidence": "observed",
+      "evidence": "examples/oci_genai_example.py"
+    },
+    {
+      "path": "examples/iterate_prompt/evals.py",
+      "confidence": "observed",
+      "evidence": "examples/iterate_prompt/evals.py"
+    },
+    {
+      "path": "examples/iterate_prompt/run_prompt.py",
+      "confidence": "observed",
+      "evidence": "examples/iterate_prompt/run_prompt.py"
+    },
+    {
+      "path": "examples/ragas_examples/ag_ui_agent_experiments/experiments.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/ag_ui_agent_experiments/experiments.py"
+    },
+    {
+      "path": "examples/ragas_examples/agent_evals/agent.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/agent_evals/agent.py"
+    },
+    {
+      "path": "examples/ragas_examples/agent_evals/evals.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/agent_evals/evals.py"
+    },
+    {
+      "path": "examples/ragas_examples/benchmark_llm/evals.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/benchmark_llm/evals.py"
+    },
+    {
+      "path": "examples/ragas_examples/benchmark_llm/prompt.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/benchmark_llm/prompt.py"
+    },
+    {
+      "path": "examples/ragas_examples/improve_rag/evals.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/improve_rag/evals.py"
+    },
+    {
+      "path": "examples/ragas_examples/improve_rag/rag.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/improve_rag/rag.py"
+    },
+    {
+      "path": "examples/ragas_examples/judge_alignment/evals.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/judge_alignment/evals.py"
+    },
+    {
+      "path": "examples/ragas_examples/llamaIndex_agent_evals/evals.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/llamaIndex_agent_evals/evals.py"
+    },
+    {
+      "path": "examples/ragas_examples/prompt_evals/evals.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/prompt_evals/evals.py"
+    },
+    {
+      "path": "examples/ragas_examples/prompt_evals/prompt.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/prompt_evals/prompt.py"
+    },
+    {
+      "path": "examples/ragas_examples/rag_eval/evals.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/rag_eval/evals.py"
+    },
+    {
+      "path": "examples/ragas_examples/rag_eval/rag.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/rag_eval/rag.py"
+    },
+    {
+      "path": "examples/ragas_examples/text2sql/analyze_errors.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/text2sql/analyze_errors.py"
+    },
+    {
+      "path": "examples/ragas_examples/text2sql/data_utils.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/text2sql/data_utils.py"
+    },
+    {
+      "path": "examples/ragas_examples/text2sql/db_utils.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/text2sql/db_utils.py"
+    },
+    {
+      "path": "examples/ragas_examples/text2sql/evals.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/text2sql/evals.py"
+    },
+    {
+      "path": "examples/ragas_examples/text2sql/text2sql_agent.py",
+      "confidence": "observed",
+      "evidence": "examples/ragas_examples/text2sql/text2sql_agent.py"
+    }
+  ],
+  "route_count": 0,
+  "model_count": 193,
+  "migration_count": 2,
+  "config_requirement_count": 28,
+  "build_deployment": [
+    ".github/workflows/ci.yaml",
+    ".github/workflows/claude-code-review.yml",
+    ".github/workflows/claude-docs-check.yml",
+    ".github/workflows/claude.yml",
+    ".github/workflows/issue-manager.yaml",
+    ".github/workflows/python-publish.yml",
+    "Makefile",
+    "docs/Makefile",
+    "examples/pyproject.toml",
+    "examples/ragas_examples/improve_rag/pyproject.toml",
+    "examples/ragas_examples/rag_eval/pyproject.toml",
+    "pyproject.toml",
+    "tests/benchmarks/Dockerfile"
+  ],
+  "coverage": {
+    "full": 389,
+    "partial": 16,
+    "unsupported": 289,
+    "parse_error": 0
+  }
+}

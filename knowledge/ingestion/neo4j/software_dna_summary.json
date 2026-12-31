@@ -1,0 +1,26 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_8aaad8aade616d5f3da53b7d",
+  "commit_sha": "60ecacb5367523cd13217e86342047e25c557632",
+  "module_count": 3,
+  "dependency_edge_count": 3,
+  "entrypoint_count": 0,
+  "entrypoints": [],
+  "route_count": 0,
+  "model_count": 0,
+  "migration_count": 0,
+  "config_requirement_count": 0,
+  "build_deployment": [
+    "community/cypher-shell/Makefile",
+    "community/cypher-shell/integration-test-expect/src/test/resources/expect/docker/Dockerfile",
+    "community/cypher-shell/packaging/Makefile",
+    "community/cypher-shell/packaging/test/debian/Dockerfile",
+    "community/cypher-shell/packaging/test/rpm/Dockerfile"
+  ],
+  "coverage": {
+    "full": 0,
+    "partial": 3,
+    "unsupported": 14563,
+    "parse_error": 0
+  }
+}

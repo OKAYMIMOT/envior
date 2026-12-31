@@ -1,0 +1,14 @@
+{
+  "snapshot_id": "snap_acf59e4f7bdec8ea68678926",
+  "repo_url": "https://github.com/guardrails-ai/guardrails",
+  "commit_sha": "06d0ff2c5f9bcb493d976b76f885e37e41ce845d",
+  "content_sha256": "9f52d8fc8fb2d0c104d9711d9c5d18bd30f5cd91e0ad58c554087645a348894a",
+  "file_count": 563,
+  "excluded_count": 1,
+  "licenses": [
+    {
+      "path": "LICENSE",
+      "spdx_id": "Apache-2.0"
+    }
+  ]
+}

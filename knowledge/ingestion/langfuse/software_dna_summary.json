@@ -1,0 +1,177 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_4096abb064acb1e98ffe5541",
+  "commit_sha": "00963e6fe69033d2be365a0345675bac3e658e22",
+  "module_count": 8967,
+  "dependency_edge_count": 35452,
+  "entrypoint_count": 167,
+  "entrypoints": [
+    {
+      "path": ".agents/skills/skill-creator/scripts/generate_openai_yaml.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/skill-creator/scripts/generate_openai_yaml.py"
+    },
+    {
+      "path": ".agents/skills/skill-creator/scripts/init_skill.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/skill-creator/scripts/init_skill.py"
+    },
+    {
+      "path": ".agents/skills/skill-creator/scripts/quick_validate.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/skill-creator/scripts/quick_validate.py"
+    },
+    {
+      "path": "ee/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "ee/src/index.ts"
+    },
+    {
+      "path": "ee/src/ee-license-check/index.ts",
+      "confidence": "inferred",
+      "evidence": "ee/src/ee-license-check/index.ts"
+    },
+    {
+      "path": "packages/eslint-plugin/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/eslint-plugin/src/index.ts"
+    },
+    {
+      "path": "packages/langfuse-skills/src/index.js",
+      "confidence": "inferred",
+      "evidence": "packages/langfuse-skills/src/index.js"
+    },
+    {
+      "path": "packages/mcp-bench/experiments/tau2-support/questions/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/mcp-bench/experiments/tau2-support/questions/index.ts"
+    },
+    {
+      "path": "packages/native/index.js",
+      "confidence": "inferred",
+      "evidence": "packages/native/index.js"
+    },
+    {
+      "path": "packages/shared/scripts/seeder/scenarios/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/scripts/seeder/scenarios/index.ts"
+    },
+    {
+      "path": "packages/shared/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/src/index.ts"
+    },
+    {
+      "path": "packages/shared/src/encryption/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/src/encryption/index.ts"
+    },
+    {
+      "path": "packages/shared/src/features/analytics-integrations/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/src/features/analytics-integrations/index.ts"
+    },
+    {
+      "path": "packages/shared/src/features/dashboards/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/src/features/dashboards/index.ts"
+    },
+    {
+      "path": "packages/shared/src/features/memberships/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/src/features/memberships/index.ts"
+    },
+    {
+      "path": "packages/shared/src/features/monitors/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/src/features/monitors/index.ts"
+    },
+    {
+      "path": "packages/shared/src/features/pagerduty/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/src/features/pagerduty/index.ts"
+    },
+    {
+      "path": "packages/shared/src/features/query/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/src/features/query/index.ts"
+    },
+    {
+      "path": "packages/shared/src/features/query/server/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/src/features/query/server/index.ts"
+    },
+    {
+      "path": "packages/shared/src/features/rbac/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/src/features/rbac/index.ts"
+    },
+    {
+      "path": "packages/shared/src/in-app-agent/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/src/in-app-agent/index.ts"
+    },
+    {
+      "path": "packages/shared/src/server/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/src/server/index.ts"
+    },
+    {
+      "path": "packages/shared/src/server/clickhouse/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/src/server/clickhouse/index.ts"
+    },
+    {
+      "path": "packages/shared/src/server/ee/clickhouseBilling/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/src/server/ee/clickhouseBilling/index.ts"
+    },
+    {
+      "path": "packages/shared/src/server/ee/fips/index.ts",
+      "confidence": "inferred",
+      "evidence": "packages/shared/src/server/ee/fips/index.ts"
+    }
+  ],
+  "route_count": 0,
+  "model_count": 12180,
+  "migration_count": 656,
+  "config_requirement_count": 681,
+  "build_deployment": [
+    ".cursor/Dockerfile",
+    ".design-sync/ds-package/package.json",
+    ".devcontainer/Dockerfile",
+    ".github/workflows/_deploy_ecs_service.yml",
+    ".github/workflows/api-spec-preview.yml",
+    ".github/workflows/bedrock-model-api-formats.lock.yml",
+    ".github/workflows/bedrock-model-api-formats.md",
+    ".github/workflows/build-sandbox-microvm-image.yml",
+    ".github/workflows/ci-runtime-analyst.lock.yml",
+    ".github/workflows/ci-runtime-analyst.md",
+    ".github/workflows/ci.yml.template",
+    ".github/workflows/cla-assistant.yml",
+    ".github/workflows/cla-gate.yml",
+    ".github/workflows/claude-code-security-review.yml",
+    ".github/workflows/clickbom.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/codespell.yml",
+    ".github/workflows/cut-release.yml",
+    ".github/workflows/dependabot-security-maintainer.lock.yml",
+    ".github/workflows/dependabot-security-maintainer.md",
+    ".github/workflows/deploy.yml",
+    ".github/workflows/label-cursor-prs.yml",
+    ".github/workflows/langfuse-skills-sync.yml",
+    ".github/workflows/licencecheck.yml",
+    ".github/workflows/model-price-audit.yml",
+    ".github/workflows/nodejs-rpm.yml",
+    ".github/workflows/openapi-export-check.yml",
+    ".github/workflows/pipeline.yml",
+    ".github/workflows/preview-autolabel.yml",
+    ".github/workflows/preview-build.yml"
+  ],
+  "coverage": {
+    "full": 8,
+    "partial": 8959,
+    "unsupported": 592,
+    "parse_error": 0
+  }
+}

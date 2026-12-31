@@ -1,0 +1,58 @@
+{
+  "snapshot_id": "snap_5fbd66dced9f5f1ef2899853",
+  "repo_url": "https://github.com/BerriAI/litellm",
+  "commit_sha": "2c912245a15881e3a1bb5ccf7dc0643a11459747",
+  "content_sha256": "60e1f11230ae49dfa7f1e8d090c3d38ff0623989fb3bb216258cd8fed7a0e8d1",
+  "file_count": 17713,
+  "excluded_count": 7,
+  "licenses": [
+    {
+      "path": "LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "litellm/deploy/terraform/provider/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "litellm/enterprise/LICENSE.md",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "litellm/proxy-extras/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "litellm/rust/crates/gateway/src/license.rs",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "litellm/rust/crates/license/src/license.rs",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "litellm/ui/litellm-dashboard/src/components/chat/moyai/LICENSE.txt",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "litellm/ui/litellm-dashboard/src/utils/licenseUtils.test.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "litellm/ui/litellm-dashboard/src/utils/licenseUtils.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "litellm/vscode-extension/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "tests/code_coverage_tests/license_cache.json",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "tests/e2e/ui/tests/proxy-admin/license.spec.ts",
+      "spdx_id": "detected"
+    }
+  ]
+}

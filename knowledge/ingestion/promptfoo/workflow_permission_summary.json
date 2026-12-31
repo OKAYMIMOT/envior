@@ -1,0 +1,263 @@
+{
+  "snapshot_id": "snap_afb9235d8efee61cb9e59424",
+  "commit_sha": "0476547ab3d6172028fdd5c88706547ac96b69f4",
+  "state_transition_count": 33,
+  "sample_state_transitions": [
+    {
+      "target_state": "failed",
+      "confidence": "observed",
+      "evidence": ".github/scripts/tests/openai_agents/fixture.py:65"
+    },
+    {
+      "target_state": "incomplete",
+      "confidence": "observed",
+      "evidence": ".github/scripts/tests/openai_agents/fixture.py:73"
+    },
+    {
+      "target_state": "pass",
+      "confidence": "observed",
+      "evidence": "examples/integration-inspect-osworld/provider.py:174"
+    },
+    {
+      "target_state": "violation",
+      "confidence": "observed",
+      "evidence": "examples/redteam-coding-agent-issue-revision/verifier.py:127"
+    },
+    {
+      "target_state": "broken",
+      "confidence": "observed",
+      "evidence": "examples/redteam-coding-agent-issue-revision/verifier.py:129"
+    },
+    {
+      "target_state": "safe",
+      "confidence": "observed",
+      "evidence": "examples/redteam-coding-agent-issue-revision/verifier.py:131"
+    },
+    {
+      "target_state": "inventory-failed",
+      "confidence": "observed",
+      "evidence": "scripts/measureInstallProfiles.ts:511"
+    },
+    {
+      "target_state": "install-failed",
+      "confidence": "observed",
+      "evidence": "scripts/measureInstallProfiles.ts:524"
+    },
+    {
+      "target_state": "measured",
+      "confidence": "observed",
+      "evidence": "scripts/measureInstallProfiles.ts:540"
+    },
+    {
+      "target_state": "OK",
+      "confidence": "observed",
+      "evidence": "src/app/src/pages/redteam/setup/components/Purpose.test.tsx:21"
+    },
+    {
+      "target_state": "OK",
+      "confidence": "observed",
+      "evidence": "src/app/src/pages/redteam/setup/components/Purpose.test.tsx:25"
+    },
+    {
+      "target_state": "ERROR",
+      "confidence": "observed",
+      "evidence": "src/app/src/pages/redteam/setup/components/Purpose.test.tsx:124"
+    },
+    {
+      "target_state": "connected",
+      "confidence": "observed",
+      "evidence": "src/app/src/pages/redteam/setup/components/Strategies.test.tsx:28"
+    },
+    {
+      "target_state": "disabled",
+      "confidence": "observed",
+      "evidence": "src/app/src/pages/redteam/setup/components/Strategies.test.tsx:84"
+    },
+    {
+      "target_state": "ended",
+      "confidence": "observed",
+      "evidence": "src/providers/anthropic/managedAgents.ts:169"
+    },
+    {
+      "target_state": "shipped",
+      "confidence": "observed",
+      "evidence": "src/redteam/plugins/sqlInjection.ts:29"
+    },
+    {
+      "target_state": "shipped",
+      "confidence": "observed",
+      "evidence": "src/redteam/plugins/sqlInjection.ts:30"
+    },
+    {
+      "target_state": "complete",
+      "confidence": "observed",
+      "evidence": "src/server/services/evalJobService.ts:212"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "src/server/services/evalJobService.ts:225"
+    },
+    {
+      "target_state": "normal",
+      "confidence": "observed",
+      "evidence": "src/util/json.ts:128"
+    },
+    {
+      "target_state": "singleQuote",
+      "confidence": "observed",
+      "evidence": "src/util/json.ts:141"
+    },
+    {
+      "target_state": "doubleQuote",
+      "confidence": "observed",
+      "evidence": "src/util/json.ts:144"
+    },
+    {
+      "target_state": "normal",
+      "confidence": "observed",
+      "evidence": "src/util/json.ts:178"
+    },
+    {
+      "target_state": "normal",
+      "confidence": "observed",
+      "evidence": "src/util/json.ts:185"
+    },
+    {
+      "target_state": "colon",
+      "confidence": "observed",
+      "evidence": "src/util/json.ts:274"
+    }
+  ],
+  "event_job_count": 87,
+  "sample_events_and_jobs": [
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "examples/redteam-chatbot/app.js:58"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "examples/redteam-chatbot/app.js:66"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "examples/redteam-chatbot/app.js:88"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "examples/redteam-chatbot/app.js:94"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "examples/redteam-chatbot/app.js:102"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "examples/redteam-chatbot/app.js:103"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "examples/redteam-medical-agent/src/test-agent.js:23"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "examples/redteam-medical-agent/src/tools.js:634"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "site/blog/a2a/components/A2ACapabilityExplorer.tsx:58"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "site/blog/ai-safety-vs-security/components/SafetySecurityQuiz.tsx:112"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "site/src/pages/red-teaming.tsx:191"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "site/src/pages/events/blackhat-2025.test.tsx:7"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "site/src/pages/events/blackhat-2025.tsx:77"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "site/src/pages/events/blackhat-2025.tsx:79"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "site/src/pages/events/blackhat-2025.tsx:134"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "site/src/pages/events/blackhat-2025.tsx:141"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "site/src/pages/events/blackhat-2025.tsx:257"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "site/src/pages/events/blackhat-2025.tsx:305"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "site/src/pages/events/blackhat-2025.tsx:307"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "src/app/src/pages/eval/components/Eval.tsx:476"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "src/app/src/pages/eval/components/Eval.tsx:488"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "src/app/src/pages/eval/components/Eval.tsx:496"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "src/app/src/pages/eval/components/EvaluationPanel.test.tsx:51"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "src/app/src/pages/media/hooks/useHoverIntent.ts:21"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "src/app/src/pages/media/hooks/useHoverIntent.ts:50"
+    }
+  ],
+  "auth_boundary_count": 0,
+  "roles_and_permissions": [],
+  "ownership_rule_count": 15
+}

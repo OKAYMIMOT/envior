@@ -1,0 +1,34 @@
+{
+  "snapshot_id": "snap_acc9e022c9ef869ff63f945e",
+  "repo_url": "https://github.com/temporalio/temporal",
+  "commit_sha": "196a3b98251a45c16ca567217b0551cc7cfb7ed8",
+  "content_sha256": "a351b9a96c41db8320b362ef9075abe4ed25117f891a7fef94474f64862167b8",
+  "file_count": 4538,
+  "excluded_count": 8,
+  "licenses": [
+    {
+      "path": "LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "common/persistence/sql/sqlplugin/sqlite/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "common/persistence/visibility/store/query/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "common/testing/protoassert/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "schema/sqlite/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "temporaltest/LICENSE",
+      "spdx_id": "MIT"
+    }
+  ]
+}

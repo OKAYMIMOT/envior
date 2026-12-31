@@ -1,0 +1,34 @@
+{
+  "snapshot_id": "snap_4096abb064acb1e98ffe5541",
+  "repo_url": "https://github.com/langfuse/langfuse",
+  "commit_sha": "00963e6fe69033d2be365a0345675bac3e658e22",
+  "content_sha256": "97b2ba0a4504fc0c321cb16b2255ffaabb8128e1174003ed7164169032253943",
+  "file_count": 9559,
+  "excluded_count": 8,
+  "licenses": [
+    {
+      "path": "LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": ".agents/skills/skill-creator/license.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "ee/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "scripts/docker/dumb-init/LICENSE-dumb-init",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "scripts/docker/dumb-init/LICENSE-musl",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "scripts/docker/dumb-init/LICENSE-musl-components",
+      "spdx_id": "MIT"
+    }
+  ]
+}

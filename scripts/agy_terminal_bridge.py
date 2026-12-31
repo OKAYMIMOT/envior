@@ -15,8 +15,9 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-INBOX_ROOT = Path(r"C:\Users\miles\ENVIOR\project-inbox")
-WORKSPACES_ROOT = Path(r"C:\Users\miles\ENVIOR\workspaces")
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+INBOX_ROOT = _REPO_ROOT / "project-inbox"
+WORKSPACES_ROOT = _REPO_ROOT / "workspaces"
 (INBOX_ROOT / "roadmap").mkdir(parents=True, exist_ok=True)
 (INBOX_ROOT / "prs").mkdir(parents=True, exist_ok=True)
 
@@ -240,7 +241,7 @@ def _resolve_workspace(slug: str) -> Path | None:
     if not key:
         return None
     if key == "dscvrysrch" or key.startswith("envior"):
-        return Path(r"C:\Users\miles\ENVIOR")
+        return _REPO_ROOT
     if not WORKSPACES_ROOT.exists():
         return None
     direct = WORKSPACES_ROOT / key

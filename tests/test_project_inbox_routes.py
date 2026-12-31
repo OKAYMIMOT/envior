@@ -67,8 +67,10 @@ def test_autonomous_self_build_creates_fresh_prs_and_grows_knowledge_library(
     tmp_path: Path, monkeypatch
 ) -> None:  # type: ignore[no-untyped-def]
     monkeypatch.setenv("ENVIOR_INBOX_ROOT", str(tmp_path))
+    from app.db import Base, engine
     from app.main import app
 
+    Base.metadata.create_all(bind=engine)
     client = TestClient(app)
 
     # Capture raw Knowledge Library count before any run (Rule 1: assert raw state)

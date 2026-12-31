@@ -1,0 +1,177 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_a17331d89fa22442c0060edc",
+  "commit_sha": "efaf7d955e02fc329b830150ce9637a005786689",
+  "module_count": 2747,
+  "dependency_edge_count": 14869,
+  "entrypoint_count": 38,
+  "entrypoints": [
+    {
+      "path": ".agents/skills/verify-openhands/scripts/fixtures/accept-only-endpoint.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/verify-openhands/scripts/fixtures/accept-only-endpoint.py"
+    },
+    {
+      "path": ".agents/skills/verify-openhands/scripts/fixtures/download-trajectory-overlap.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/verify-openhands/scripts/fixtures/download-trajectory-overlap.py"
+    },
+    {
+      "path": ".agents/skills/verify-openhands/scripts/fixtures/shared-storage-server.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/verify-openhands/scripts/fixtures/shared-storage-server.py"
+    },
+    {
+      "path": ".agents/skills/verify-openhands/scripts/fixtures/test_download_trajectory_overlap.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/verify-openhands/scripts/fixtures/test_download_trajectory_overlap.py"
+    },
+    {
+      "path": ".agents/skills/verify-openhands/scripts/fixtures/test_shared_storage_server.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/verify-openhands/scripts/fixtures/test_shared_storage_server.py"
+    },
+    {
+      "path": ".agents/skills/verify-openhands/scripts/fixtures/app-backend-echo/backend.py",
+      "confidence": "observed",
+      "evidence": ".agents/skills/verify-openhands/scripts/fixtures/app-backend-echo/backend.py"
+    },
+    {
+      "path": ".github/scripts/check_pr_description.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/check_pr_description.py"
+    },
+    {
+      "path": ".github/scripts/update_debian_snapshot.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/update_debian_snapshot.py"
+    },
+    {
+      "path": "src/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/index.ts"
+    },
+    {
+      "path": "src/components/browser/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/components/browser/index.ts"
+    },
+    {
+      "path": "src/components/conversation/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/components/conversation/index.ts"
+    },
+    {
+      "path": "src/components/features/automations/setup/automation-setup-panel.tsx",
+      "confidence": "observed",
+      "evidence": "src/components/features/automations/setup/automation-setup-panel.tsx"
+    },
+    {
+      "path": "src/components/features/chat/tool-visualizers/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/components/features/chat/tool-visualizers/index.ts"
+    },
+    {
+      "path": "src/components/features/home/git-branch-dropdown/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/components/features/home/git-branch-dropdown/index.ts"
+    },
+    {
+      "path": "src/components/features/home/git-provider-dropdown/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/components/features/home/git-provider-dropdown/index.ts"
+    },
+    {
+      "path": "src/components/features/home/shared/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/components/features/home/shared/index.ts"
+    },
+    {
+      "path": "src/components/features/mcp-page/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/components/features/mcp-page/index.ts"
+    },
+    {
+      "path": "src/components/features/onboarding/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/components/features/onboarding/index.ts"
+    },
+    {
+      "path": "src/components/features/settings/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/components/features/settings/index.ts"
+    },
+    {
+      "path": "src/components/features/settings/agent-profiles/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/components/features/settings/agent-profiles/index.ts"
+    },
+    {
+      "path": "src/components/features/settings/llm-profiles/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/components/features/settings/llm-profiles/index.ts"
+    },
+    {
+      "path": "src/components/features/settings/meta-llm-profiles/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/components/features/settings/meta-llm-profiles/index.ts"
+    },
+    {
+      "path": "src/components/files/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/components/files/index.ts"
+    },
+    {
+      "path": "src/components/providers/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/components/providers/index.ts"
+    },
+    {
+      "path": "src/components/settings/index.ts",
+      "confidence": "inferred",
+      "evidence": "src/components/settings/index.ts"
+    }
+  ],
+  "route_count": 0,
+  "model_count": 2556,
+  "migration_count": 0,
+  "config_requirement_count": 193,
+  "build_deployment": [
+    ".agents/skills/verify-openhands/scripts/fixtures/library-host/package.json",
+    ".github/workflows/bump-chart.yml",
+    ".github/workflows/bump-pins.yml",
+    ".github/workflows/ci-script-tests.yml",
+    ".github/workflows/ci.yml",
+    ".github/workflows/desktop-linux.yml",
+    ".github/workflows/desktop-macos.yml",
+    ".github/workflows/desktop-windows.yml",
+    ".github/workflows/docker.yml",
+    ".github/workflows/issue-duplicate-checker.yml",
+    ".github/workflows/issue-readiness-check.yml",
+    ".github/workflows/mock-llm-docker-e2e.yml",
+    ".github/workflows/mock-llm-e2e.yml",
+    ".github/workflows/npm-publish.yml",
+    ".github/workflows/pr-artifacts-comment.yml",
+    ".github/workflows/pr-artifacts-tests.yml",
+    ".github/workflows/pr-artifacts.yml",
+    ".github/workflows/pr-description-check.yml",
+    ".github/workflows/pr-label.yml",
+    ".github/workflows/pr.yml",
+    ".github/workflows/release-ready.yml",
+    ".github/workflows/release.yml",
+    ".github/workflows/remove-duplicate-candidate-label.yml",
+    ".github/workflows/sdk-version-sync.yml",
+    ".github/workflows/update-debian-snapshot.yml",
+    ".github/workflows/verify-skill-isolation-tests.yml",
+    ".github/workflows/verify-skill-isolation.yml",
+    ".github/workflows/windows-install-e2e.yml",
+    "docker/Dockerfile",
+    "electron/package.json"
+  ],
+  "coverage": {
+    "full": 19,
+    "partial": 2728,
+    "unsupported": 422,
+    "parse_error": 0
+  }
+}

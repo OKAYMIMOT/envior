@@ -1,0 +1,263 @@
+{
+  "snapshot_id": "snap_bd6744d8f50e90120b3a586b",
+  "commit_sha": "5b2e4316f09a0dd4f2284ada2fbbbdd5eac1efb2",
+  "state_transition_count": 33,
+  "sample_state_transitions": [
+    {
+      "target_state": "failed",
+      "confidence": "observed",
+      "evidence": "packages/html-reporter/src/filter.ts:194"
+    },
+    {
+      "target_state": "flaky",
+      "confidence": "observed",
+      "evidence": "packages/html-reporter/src/filter.ts:196"
+    },
+    {
+      "target_state": "skipped",
+      "confidence": "observed",
+      "evidence": "packages/html-reporter/src/filter.ts:198"
+    },
+    {
+      "target_state": "scheduled",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/isomorphic/testTree.ts:131"
+    },
+    {
+      "target_state": "running",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/isomorphic/testTree.ts:133"
+    },
+    {
+      "target_state": "skipped",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/isomorphic/testTree.ts:135"
+    },
+    {
+      "target_state": "none",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/isomorphic/testTree.ts:137"
+    },
+    {
+      "target_state": "failed",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/isomorphic/testTree.ts:139"
+    },
+    {
+      "target_state": "passed",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/isomorphic/testTree.ts:141"
+    },
+    {
+      "target_state": "running",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/isomorphic/testTree.ts:352"
+    },
+    {
+      "target_state": "scheduled",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/isomorphic/testTree.ts:354"
+    },
+    {
+      "target_state": "failed",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/isomorphic/testTree.ts:356"
+    },
+    {
+      "target_state": "skipped",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/isomorphic/testTree.ts:358"
+    },
+    {
+      "target_state": "passed",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/isomorphic/testTree.ts:360"
+    },
+    {
+      "target_state": "failed",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/mcp/test/testContext.ts:263"
+    },
+    {
+      "target_state": "failed",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/reporters/merge.ts:360"
+    },
+    {
+      "target_state": "timedout",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/reporters/merge.ts:362"
+    },
+    {
+      "target_state": "interrupted",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/reporters/merge.ts:364"
+    },
+    {
+      "target_state": "interrupted",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/runner/dispatcher.ts:363"
+    },
+    {
+      "target_state": "skipped",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/runner/dispatcher.ts:683"
+    },
+    {
+      "target_state": "ignored-but-recurse",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/runner/projectUtils.ts:207"
+    },
+    {
+      "target_state": "interrupted",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/runner/taskRunner.ts:104"
+    },
+    {
+      "target_state": "timedout",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/runner/taskRunner.ts:107"
+    },
+    {
+      "target_state": "failed",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/runner/taskRunner.ts:109"
+    },
+    {
+      "target_state": "failed",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/runner/tasks.ts:153"
+    }
+  ],
+  "event_job_count": 190,
+  "sample_events_and_jobs": [
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/injected/src/clock.ts:438"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/injected/src/clock.ts:440"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/injected/src/clock.ts:681"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/injected/src/webview/webViewInput.ts:330"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/runner/dispatcher.ts:136"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/playwright/src/runner/dispatcher.ts:596"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/playwright-core/src/server/javascript.ts:385"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/playwright-core/src/server/recorder/chat.ts:118"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:924"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:924"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:1055"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:4666"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:4672"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:5008"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:5131"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:5135"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:5579"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:5838"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:5843"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:5844"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:5853"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:5858"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:5859"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:5947"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/assets/reading-list/react-dom_15.7.0.js:5949"
+    }
+  ],
+  "auth_boundary_count": 0,
+  "roles_and_permissions": [],
+  "ownership_rule_count": 0
+}

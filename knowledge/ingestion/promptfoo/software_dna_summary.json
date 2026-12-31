@@ -1,0 +1,177 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_49bc19e91f9d001fdf73579f",
+  "commit_sha": "0476547ab3d6172028fdd5c88706547ac96b69f4",
+  "module_count": 3932,
+  "dependency_edge_count": 18229,
+  "entrypoint_count": 119,
+  "entrypoints": [
+    {
+      "path": ".github/scripts/examples.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/examples.py"
+    },
+    {
+      "path": ".github/scripts/python_example_manifests.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/python_example_manifests.py"
+    },
+    {
+      "path": ".github/scripts/test_examples.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/test_examples.py"
+    },
+    {
+      "path": ".github/scripts/test_python_example_manifests.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/test_python_example_manifests.py"
+    },
+    {
+      "path": ".github/scripts/tests/google_adk/test_cli.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/tests/google_adk/test_cli.py"
+    },
+    {
+      "path": ".github/scripts/tests/google_adk/test_litellm.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/tests/google_adk/test_litellm.py"
+    },
+    {
+      "path": ".github/scripts/tests/openai_agents/test_cli.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/tests/openai_agents/test_cli.py"
+    },
+    {
+      "path": "examples/claude-agent-sdk/plugins/sample-project/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "examples/claude-agent-sdk/plugins/sample-project/src/index.ts"
+    },
+    {
+      "path": "examples/claude-agent-sdk/working-dir/sample-project/index.js",
+      "confidence": "inferred",
+      "evidence": "examples/claude-agent-sdk/working-dir/sample-project/index.js"
+    },
+    {
+      "path": "examples/claude-agent-sdk/working-dir/sample-project/main.py",
+      "confidence": "observed",
+      "evidence": "examples/claude-agent-sdk/working-dir/sample-project/main.py"
+    },
+    {
+      "path": "examples/config-custom-prompt-function/prompt_config.py",
+      "confidence": "observed",
+      "evidence": "examples/config-custom-prompt-function/prompt_config.py"
+    },
+    {
+      "path": "examples/config-custom-prompt-function/prompt_python.py",
+      "confidence": "observed",
+      "evidence": "examples/config-custom-prompt-function/prompt_python.py"
+    },
+    {
+      "path": "examples/config-python-test-cases/test_cases_test.py",
+      "confidence": "observed",
+      "evidence": "examples/config-python-test-cases/test_cases_test.py"
+    },
+    {
+      "path": "examples/eval-f-score/dependencies_test.py",
+      "confidence": "observed",
+      "evidence": "examples/eval-f-score/dependencies_test.py"
+    },
+    {
+      "path": "examples/eval-f-score/prepare_data.py",
+      "confidence": "observed",
+      "evidence": "examples/eval-f-score/prepare_data.py"
+    },
+    {
+      "path": "examples/eval-image-classification/dataset_gen.py",
+      "confidence": "observed",
+      "evidence": "examples/eval-image-classification/dataset_gen.py"
+    },
+    {
+      "path": "examples/eval-image-classification/test_dataset_gen.py",
+      "confidence": "observed",
+      "evidence": "examples/eval-image-classification/test_dataset_gen.py"
+    },
+    {
+      "path": "examples/eval-rag-full/ingest.py",
+      "confidence": "observed",
+      "evidence": "examples/eval-rag-full/ingest.py"
+    },
+    {
+      "path": "examples/eval-rag-full/tests/smoke_cli.py",
+      "confidence": "observed",
+      "evidence": "examples/eval-rag-full/tests/smoke_cli.py"
+    },
+    {
+      "path": "examples/eval-rag-full/tests/test_pdf_loader.py",
+      "confidence": "observed",
+      "evidence": "examples/eval-rag-full/tests/test_pdf_loader.py"
+    },
+    {
+      "path": "examples/eval-rag-full/tests/test_smoke_environment.py",
+      "confidence": "observed",
+      "evidence": "examples/eval-rag-full/tests/test_smoke_environment.py"
+    },
+    {
+      "path": "examples/integration-browser/headless/gradio_demo.py",
+      "confidence": "observed",
+      "evidence": "examples/integration-browser/headless/gradio_demo.py"
+    },
+    {
+      "path": "examples/integration-browser/headless/test_gradio_demo.py",
+      "confidence": "observed",
+      "evidence": "examples/integration-browser/headless/test_gradio_demo.py"
+    },
+    {
+      "path": "examples/integration-crewai/agent.py",
+      "confidence": "observed",
+      "evidence": "examples/integration-crewai/agent.py"
+    },
+    {
+      "path": "examples/integration-docker/code-generation-sandbox/test_validate_and_run_code.py",
+      "confidence": "observed",
+      "evidence": "examples/integration-docker/code-generation-sandbox/test_validate_and_run_code.py"
+    }
+  ],
+  "route_count": 110,
+  "model_count": 3729,
+  "migration_count": 27,
+  "config_requirement_count": 305,
+  "build_deployment": [
+    ".devcontainer/docker-compose.yml",
+    ".github/workflows/browser-example-python.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/deploy-launcher.yml",
+    ".github/workflows/docker.yml",
+    ".github/workflows/examples.yml",
+    ".github/workflows/image-actions.yml",
+    ".github/workflows/main.yml",
+    ".github/workflows/mcp-example-python.yml",
+    ".github/workflows/mlflow-gateway-example.yml",
+    ".github/workflows/pydantic-ai-example.yml",
+    ".github/workflows/python-example-dependencies.yml",
+    ".github/workflows/redteam-api-example.yml",
+    ".github/workflows/release-please-format.yml",
+    ".github/workflows/release-please-sha-drift.yml",
+    ".github/workflows/release-please.yml",
+    ".github/workflows/tusk-test-runner-app-vitest-unit-tests.yml",
+    ".github/workflows/tusk-test-runner-vitest-unit-tests.yml",
+    ".github/workflows/validate-pr-title.yml",
+    ".github/workflows/validate-renovate-config.yml",
+    "Dockerfile",
+    "code-scan-action/package.json",
+    "examples/claude-agent-sdk/advanced/workspace/package.json",
+    "examples/claude-agent-sdk/working-dir/sample-project/package.json",
+    "examples/config-node-package-typescript/package.json",
+    "examples/config-node-package/package.json",
+    "examples/config-stateful-session-management/package.json",
+    "examples/config-ts/package.json",
+    "examples/config-websockets/basic/test-server/package.json",
+    "examples/config-websockets/streaming/server/package.json"
+  ],
+  "coverage": {
+    "full": 132,
+    "partial": 3800,
+    "unsupported": 1946,
+    "parse_error": 0
+  }
+}

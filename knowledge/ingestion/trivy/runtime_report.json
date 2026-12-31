@@ -1,0 +1,24 @@
+{
+  "snapshot_id": "snap_4e44b996ab5824b0572d753b",
+  "commit_sha": "c022cf9513159bda7ac6774d6b58a67a65c253b6",
+  "python_executable": "C:\\Users\\miles\\ENVIOR\\.venv\\Scripts\\python.exe",
+  "discovery": {
+    "test_frameworks": [],
+    "build_commands": [
+      "docker build ."
+    ],
+    "runtime_requirements": [
+      "docker"
+    ],
+    "discovered_test_files": [
+      ".github/actions/trivy-triage/helpers.test.js"
+    ],
+    "tests_discovered_count": 1
+  },
+  "tests_discovered": 1,
+  "tests_executed": false,
+  "tests_passed": false,
+  "unrun_reason": "execution_not_requested",
+  "maturity_score": "L2",
+  "execution": null
+}

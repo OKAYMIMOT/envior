@@ -1,0 +1,20 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_e344220993b0779e4f3d461a",
+  "commit_sha": "ec4c21b2d597091ac09ecc278f3bcc172575a987",
+  "module_count": 0,
+  "dependency_edge_count": 0,
+  "entrypoint_count": 0,
+  "entrypoints": [],
+  "route_count": 0,
+  "model_count": 0,
+  "migration_count": 0,
+  "config_requirement_count": 0,
+  "build_deployment": [],
+  "coverage": {
+    "full": 0,
+    "partial": 0,
+    "unsupported": 3,
+    "parse_error": 0
+  }
+}

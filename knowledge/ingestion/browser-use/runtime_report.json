@@ -1,0 +1,52 @@
+{
+  "snapshot_id": "snap_22b06d2d179da1daf6d9793f",
+  "commit_sha": "b9e14693e63f32154d30ba1959d7f83ac35800ab",
+  "python_executable": "C:\\Users\\miles\\ENVIOR\\.venv\\Scripts\\python.exe",
+  "discovery": {
+    "test_frameworks": [
+      "pytest"
+    ],
+    "build_commands": [
+      "pytest -q",
+      "docker build ."
+    ],
+    "runtime_requirements": [
+      "docker",
+      "python"
+    ],
+    "discovered_test_files": [
+      "tests/ci/test_agent.py",
+      "tests/ci/test_browser.py",
+      "tests/ci/test_browser_use_cli.py",
+      "tests/ci/test_browser_use_skill_install_docs.py",
+      "tests/ci/test_captcha.py",
+      "tests/ci/test_compaction.py",
+      "tests/ci/test_compat.py",
+      "tests/ci/test_domains.py",
+      "tests/ci/test_harness_cloud.py",
+      "tests/ci/test_highlight.py",
+      "tests/ci/test_judge.py",
+      "tests/ci/test_keyed_redirects.py",
+      "tests/ci/test_llm.py",
+      "tests/ci/test_local_browser.py",
+      "tests/ci/test_login.py",
+      "tests/ci/test_loop.py",
+      "tests/ci/test_messages.py",
+      "tests/ci/test_missing_key.py",
+      "tests/ci/test_repl.py",
+      "tests/ci/test_rotate_proxy.py",
+      "tests/ci/test_search.py",
+      "tests/ci/test_telemetry.py",
+      "tests/ci/test_tls.py",
+      "tests/ci/test_ultrafast.py",
+      "tests/ci/test_workflows.py"
+    ],
+    "tests_discovered_count": 25
+  },
+  "tests_discovered": 25,
+  "tests_executed": false,
+  "tests_passed": false,
+  "unrun_reason": "execution_not_requested",
+  "maturity_score": "L2",
+  "execution": null
+}

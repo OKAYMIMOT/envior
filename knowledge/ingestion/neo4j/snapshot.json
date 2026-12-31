@@ -1,0 +1,726 @@
+{
+  "snapshot_id": "snap_8aaad8aade616d5f3da53b7d",
+  "repo_url": "https://github.com/neo4j/neo4j",
+  "commit_sha": "60ecacb5367523cd13217e86342047e25c557632",
+  "content_sha256": "0da969ebf5c5cf9a9a52ca00e648f9022e74d78eb450fe7de3d8aafd2ca92fb5",
+  "file_count": 14566,
+  "excluded_count": 89,
+  "licenses": [
+    {
+      "path": "LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "annotations/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/block-storage-engine/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/block-storage-estimation/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/bolt/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/bolt-messages/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/bootcheck/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/bootcheck-base/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/capabilities/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cloud/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/codegen/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/collections/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/command-line/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/common/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/algo-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/block-storage-engine-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/bolt-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/community-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/cypher-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/cypher-it-test-util/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/dbms-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/fabric-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/import-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/index-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/kernel-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/no-opens-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/query-api-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/record-storage-engine-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/security-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/slf4j-logging-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/community-it/wal-it/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/concurrent/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/configuration/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/consistency-check/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/csv/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/cypher/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/cypher-admin-runtime/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/cypher-cache/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/cypher-config/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/cypher-logical-plans/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/cypher-planner/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/cypher-planner-tests/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/cypher-rendering/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/cypher-test-util/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/cypher-testing/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/cypher-tests/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/expression-evaluator/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/front-end/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/ast/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/ast-generator/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/ast-test/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/ast-test-util/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/cypher-macros-scala3/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/cypher-macros-scala3/LICENSES.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/cypher-macros-scala3/NOTICE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/expressions/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/frontend/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/frontend-inspector/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/frontend-test-util/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/frontend-tests/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/common/antlr-ast-common/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/common/antlr-common/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/common/antlr-completion-license/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/common/antlr-parser-listener-maven-plugin/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/common/parser-ast-common/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/common/parser-common/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/parser-factory/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/parser-test/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/preparser/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/v25/antlr-parser-listener/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/v25/ast-factory/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/v25/parser/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/v5/antlr-parser-listener/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/v5/ast-factory/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/v5/literal-interpreter/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/front-end/parser/v5/parser/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/rewriting/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/test-util/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/front-end/util/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/cypher/graph-counts/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/internal-notifications/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/interpreted-runtime/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/interpreted-runtime-test-util/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/interpreted-runtime-tests/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/ir/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/logical-plan-builder/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/logical-plan-generator/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/physical-planning/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/planner-spi/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/planner-spi-test-util/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/runtime-expressions/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/runtime-spec-suite/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/runtime-util/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/runtime-util-test-util/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/runtime-util-tests/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/slotted-runtime/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher/spec-suite-tools/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher-shell/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher-shell/cypher-shell/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher-shell/cypher-shell/src/main/java/org/neo4j/shell/state/LicenseDetails.java",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "community/cypher-shell/cypher-shell/src/test/java/org/neo4j/shell/state/LicenseDetailsTest.java",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "community/cypher-shell/cypher-shell-base/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher-shell/integration-test/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/cypher-shell/integration-test-expect/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/data-collector/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/dbms/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/dbms/src/main/java/org/neo4j/dbms/license/LicenseService.java",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "community/dbms/src/main/java/org/neo4j/dbms/license/LicenseState.java",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "community/dbms/src/main/java/org/neo4j/dbms/license/LicenseType.java",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "community/diagnostics/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/fabric/fabric/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/fabric/query-router/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/fleet-management/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/gbptree-tests/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/genai-plugin/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/graph-algo/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/graphdb-api/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/id-generator/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/import-api/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/import-tool/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/import-util/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/import-vector-util/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/index/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/io/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/kernel/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/kernel-api/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/kernel-test/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/kernel-test-utils/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/layout/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/lock/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/logging/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/lucene-index/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/monitoring/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/native/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/native-index/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/neo4j/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/neo4j-exceptions/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/neo4j-gql-status/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/neo4j-harness/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/neo4j-notifications/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/neo4j-slf4j-provider/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/procedure/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/procedure-api/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/procedure-compiler/integration-tests/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/procedure-compiler/processor/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/push-to-cloud/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/push-to-cloud-test/LICENSE.txt",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "community/record-storage-engine/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/resource/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/schema/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/secrets-api/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/security/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/server/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/server-api/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/server-test-utils/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/spatial-index/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/ssl/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/storage-engine-util/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/testing/gql-error-test-utils/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/testing/import-utils/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/testing/io-utils/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/testing/it-test-support/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/testing/kernel-api-utils/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/testing/layout-test-utils/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/testing/log-utils/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/testing/random-values/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/testing/storage-engine-utils/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/testing/test-proxy/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/testing/test-utils/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/testing/wal-utils/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/token-api/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/udc/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/unsafe/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/values/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "community/wal/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "packaging/standalone/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "packaging/standalone/standalone-community/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "packaging/standalone/standalone-community/src/main/distribution/text/community/LICENSE.txt",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "packaging/standalone/standalone-community/src/main/distribution/text/community/labs/LICENSE",
+      "spdx_id": "Apache-2.0"
+    }
+  ]
+}

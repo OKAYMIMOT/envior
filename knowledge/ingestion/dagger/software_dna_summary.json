@@ -1,0 +1,177 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_a0a74298f9696ebe9a81abb4",
+  "commit_sha": "0dc6ed13d71ee0d75ccba7d753fb44f2d3887248",
+  "module_count": 7929,
+  "dependency_edge_count": 43235,
+  "entrypoint_count": 1317,
+  "entrypoints": [
+    {
+      "path": "core/integration/testdata/agents/editor-py/src/editor_py/main.py",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/agents/editor-py/src/editor_py/main.py"
+    },
+    {
+      "path": "core/integration/testdata/agents/editor-ts/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/agents/editor-ts/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/checks/hello-with-checks-py/src/hello_with_checks_py/main.py",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/checks/hello-with-checks-py/src/hello_with_checks_py/main.py"
+    },
+    {
+      "path": "core/integration/testdata/checks/hello-with-checks-ts/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/checks/hello-with-checks-ts/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/copilot/server.py",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/copilot/server.py"
+    },
+    {
+      "path": "core/integration/testdata/generators/hello-with-generators-py/src/hello_with_generators_py/main.py",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/generators/hello-with-generators-py/src/hello_with_generators_py/main.py"
+    },
+    {
+      "path": "core/integration/testdata/generators/hello-with-generators-ts/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/generators/hello-with-generators-ts/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/modules/client-generator/generator-typescript/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/client-generator/generator-typescript/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/modules/dang/dependency-modules/tschild/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/dang/dependency-modules/tschild/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/modules/python/id/arg/main.py",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/python/id/arg/main.py"
+    },
+    {
+      "path": "core/integration/testdata/modules/python/id/fn/main.py",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/python/id/fn/main.py"
+    },
+    {
+      "path": "core/integration/testdata/modules/python/ifaces/.dagger/src/caller/main.py",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/python/ifaces/.dagger/src/caller/main.py"
+    },
+    {
+      "path": "core/integration/testdata/modules/typescript/base-alias/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/typescript/base-alias/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/modules/typescript/base-dep/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/typescript/base-dep/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/modules/typescript/base-minimal/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/typescript/base-minimal/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/modules/typescript/base-runtime-detection/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/typescript/base-runtime-detection/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/modules/typescript/base-syntax/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/typescript/base-syntax/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/modules/typescript/base-test/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/typescript/base-test/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/modules/typescript/benchmark-lots-functions/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/typescript/benchmark-lots-functions/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/modules/typescript/call-enum-list/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/typescript/call-enum-list/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/modules/typescript/codegen-optionals/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/typescript/codegen-optionals/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/modules/typescript/config-include-exclude/dagger/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/typescript/config-include-exclude/dagger/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/modules/typescript/constructor-basic/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/typescript/constructor-basic/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/modules/typescript/constructor-default-factory/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/typescript/constructor-default-factory/src/index.ts"
+    },
+    {
+      "path": "core/integration/testdata/modules/typescript/constructor-fields-only/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "core/integration/testdata/modules/typescript/constructor-fields-only/src/index.ts"
+    }
+  ],
+  "route_count": 56,
+  "model_count": 13806,
+  "migration_count": 1,
+  "config_requirement_count": 79,
+  "build_deployment": [
+    ".github/workflows/.gitattributes",
+    ".github/workflows/changelog.yml",
+    ".github/workflows/checks.yml",
+    ".github/workflows/deploy-docs.yml",
+    ".github/workflows/publish.yml",
+    ".github/workflows/stale.yml",
+    ".github/workflows/trace-workflows.yml",
+    "core/integration/testdata/agents/editor-py/pyproject.toml",
+    "core/integration/testdata/agents/editor-ts/package.json",
+    "core/integration/testdata/checks/hello-with-checks-py/pyproject.toml",
+    "core/integration/testdata/checks/hello-with-checks-ts/package.json",
+    "core/integration/testdata/generators/hello-with-generators-py/pyproject.toml",
+    "core/integration/testdata/generators/hello-with-generators-ts/package.json",
+    "core/integration/testdata/modules/client-generator/generator-typescript/package.json",
+    "core/integration/testdata/modules/dang/dependency-modules/pychild/pyproject.toml",
+    "core/integration/testdata/modules/dang/dependency-modules/tschild/package.json",
+    "core/integration/testdata/modules/go/runtime-dockerfile-secret/input/Dockerfile",
+    "core/integration/testdata/modules/python/arg-name-defaults/pyproject.toml",
+    "core/integration/testdata/modules/python/base-dep/pyproject.toml",
+    "core/integration/testdata/modules/python/base-test/pyproject.toml",
+    "core/integration/testdata/modules/python/benchmark-lots-functions/pyproject.toml",
+    "core/integration/testdata/modules/python/codegen-optionals/pyproject.toml",
+    "core/integration/testdata/modules/python/constructor-basic/pyproject.toml",
+    "core/integration/testdata/modules/python/constructor-default-factory/pyproject.toml",
+    "core/integration/testdata/modules/python/constructor-fields-only/pyproject.toml",
+    "core/integration/testdata/modules/python/constructor-return-error/pyproject.toml",
+    "core/integration/testdata/modules/python/current-workspace-error/pyproject.toml",
+    "core/integration/testdata/modules/python/description-multi/pyproject.toml",
+    "core/integration/testdata/modules/python/description-single/pyproject.toml",
+    "core/integration/testdata/modules/python/extended/pyproject.toml"
+  ],
+  "coverage": {
+    "full": 809,
+    "partial": 7120,
+    "unsupported": 12666,
+    "parse_error": 0
+  }
+}

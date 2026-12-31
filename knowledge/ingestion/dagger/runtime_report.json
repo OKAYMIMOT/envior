@@ -1,0 +1,59 @@
+{
+  "snapshot_id": "snap_f08451a39cc5f2b19ac7c22e",
+  "commit_sha": "0dc6ed13d71ee0d75ccba7d753fb44f2d3887248",
+  "python_executable": "C:\\Users\\miles\\ENVIOR\\.venv\\Scripts\\python.exe",
+  "discovery": {
+    "test_frameworks": [
+      "pytest"
+    ],
+    "build_commands": [
+      "pytest -q"
+    ],
+    "runtime_requirements": [
+      "python"
+    ],
+    "discovered_test_files": [
+      "core/integration/testdata/modules/python/ifaces/.dagger/src/caller/test_main.py",
+      "hack/artifact-preview/test_capture.py",
+      "sdk/python/tests/client/test_config.py",
+      "sdk/python/tests/client/test_connection_errors.py",
+      "sdk/python/tests/client/test_converter.py",
+      "sdk/python/tests/client/test_default_client.py",
+      "sdk/python/tests/client/test_execute_errors.py",
+      "sdk/python/tests/client/test_inputs.py",
+      "sdk/python/tests/client/test_integration.py",
+      "sdk/python/tests/client/test_response.py",
+      "sdk/python/tests/codegen/test_generator.py",
+      "sdk/python/tests/mod/test_collections.py",
+      "sdk/python/tests/mod/test_enum_docstrings.py",
+      "sdk/python/tests/mod/test_forward_reference.py",
+      "sdk/python/tests/mod/test_future_annotations.py",
+      "sdk/python/tests/mod/test_interfaces.py",
+      "sdk/python/tests/mod/test_registration.py",
+      "sdk/python/tests/mod/test_results.py",
+      "sdk/python/tests/mod/test_utils.py",
+      "sdk/python/tests/provisioning/test_cli.py",
+      "sdk/python/tests/provisioning/test_cli_fallback.py",
+      "sdk/python/tests/provisioning/test_download.py",
+      "sdk/python/tests/provisioning/test_integration_connection.py",
+      "sdk/typescript/src/api/test/api.spec.ts",
+      "sdk/typescript/src/common/graphql/client.spec.ts",
+      "sdk/typescript/src/module/introspector/test/case_convertor.spec.ts",
+      "sdk/typescript/src/module/introspector/test/collection_state.spec.ts",
+      "sdk/typescript/src/module/introspector/test/files.spec.ts",
+      "sdk/typescript/src/module/introspector/test/introspection_json.spec.ts",
+      "sdk/typescript/src/module/introspector/test/invoke.spec.ts",
+      "sdk/typescript/src/module/introspector/test/registry.spec.ts",
+      "sdk/typescript/src/module/introspector/test/scan.spec.ts",
+      "sdk/typescript/src/provisioning/bin.spec.ts",
+      "sdk/typescript/src/test/connect.spec.ts"
+    ],
+    "tests_discovered_count": 34
+  },
+  "tests_discovered": 34,
+  "tests_executed": false,
+  "tests_passed": false,
+  "unrun_reason": "execution_not_requested",
+  "maturity_score": "L2",
+  "execution": null
+}

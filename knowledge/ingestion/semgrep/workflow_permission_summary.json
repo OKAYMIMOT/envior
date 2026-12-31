@@ -1,0 +1,260 @@
+{
+  "snapshot_id": "snap_bfddddd68f0b5f781f39bca9",
+  "commit_sha": "b4c8eefe0266a513f5e159ea8bd9ab8a9e7f8fef",
+  "state_transition_count": 29,
+  "sample_state_transitions": [
+    {
+      "target_state": "ISSUE_TAB_OPEN",
+      "confidence": "observed",
+      "evidence": "cli/tests/default/mcp/test_findings_filter.py:23"
+    },
+    {
+      "target_state": "ISSUE_TAB_FIXING",
+      "confidence": "observed",
+      "evidence": "cli/tests/default/mcp/test_findings_filter.py:44"
+    },
+    {
+      "target_state": "parse_stream_start",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_implicit_document_start",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_block_node",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_document_content",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_document_start",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_indentless_sequence_entry",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_flow_sequence_first_entry",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_flow_mapping_first_key",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_block_sequence_first_entry",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_block_mapping_first_key",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_block_sequence_entry",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_indentless_sequence_entry",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_block_mapping_value",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_block_mapping_key",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_block_mapping_key",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_flow_sequence_entry_mapping_key",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_flow_sequence_entry_mapping_value",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_flow_sequence_entry_mapping_end",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_flow_sequence_entry_mapping_end",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_flow_sequence_entry",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_flow_mapping_value",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_flow_mapping_key",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    },
+    {
+      "target_state": "parse_flow_mapping_key",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:63"
+    }
+  ],
+  "event_job_count": 24,
+  "sample_events_and_jobs": [
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "cli/src/semgrep/meta.py:674"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:43"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:43"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:43"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:43"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:43"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:57"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:57"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:57"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:57"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:57"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:57"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:57"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:57"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:57"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:57"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:57"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:57"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:57"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:57"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:57"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:58"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:58"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "tests/perf/swagger-ui-bundle.js:58"
+    }
+  ],
+  "auth_boundary_count": 0,
+  "roles_and_permissions": [
+    "Role.USER"
+  ],
+  "ownership_rule_count": 11
+}

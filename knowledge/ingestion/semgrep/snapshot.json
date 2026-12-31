@@ -1,0 +1,230 @@
+{
+  "snapshot_id": "snap_377b40a1b0fe18ac7bd7187b",
+  "repo_url": "https://github.com/semgrep/semgrep",
+  "commit_sha": "b4c8eefe0266a513f5e159ea8bd9ab8a9e7f8fef",
+  "content_sha256": "12e5d3885780c7b2e5f8f501c7d79d8138d994be1e417e52596e13148b12ada9",
+  "file_count": 13249,
+  "excluded_count": 2,
+  "licenses": [
+    {
+      "path": "LICENSE",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "cli/LICENSE",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "cli/src/semdep/external/packaging/LICENSE",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "cli/src/semdep/external/packaging/LICENSE.APACHE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "cli/src/semdep/external/packaging/LICENSE.BSD",
+      "spdx_id": "BSD-3-Clause"
+    },
+    {
+      "path": "cli/src/semdep/external/parsy/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "cli/src/semgrep/semgrep_interfaces/LICENSE",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "cli/src/semgrep/semgrep_interfaces/NOTICE",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "languages/bash/tree-sitter/semgrep-bash/fyi/semgrep-grammars/src/tree-sitter-bash/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/cairo/tree-sitter/semgrep-cairo/fyi/semgrep-grammars/src/tree-sitter-cairo/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/circom/tree-sitter/semgrep-circom/fyi/semgrep-grammars/src/tree-sitter-circom/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/cpp/menhir/license.txt",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "languages/cpp/tree-sitter/semgrep-cpp/fyi/semgrep-grammars/src/tree-sitter-c/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/cpp/tree-sitter/semgrep-cpp/fyi/semgrep-grammars/src/tree-sitter-cpp/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/csharp/tree-sitter/semgrep-c-sharp/fyi/semgrep-grammars/src/tree-sitter-c-sharp/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/dart/tree-sitter/semgrep-dart/fyi/semgrep-grammars/src/tree-sitter-dart/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/dockerfile/tree-sitter/semgrep-dockerfile/fyi/semgrep-grammars/src/tree-sitter-dockerfile/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/fga/tree-sitter/semgrep-fga/fyi/semgrep-grammars/src/tree-sitter-fga/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/go/tree-sitter/semgrep-go/fyi/semgrep-grammars/src/tree-sitter-go/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/hack/tree-sitter/semgrep-hack/fyi/semgrep-grammars/src/tree-sitter-hack/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/html/tree-sitter/semgrep-html/fyi/semgrep-grammars/src/tree-sitter-html/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/java/tree-sitter/semgrep-java/fyi/semgrep-grammars/src/tree-sitter-java/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/javascript/menhir/license.txt",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "languages/jsonnet/tree-sitter/semgrep-jsonnet/fyi/semgrep-grammars/src/tree-sitter-jsonnet/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/julia/tree-sitter/semgrep-julia/fyi/semgrep-grammars/src/tree-sitter-julia/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/kotlin/tree-sitter/semgrep-kotlin/fyi/semgrep-grammars/src/tree-sitter-kotlin/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/lisp/tree-sitter/semgrep-clojure/fyi/semgrep-grammars/src/tree-sitter-clojure/COPYING.txt",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "languages/lua/tree-sitter/semgrep-lua/fyi/semgrep-grammars/src/tree-sitter-lua/LICENSE.md",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/move_on_aptos/tree-sitter/semgrep-move-on-aptos/fyi/semgrep-grammars/src/tree-sitter-move-on-aptos/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "languages/move_on_sui/tree-sitter/semgrep-move-on-sui/fyi/semgrep-grammars/src/tree-sitter-move-on-sui/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/objc/tree-sitter/semgrep-objc/fyi/semgrep-grammars/src/tree-sitter-objc/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/ocaml/menhir/license_parser_ml_mly.txt",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "languages/ocaml/tree-sitter/semgrep-ocaml/fyi/semgrep-grammars/src/tree-sitter-ocaml/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/php/tree-sitter/semgrep-php/fyi/semgrep-grammars/src/tree-sitter-php/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/promql/tree-sitter/semgrep-promql/fyi/semgrep-grammars/src/tree-sitter-promql/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "languages/protobuf/tree-sitter/semgrep-proto/fyi/semgrep-grammars/src/tree-sitter-proto/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/python/menhir/license.txt",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "languages/python/tree-sitter/semgrep-python/fyi/semgrep-grammars/src/tree-sitter-python/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/ruby/tree-sitter/semgrep-ruby/fyi/semgrep-grammars/src/tree-sitter-ruby/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/rust/tree-sitter/semgrep-rust/fyi/semgrep-grammars/src/tree-sitter-rust/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/scala/tree-sitter/semgrep-scala/fyi/semgrep-grammars/src/tree-sitter-scala/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/solidity/tree-sitter/semgrep-solidity/fyi/semgrep-grammars/src/tree-sitter-solidity/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/swift/tree-sitter/semgrep-swift/fyi/semgrep-grammars/src/tree-sitter-swift/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/terraform/tree-sitter/semgrep-hcl/fyi/semgrep-grammars/src/tree-sitter-hcl/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "languages/typescript/tree-sitter/semgrep-tsx/fyi/semgrep-grammars/src/tree-sitter-javascript/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/typescript/tree-sitter/semgrep-tsx/fyi/semgrep-grammars/src/tree-sitter-typescript/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/typescript/tree-sitter/semgrep-typescript/fyi/semgrep-grammars/src/tree-sitter-javascript/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "languages/typescript/tree-sitter/semgrep-typescript/fyi/semgrep-grammars/src/tree-sitter-typescript/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "libs/commons/license.txt",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "libs/lib_parsing/license.txt",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "libs/ocaml-tree-sitter-semgrep/LICENSE",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "libs/ocaml-tree-sitter-semgrep/core/LICENSE",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "libs/ocaml-tree-sitter-semgrep/lang/semgrep-grammars/LICENSE",
+      "spdx_id": "AGPL-3.0"
+    },
+    {
+      "path": "libs/python-str-repr/LICENSE",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "tests/jsonnet/LICENSE.md",
+      "spdx_id": "Apache-2.0"
+    }
+  ]
+}

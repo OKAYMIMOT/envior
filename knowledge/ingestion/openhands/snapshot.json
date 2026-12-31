@@ -1,0 +1,26 @@
+{
+  "snapshot_id": "snap_a17331d89fa22442c0060edc",
+  "repo_url": "https://github.com/OpenHands/OpenHands",
+  "commit_sha": "efaf7d955e02fc329b830150ce9637a005786689",
+  "content_sha256": "e31fe177b7ec843fdae29935deaddc8ff4b85bff7612b8c495fd4e0b34b2433d",
+  "file_count": 3169,
+  "excluded_count": 3,
+  "licenses": [
+    {
+      "path": "LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "__tests__/components/features/alerts/license-banner.test.tsx",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "src/api/cloud/license-service.api.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "src/components/features/alerts/license-banner.tsx",
+      "spdx_id": "detected"
+    }
+  ]
+}

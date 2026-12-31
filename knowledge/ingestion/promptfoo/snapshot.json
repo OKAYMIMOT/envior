@@ -1,0 +1,18 @@
+{
+  "snapshot_id": "snap_49bc19e91f9d001fdf73579f",
+  "repo_url": "https://github.com/promptfoo/promptfoo",
+  "commit_sha": "0476547ab3d6172028fdd5c88706547ac96b69f4",
+  "content_sha256": "5c6f14aca62d043eee7bd91472a29f0ababef387cf3da1f742e26156b09a661c",
+  "file_count": 5878,
+  "excluded_count": 7,
+  "licenses": [
+    {
+      "path": "LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "src/redteam/providers/crescendo/LICENSE",
+      "spdx_id": "MIT"
+    }
+  ]
+}

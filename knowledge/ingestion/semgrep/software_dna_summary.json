@@ -1,0 +1,177 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_377b40a1b0fe18ac7bd7187b",
+  "commit_sha": "b4c8eefe0266a513f5e159ea8bd9ab8a9e7f8fef",
+  "module_count": 3127,
+  "dependency_edge_count": 3283,
+  "entrypoint_count": 27,
+  "entrypoints": [
+    {
+      "path": ".github/workflows/libs/bump-uses.py",
+      "confidence": "observed",
+      "evidence": ".github/workflows/libs/bump-uses.py"
+    },
+    {
+      "path": "cli/src/semdep/external/packaging/_musllinux.py",
+      "confidence": "observed",
+      "evidence": "cli/src/semdep/external/packaging/_musllinux.py"
+    },
+    {
+      "path": "cli/src/semgrep/__main__.py",
+      "confidence": "observed",
+      "evidence": "cli/src/semgrep/__main__.py"
+    },
+    {
+      "path": "cli/src/semgrep/main.py",
+      "confidence": "observed",
+      "evidence": "cli/src/semgrep/main.py"
+    },
+    {
+      "path": "cli/src/semgrep/console_scripts/entrypoint.py",
+      "confidence": "observed",
+      "evidence": "cli/src/semgrep/console_scripts/entrypoint.py"
+    },
+    {
+      "path": "cli/src/semgrep/console_scripts/pysemgrep.py",
+      "confidence": "observed",
+      "evidence": "cli/src/semgrep/console_scripts/pysemgrep.py"
+    },
+    {
+      "path": "cli/src/semgrep/external/pymmh3.py",
+      "confidence": "observed",
+      "evidence": "cli/src/semgrep/external/pymmh3.py"
+    },
+    {
+      "path": "cli/src/semgrep/mcp/server.py",
+      "confidence": "inferred",
+      "evidence": "cli/src/semgrep/mcp/server.py"
+    },
+    {
+      "path": "cli/src/semgrep/semgrep_interfaces/scripts/jsonschema2protobuf.py",
+      "confidence": "observed",
+      "evidence": "cli/src/semgrep/semgrep_interfaces/scripts/jsonschema2protobuf.py"
+    },
+    {
+      "path": "cli/src/semgrep/semgrep_interfaces/scripts/validate.py",
+      "confidence": "observed",
+      "evidence": "cli/src/semgrep/semgrep_interfaces/scripts/validate.py"
+    },
+    {
+      "path": "cli/tests/default/e2e/targets/dependency_aware/dependency_path_deep/index.js",
+      "confidence": "inferred",
+      "evidence": "cli/tests/default/e2e/targets/dependency_aware/dependency_path_deep/index.js"
+    },
+    {
+      "path": "cli/tests/default/e2e/targets/dependency_aware/uv/hello.py",
+      "confidence": "observed",
+      "evidence": "cli/tests/default/e2e/targets/dependency_aware/uv/hello.py"
+    },
+    {
+      "path": "cli/tests/default/e2e/targets/join_rules/recursive/flask-deep-stored-xss-example/targets/app/app.py",
+      "confidence": "inferred",
+      "evidence": "cli/tests/default/e2e/targets/join_rules/recursive/flask-deep-stored-xss-example/targets/app/app.py"
+    },
+    {
+      "path": "cli/tests/default/e2e/targets/join_rules/user-input-escaped-with-safe/app.py",
+      "confidence": "observed",
+      "evidence": "cli/tests/default/e2e/targets/join_rules/user-input-escaped-with-safe/app.py"
+    },
+    {
+      "path": "libs/ocaml-tree-sitter-semgrep/scripts/grammar_registry.py",
+      "confidence": "observed",
+      "evidence": "libs/ocaml-tree-sitter-semgrep/scripts/grammar_registry.py"
+    },
+    {
+      "path": "libs/ocaml-tree-sitter-semgrep/scripts/select_grammar_tests.py",
+      "confidence": "observed",
+      "evidence": "libs/ocaml-tree-sitter-semgrep/scripts/select_grammar_tests.py"
+    },
+    {
+      "path": "libs/ocaml-tree-sitter-semgrep/scripts/sync-grammar-fyi.py",
+      "confidence": "observed",
+      "evidence": "libs/ocaml-tree-sitter-semgrep/scripts/sync-grammar-fyi.py"
+    },
+    {
+      "path": "perf/benchmark-against-version.py",
+      "confidence": "observed",
+      "evidence": "perf/benchmark-against-version.py"
+    },
+    {
+      "path": "perf/r2c-rules/flask.yml",
+      "confidence": "observed",
+      "evidence": "perf/r2c-rules/flask.yml"
+    },
+    {
+      "path": "perf/r2c-rules/r2c-security-audit.yml",
+      "confidence": "observed",
+      "evidence": "perf/r2c-rules/r2c-security-audit.yml"
+    },
+    {
+      "path": "scripts/compare.py",
+      "confidence": "observed",
+      "evidence": "scripts/compare.py"
+    },
+    {
+      "path": "scripts/generate_cheatsheet.py",
+      "confidence": "observed",
+      "evidence": "scripts/generate_cheatsheet.py"
+    },
+    {
+      "path": "scripts/merge-rules.py",
+      "confidence": "observed",
+      "evidence": "scripts/merge-rules.py"
+    },
+    {
+      "path": "scripts/validate-system-ca.py",
+      "confidence": "observed",
+      "evidence": "scripts/validate-system-ca.py"
+    },
+    {
+      "path": "tests/patterns/python/misc_if1.py",
+      "confidence": "observed",
+      "evidence": "tests/patterns/python/misc_if1.py"
+    }
+  ],
+  "route_count": 12,
+  "model_count": 422,
+  "migration_count": 0,
+  "config_requirement_count": 139,
+  "build_deployment": [
+    ".github/workflows/.codemapignore",
+    ".github/workflows/Makefile",
+    ".github/workflows/README.md",
+    ".github/workflows/build-test-core-x86.jsonnet",
+    ".github/workflows/build-test-core-x86.yml",
+    ".github/workflows/build-test-docker.jsonnet",
+    ".github/workflows/build-test-docker.yml",
+    ".github/workflows/build-test-osx-arm64.jsonnet",
+    ".github/workflows/build-test-osx-arm64.yml",
+    ".github/workflows/libs/actions.libsonnet",
+    ".github/workflows/libs/bump-uses.py",
+    ".github/workflows/libs/docker.libsonnet",
+    ".github/workflows/libs/gha.libsonnet",
+    ".github/workflows/libs/semgrep.libsonnet",
+    ".github/workflows/libs/uses.json",
+    ".github/workflows/libs/uses.libsonnet",
+    ".github/workflows/libs/useslockfile.json",
+    ".github/workflows/libs/util.libsonnet",
+    ".github/workflows/libs/windows.libsonnet",
+    ".github/workflows/lint.jsonnet",
+    ".github/workflows/lint.yml",
+    ".github/workflows/nightly.jsonnet",
+    ".github/workflows/nightly.yml",
+    ".github/workflows/ocaml-tree-sitter-ci.jsonnet",
+    ".github/workflows/ocaml-tree-sitter-ci.yml",
+    ".github/workflows/ocaml-tree-sitter-test-languages.jsonnet",
+    ".github/workflows/ocaml-tree-sitter-test-languages.yml",
+    ".github/workflows/ocaml-tree-sitter.libsonnet",
+    ".github/workflows/pr-checklist.yaml",
+    ".github/workflows/scanner-memory-safety.jsonnet"
+  ],
+  "coverage": {
+    "full": 944,
+    "partial": 2183,
+    "unsupported": 10098,
+    "parse_error": 24
+  }
+}

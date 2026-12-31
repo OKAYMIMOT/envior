@@ -1,0 +1,117 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_1442f81f39455d53ee62c626",
+  "commit_sha": "097165b2a8939d9842e2bbfd3ac24a6bb8454e2b",
+  "module_count": 2599,
+  "dependency_edge_count": 7653,
+  "entrypoint_count": 13,
+  "entrypoints": [
+    {
+      "path": "ui/lint-rules/index.js",
+      "confidence": "inferred",
+      "evidence": "ui/lint-rules/index.js"
+    },
+    {
+      "path": "ui/packages/design-system/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "ui/packages/design-system/src/index.ts"
+    },
+    {
+      "path": "ui/packages/design-system/src/date/index.ts",
+      "confidence": "inferred",
+      "evidence": "ui/packages/design-system/src/date/index.ts"
+    },
+    {
+      "path": "ui/packages/design-system/src/i18n/index.ts",
+      "confidence": "inferred",
+      "evidence": "ui/packages/design-system/src/i18n/index.ts"
+    },
+    {
+      "path": "ui/packages/hey-api-plugin/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "ui/packages/hey-api-plugin/src/index.ts"
+    },
+    {
+      "path": "ui/packages/kestra-sdk/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "ui/packages/kestra-sdk/src/index.ts"
+    },
+    {
+      "path": "ui/packages/kestra-sdk/src/openapi/index.ts",
+      "confidence": "inferred",
+      "evidence": "ui/packages/kestra-sdk/src/openapi/index.ts"
+    },
+    {
+      "path": "ui/packages/kestra-sdk/src/openapi/client/index.ts",
+      "confidence": "inferred",
+      "evidence": "ui/packages/kestra-sdk/src/openapi/client/index.ts"
+    },
+    {
+      "path": "ui/packages/plumage/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "ui/packages/plumage/src/index.ts"
+    },
+    {
+      "path": "ui/packages/plumage/src/themes/index.ts",
+      "confidence": "inferred",
+      "evidence": "ui/packages/plumage/src/themes/index.ts"
+    },
+    {
+      "path": "ui/packages/slot-contracts/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "ui/packages/slot-contracts/src/index.ts"
+    },
+    {
+      "path": "ui/packages/topology/src/index.ts",
+      "confidence": "inferred",
+      "evidence": "ui/packages/topology/src/index.ts"
+    },
+    {
+      "path": "ui/src/composables/monaco/artifacts/index.ts",
+      "confidence": "inferred",
+      "evidence": "ui/src/composables/monaco/artifacts/index.ts"
+    }
+  ],
+  "route_count": 0,
+  "model_count": 2920,
+  "migration_count": 70,
+  "config_requirement_count": 32,
+  "build_deployment": [
+    ".devcontainer/Dockerfile",
+    ".github/workflows/auto-translate-ui-keys.yml",
+    ".github/workflows/codespell.yml",
+    ".github/workflows/e2e-scheduling.yml",
+    ".github/workflows/ee-compile-check-manual.yml",
+    ".github/workflows/ee-openapi-result.yml",
+    ".github/workflows/global-create-new-release-branch.yml",
+    ".github/workflows/global-push-base-image.yml",
+    ".github/workflows/global-start-release.yml",
+    ".github/workflows/helm-unittest.yml",
+    ".github/workflows/main-build.yml",
+    ".github/workflows/pre-release.yml",
+    ".github/workflows/publish-design-system.yml",
+    ".github/workflows/publish-docs.yml",
+    ".github/workflows/publish-hey-api-plugin.yml",
+    ".github/workflows/pull-request-cleanup.yml",
+    ".github/workflows/pull-request.yml",
+    ".github/workflows/release-docker.yml",
+    ".github/workflows/security-scan.yml",
+    ".github/workflows/sync-slot-contracts.yml",
+    ".github/workflows/translations-generate-for-pr.yml",
+    ".github/workflows/translations-pr-comment.yml",
+    ".github/workflows/translations-push.yml",
+    ".github/workflows/update-generated-sdk.yml",
+    ".oss-scanner/Dockerfile",
+    "Dockerfile",
+    "Makefile",
+    "docker-compose.yml",
+    "e2e/package.json",
+    "ui/package.json"
+  ],
+  "coverage": {
+    "full": 0,
+    "partial": 2599,
+    "unsupported": 4565,
+    "parse_error": 0
+  }
+}

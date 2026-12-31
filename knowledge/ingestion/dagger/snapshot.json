@@ -1,0 +1,138 @@
+{
+  "snapshot_id": "snap_a0a74298f9696ebe9a81abb4",
+  "repo_url": "https://github.com/dagger/dagger",
+  "commit_sha": "0dc6ed13d71ee0d75ccba7d753fb44f2d3887248",
+  "content_sha256": "d258dbd0b2861b39e2fb28a0c90c50f11883932c98c498e70e7f42d3b5740922",
+  "file_count": 20595,
+  "excluded_count": 10,
+  "licenses": [
+    {
+      "path": "LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "NOTICE",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "cmd/dialstdio/NOTICE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "cmd/dnsname/NOTICE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "cmd/engine/NOTICE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "core/integration/testdata/modules/go/path-context-directory-01/LICENSE",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "core/integration/testdata/modules/go/path-context-directory-04/LICENSE",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "core/integration/testdata/modules/go/path-ignore/LICENSE",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "core/integration/testdata/modules/python/path-context-directory-02/LICENSE",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "core/integration/testdata/modules/python/path-context-directory-05/LICENSE",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "core/integration/testdata/modules/typescript/path-context-directory-03/LICENSE",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "core/integration/testdata/modules/typescript/path-context-directory-06/LICENSE",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "dagql/idtui/viztest/sdks/php/sdk/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "dagql/idtui/viztest/sdks/python/sdk/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "dagql/idtui/viztest/sdks/ruby/sdk/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "engine/vcs/LICENSE",
+      "spdx_id": "BSD-3-Clause"
+    },
+    {
+      "path": "internal/buildkit/NOTICE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "internal/fastbolt/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "internal/fastbolt/NOTICE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "internal/fsutil/NOTICE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "sdk/dotnet/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "sdk/elixir/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "sdk/go/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "sdk/java/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "sdk/php/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "sdk/python/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "sdk/rust/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "sdk/rust/crates/dagger-codegen/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "sdk/rust/crates/dagger-sdk/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "sdk/typescript/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "util/patternmatcher/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "util/patternmatcher/NOTICE",
+      "spdx_id": "detected"
+    }
+  ]
+}

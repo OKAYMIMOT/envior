@@ -1,0 +1,177 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_5fbd66dced9f5f1ef2899853",
+  "commit_sha": "2c912245a15881e3a1bb5ccf7dc0643a11459747",
+  "module_count": 16169,
+  "dependency_edge_count": 142429,
+  "entrypoint_count": 335,
+  "entrypoints": [
+    {
+      "path": ".github/packaging/build_backend.py",
+      "confidence": "observed",
+      "evidence": ".github/packaging/build_backend.py"
+    },
+    {
+      "path": ".github/packaging/cli_package.py",
+      "confidence": "observed",
+      "evidence": ".github/packaging/cli_package.py"
+    },
+    {
+      "path": ".github/scripts/assert_ci_coverage.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/assert_ci_coverage.py"
+    },
+    {
+      "path": ".github/scripts/assert_secret_absent.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/assert_secret_absent.py"
+    },
+    {
+      "path": ".github/scripts/assert_workflow_dir_hygiene.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/assert_workflow_dir_hygiene.py"
+    },
+    {
+      "path": ".github/scripts/e2e_egress_sentinel.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/e2e_egress_sentinel.py"
+    },
+    {
+      "path": ".github/scripts/read_rc_version.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/read_rc_version.py"
+    },
+    {
+      "path": ".github/scripts/run_llm_translation_tests.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/run_llm_translation_tests.py"
+    },
+    {
+      "path": ".github/scripts/run_merge_smoke.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/run_merge_smoke.py"
+    },
+    {
+      "path": ".github/scripts/scan_keywords.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/scan_keywords.py"
+    },
+    {
+      "path": ".github/scripts/smoke_test_native_wheel.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/smoke_test_native_wheel.py"
+    },
+    {
+      "path": ".github/scripts/verify_linux_native_wheel.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/verify_linux_native_wheel.py"
+    },
+    {
+      "path": ".github/scripts/ci/check_breaking_change_plan.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/ci/check_breaking_change_plan.py"
+    },
+    {
+      "path": ".github/scripts/ci/check_pr_file_cap.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/ci/check_pr_file_cap.py"
+    },
+    {
+      "path": ".github/scripts/ci/prepare_replica_roles.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/ci/prepare_replica_roles.py"
+    },
+    {
+      "path": ".github/scripts/ci/run_parallel_checks.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/ci/run_parallel_checks.py"
+    },
+    {
+      "path": ".github/scripts/ci/stop_integration_processes.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/ci/stop_integration_processes.py"
+    },
+    {
+      "path": ".github/scripts/ci/verify_integration_browser.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/ci/verify_integration_browser.py"
+    },
+    {
+      "path": ".github/scripts/ci/wait_integration_services.py",
+      "confidence": "observed",
+      "evidence": ".github/scripts/ci/wait_integration_services.py"
+    },
+    {
+      "path": ".github/workflows/guard-fork-dependencies.yml",
+      "confidence": "observed",
+      "evidence": ".github/workflows/guard-fork-dependencies.yml"
+    },
+    {
+      "path": "litellm/main.py",
+      "confidence": "inferred",
+      "evidence": "litellm/main.py"
+    },
+    {
+      "path": "litellm/a2a_protocol/main.py",
+      "confidence": "inferred",
+      "evidence": "litellm/a2a_protocol/main.py"
+    },
+    {
+      "path": "litellm/assistants/main.py",
+      "confidence": "inferred",
+      "evidence": "litellm/assistants/main.py"
+    },
+    {
+      "path": "litellm/batch_completion/main.py",
+      "confidence": "inferred",
+      "evidence": "litellm/batch_completion/main.py"
+    },
+    {
+      "path": "litellm/batches/main.py",
+      "confidence": "inferred",
+      "evidence": "litellm/batches/main.py"
+    }
+  ],
+  "route_count": 1204,
+  "model_count": 9730,
+  "migration_count": 396,
+  "config_requirement_count": 1465,
+  "build_deployment": [
+    ".github/workflows/auto-close-duplicates.yml",
+    ".github/workflows/breaking-change-advisory.yml",
+    ".github/workflows/check-schema-sync.yml",
+    ".github/workflows/codeql.yml",
+    ".github/workflows/codspeed.yml",
+    ".github/workflows/compat-matrix-image.yml",
+    ".github/workflows/conventional-commits.yml",
+    ".github/workflows/cost-map-guard.yml",
+    ".github/workflows/cost-map-pins-recheck.yml",
+    ".github/workflows/create-rc-branch.yml",
+    ".github/workflows/create-release-branch.yml",
+    ".github/workflows/e2e_record_replay.yml",
+    ".github/workflows/fips-scan.yml",
+    ".github/workflows/guard-fork-dependencies.yml",
+    ".github/workflows/image-scan.yml",
+    ".github/workflows/interactions-spec-canary.yml",
+    ".github/workflows/issue-keyword-labeler.yml",
+    ".github/workflows/issue_fixed_comment.yml",
+    ".github/workflows/issue_label_claude_code.yml",
+    ".github/workflows/issue_label_sync.yml",
+    ".github/workflows/linear-release.yml",
+    ".github/workflows/mutation-test.yml",
+    ".github/workflows/oss-pr-file-cap.yml",
+    ".github/workflows/osv-scan.yml",
+    ".github/workflows/publish-lint-base-counts.yml",
+    ".github/workflows/root-entry-limit.yml",
+    ".github/workflows/scorecard.yml",
+    ".github/workflows/sql-work-budget.yml",
+    ".github/workflows/stale.yml",
+    ".github/workflows/sync-schema.yml"
+  ],
+  "coverage": {
+    "full": 10316,
+    "partial": 5853,
+    "unsupported": 1544,
+    "parse_error": 0
+  }
+}

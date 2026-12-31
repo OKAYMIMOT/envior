@@ -1,0 +1,18 @@
+{
+  "snapshot_id": "snap_44140603cfe03e95a0b45cc6",
+  "commit_sha": "ec4c21b2d597091ac09ecc278f3bcc172575a987",
+  "python_executable": "C:\\Users\\miles\\ENVIOR\\.venv\\Scripts\\python.exe",
+  "discovery": {
+    "test_frameworks": [],
+    "build_commands": [],
+    "runtime_requirements": [],
+    "discovered_test_files": [],
+    "tests_discovered_count": 0
+  },
+  "tests_discovered": 0,
+  "tests_executed": false,
+  "tests_passed": false,
+  "unrun_reason": "no_tests_discovered",
+  "maturity_score": "L1",
+  "execution": null
+}

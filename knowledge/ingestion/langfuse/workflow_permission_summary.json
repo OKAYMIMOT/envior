@@ -1,0 +1,270 @@
+{
+  "snapshot_id": "snap_ee2a9a0a1c1f5c3687b035c0",
+  "commit_sha": "00963e6fe69033d2be365a0345675bac3e658e22",
+  "state_transition_count": 125,
+  "sample_state_transitions": [
+    {
+      "target_state": "open",
+      "confidence": "observed",
+      "evidence": "packages/eslint-plugin/src/rules/require-title-with-truncate.test.ts:22"
+    },
+    {
+      "target_state": "ACTIVE",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/features/monitors/processor/processor.ts:477"
+    },
+    {
+      "target_state": "ACTIVE",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/features/monitors/scheduler/scheduler.ts:142"
+    },
+    {
+      "target_state": "ready",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/server/automationReadiness.test.ts:18"
+    },
+    {
+      "target_state": "end",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/server/automationReadiness.test.ts:36"
+    },
+    {
+      "target_state": "DECRYPT_ONLY",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/server/ee/encryption/keyring.test.ts:69"
+    },
+    {
+      "target_state": "ACTIVE",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/server/repositories/dataset-items.ts:1619"
+    },
+    {
+      "target_state": "completed_with_errors",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/server/topics/queue.test.ts:77"
+    },
+    {
+      "target_state": "Focus",
+      "confidence": "observed",
+      "evidence": "web/.storybook/docs/ThemeTokens/Color.tsx:311"
+    },
+    {
+      "target_state": "Disabled",
+      "confidence": "observed",
+      "evidence": "web/.storybook/docs/ThemeTokens/Color.tsx:334"
+    },
+    {
+      "target_state": "ACTIVE",
+      "confidence": "observed",
+      "evidence": "web/src/__tests__/server/evaluator-v2-repository.servertest.ts:79"
+    },
+    {
+      "target_state": "RUNNING",
+      "confidence": "observed",
+      "evidence": "web/src/__tests__/server/unit/halo-automation-access.servertest.ts:137"
+    },
+    {
+      "target_state": "SUCCEEDED",
+      "confidence": "observed",
+      "evidence": "web/src/__tests__/server/unit/halo-automation-access.servertest.ts:186"
+    },
+    {
+      "target_state": "ready",
+      "confidence": "observed",
+      "evidence": "web/src/__tests__/server/unit/run-mcp-tool.servertest.ts:160"
+    },
+    {
+      "target_state": "wait",
+      "confidence": "observed",
+      "evidence": "web/src/__tests__/server/unit/run-mcp-tool.servertest.ts:175"
+    },
+    {
+      "target_state": "running",
+      "confidence": "observed",
+      "evidence": "web/src/__tests__/server/unit/topics.servertest.ts:794"
+    },
+    {
+      "target_state": "failed",
+      "confidence": "observed",
+      "evidence": "web/src/__tests__/server/unit/topics.servertest.ts:815"
+    },
+    {
+      "target_state": "failed",
+      "confidence": "observed",
+      "evidence": "web/src/__tests__/server/unit/topics.servertest.ts:845"
+    },
+    {
+      "target_state": "ready",
+      "confidence": "observed",
+      "evidence": "web/src/__tests__/server/unit/web-callout-rate-limit.servertest.ts:111"
+    },
+    {
+      "target_state": "open",
+      "confidence": "observed",
+      "evidence": "web/src/components/GroupedScoreBadges.stories.tsx:82"
+    },
+    {
+      "target_state": "internal",
+      "confidence": "observed",
+      "evidence": "web/src/components/PagedSettingsContainer.tsx:202"
+    },
+    {
+      "target_state": "error",
+      "confidence": "observed",
+      "evidence": "web/src/components/EmailTagInput/components/InvalidEmailTag.tsx:20"
+    },
+    {
+      "target_state": "ready",
+      "confidence": "observed",
+      "evidence": "web/src/components/MediaTag/MediaTag.clienttest.tsx:34"
+    },
+    {
+      "target_state": "ready",
+      "confidence": "observed",
+      "evidence": "web/src/components/MediaTag/MediaTag.clienttest.tsx:52"
+    },
+    {
+      "target_state": "ready",
+      "confidence": "observed",
+      "evidence": "web/src/components/MediaTag/MediaTag.clienttest.tsx:70"
+    }
+  ],
+  "event_job_count": 305,
+  "sample_events_and_jobs": [
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/scripts/seeder/scenarios/topics-evaluation.ts:92"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/scripts/seeder/scenarios/topics-evaluation.ts:102"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/features/inAppAgent/types.ts:78"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/features/monitors/scheduler/scheduler.ts:35"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/features/monitors/scheduler/scheduler.ts:36"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/features/monitors/scheduler/scheduler.ts:38"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/features/pagerduty/pagerDutyClient.ts:24"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/features/pagerduty/pagerDutyClient.ts:30"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/features/pagerduty/pagerDutyClient.ts:35"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/features/pagerduty/pagerDutyClient.ts:41"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/questionnaire.test.ts:39"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/questionnaire.test.ts:75"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/server/automationOccurrences.test.ts:28"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/server/automationOccurrences.ts:55"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/server/automationOccurrences.ts:60"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/server/automationSchedule.ts:126"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/server/automationSchedule.ts:127"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/server/automationSchedule.ts:129"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/server/automationSchedule.ts:130"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/server/automationSchedule.ts:150"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/server/automationSchedule.ts:151"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/server/automationSchedule.ts:153"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/server/automationSchedule.ts:154"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/server/automationSchedule.ts:182"
+    },
+    {
+      "mechanism": "schedule",
+      "confidence": "observed",
+      "evidence": "packages/shared/src/in-app-agent/server/automationSchedule.ts:204"
+    }
+  ],
+  "auth_boundary_count": 0,
+  "roles_and_permissions": [
+    "Role.ADMIN",
+    "Role.AI_GATEWAY",
+    "Role.MEMBER",
+    "Role.NONE",
+    "Role.OWNER",
+    "Role.VIEWER"
+  ],
+  "ownership_rule_count": 28
+}

@@ -1,0 +1,188 @@
+{
+  "snapshot_id": "snap_f08451a39cc5f2b19ac7c22e",
+  "commit_sha": "0dc6ed13d71ee0d75ccba7d753fb44f2d3887248",
+  "state_transition_count": 10,
+  "sample_state_transitions": [
+    {
+      "target_state": "NO_RETRY",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:50405"
+    },
+    {
+      "target_state": "RETRY",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:50408"
+    },
+    {
+      "target_state": "HEDGING",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:50413"
+    },
+    {
+      "target_state": "TRANSPARENT_ONLY",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:50416"
+    },
+    {
+      "target_state": "COMMITTED",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:50505"
+    },
+    {
+      "target_state": "COMPLETED",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:50515"
+    },
+    {
+      "target_state": "TRANSPARENT_ONLY",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:50533"
+    },
+    {
+      "target_state": "TRANSPARENT_ONLY",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:50572"
+    },
+    {
+      "target_state": "TRANSPARENT_ONLY",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:50620"
+    },
+    {
+      "target_state": "COMPLETED",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:50672"
+    }
+  ],
+  "event_job_count": 26,
+  "sample_events_and_jobs": [
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/python/clients/core/src/dagger_clients/core/__init__.py:1229"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/client.gen.ts:5123"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.d.ts:5975"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:80127"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:80129"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:80131"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:80205"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:80211"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:80211"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:81992"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:81994"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:81997"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:82033"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:82038"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:82038"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:83177"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:83179"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:83197"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:83202"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:83202"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:83268"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:83470"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "dagql/idtui/viztest/sdks/typescript/clients/dagger/core.js:83580"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "sdk/python/src/dagger/client/gen.py:1205"
+    },
+    {
+      "mechanism": "enqueue",
+      "confidence": "observed",
+      "evidence": "sdk/typescript/packages/core/client.gen.ts:5120"
+    }
+  ],
+  "auth_boundary_count": 0,
+  "roles_and_permissions": [],
+  "ownership_rule_count": 0
+}

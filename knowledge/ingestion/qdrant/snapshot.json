@@ -1,0 +1,14 @@
+{
+  "snapshot_id": "snap_671be9c46671514dd6596e14",
+  "repo_url": "https://github.com/qdrant/qdrant",
+  "commit_sha": "9195906acdca6701c8cff9e348e3779ba7be4a9e",
+  "content_sha256": "a94b92e841dfb7f55088c4e3d2b7d111dfbd23b40c04565f33b03ea867d1b7df",
+  "file_count": 2758,
+  "excluded_count": 5,
+  "licenses": [
+    {
+      "path": "LICENSE",
+      "spdx_id": "Apache-2.0"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "snapshot_id": "snap_c570175e4d6afbdcd957081e",
+  "repo_url": "https://github.com/explodinggradients/ragas",
+  "commit_sha": "8c63f10d500c44efbf24fdb9e2920de2104c321c",
+  "content_sha256": "fb221025114c6cb2b0f19aabbd544f2a346d35d04f2482741366827fd07ccfa6",
+  "file_count": 694,
+  "excluded_count": 1,
+  "licenses": [
+    {
+      "path": "LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "examples/LICENSE",
+      "spdx_id": "Apache-2.0"
+    }
+  ]
+}

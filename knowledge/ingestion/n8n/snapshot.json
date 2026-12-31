@@ -1,0 +1,198 @@
+{
+  "snapshot_id": "snap_adbb135b54fdd7bfff995adb",
+  "repo_url": "https://github.com/n8n-io/n8n",
+  "commit_sha": "3e40455ee7d56fd767587339190eb5bb10a5a5f9",
+  "content_sha256": "263f11e5286e2df9c020ea148c875f59c0821b7dc4ba26e441b1f6d2bd626b7e",
+  "file_count": 38897,
+  "excluded_count": 26,
+  "licenses": [
+    {
+      "path": "LICENSE.md",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "LICENSE_EE.md",
+      "spdx_id": "detected"
+    },
+    {
+      "path": ".agents/review-rules/backend/license-enforcement.md",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/@n8n/backend-common/src/license-state.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/@n8n/backend-common/src/__tests__/license-state.test.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/@n8n/cli/LICENSE.md",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/@n8n/codemirror-lang-html/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "packages/@n8n/codemirror-lang-sql/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "packages/@n8n/config/src/configs/license.config.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/@n8n/db/src/repositories/license-metrics.repository.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/@n8n/decorators/src/controller/licensed.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/@n8n/decorators/src/controller/__tests__/license.test.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/@n8n/extension-sdk/LICENSE",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/@n8n/json-schema-to-zod/LICENSE",
+      "spdx_id": "ISC"
+    },
+    {
+      "path": "packages/@n8n/tournament/LICENSE.md",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "packages/@n8n/typeorm/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "packages/cli/src/license.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/src/__tests__/license.test.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/src/errors/response-errors/license-eula-required.error.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/src/errors/response-errors/__tests__/license-eula-required.error.test.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/src/license/license-renewal.task.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/src/license/license.controller.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/src/license/license.service.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/src/license/__tests__/license-renewal.task.test.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/src/license/__tests__/license.controller.test.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/src/license/__tests__/license.service.test.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/src/metrics/license-metrics.service.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/src/metrics/__tests__/license-metrics.service.test.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/test/integration/license-metrics.repository.test.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/test/integration/license.api.test.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/test/integration/commands/license.cmd.test.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/test/integration/scheduling/license-renewal-multi-main.test.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/cli/test/integration/shared/license.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/frontend/@n8n/design-system/src/components/N8nNotice/Notice.stories.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/frontend/@n8n/design-system/src/components/N8nNotice/Notice.test.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/frontend/@n8n/design-system/src/components/N8nNotice/Notice.vue",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/frontend/@n8n/design-system/src/components/N8nNotice/__snapshots__/Notice.test.ts.snap",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/frontend/editor-ui/src/app/constants/notice.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "packages/frontend/editor-ui/src/experiments/recommendedSkills/content/cold-email/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "packages/frontend/editor-ui/src/experiments/recommendedSkills/content/humanizer/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "packages/frontend/editor-ui/src/experiments/recommendedSkills/content/research/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "packages/nodes-base/nodes/Misp/descriptions/NoticelistDescription.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "scripts/experimental/rig/src/licenses.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "scripts/experimental/rig/src/commands/license.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "scripts/experimental/rig/test/licenses.test.ts",
+      "spdx_id": "detected"
+    },
+    {
+      "path": "scripts/licenses/license-overrides.json",
+      "spdx_id": "GPL-3.0"
+    },
+    {
+      "path": "scripts/licenses/__fixtures__/license-overrides.json",
+      "spdx_id": "GPL-3.0"
+    }
+  ]
+}

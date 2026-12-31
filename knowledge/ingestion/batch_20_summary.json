@@ -1,0 +1,217 @@
+{
+  "total": 20,
+  "completed": 20,
+  "succeeded": 17,
+  "failed": 3,
+  "total_capabilities_extracted": 149,
+  "results": [
+    {
+      "repo": "temporalio/temporal",
+      "commit_sha": "196a3b98251a45c16ca567217b0551cc7cfb7ed8",
+      "snapshot_id": "snap_acc9e022c9ef869ff63f945e",
+      "files": 4538,
+      "capabilities": 16,
+      "license": "MIT",
+      "slug": "temporal",
+      "status": "ok",
+      "duration_s": 32.9
+    },
+    {
+      "slug": "n8n",
+      "repo": "n8n-io/n8n",
+      "status": "error",
+      "error": "git clone failed for https://github.com/n8n-io/n8n: Cloning into 'C:\\Users\\miles\\AppData\\Local\\Temp\\envior-ingest-n8n-vge_b5ed\\n8n'...\nUpdating files:   2% (1077/38919)\nUpdating files:   3% (1168/38919)\nerror: unable to create file packages/@n8n/agents/src/__tests__/integration/cassettes/tool-transform-error-resilience/tomodeloutput-throwing-during-resumed-tool-call-stream-does-not-close-with-erro",
+      "duration_s": 72.4
+    },
+    {
+      "repo": "kestra-io/kestra",
+      "commit_sha": "097165b2a8939d9842e2bbfd3ac24a6bb8454e2b",
+      "snapshot_id": "snap_1442f81f39455d53ee62c626",
+      "files": 7164,
+      "capabilities": 19,
+      "license": "Apache-2.0",
+      "slug": "kestra",
+      "status": "ok",
+      "duration_s": 46.0
+    },
+    {
+      "repo": "OpenHands/OpenHands",
+      "commit_sha": "efaf7d955e02fc329b830150ce9637a005786689",
+      "snapshot_id": "snap_a17331d89fa22442c0060edc",
+      "files": 3169,
+      "capabilities": 11,
+      "license": "MIT",
+      "slug": "openhands",
+      "status": "ok",
+      "duration_s": 26.4
+    },
+    {
+      "repo": "BerriAI/litellm",
+      "commit_sha": "2c912245a15881e3a1bb5ccf7dc0643a11459747",
+      "snapshot_id": "snap_5fbd66dced9f5f1ef2899853",
+      "files": 17713,
+      "capabilities": 3,
+      "license": "MIT",
+      "slug": "litellm",
+      "status": "ok",
+      "duration_s": 334.0
+    },
+    {
+      "repo": "vllm-project/vllm",
+      "commit_sha": "7a2304db7dc751449684034cb4cf943aafeead9b",
+      "snapshot_id": "snap_4a67681052b08018f280e519",
+      "files": 10647,
+      "capabilities": 11,
+      "license": "Apache-2.0",
+      "slug": "vllm",
+      "status": "ok",
+      "duration_s": 157.9
+    },
+    {
+      "slug": "langfuse",
+      "repo": "langfuse/langfuse",
+      "status": "error",
+      "error": "git clone failed for https://github.com/langfuse/langfuse: Cloning into 'C:\\Users\\miles\\AppData\\Local\\Temp\\envior-ingest-langfuse-nyye1sji\\langfuse'...\nUpdating files:  11% (1103/9595)\nUpdating files:  12% (1152/9595)\nUpdating files:  13% (1248/9595)\nUpdating files:  14% (1344/9595)\nUpdating files:  15% (1440/9595)\nUpdating files:  16% (1536/9595)\nUpdating files:  17% (1632/9595)\nUpdating files:  ",
+      "duration_s": 10.5
+    },
+    {
+      "repo": "promptfoo/promptfoo",
+      "commit_sha": "0476547ab3d6172028fdd5c88706547ac96b69f4",
+      "snapshot_id": "snap_49bc19e91f9d001fdf73579f",
+      "files": 5878,
+      "capabilities": 9,
+      "license": "MIT",
+      "slug": "promptfoo",
+      "status": "ok",
+      "duration_s": 46.9
+    },
+    {
+      "repo": "explodinggradients/ragas",
+      "commit_sha": "8c63f10d500c44efbf24fdb9e2920de2104c321c",
+      "snapshot_id": "snap_c570175e4d6afbdcd957081e",
+      "files": 694,
+      "capabilities": 3,
+      "license": "Apache-2.0",
+      "slug": "ragas",
+      "status": "ok",
+      "duration_s": 8.6
+    },
+    {
+      "repo": "guardrails-ai/guardrails",
+      "commit_sha": "06d0ff2c5f9bcb493d976b76f885e37e41ce845d",
+      "snapshot_id": "snap_acf59e4f7bdec8ea68678926",
+      "files": 563,
+      "capabilities": 4,
+      "license": "Apache-2.0",
+      "slug": "guardrails",
+      "status": "ok",
+      "duration_s": 5.3
+    },
+    {
+      "repo": "browser-use/browser-use",
+      "commit_sha": "b9e14693e63f32154d30ba1959d7f83ac35800ab",
+      "snapshot_id": "snap_916cdbf309b6959573b14781",
+      "files": 147,
+      "capabilities": 4,
+      "license": "MIT",
+      "slug": "browser-use",
+      "status": "ok",
+      "duration_s": 4.1
+    },
+    {
+      "repo": "microsoft/playwright",
+      "commit_sha": "5b2e4316f09a0dd4f2284ada2fbbbdd5eac1efb2",
+      "snapshot_id": "snap_f000b6a3c4b563de36e5420f",
+      "files": 3153,
+      "capabilities": 7,
+      "license": "Apache-2.0",
+      "slug": "playwright",
+      "status": "ok",
+      "duration_s": 26.8
+    },
+    {
+      "repo": "e2b-dev/E2B",
+      "commit_sha": "67221bb43a8e1acb4c2eeeafa48ecc04cae3a670",
+      "snapshot_id": "snap_175f6850c5e9161eca41fb8b",
+      "files": 1309,
+      "capabilities": 4,
+      "license": "Apache-2.0",
+      "slug": "e2b",
+      "status": "ok",
+      "duration_s": 9.4
+    },
+    {
+      "repo": "daytonaio/daytona",
+      "commit_sha": "ec4c21b2d597091ac09ecc278f3bcc172575a987",
+      "snapshot_id": "snap_e344220993b0779e4f3d461a",
+      "files": 3,
+      "capabilities": 0,
+      "license": "unknown",
+      "slug": "daytona",
+      "status": "ok",
+      "duration_s": 1.3
+    },
+    {
+      "slug": "semgrep",
+      "repo": "semgrep/semgrep",
+      "status": "error",
+      "error": "git clone failed for https://github.com/semgrep/semgrep: Cloning into 'C:\\Users\\miles\\AppData\\Local\\Temp\\envior-ingest-semgrep-tf7kuoc9\\semgrep'...\nfatal: cannot create directory at 'cli/tests/default/e2e-other/snapshots/test_join/test_recursive/rulesjoin_rulesrecursiveflask-deep-stored-xss-exampleflask-stored-xss.yaml-join_rulesrecursiveflask-deep-stored-xss-example': Filename too long\nwarning: C",
+      "duration_s": 44.1
+    },
+    {
+      "repo": "aquasecurity/trivy",
+      "commit_sha": "c022cf9513159bda7ac6774d6b58a67a65c253b6",
+      "snapshot_id": "snap_b08fd5b875a2c154ba61ac9c",
+      "files": 3359,
+      "capabilities": 10,
+      "license": "Apache-2.0",
+      "slug": "trivy",
+      "status": "ok",
+      "duration_s": 19.9
+    },
+    {
+      "repo": "open-telemetry/opentelemetry-collector",
+      "commit_sha": "f66eded4285028b31342469b35bf7ea081b646e7",
+      "snapshot_id": "snap_6cba2ed0ac062d7e0a43275d",
+      "files": 2995,
+      "capabilities": 24,
+      "license": "Apache-2.0",
+      "slug": "opentelemetry-collector",
+      "status": "ok",
+      "duration_s": 11.6
+    },
+    {
+      "repo": "dagger/dagger",
+      "commit_sha": "0dc6ed13d71ee0d75ccba7d753fb44f2d3887248",
+      "snapshot_id": "snap_a0a74298f9696ebe9a81abb4",
+      "files": 20595,
+      "capabilities": 19,
+      "license": "Apache-2.0",
+      "slug": "dagger",
+      "status": "ok",
+      "duration_s": 147.9
+    },
+    {
+      "repo": "qdrant/qdrant",
+      "commit_sha": "9195906acdca6701c8cff9e348e3779ba7be4a9e",
+      "snapshot_id": "snap_671be9c46671514dd6596e14",
+      "files": 2758,
+      "capabilities": 5,
+      "license": "Apache-2.0",
+      "slug": "qdrant",
+      "status": "ok",
+      "duration_s": 27.8
+    },
+    {
+      "repo": "neo4j/neo4j",
+      "commit_sha": "60ecacb5367523cd13217e86342047e25c557632",
+      "snapshot_id": "snap_8aaad8aade616d5f3da53b7d",
+      "files": 14566,
+      "capabilities": 0,
+      "license": "AGPL-3.0",
+      "slug": "neo4j",
+      "status": "ok",
+      "duration_s": 90.8
+    }
+  ]
+}

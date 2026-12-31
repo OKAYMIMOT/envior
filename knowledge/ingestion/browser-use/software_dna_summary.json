@@ -1,0 +1,67 @@
+{
+  "schema_version": "3.0",
+  "snapshot_id": "snap_916cdbf309b6959573b14781",
+  "commit_sha": "b9e14693e63f32154d30ba1959d7f83ac35800ab",
+  "module_count": 92,
+  "dependency_edge_count": 1264,
+  "entrypoint_count": 7,
+  "entrypoints": [
+    {
+      "path": "browser_use/__main__.py",
+      "confidence": "observed",
+      "evidence": "browser_use/__main__.py"
+    },
+    {
+      "path": "browser_use/cli.py",
+      "confidence": "observed",
+      "evidence": "browser_use/cli.py"
+    },
+    {
+      "path": "browser_use/mcp/__main__.py",
+      "confidence": "observed",
+      "evidence": "browser_use/mcp/__main__.py"
+    },
+    {
+      "path": "browser_use/mcp/cli_mcp.py",
+      "confidence": "observed",
+      "evidence": "browser_use/mcp/cli_mcp.py"
+    },
+    {
+      "path": "browser_use/repl/worker.py",
+      "confidence": "observed",
+      "evidence": "browser_use/repl/worker.py"
+    },
+    {
+      "path": "docker/smoke.py",
+      "confidence": "observed",
+      "evidence": "docker/smoke.py"
+    },
+    {
+      "path": "scripts/sync_browser_harness_skill.py",
+      "confidence": "observed",
+      "evidence": "scripts/sync_browser_harness_skill.py"
+    }
+  ],
+  "route_count": 0,
+  "model_count": 12,
+  "migration_count": 0,
+  "config_requirement_count": 50,
+  "build_deployment": [
+    ".github/workflows/claude.yml",
+    ".github/workflows/docker.yml",
+    ".github/workflows/install-script.yml",
+    ".github/workflows/lint.yml",
+    ".github/workflows/package.yaml",
+    ".github/workflows/publish.yml",
+    ".github/workflows/stale-bot.yml",
+    ".github/workflows/test.yaml",
+    "Dockerfile",
+    "pyproject.toml"
+  ],
+  "coverage": {
+    "full": 76,
+    "partial": 16,
+    "unsupported": 55,
+    "parse_error": 0
+  }
+}

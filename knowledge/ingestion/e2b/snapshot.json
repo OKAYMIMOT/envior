@@ -1,0 +1,66 @@
+{
+  "snapshot_id": "snap_175f6850c5e9161eca41fb8b",
+  "repo_url": "https://github.com/e2b-dev/E2B",
+  "commit_sha": "67221bb43a8e1acb4c2eeeafa48ecc04cae3a670",
+  "content_sha256": "28d38dba31aec8a5e599a0ca12d3ace5b78b8fd151e781d28c56b72029acb5f5",
+  "file_count": 1309,
+  "excluded_count": 1,
+  "licenses": [
+    {
+      "path": "LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "packages/acp-js/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "packages/acp-python/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "packages/cli/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "packages/code-interpreter-js/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "packages/code-interpreter-python/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "packages/desktop-js/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "packages/desktop-python/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "packages/dockerfile-utils-js/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "packages/dockerfile-utils-js/NOTICE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "packages/dockerfile-utils-python/LICENSE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "packages/dockerfile-utils-python/NOTICE",
+      "spdx_id": "Apache-2.0"
+    },
+    {
+      "path": "packages/js-sdk/LICENSE",
+      "spdx_id": "MIT"
+    },
+    {
+      "path": "packages/python-sdk/LICENSE",
+      "spdx_id": "MIT"
+    }
+  ]
+}
