@@ -57,13 +57,11 @@ export function ProjectInboxView() {
       const res = await inboxFetch("/status");
       if (res.ok) {
         const data = (await res.json()) as RunnerStatus;
-        if (
-          wasRunningRef.current &&
-          !data.running &&
-          data.completed_prs.length > 0 &&
-          data.preview_url
-        ) {
-          window.open(data.preview_url, "_blank", "noopener,noreferrer");
+        if (wasRunningRef.current && !data.running) {
+          void refresh();
+          if (data.completed_prs.length > 0 && data.preview_url) {
+            window.open(data.preview_url, "_blank", "noopener,noreferrer");
+          }
         }
         wasRunningRef.current = data.running;
         setRunner(data);
@@ -303,14 +301,24 @@ export function ProjectInboxView() {
               Drop your <code>.md</code> roadmap and PR spec files below, then hit <b>GO</b> to let ENVIOR build every PR autonomously using its reuse-first catalog.
             </p>
           </div>
-          <div style={{ display: "flex", gap: 8 }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
             <button
+              type="button"
+              className="btn-secondary"
+              onClick={() => void autoPopulateTopDiscovery()}
+              disabled={Boolean(runner?.running)}
+              style={{ padding: "10px 14px", fontSize: 13, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
+              + Generate Fresh Discovery PR &amp; Roadmap
+            </button>
+            <button
+              type="button"
               className="btn-primary"
               onClick={() => void handleGo()}
               disabled={Boolean(runner?.running)}
               style={{ padding: "10px 20px", fontSize: 14, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 8 }}
             >
-              <Play size={16} /> {runner?.running ? "Running Autonomous Build..." : "GO — Build Project Autonomously"}
+              <Play size={16} /> {runner?.running ? "Running Autonomous Build..." : "GO — Build & Grow Knowledge Library"}
             </button>
             {runner?.running && (
               <button className="btn-secondary" onClick={() => void handleStop()} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>

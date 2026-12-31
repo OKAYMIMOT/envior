@@ -24,6 +24,7 @@ import {
   Zap,
 } from "lucide-react";
 import {
+  API_BASE,
   createEnvironment,
   createProject,
   deleteProject,
@@ -87,6 +88,7 @@ import { RepoTruthView } from "./components/RepoTruthView";
 import { RequirementsTraceabilityView } from "./components/RequirementsTraceabilityView";
 import { ResourceNetworkView } from "./components/ResourceNetworkView";
 import { SecurityCorrectnessView } from "./components/SecurityCorrectnessView";
+import { SelfBuildObservatoryView } from "./components/SelfBuildObservatoryView";
 import { SoftwareGalaxyView } from "./components/SoftwareGalaxyView";
 import { StabilizationCenterView } from "./components/StabilizationCenterView";
 import { TenantOwnershipView } from "./components/TenantOwnershipView";
@@ -106,6 +108,7 @@ type Section =
   | "overview"
   | "projects"
   | "project-inbox"
+  | "self-build"
   | "product-viewer"
   | "environments"
   | "previews"
@@ -155,7 +158,8 @@ const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; ico
   { id: "overview", num: "01", label: "Home Portfolio", group: "Workspace", icon: LayoutDashboard },
   { id: "projects", num: "02", label: "Projects", group: "Workspace", icon: FolderKanban },
   { id: "project-inbox", num: "03", label: "Project Inbox", group: "Workspace", icon: Inbox },
-  { id: "product-viewer", num: "04", label: "Product Viewer", group: "Workspace", icon: Monitor },
+  { id: "self-build", num: "04", label: "Self-Build Loop", group: "Workspace", icon: Zap },
+  { id: "product-viewer", num: "05", label: "Product Viewer", group: "Workspace", icon: Monitor },
   // PoC Lab & Testing
   { id: "environments", num: "05", label: "PoC Lab", group: "PoC Lab & Testing", icon: FlaskConical },
   { id: "previews", num: "06", label: "Live Previews", group: "PoC Lab & Testing", icon: Box },
@@ -193,11 +197,12 @@ const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; ico
 ];
 
 const MODE_VISIBLE_SECTIONS: Record<ExperienceMode, Section[]> = {
-  guided: ["overview", "projects", "environments", "previews", "reports"],
+  guided: ["overview", "projects", "self-build", "environments", "previews", "reports"],
   builder: [
     "overview",
     "projects",
     "project-inbox",
+    "self-build",
     "product-viewer",
     "environments",
     "previews",
@@ -412,7 +417,7 @@ export function App() {
     let cancelled = false;
     async function pollPrCompletion() {
       try {
-        const res = await fetch("http://localhost:8787/inbox/status");
+        const res = await fetch(`${API_BASE}/api/v1/inbox/status`);
         if (!res.ok || cancelled) return;
         const data = (await res.json()) as {
           running?: boolean;
@@ -764,6 +769,14 @@ export function App() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <button
+              type="button"
+              className={`btn btn-sm ${section === "self-build" ? "btn-primary" : ""}`}
+              onClick={() => setSection("self-build")}
+              title="Open Autonomous Self-Build & Discovery Loop"
+            >
+              <Zap size={13} /> Self-Build Loop
+            </button>
             {authStatus && !authStatus.authenticated && (
               <button
                 type="button"
@@ -1394,6 +1407,7 @@ export function App() {
             />
           )}
           {section === "project-inbox" && <ProjectInboxView />}
+          {section === "self-build" && <SelfBuildObservatoryView />}
           {section === "software-galaxy" && <SoftwareGalaxyView />}
           {section === "intelligence-library" && <IntelligenceLibraryView />}
           {section === "assembly-floor" && <AssemblyFloorView />}

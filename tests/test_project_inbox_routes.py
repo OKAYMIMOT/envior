@@ -61,3 +61,62 @@ def test_project_inbox_upload_list_delete(tmp_path: Path, monkeypatch) -> None: 
     res_status = client.get("/api/v1/inbox/status")
     assert res_status.status_code == 200
     assert "running" in res_status.json()
+
+
+def test_autonomous_self_build_creates_fresh_prs_and_grows_knowledge_library(
+    tmp_path: Path, monkeypatch
+) -> None:  # type: ignore[no-untyped-def]
+    monkeypatch.setenv("ENVIOR_INBOX_ROOT", str(tmp_path))
+    from app.main import app
+
+    client = TestClient(app)
+
+    # Capture raw Knowledge Library count before any run (Rule 1: assert raw state)
+    before_caps = client.get("/api/v1/capabilities").json()
+    before_count = len(before_caps)
+
+    # Run #1
+    r1 = client.post("/api/v1/inbox/self-build", json={"sync": True})
+    assert r1.status_code == 200
+    b1 = r1.json()
+    assert b1["status"] == "completed"
+    assert b1["latest_roadmap"]
+    assert b1["latest_pr"]
+
+    # Run #2 — must produce a DIFFERENT fresh roadmap & PR and grow Knowledge Library again
+    r2 = client.post("/api/v1/inbox/self-build", json={"sync": True})
+    assert r2.status_code == 200
+    b2 = r2.json()
+    assert b2["latest_roadmap"] != b1["latest_roadmap"]
+    assert b2["latest_pr"] != b1["latest_pr"]
+
+    # Cross-endpoint parity check (Rule 3): inbox list, /capabilities, and /capabilities/wired all agree
+    inbox_list = client.get("/api/v1/inbox/list").json()
+    assert len(inbox_list["roadmap"]) >= 2
+    assert len(inbox_list["prs"]) >= 2
+
+    after_caps = client.get("/api/v1/capabilities").json()
+    assert len(after_caps) == before_count + 2
+
+    wired_caps = client.get("/api/v1/capabilities/wired").json()
+    assert wired_caps["count"] >= 2
+
+    # Control-plane AGY terminal commands work live without a local bridge
+    cmd_help = client.post("/api/v1/inbox/command", json={"command": "help"})
+    assert cmd_help.status_code == 200
+    assert "self-build" in cmd_help.json()["stdout"]
+
+    cmd_caps = client.post("/api/v1/inbox/command", json={"command": "capabilities"})
+    assert cmd_caps.status_code == 200
+    assert "Knowledge Library:" in cmd_caps.json()["stdout"]
+
+    # Auto-populate creates fresh artifacts on each call
+    p1 = client.post("/api/v1/inbox/auto-populate").json()
+    p2 = client.post("/api/v1/inbox/auto-populate").json()
+    assert p1["pr_file"] != p2["pr_file"]
+    assert p1["roadmap_file"] != p2["roadmap_file"]
+
+    # Stop endpoint disables auto-loop cleanly
+    stop_res = client.post("/api/v1/inbox/stop")
+    assert stop_res.status_code == 200
+    assert stop_res.json()["auto_loop"] is False
