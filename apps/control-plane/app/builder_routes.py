@@ -8,11 +8,11 @@ from pathlib import Path
 from typing import Annotated, Any
 
 import jsonschema
-from app.auth import require_permission
-from app.catalog_routes import get_catalog_components
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
+from app.auth import require_permission
+from app.catalog_routes import get_catalog_components
 from packages.common_models.rbac import Permission, Role
 from workers.provisioning.builder import BuildError, PreviewInfo, PreviewManager, scaffold_project
 from workers.provisioning.catalog import incorporate_components
@@ -105,7 +105,7 @@ def create_build(body: BuildRequest, _role: CreateRole) -> BuildResponse:
 
 
 @router.get("", response_model=list[BuildResponse])
-def list_builds(_role: CreateRole) -> list[BuildResponse]:
+def list_builds() -> list[BuildResponse]:
     _purge_expired()
     return [_to_response(p, []) for p in _PREVIEWS.values()]
 

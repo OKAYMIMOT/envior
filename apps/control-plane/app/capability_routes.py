@@ -314,6 +314,20 @@ def get_catalog_indexes(db: DbSession) -> dict[str, Any]:
     }
 
 
+@router.get("/wired")
+def list_wired_capabilities(db: DbSession) -> dict[str, Any]:
+    """Return active, non-quarantined capabilities wired into the control plane."""
+    rows = db.scalars(
+        select(CapabilityRecord).where(CapabilityRecord.quarantined.is_(False))
+    ).all()
+    items = [_serialize_cap(c) for c in rows]
+    return {
+        "status": "ok",
+        "count": len(items),
+        "wired": items,
+    }
+
+
 @router.get("/{cap_id}")
 def get_capability(cap_id: str, db: DbSession) -> dict[str, Any]:
     """Inspect a capability contract and policy scorecard."""

@@ -821,7 +821,11 @@ export function ReportsView({
   );
 }
 
-export function SettingsView() {
+export function SettingsView({
+  onAuthChange,
+}: {
+  onAuthChange?: (status: AuthStatus | null) => void;
+} = {}) {
   const [tokenInput, setTokenInput] = useState(getApiToken());
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
@@ -831,8 +835,10 @@ export function SettingsView() {
     try {
       const status = await fetchAuthStatus();
       setAuthStatus(status);
+      onAuthChange?.(status);
     } catch {
       setAuthStatus(null);
+      onAuthChange?.(null);
     }
   };
 

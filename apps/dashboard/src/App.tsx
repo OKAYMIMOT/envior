@@ -28,6 +28,7 @@ import {
   createProject,
   deleteProject,
   ensureFreshApiSession,
+  exchangeApiTokenForSession,
   fetchAuditEvents,
   fetchEnvironments,
   fetchProjects,
@@ -62,6 +63,8 @@ import { BlueprintView } from "./components/BlueprintView";
 import { CommandPalette, type PaletteItem } from "./components/CommandPalette";
 import { HomePortfolioPanel, type ProjectWorkspaceTab } from "./components/HomePortfolioWorkspace";
 import { IntelligenceLibraryView } from "./components/IntelligenceLibraryView";
+import { ModelObservatoryView } from "./components/ModelObservatoryView";
+import { PreviewsView } from "./components/PreviewsView";
 import { ProductViewerView } from "./components/ProductViewerView";
 import { ProjectBriefStudioView } from "./components/ProjectBriefStudioView";
 import { ProjectHistoryView } from "./components/ProjectHistoryView";
@@ -69,6 +72,7 @@ import { ProjectInboxView } from "./components/ProjectInboxView";
 import { ProjectPreviewWorkspace } from "./components/ProjectPreviewWorkspace";
 import { RequirementsTraceabilityView } from "./components/RequirementsTraceabilityView";
 import { SoftwareGalaxyView } from "./components/SoftwareGalaxyView";
+import { VerificationCenterView } from "./components/VerificationCenterView";
 import {
   ObservabilityView,
   ReportsView,
@@ -86,11 +90,14 @@ type Section =
   | "project-inbox"
   | "product-viewer"
   | "environments"
+  | "previews"
   | "simulations"
+  | "verification-center"
   | "reports"
   | "intelligence-library"
   | "software-galaxy"
   | "assembly-floor"
+  | "model-observatory"
   | "agent-observatory"
   | "observability"
   | "settings";
@@ -115,31 +122,37 @@ const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; ico
   { id: "product-viewer", num: "04", label: "Product Viewer", group: "Workspace", icon: Monitor },
   // PoC Lab & Testing
   { id: "environments", num: "05", label: "PoC Lab", group: "PoC Lab & Testing", icon: FlaskConical },
-  { id: "simulations", num: "06", label: "Simulations", group: "PoC Lab & Testing", icon: Zap },
-  { id: "reports", num: "07", label: "Reports & Evidence", group: "PoC Lab & Testing", icon: FileText },
+  { id: "previews", num: "06", label: "Live Previews", group: "PoC Lab & Testing", icon: Box },
+  { id: "simulations", num: "07", label: "Simulations", group: "PoC Lab & Testing", icon: Zap },
+  { id: "verification-center", num: "08", label: "Verification Center", group: "PoC Lab & Testing", icon: CheckCircle2 },
+  { id: "reports", num: "09", label: "Reports & Evidence", group: "PoC Lab & Testing", icon: FileText },
   // Intelligence
-  { id: "intelligence-library", num: "08", label: "Intelligence Library", group: "Intelligence", icon: Library },
-  { id: "software-galaxy", num: "09", label: "Software Galaxy", group: "Intelligence", icon: Globe },
-  { id: "assembly-floor", num: "10", label: "Assembly Floor", group: "Intelligence", icon: Cpu },
+  { id: "intelligence-library", num: "10", label: "Intelligence Library", group: "Intelligence", icon: Library },
+  { id: "software-galaxy", num: "11", label: "Software Galaxy", group: "Intelligence", icon: Globe },
+  { id: "assembly-floor", num: "12", label: "Assembly Floor", group: "Intelligence", icon: Cpu },
+  { id: "model-observatory", num: "13", label: "Model Observatory", group: "Intelligence", icon: Server },
   // System
-  { id: "agent-observatory", num: "11", label: "Agent Observatory", group: "System", icon: Bot },
-  { id: "observability", num: "12", label: "Observability", group: "System", icon: Activity },
-  { id: "settings", num: "13", label: "Settings & Team", group: "System", icon: Settings },
+  { id: "agent-observatory", num: "14", label: "Agent Observatory", group: "System", icon: Bot },
+  { id: "observability", num: "15", label: "Observability", group: "System", icon: Activity },
+  { id: "settings", num: "16", label: "Settings & Team", group: "System", icon: Settings },
 ];
 
 const MODE_VISIBLE_SECTIONS: Record<ExperienceMode, Section[]> = {
-  guided: ["overview", "projects", "environments", "reports"],
+  guided: ["overview", "projects", "environments", "previews", "reports"],
   builder: [
     "overview",
     "projects",
     "project-inbox",
     "product-viewer",
     "environments",
+    "previews",
     "simulations",
+    "verification-center",
     "reports",
     "intelligence-library",
     "software-galaxy",
     "assembly-floor",
+    "model-observatory",
     "agent-observatory",
   ],
   expert: NAV_ITEMS.map((item) => item.id),
@@ -164,6 +177,32 @@ export function App() {
   const [section, setSectionState] = useState<Section>(() => parseSectionFromHash());
   const [connectionState, setConnectionState] = useState<"connecting" | "connected" | "degraded" | "offline">("connecting");
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
+  const [quickToken, setQuickToken] = useState("");
+  const [unlocking, setUnlocking] = useState(false);
+
+  const handleQuickUnlock = async (ev: React.FormEvent) => {
+    ev.preventDefault();
+    const trimmed = quickToken.trim();
+    if (!trimmed) return;
+    setUnlocking(true);
+    setError(null);
+    try {
+      const session = await exchangeApiTokenForSession(trimmed);
+      setAuthStatus({
+        auth_mode: session.auth_mode,
+        authenticated: true,
+        role: session.role,
+        expires_at: session.expires_at,
+      });
+      setQuickToken("");
+      setNotice(`API unlocked as ${session.role} — all write & build features are now active.`);
+      await loadAll();
+    } catch (err) {
+      setError(err instanceof Error ? `Unlock failed: ${err.message}` : "Unlock failed.");
+    } finally {
+      setUnlocking(false);
+    }
+  };
 
   const setSection = (next: Section) => {
     setSectionState(next);
@@ -716,6 +755,37 @@ export function App() {
 
         <div className="workspace-body">
         <main className="content">
+          {authStatus && authStatus.auth_mode === "token" && !authStatus.authenticated && (
+            <form
+              onSubmit={handleQuickUnlock}
+              className="card"
+              style={{
+                borderColor: "var(--amber)",
+                background: "rgba(245, 158, 11, 0.08)",
+                marginBottom: 16,
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                flexWrap: "wrap",
+                fontSize: 13,
+              }}
+            >
+              <Shield size={16} color="var(--amber)" />
+              <span style={{ flex: 1, minWidth: 220 }}>
+                <strong>Read-only mode:</strong> Enter your ENVIOR API token to enable creating/editing projects, environments, builds, and simulations.
+              </span>
+              <input
+                type="password"
+                value={quickToken}
+                onChange={(e) => setQuickToken(e.target.value)}
+                placeholder="Paste ENVIOR_API_TOKEN"
+                style={{ width: 220, padding: "6px 10px", borderRadius: 6, border: "1px solid var(--border)", fontSize: 12 }}
+              />
+              <button type="submit" className="btn btn-primary btn-sm" disabled={unlocking || !quickToken.trim()}>
+                {unlocking ? "Unlocking..." : "Unlock All Features"}
+              </button>
+            </form>
+          )}
           {error && (
             <div className="card" style={{ borderColor: "var(--rose)", background: "var(--rose-soft)", marginBottom: 16, fontSize: 13 }}>
               {error}
@@ -1243,7 +1313,23 @@ export function App() {
             />
           )}
 
-          {section === "settings" && <SettingsView />}
+          {section === "settings" && (
+            <SettingsView
+              onAuthChange={(nextStatus) => {
+                setAuthStatus(nextStatus);
+                if (nextStatus?.authenticated) {
+                  void loadAll();
+                }
+              }}
+            />
+          )}
+          {section === "previews" && (
+            <PreviewsView onNotify={(msg) => setNotice(msg)} onError={(msg) => setError(msg)} />
+          )}
+          {section === "verification-center" && (
+            <VerificationCenterView projectId={activeProject?.id ?? projects[0]?.id ?? "envior"} />
+          )}
+          {section === "model-observatory" && <ModelObservatoryView />}
           {section === "product-viewer" && (
             <ProductViewerView
               activeProject={projects.find((p) => p.id === activeProjectId) ?? null}
