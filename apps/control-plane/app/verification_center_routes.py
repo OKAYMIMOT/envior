@@ -2,16 +2,23 @@
 
 from __future__ import annotations
 
+import contextlib
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, status
 from fastapi.responses import HTMLResponse
 
+from app.durable_state import (
+    delete_subsystem_snapshot,
+    load_subsystem_snapshot,
+    save_subsystem_snapshot,
+)
 from packages.common_models.verification_center import (
     DefectSeverity,
     EvidenceArtifactKind,
     InvalidateEvidenceRequest,
     VerificationCenterInput,
+    VerificationCenterSnapshot,
     WaiverCreateRequest,
 )
 from packages.foundry_ui.verification_center import (
@@ -24,17 +31,48 @@ from packages.foundry_ui.verification_center import (
 router = APIRouter(tags=["verification-center"])
 
 _REGISTRY = VerificationCenterRegistry()
+_HYDRATED_ID: int | None = None
+_SUBSYSTEM_KEY = "verification_center"
+
+
+def _persist_registry(reg: VerificationCenterRegistry) -> None:
+    with contextlib.suppress(Exception):
+        sessions = [s.model_dump(mode="json") for s in reg.list_sessions()]
+        inputs = {k: v.model_dump(mode="json") for k, v in reg._inputs.items()}
+        save_subsystem_snapshot(_SUBSYSTEM_KEY, {"sessions": sessions, "inputs": inputs})
+
+
+def _hydrate_registry(reg: VerificationCenterRegistry) -> None:
+    global _HYDRATED_ID
+    if id(reg) == _HYDRATED_ID:
+        return
+    _HYDRATED_ID = id(reg)
+    with contextlib.suppress(Exception):
+        snap = load_subsystem_snapshot(_SUBSYSTEM_KEY)
+        if not snap or not isinstance(snap.get("sessions"), list):
+            return
+        for raw in snap["sessions"]:
+            item = VerificationCenterSnapshot.model_validate(raw)
+            reg._sessions[item.session_id] = item
+        raw_inputs = snap.get("inputs")
+        if isinstance(raw_inputs, dict):
+            for sid, raw_inp in raw_inputs.items():
+                reg._inputs[str(sid)] = VerificationCenterInput.model_validate(raw_inp)
 
 
 def get_verification_center_registry() -> VerificationCenterRegistry:
-    """Return the active in-process VerificationCenterRegistry."""
+    """Return the active VerificationCenterRegistry, hydrating from RDS/SQLite on startup."""
+    _hydrate_registry(_REGISTRY)
     return _REGISTRY
 
 
 def reset_verification_center_registry() -> VerificationCenterRegistry:
-    """Reset the in-process VerificationCenterRegistry (used in tests)."""
-    global _REGISTRY
+    """Reset the VerificationCenterRegistry and persisted snapshot (used in tests)."""
+    global _REGISTRY, _HYDRATED_ID
     _REGISTRY = VerificationCenterRegistry()
+    _HYDRATED_ID = id(_REGISTRY)
+    with contextlib.suppress(Exception):
+        delete_subsystem_snapshot(_SUBSYSTEM_KEY)
     return _REGISTRY
 
 
@@ -47,7 +85,9 @@ def list_verification_center_l3_capabilities() -> dict[str, dict[str, str]]:
 @router.post("/api/v1/verification-center/sessions", status_code=status.HTTP_201_CREATED)
 def create_verification_center_session(payload: VerificationCenterInput) -> dict[str, Any]:
     """Create a Verification Center session strictly from independent verifier records."""
-    snapshot = get_verification_center_registry().create_session(payload)
+    reg = get_verification_center_registry()
+    snapshot = reg.create_session(payload)
+    _persist_registry(reg)
     return snapshot.model_dump(mode="json")
 
 
@@ -176,14 +216,16 @@ def record_verification_waiver(
     payload: WaiverCreateRequest,
 ) -> dict[str, Any]:
     """Record an explicit, time-bound waiver with rationale and server-enforced policy checks."""
+    reg = get_verification_center_registry()
     try:
-        snapshot = get_verification_center_registry().record_waiver(session_id, payload)
+        snapshot = reg.record_waiver(session_id, payload)
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
         ) from exc
+    _persist_registry(reg)
     return snapshot.model_dump(mode="json")
 
 
@@ -193,10 +235,12 @@ def invalidate_verification_evidence(
     payload: InvalidateEvidenceRequest,
 ) -> dict[str, Any]:
     """Mark prior session evidence STALE against a new commit/build identity."""
+    reg = get_verification_center_registry()
     try:
-        snapshot = get_verification_center_registry().invalidate_session(session_id, payload)
+        snapshot = reg.invalidate_session(session_id, payload)
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    _persist_registry(reg)
     return snapshot.model_dump(mode="json")
 
 

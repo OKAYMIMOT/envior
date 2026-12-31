@@ -8,6 +8,7 @@ capability.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sqlite3
 from datetime import UTC, datetime
@@ -70,7 +71,7 @@ class PersistentLearningFlywheel:
         return conn
 
     def _init_db(self) -> None:
-        with self._connect() as conn:
+        with contextlib.closing(self._connect()) as conn:
             conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS discovery_research_lessons (
@@ -100,7 +101,7 @@ class PersistentLearningFlywheel:
             conn.commit()
 
     def record_discovery_lesson(self, lesson: DiscoveryLesson) -> None:
-        with self._connect() as conn:
+        with contextlib.closing(self._connect()) as conn:
             conn.execute(
                 """
                 INSERT OR REPLACE INTO discovery_research_lessons (lesson_id, domain, payload_json)
@@ -111,7 +112,7 @@ class PersistentLearningFlywheel:
             conn.commit()
 
     def record_engineering_lesson(self, lesson: EngineeringLesson) -> None:
-        with self._connect() as conn:
+        with contextlib.closing(self._connect()) as conn:
             conn.execute(
                 """
                 INSERT OR REPLACE INTO engineering_execution_lessons (lesson_id, domain, payload_json)
@@ -127,7 +128,7 @@ class PersistentLearningFlywheel:
                 f"Cannot promote unverified capability '{candidate.capability_name}': "
                 "both evidence_gate_passed and security_gate_passed must be True."
             )
-        with self._connect() as conn:
+        with contextlib.closing(self._connect()) as conn:
             conn.execute(
                 """
                 INSERT OR REPLACE INTO promoted_capabilities (capability_name, payload_json)
@@ -140,7 +141,7 @@ class PersistentLearningFlywheel:
 
     def retrieve_lessons(self, *, domain: str) -> dict[str, list[dict[str, Any]]]:
         dom = domain.lower()
-        with self._connect() as conn:
+        with contextlib.closing(self._connect()) as conn:
             disc_rows = conn.execute(
                 "SELECT payload_json FROM discovery_research_lessons WHERE domain = ?", (dom,)
             ).fetchall()

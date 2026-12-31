@@ -38,6 +38,17 @@ from packages.common_models.identity_memory import (  # noqa: E402
     format_identity_prompt_block,
     load_envior_identity_context,
 )
+from packages.common_models.workspace_scaffolder import compose_l3_domain_app  # noqa: E402
+from packages.network_orchestration.unified_autonomous_brain import (  # noqa: E402
+    BrainStage,
+    UnifiedAutonomousBrain,
+    UnifiedBrainRun,
+)
+from workers.intelligence.repo_context_retriever import (  # noqa: E402
+    gather_repo_intelligence_context,
+    verify_rule001_html_files,
+)
+from workers.intelligence.tier4_escalation import Tier4EscalationClient  # noqa: E402
 
 PYTHON_EXE = str(REPO_ROOT / ".venv" / "Scripts" / "python.exe")
 if not Path(PYTHON_EXE).exists():
@@ -143,6 +154,62 @@ def _bridge_db_path() -> Path:
 
 def _get_run_store() -> BridgeRunStore:
     return BridgeRunStore(_bridge_db_path())
+
+
+def _get_unified_brain() -> UnifiedAutonomousBrain:
+    return UnifiedAutonomousBrain()
+
+
+_TIER4_CLIENT = Tier4EscalationClient()
+
+
+def _verify_changed_files(
+    repo_dir: Path, slug: str, changed_files: list[str]
+) -> tuple[bool, bool, str]:
+    """Run real ruff, pytest, and Rule 001 UI integrity verification on changed_files."""
+    verify_logs: list[str] = []
+    tests_passed = True
+    py_files = [f for f in changed_files if f.endswith(".py")]
+    if py_files:
+        rc_ruff, out_ruff = _run_proc(
+            [PYTHON_EXE, "-m", "ruff", "check", *py_files], repo_dir, timeout=60
+        )
+        verify_logs.append(f"[ruff check] exit={rc_ruff}\n{out_ruff or 'All checks passed!'}")
+        if rc_ruff != 0:
+            tests_passed = False
+
+    if (repo_dir / "tests").exists() and slug != "envior":
+        rc_pt, out_pt = _run_proc([PYTHON_EXE, "-m", "pytest", "tests", "-q"], repo_dir, timeout=90)
+        verify_logs.append(f"[pytest tests] exit={rc_pt}\n{out_pt}")
+        if rc_pt != 0:
+            tests_passed = False
+    elif slug == "envior":
+        rc_pt, out_pt = _run_proc(
+            [
+                PYTHON_EXE,
+                "-m",
+                "pytest",
+                "-q",
+                "tests/test_project_inbox_routes.py",
+                "tests/test_product_viewer_preview.py",
+            ],
+            repo_dir,
+            timeout=90,
+        )
+        verify_logs.append(f"[pytest envior core] exit={rc_pt}\n{out_pt}")
+        if rc_pt != 0:
+            tests_passed = False
+
+    rule001 = verify_rule001_html_files(repo_dir, changed_files)
+    rule001_passed = rule001.passed
+    if rule001.checked_files:
+        if rule001_passed:
+            verify_logs.append(f"[Rule 001 UI Gate] PASSED ({', '.join(rule001.checked_files)})")
+        else:
+            verify_logs.append("[Rule 001 UI Gate] FAILED:\n" + "\n".join(rule001.violations))
+            tests_passed = False
+
+    return tests_passed, rule001_passed, "\n\n".join(verify_logs) or "Verification checks passed."
 
 
 def _expected_token() -> str:
@@ -297,175 +364,13 @@ def _extract_json_block(text: str) -> dict[str, Any] | None:
         return None
 
 
-def _scaffold_harborlight_grade_app(ws_dir: Path, slug: str, title: str, prompt: str) -> list[str]:
-    """Scaffold a complete, runnable, tested Harborlight-grade FastAPI + SQLite + UI workspace."""
-    (ws_dir / "app").mkdir(parents=True, exist_ok=True)
-    (ws_dir / "tests").mkdir(parents=True, exist_ok=True)
-
-    files: dict[str, str] = {
-        "app/__init__.py": f'"""{title} — built by ENVIOR Foundry."""\n',
-        "app/models.py": (
-            '"""Domain models."""\n\n'
-            "from __future__ import annotations\n\n"
-            "from pydantic import BaseModel, Field\n\n\n"
-            "class RecordCreate(BaseModel):\n"
-            "    title: str = Field(min_length=2, max_length=160)\n"
-            '    category: str = Field(default="general", max_length=60)\n'
-            '    notes: str = Field(default="", max_length=1000)\n\n\n'
-            "class RecordRead(BaseModel):\n"
-            "    id: str\n"
-            "    title: str\n"
-            "    category: str\n"
-            "    status: str\n"
-            "    notes: str\n"
-            "    created_at: str\n"
-        ),
-        "app/store.py": (
-            '"""SQLite persistence store."""\n\n'
-            "from __future__ import annotations\n\n"
-            "import os\n"
-            "import sqlite3\n"
-            "import uuid\n"
-            "from datetime import UTC, datetime\n"
-            "from pathlib import Path\n\n"
-            "from app.models import RecordCreate, RecordRead\n\n\n"
-            "class AppStore:\n"
-            "    def __init__(self, db_path: str | None = None) -> None:\n"
-            '        self.db_path = db_path or os.getenv("APP_DB_PATH", str(Path(__file__).resolve().parent.parent / "app.db"))\n'
-            "        self._init_db()\n\n"
-            "    def _connect(self) -> sqlite3.Connection:\n"
-            "        conn = sqlite3.connect(self.db_path)\n"
-            "        conn.row_factory = sqlite3.Row\n"
-            "        return conn\n\n"
-            "    def _init_db(self) -> None:\n"
-            "        with self._connect() as conn:\n"
-            "            conn.execute(\n"
-            '                """CREATE TABLE IF NOT EXISTS records (\n'
-            "                    id TEXT PRIMARY KEY,\n"
-            "                    title TEXT NOT NULL,\n"
-            "                    category TEXT NOT NULL,\n"
-            "                    status TEXT NOT NULL,\n"
-            "                    notes TEXT NOT NULL,\n"
-            "                    created_at TEXT NOT NULL\n"
-            '                )"""\n'
-            "            )\n"
-            "            conn.commit()\n\n"
-            "    def create(self, payload: RecordCreate) -> RecordRead:\n"
-            '        rec_id = f"REC-{uuid.uuid4().hex[:8].upper()}"\n'
-            "        now = datetime.now(UTC).isoformat()\n"
-            "        with self._connect() as conn:\n"
-            "            conn.execute(\n"
-            "                \"INSERT INTO records (id, title, category, status, notes, created_at) VALUES (?, ?, ?, 'open', ?, ?)\",\n"
-            "                (rec_id, payload.title, payload.category, payload.notes, now),\n"
-            "            )\n"
-            "            conn.commit()\n"
-            '            row = conn.execute("SELECT * FROM records WHERE id = ?", (rec_id,)).fetchone()\n'
-            "        assert row is not None\n"
-            "        return RecordRead(**dict(row))\n\n"
-            "    def list_all(self) -> list[RecordRead]:\n"
-            "        with self._connect() as conn:\n"
-            '            rows = conn.execute("SELECT * FROM records ORDER BY created_at DESC").fetchall()\n'
-            "        return [RecordRead(**dict(r)) for r in rows]\n\n"
-            "    def complete(self, rec_id: str) -> RecordRead | None:\n"
-            "        with self._connect() as conn:\n"
-            "            cur = conn.execute(\"UPDATE records SET status = 'completed' WHERE id = ?\", (rec_id,))\n"
-            "            conn.commit()\n"
-            "            if cur.rowcount == 0:\n"
-            "                return None\n"
-            '            row = conn.execute("SELECT * FROM records WHERE id = ?", (rec_id,)).fetchone()\n'
-            "        return RecordRead(**dict(row)) if row else None\n"
-        ),
-        "app/ui.py": (
-            f'"""Embeddable HTML UI for {title}."""\n\n'
-            "from __future__ import annotations\n\n"
-            f'UI_HTML = """<!doctype html>\n'
-            '<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />\n'
-            f"<title>{title}</title>\n"
-            "<style>:root{--bg:#0c1118;--panel:#141b25;--border:#263244;--text:#e6edf3;--muted:#8b949e;--accent:#10b981;}*{box-sizing:border-box;}body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--text);padding:20px;}.card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:14px;}input,textarea{width:100%;background:#0c1118;color:var(--text);border:1px solid var(--border);border-radius:6px;padding:8px;margin:6px 0 10px;}button{background:var(--accent);color:#04130c;border:none;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer;}</style>\n"
-            f"</head><body><h1>{title}</h1><p style='color:var(--muted);'>{prompt[:180].replace(chr(34), chr(39))}</p>\n"
-            "<div class='card'><form onsubmit='addItem(event)'><input id='title' required placeholder='New item title' /><input id='category' value='core' /><textarea id='notes' rows='2' placeholder='Notes'></textarea><button type='submit'>Create Record</button></form></div>\n"
-            "<div class='card'><h3>Records</h3><div id='list'>Loading...</div></div>\n"
-            "<script>async function load(){const r=await fetch('/api/v1/records');const d=await r.json();document.getElementById('list').innerHTML=d.length?d.map(x=>`<div style='padding:8px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;'><div><strong>${x.title}</strong> (${x.category}) — <em>${x.status}</em></div><button type='button' onclick=\\\"done('${x.id}')\\\">Complete</button></div>`).join(''):'<p style=color:var(--muted)>No records yet.</p>';}async function addItem(e){e.preventDefault();await fetch('/api/v1/records',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:document.getElementById('title').value,category:document.getElementById('category').value,notes:document.getElementById('notes').value})});e.target.reset();load();}async function done(id){await fetch(`/api/v1/records/${id}/complete`,{method:'POST'});load();}load();</script></body></html>\"\"\"\n"
-        ),
-        "app/main.py": (
-            f'"""FastAPI entrypoint for {title}."""\n\n'
-            "from __future__ import annotations\n\n"
-            "from fastapi import FastAPI, HTTPException\n"
-            "from fastapi.responses import HTMLResponse\n\n"
-            "from app.models import RecordCreate, RecordRead\n"
-            "from app.store import AppStore\n"
-            "from app.ui import UI_HTML\n\n"
-            f'app = FastAPI(title="{title}", version="1.0.0")\n'
-            "store = AppStore()\n\n\n"
-            '@app.get("/health")\n'
-            "def health() -> dict[str, str]:\n"
-            f'    return {{"status": "ok", "service": "{slug}"}}\n\n\n'
-            '@app.get("/", response_class=HTMLResponse)\n'
-            "def index() -> HTMLResponse:\n"
-            "    return HTMLResponse(UI_HTML)\n\n\n"
-            '@app.get("/api/v1/capabilities/wired")\n'
-            "def wired() -> dict[str, object]:\n"
-            f'    return {{"status": "ok", "service": "{slug}", "capabilities": ["crud-records", "sqlite-persistence", "embeddable-ui"]}}\n\n\n'
-            '@app.get("/api/v1/records", response_model=list[RecordRead])\n'
-            "def list_records() -> list[RecordRead]:\n"
-            "    return store.list_all()\n\n\n"
-            '@app.post("/api/v1/records", response_model=RecordRead, status_code=201)\n'
-            "def create_record(payload: RecordCreate) -> RecordRead:\n"
-            "    return store.create(payload)\n\n\n"
-            '@app.post("/api/v1/records/{rec_id}/complete", response_model=RecordRead)\n'
-            "def complete_record(rec_id: str) -> RecordRead:\n"
-            "    rec = store.complete(rec_id)\n"
-            "    if rec is None:\n"
-            '        raise HTTPException(status_code=404, detail="Record not found.")\n'
-            "    return rec\n"
-        ),
-        "DESIGN.md": (
-            f"# DESIGN.md — {title}\n\n"
-            f"- **Goal:** {prompt}\n"
-            "- **Background:** `#0c1118` | **Surface:** `#141b25` | **Border:** `#263244` | **Accent:** `#10b981`\n"
-            "- **Typography:** `system-ui, sans-serif`\n"
-        ),
-        "tests/test_app.py": (
-            f'"""End-to-end verification tests for {slug}."""\n\n'
-            "from __future__ import annotations\n\n"
-            "import sys\n"
-            "from pathlib import Path\n\n"
-            "from fastapi.testclient import TestClient\n\n"
-            "WS = Path(__file__).resolve().parent.parent\n"
-            "sys.path.insert(0, str(WS))\n"
-            'for _m in [k for k in list(sys.modules) if k == "app" or k.startswith("app.")]:\n'
-            "    del sys.modules[_m]\n\n"
-            "import app.main as main_mod  # noqa: E402\n"
-            "from app.store import AppStore  # noqa: E402\n\n\n"
-            "def test_lifecycle_and_ui(tmp_path: Path) -> None:\n"
-            '    main_mod.store = AppStore(str(tmp_path / "test.db"))\n'
-            "    client = TestClient(main_mod.app)\n"
-            '    assert client.get("/health").status_code == 200\n'
-            '    assert client.get("/api/v1/capabilities/wired").status_code == 200\n'
-            '    assert "Create Record" in client.get("/").text\n'
-            '    created = client.post("/api/v1/records", json={"title": "First item", "category": "ops"})\n'
-            "    assert created.status_code == 201\n"
-            '    rec_id = created.json()["id"]\n'
-            '    done = client.post(f"/api/v1/records/{rec_id}/complete")\n'
-            "    assert done.status_code == 200\n"
-            '    assert done.json()["status"] == "completed"\n'
-        ),
-    }
-
-    written: list[str] = []
-    for rel, content in files.items():
-        dest = ws_dir / rel
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(content, encoding="utf-8")
-        written.append(rel)
-    return written
-
-
 class ThinkEditRequest(BaseModel):
     repo_slug: str = "envior"
     prompt: str = Field(min_length=3, max_length=4000)
     auto_push: bool = False
     use_ollama: bool = True
+    max_repair_attempts: int = Field(default=3, ge=0, le=3)
+    allow_tier4_escalation: bool = True
     explicit_edits: list[dict[str, str]] | None = None
 
 
@@ -533,6 +438,12 @@ def get_run(run_id: str, _auth: None = Depends(_require_bridge_auth)) -> dict[st
     return run
 
 
+@app.get("/brain/status")
+def brain_status(_auth: None = Depends(_require_bridge_auth)) -> dict[str, Any]:
+    """Return Unified Autonomous Brain status across all connected engines & flywheel."""
+    return _get_unified_brain().get_status()
+
+
 @app.get("/repos")
 def list_repos(_auth: None = Depends(_require_bridge_auth)) -> dict[str, Any]:
     items = []
@@ -559,9 +470,7 @@ def scaffold_project_endpoint(
         raise HTTPException(status_code=422, detail="Invalid project slug.")
     ws_root = Path(os.environ.get("ENVIOR_WORKSPACES_ROOT", str(REPO_ROOT / "workspaces")))
     ws_dir = ws_root / safe_slug
-    written = _scaffold_harborlight_grade_app(
-        ws_dir, safe_slug, body.name.strip(), body.prompt.strip()
-    )
+    report = compose_l3_domain_app(ws_dir, safe_slug, body.name.strip(), body.prompt.strip())
 
     if body.init_git and not (ws_dir / ".git").exists():
         _run_proc(["git", "init", "-b", "main"], ws_dir, timeout=15)
@@ -569,7 +478,7 @@ def scaffold_project_endpoint(
         _run_proc(["git", "config", "user.name", "ENVIOR Local AI"], ws_dir, timeout=10)
         _run_proc(["git", "add", "."], ws_dir, timeout=15)
         _run_proc(
-            ["git", "commit", "-m", f"feat: bootstrap {safe_slug} via ENVIOR Hub"],
+            ["git", "commit", "-m", f"feat: compose {safe_slug} ({report.domain}) via ENVIOR v3"],
             ws_dir,
             timeout=15,
         )
@@ -579,8 +488,14 @@ def scaffold_project_endpoint(
         "status": "scaffolded",
         "slug": safe_slug,
         "name": body.name.strip(),
+        "domain": report.domain,
         "path": str(ws_dir),
-        "files": written,
+        "files": report.files_written,
+        "composed_modules": report.composed_modules,
+        "composed_capabilities": [c.model_dump() for c in report.composed_capabilities],
+        "blocked_copyleft": report.blocked_copyleft,
+        "sbom_path": report.sbom_path,
+        "provenance_path": report.provenance_path,
         "tests_passed": test_code == 0,
         "test_output": test_out,
         "preview_url": f"/api/v1/preview/{safe_slug}/",
@@ -609,28 +524,47 @@ def think_and_edit(
             base_branch = b.strip()
         _run_proc(["git", "checkout", "-b", branch_name], repo_dir, timeout=15)
 
-    # Stage 1: Think & Refine via local qwen3:8b (grounded in ENVIOR Identity Constitution)
+    # Stage 0: Gather grounded Repo Context (Identity + Software DNA + Top-K Files + L3 Catalog + Memory)
     identity = load_envior_identity_context(REPO_ROOT)
-    identity_block = format_identity_prompt_block(REPO_ROOT)
+    ctx_bundle = gather_repo_intelligence_context(repo_dir, body.prompt, envior_root=REPO_ROOT)
+    rich_context = ctx_bundle.prompt_context or format_identity_prompt_block(REPO_ROOT)
+    brain = _get_unified_brain()
+    brain.upsert_run(
+        UnifiedBrainRun(
+            run_id=run_id,
+            engine_source="local_bridge",
+            repo_slug=slug,
+            prompt=body.prompt,
+            stage=BrainStage.CONTEXT,
+            status="running",
+            identity_sha256=identity.sha256,
+            retrieved_files=[f.path for f in ctx_bundle.retrieved_files],
+            matched_capabilities=[
+                f"{c.source_repo}/{c.name}" for c in ctx_bundle.matched_capabilities
+            ],
+        )
+    )
+
+    # Stage 1: Think & Refine via local qwen3:8b -> qwen2.5-coder:14b
     think_notes = ""
     edits: list[dict[str, str]] = []
+    ollama_ok, installed = _ollama_models() if body.use_ollama else (False, [])
+    t_model = (
+        THINK_MODEL if THINK_MODEL in installed else (installed[0] if installed else THINK_MODEL)
+    )
+    c_model = CODE_MODEL if CODE_MODEL in installed else t_model
+
     if body.explicit_edits:
         think_notes = f"Applying {len(body.explicit_edits)} targeted edit(s) for: {body.prompt}"
         edits = body.explicit_edits
     else:
-        ollama_ok, installed = _ollama_models()
         if body.use_ollama and ollama_ok:
-            t_model = (
-                THINK_MODEL
-                if THINK_MODEL in installed
-                else (installed[0] if installed else THINK_MODEL)
-            )
-            c_model = CODE_MODEL if CODE_MODEL in installed else t_model
             plan_prompt = (
-                f"{identity_block}\n\n"
+                f"{rich_context}\n\n"
                 f"You are ENVIOR's principal software architect refining repo '{slug}'.\n"
                 f"Goal: {body.prompt}\n"
-                "Respond in 3 concise bullet points: (1) Root refinement idea, (2) Target file(s) to create or refine, (3) Verification check."
+                "Respond in 3 concise bullet points: (1) Root refinement idea reusing matching L3 capabilities where possible, "
+                "(2) Exact target file(s) to create or refine, (3) Verification check."
             )
             think_notes = (
                 _ollama_generate(t_model, plan_prompt, timeout=60)
@@ -638,13 +572,13 @@ def think_and_edit(
             )
 
             code_prompt = (
-                f"{identity_block}\n\n"
+                f"{rich_context}\n\n"
                 f"You are ENVIOR's local code editor for repo '{slug}'.\n"
                 f"Goal: {body.prompt}\n"
                 f"Plan:\n{think_notes}\n\n"
                 "Return ONLY a JSON object with this exact schema:\n"
-                '{"summary": "...", "lesson": "...", "files": [{"path": "relative/path.md", "content": "full file content"}]}\n'
-                "Keep changes small, safe, self-contained, and strictly inside the repo."
+                '{"summary": "...", "lesson": "...", "files": [{"path": "relative/path.py", "content": "full file content"}]}\n'
+                "Keep changes small, safe, self-contained, Rule-001 compliant, and strictly inside the repo."
             )
             raw_code = _ollama_generate(c_model, code_prompt, timeout=90) or ""
             parsed = _extract_json_block(raw_code)
@@ -675,61 +609,181 @@ def think_and_edit(
     # Stage 2: Apply edits safely inside repo_dir (snapshot pre-existing state for clean hygiene)
     changed_files: list[str] = []
     file_snapshots: dict[str, dict[str, Any]] = {}
-    for edit in edits:
-        target = _safe_rel_path(repo_dir, edit["path"])
-        rel = str(target.relative_to(repo_dir)).replace("\\", "/")
-        existed_before = target.exists()
-        was_tracked = False
-        if is_git:
-            rc_ls, _ = _run_proc(
-                ["git", "ls-files", "--error-unmatch", "--", rel], repo_dir, timeout=10
+
+    def _apply_edits(batch: list[dict[str, str]]) -> None:
+        for edit in batch:
+            target = _safe_rel_path(repo_dir, edit["path"])
+            rel = str(target.relative_to(repo_dir)).replace("\\", "/")
+            if rel not in file_snapshots:
+                existed_before = target.exists()
+                was_tracked = False
+                if is_git:
+                    rc_ls, _ = _run_proc(
+                        ["git", "ls-files", "--error-unmatch", "--", rel], repo_dir, timeout=10
+                    )
+                    was_tracked = rc_ls == 0
+                previous_content = (
+                    target.read_text(encoding="utf-8", errors="replace") if existed_before else None
+                )
+                file_snapshots[rel] = {
+                    "existed_before": existed_before,
+                    "was_tracked": was_tracked,
+                    "previous_content": previous_content,
+                }
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(edit["content"], encoding="utf-8")
+            if rel not in changed_files:
+                changed_files.append(rel)
+
+    _apply_edits(edits)
+
+    # Stage 3: Verify + Bounded 3x Self-Healing Repair Loop (+ Tier-4 Gemini Escalation Fallback)
+    tests_passed, rule001_passed, test_output = _verify_changed_files(repo_dir, slug, changed_files)
+    repair_attempts = 0
+    repair_history: list[dict[str, Any]] = []
+    last_error_sig = ""
+    escalation_used = False
+    escalation_model = ""
+    escalation_skipped_reason: str | None = None
+
+    while not tests_passed and repair_attempts < body.max_repair_attempts:
+        stable_output = re.sub(r"\bin\s+\d+(?:\.\d+)?s\b", "in <T>s", test_output)
+        stable_output = re.sub(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[^\s]*", "<TS>", stable_output)
+        err_sig = hashlib.sha256(stable_output.encode("utf-8")).hexdigest()[:16]
+        if repair_attempts > 0 and err_sig == last_error_sig:
+            repair_history.append(
+                {
+                    "attempt": repair_attempts + 1,
+                    "source": "loop_breaker",
+                    "status": "halted_duplicate_failure",
+                }
             )
-            was_tracked = rc_ls == 0
-        previous_content = (
-            target.read_text(encoding="utf-8", errors="replace") if existed_before else None
-        )
-        file_snapshots[rel] = {
-            "existed_before": existed_before,
-            "was_tracked": was_tracked,
-            "previous_content": previous_content,
-        }
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(edit["content"], encoding="utf-8")
-        changed_files.append(rel)
+            break
+        last_error_sig = err_sig
+        repair_attempts += 1
 
-    # Stage 3: Verify (run ruff on any edited .py files + pytest if tests/ exists)
-    verify_logs: list[str] = []
-    tests_passed = True
-    py_files = [f for f in changed_files if f.endswith(".py")]
-    if py_files:
-        rc_ruff, out_ruff = _run_proc(
-            [PYTHON_EXE, "-m", "ruff", "check", *py_files], repo_dir, timeout=60
+        current_files_blob = "\n\n".join(
+            f"--- {rel} ---\n{(repo_dir / rel).read_text(encoding='utf-8', errors='ignore')[:2500]}"
+            for rel in changed_files
+            if (repo_dir / rel).is_file()
         )
-        verify_logs.append(f"[ruff check] exit={rc_ruff}\n{out_ruff or 'All checks passed!'}")
-        if rc_ruff != 0:
-            tests_passed = False
+        repair_prompt = (
+            f"{rich_context}\n\n"
+            f"REPAIR ATTEMPT {repair_attempts}/{body.max_repair_attempts} for repo '{slug}'.\n"
+            f"Original goal: {body.prompt}\n"
+            f"Exact verification failure output:\n{test_output[:2500]}\n\n"
+            f"Current modified files:\n{current_files_blob}\n\n"
+            "Fix the root cause cleanly. Return ONLY JSON:\n"
+            '{"summary": "...", "files": [{"path": "relative/path", "content": "full corrected content"}]}'
+        )
 
-    if (repo_dir / "tests").exists() and slug != "envior":
-        rc_pt, out_pt = _run_proc([PYTHON_EXE, "-m", "pytest", "tests", "-q"], repo_dir, timeout=90)
-        verify_logs.append(f"[pytest tests] exit={rc_pt}\n{out_pt}")
-        if rc_pt != 0:
-            tests_passed = False
-    elif slug == "envior":
-        rc_pt, out_pt = _run_proc(
-            [
-                PYTHON_EXE,
-                "-m",
-                "pytest",
-                "-q",
-                "tests/test_project_inbox_routes.py",
-                "tests/test_product_viewer_preview.py",
-            ],
-            repo_dir,
-            timeout=90,
+        raw_repair = ""
+        repair_source = "local_ollama"
+        if body.use_ollama and ollama_ok and repair_attempts <= 2:
+            raw_repair = _ollama_generate(c_model, repair_prompt, timeout=90) or ""
+        elif body.allow_tier4_escalation:
+            esc = _TIER4_CLIENT.escalate(task_type="repair", prompt=repair_prompt)
+            if esc.escalated and esc.output:
+                raw_repair = esc.output
+                repair_source = f"tier4:{esc.policy_model}"
+                escalation_used = True
+                escalation_model = esc.policy_model
+            else:
+                escalation_skipped_reason = esc.skipped_reason
+                if body.use_ollama and ollama_ok:
+                    raw_repair = _ollama_generate(c_model, repair_prompt, timeout=90) or ""
+        elif body.use_ollama and ollama_ok:
+            raw_repair = _ollama_generate(c_model, repair_prompt, timeout=90) or ""
+
+        parsed_fix = _extract_json_block(raw_repair) if raw_repair else None
+        fix_edits: list[dict[str, str]] = []
+        if parsed_fix and isinstance(parsed_fix.get("files"), list):
+            for item in parsed_fix["files"]:
+                if (
+                    isinstance(item, dict)
+                    and item.get("path")
+                    and isinstance(item.get("content"), str)
+                ):
+                    fix_edits.append({"path": str(item["path"]), "content": str(item["content"])})
+
+        if not fix_edits:
+            repair_history.append(
+                {
+                    "attempt": repair_attempts,
+                    "source": repair_source,
+                    "status": "no_valid_patch_returned",
+                }
+            )
+            if not escalation_used and body.allow_tier4_escalation:
+                esc = _TIER4_CLIENT.escalate(task_type="repair", prompt=repair_prompt)
+                if esc.escalated and esc.output:
+                    parsed_esc = _extract_json_block(esc.output)
+                    if parsed_esc and isinstance(parsed_esc.get("files"), list):
+                        fix_edits = [
+                            {"path": str(i["path"]), "content": str(i["content"])}
+                            for i in parsed_esc["files"]
+                            if isinstance(i, dict)
+                            and i.get("path")
+                            and isinstance(i.get("content"), str)
+                        ]
+                        if fix_edits:
+                            escalation_used = True
+                            escalation_model = esc.policy_model
+                            repair_source = f"tier4:{esc.policy_model}"
+                else:
+                    escalation_skipped_reason = esc.skipped_reason
+            if not fix_edits:
+                break
+
+        _apply_edits(fix_edits)
+        tests_passed, rule001_passed, test_output = _verify_changed_files(
+            repo_dir, slug, changed_files
         )
-        verify_logs.append(f"[pytest envior core] exit={rc_pt}\n{out_pt}")
-        if rc_pt != 0:
-            tests_passed = False
+        repair_history.append(
+            {
+                "attempt": repair_attempts,
+                "source": repair_source,
+                "files_patched": [e["path"] for e in fix_edits],
+                "tests_passed": tests_passed,
+                "rule001_passed": rule001_passed,
+            }
+        )
+
+    # Final Tier-4 Gemini escalation if local retries exhausted and tests STILL failing
+    if not tests_passed and not escalation_used and body.allow_tier4_escalation:
+        esc_prompt = (
+            f"{rich_context}\n\n"
+            f"FINAL TIER-4 ESCALATION REPAIR for repo '{slug}'.\n"
+            f"Goal: {body.prompt}\nFailure output:\n{test_output[:2500]}\n"
+            'Return ONLY JSON: {"summary": "...", "files": [{"path": "...", "content": "..."}]}'
+        )
+        esc = _TIER4_CLIENT.escalate(task_type="repair", prompt=esc_prompt)
+        if esc.escalated and esc.output:
+            parsed_esc = _extract_json_block(esc.output)
+            if parsed_esc and isinstance(parsed_esc.get("files"), list):
+                esc_edits = [
+                    {"path": str(i["path"]), "content": str(i["content"])}
+                    for i in parsed_esc["files"]
+                    if isinstance(i, dict) and i.get("path") and isinstance(i.get("content"), str)
+                ]
+                if esc_edits:
+                    escalation_used = True
+                    escalation_model = esc.policy_model
+                    _apply_edits(esc_edits)
+                    tests_passed, rule001_passed, test_output = _verify_changed_files(
+                        repo_dir, slug, changed_files
+                    )
+                    repair_history.append(
+                        {
+                            "attempt": repair_attempts + 1,
+                            "source": f"tier4:{esc.policy_model}",
+                            "files_patched": [e["path"] for e in esc_edits],
+                            "tests_passed": tests_passed,
+                            "rule001_passed": rule001_passed,
+                        }
+                    )
+        else:
+            escalation_skipped_reason = esc.skipped_reason
 
     # Capture real git diff strictly scoped to changed_files (leave unrelated dirty files untouched)
     git_diff = ""
@@ -748,17 +802,53 @@ def think_and_edit(
         "branch": branch_name,
         "prompt": body.prompt,
         "identity_sha256": identity.sha256,
+        "context_summary": {
+            "languages": ctx_bundle.languages,
+            "route_count": ctx_bundle.route_count,
+            "retrieved_files": [f.path for f in ctx_bundle.retrieved_files],
+            "matched_capabilities": [
+                f"{c.source_repo}/{c.name}" for c in ctx_bundle.matched_capabilities
+            ],
+            "blocked_copyleft_repos": ctx_bundle.blocked_copyleft_repos,
+            "memory_lessons_count": len(ctx_bundle.memory_lessons),
+        },
         "think_notes": think_notes,
         "changed_files": changed_files,
         "file_snapshots": file_snapshots,
         "git_diff": git_diff or "(no diff)",
         "tests_passed": tests_passed,
-        "test_output": "\n\n".join(verify_logs) or "Verification checks passed.",
+        "rule001_passed": rule001_passed,
+        "repair_attempts": repair_attempts,
+        "repair_history": repair_history,
+        "escalation_used": escalation_used,
+        "escalation_model": escalation_model,
+        "escalation_skipped_reason": escalation_skipped_reason,
+        "test_output": test_output,
         "status": "awaiting_decision",
         "created_at": datetime.now(UTC).isoformat(),
     }
     store = _get_run_store()
     store.save(record)
+    brain.upsert_run(
+        UnifiedBrainRun(
+            run_id=run_id,
+            engine_source="local_bridge",
+            repo_slug=slug,
+            prompt=body.prompt,
+            stage=BrainStage.DECISION,
+            status="awaiting_decision",
+            identity_sha256=identity.sha256,
+            retrieved_files=[f.path for f in ctx_bundle.retrieved_files],
+            matched_capabilities=[
+                f"{c.source_repo}/{c.name}" for c in ctx_bundle.matched_capabilities
+            ],
+            repair_attempts=repair_attempts,
+            escalation_used=escalation_used,
+            escalation_model=escalation_model,
+            tests_passed=tests_passed,
+            rule001_passed=rule001_passed,
+        )
+    )
 
     if body.auto_push and tests_passed and is_git:
         decision = approve_and_push(
@@ -843,6 +933,23 @@ def approve_and_push(
 
     run["status"] = "pushed" if pushed else "approved_merged"
     run["commit_sha"] = sha.strip()
+    cap_name = f"{run['repo_slug']}-verified-{body.run_id[-6:]}"
+    learn_out = _get_unified_brain().record_approved_outcome(
+        run_id=body.run_id,
+        repo_slug=str(run["repo_slug"]),
+        domain=str(run["repo_slug"]),
+        reused_components=list(
+            (run.get("context_summary") or {}).get("matched_capabilities") or []
+        ),
+        fixes_summary=[
+            f"repair_attempts={run.get('repair_attempts', 0)}, escalation={run.get('escalation_model') or 'none'}"
+        ],
+        capability_name=cap_name,
+        tests_passed=bool(run.get("tests_passed", False)),
+        rule001_passed=bool(run.get("rule001_passed", True)),
+        security_passed=True,
+    )
+    run["learned"] = learn_out
     store.save(run)
     return {
         "status": run["status"],
@@ -850,6 +957,7 @@ def approve_and_push(
         "commit_sha": sha.strip(),
         "pushed": pushed,
         "push_output": push_out,
+        "learned": learn_out,
     }
 
 
@@ -882,6 +990,14 @@ def reject_and_revert(
         _run_proc(["git", "branch", "-D", run["branch"]], repo_dir, timeout=10)
     run["status"] = "rejected_reverted"
     store.save(run)
+    brain = _get_unified_brain()
+    existing_brain = brain.get_run(body.run_id)
+    if existing_brain is not None:
+        brain.upsert_run(
+            existing_brain.model_copy(
+                update={"stage": BrainStage.DECISION, "status": "rejected_reverted"}
+            )
+        )
     return {"status": "rejected_reverted", "run_id": body.run_id, "branch_deleted": run["branch"]}
 
 

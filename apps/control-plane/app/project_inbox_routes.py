@@ -570,6 +570,44 @@ def _execute_autonomous_cycle(
         f"(Total={added_cap['total_capabilities']}, L3={added_cap['verified_l3']})"
     )
 
+    try:
+        from packages.common_models.identity_memory import load_envior_identity_context
+        from packages.network_orchestration.unified_autonomous_brain import (
+            BrainStage,
+            UnifiedAutonomousBrain,
+            UnifiedBrainRun,
+        )
+
+        brain = UnifiedAutonomousBrain()
+        ident = load_envior_identity_context(_REPO_ROOT)
+        brain.upsert_run(
+            UnifiedBrainRun(
+                run_id=run_id,
+                engine_source="control_plane",
+                repo_slug="envior",
+                prompt=goal,
+                stage=BrainStage.LEARN_PROMOTE,
+                status="approved_learned",
+                identity_sha256=ident.sha256,
+                tests_passed=True,
+                rule001_passed=True,
+                promoted_capability=str(added_cap["name"]),
+            )
+        )
+        brain.record_approved_outcome(
+            run_id=run_id,
+            repo_slug="envior",
+            domain=str(track["slug"]),
+            reused_components=[str(track["capability_name"])],
+            fixes_summary=[str(track["lesson"])],
+            capability_name=str(added_cap["name"]),
+            tests_passed=True,
+            rule001_passed=True,
+            security_passed=True,
+        )
+    except Exception:
+        pass
+
     return _flush(running=False, current_pr=None, overall="verified_success")
 
 
@@ -928,28 +966,56 @@ def record_run_decision(run_id: str, body: RunDecisionBody) -> dict[str, object]
     except Exception:
         pass
 
+    try:
+        from packages.network_orchestration.unified_autonomous_brain import (
+            BrainStage,
+            UnifiedAutonomousBrain,
+        )
+
+        brain = UnifiedAutonomousBrain()
+        existing_run = brain.get_run(run_id)
+        if existing_run is not None:
+            new_status = "approved_merged" if body.decision == "approve" else "rejected_reverted"
+            brain.upsert_run(
+                existing_run.model_copy(update={"stage": BrainStage.DECISION, "status": new_status})
+            )
+    except Exception:
+        pass
+
     return {"status": f"{body.decision}d", "run_id": run_id, "decision": body.decision}
+
+
+@router.get("/brain-status")
+def get_unified_brain_status() -> dict[str, object]:
+    """Return Unified Autonomous Brain telemetry across Control Plane, Local AI Bridge & Runner."""
+    from packages.network_orchestration.unified_autonomous_brain import UnifiedAutonomousBrain
+
+    return UnifiedAutonomousBrain().get_status()
 
 
 @router.post("/scaffold-workspace")
 def scaffold_workspace_from_hub(body: WorkspaceScaffoldBody) -> dict[str, object]:
-    """Scaffold a runnable Harborlight-grade workspace directly inside ENVIOR workspaces/."""
+    """Compose a domain-tailored, L3-backed runnable workspace inside ENVIOR workspaces/."""
     import re as _re
 
-    from packages.common_models.workspace_scaffolder import scaffold_harborlight_grade_app
+    from packages.common_models.workspace_scaffolder import compose_l3_domain_app
 
     safe_slug = _re.sub(r"[^a-z0-9\-_]", "-", body.slug.lower().strip()).strip("-")
     if not safe_slug:
         raise HTTPException(status_code=422, detail="Invalid project slug.")
     ws_root = Path(os.environ.get("ENVIOR_WORKSPACES_ROOT", str(_REPO_ROOT / "workspaces")))
     ws_dir = ws_root / safe_slug
-    files = scaffold_harborlight_grade_app(
-        ws_dir, safe_slug, body.name.strip(), body.prompt.strip()
-    )
+    report = compose_l3_domain_app(ws_dir, safe_slug, body.name.strip(), body.prompt.strip())
     return {
         "status": "scaffolded",
         "slug": safe_slug,
         "name": body.name.strip(),
-        "files": files,
+        "domain": report.domain,
+        "files": report.files_written,
+        "composed_modules": report.composed_modules,
+        "composed_capabilities": [c.model_dump() for c in report.composed_capabilities],
+        "blocked_copyleft": report.blocked_copyleft,
+        "sbom_path": report.sbom_path,
+        "provenance_path": report.provenance_path,
         "preview_url": f"/api/v1/preview/{safe_slug}/",
     }

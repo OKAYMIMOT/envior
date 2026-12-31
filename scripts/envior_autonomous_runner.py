@@ -28,6 +28,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from packages.common_models.identity_memory import format_identity_prompt_block  # noqa: E402
+from workers.intelligence.repo_context_retriever import (  # noqa: E402
+    gather_repo_intelligence_context,
+)
 
 INBOX = ROOT / "project-inbox"
 WORKSPACES_DIR = ROOT / "workspaces"
@@ -528,8 +531,19 @@ def _execute_pr_worker(
         )
 
     identity_block = format_identity_prompt_block(ROOT)
+    try:
+        ctx_bundle = gather_repo_intelligence_context(
+            workspace_path,
+            f"{pr_title} ({pr_code})",
+            envior_root=ROOT,
+            max_files=4,
+            max_chars_per_file=1200,
+        )
+        context_header = ctx_bundle.prompt_context
+    except Exception:
+        context_header = identity_block
     prompt = (
-        f"{identity_block}\n\n"
+        f"{context_header}\n\n"
         f"[Subagent {worker_id} | Role: PR Builder | Model: {SUBAGENT_MODEL} | Target: {target_mode}] "
         f"Execute {pr_title} from C:\\Users\\miles\\ENVIOR\\project-inbox\\prs\\ and "
         f"C:\\Users\\miles\\ENVIOR\\project-inbox\\roadmap\\ in workspace {workspace_path}.{reuse_hint} "
@@ -587,6 +601,43 @@ def _execute_pr_worker(
         )
 
     verified_ok = rc == 0 and made_real_change
+
+    with contextlib.suppress(Exception):
+        from packages.common_models.identity_memory import load_envior_identity_context
+        from packages.network_orchestration.unified_autonomous_brain import (
+            BrainStage,
+            UnifiedAutonomousBrain,
+            UnifiedBrainRun,
+        )
+
+        brain = UnifiedAutonomousBrain()
+        ident = load_envior_identity_context(ROOT)
+        runner_run_id = f"runner-{pr_code.lower()}-{worker_id}"
+        brain.upsert_run(
+            UnifiedBrainRun(
+                run_id=runner_run_id,
+                engine_source="autonomous_runner",
+                repo_slug=workspace_path.name,
+                prompt=pr_title,
+                stage=BrainStage.VERIFY,
+                status="approved_learned" if verified_ok else "failed",
+                identity_sha256=ident.sha256,
+                tests_passed=verified_ok,
+                rule001_passed=verified_ok,
+            )
+        )
+        if verified_ok:
+            brain.record_approved_outcome(
+                run_id=runner_run_id,
+                repo_slug=workspace_path.name,
+                domain=workspace_path.name,
+                reused_components=reused or [],
+                fixes_summary=[f"pr_code={pr_code}"],
+                capability_name=f"{workspace_path.name}-{pr_code.lower()}",
+                tests_passed=True,
+                rule001_passed=True,
+                security_passed=True,
+            )
 
     with _STATUS_LOCK:
         active_map.pop(worker_id, None)

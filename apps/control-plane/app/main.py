@@ -70,6 +70,8 @@ from app.discovery_workbench_routes import router as discovery_workbench_router
 from app.donation_inventory_rules_routes import (
     router as donation_inventory_rules_router,
 )
+from app.durable_state import router as durable_state_router
+from app.durable_state import save_subsystem_snapshot
 from app.e2e_acceptance_routes import router as e2e_acceptance_router
 from app.engineering_benchmark_routes import router as engineering_benchmark_router
 from app.engineering_memory_ui_routes import router as engineering_memory_ui_router
@@ -482,6 +484,15 @@ async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
     db = SessionLocal()
     try:
         ensure_identity_memory_seeded(db)
+        save_subsystem_snapshot(
+            "control_plane_runtime",
+            {
+                "version": "3.0.0",
+                "identity_seeded": True,
+                "unified_brain_enabled": True,
+            },
+            db=db,
+        )
     finally:
         db.close()
     yield
@@ -640,6 +651,7 @@ app.include_router(integration_design_router)
 app.include_router(ai_safety_reliability_router)
 app.include_router(project_inbox_router)
 app.include_router(preview_proxy_router)
+app.include_router(durable_state_router)
 app.include_router(auth_router)
 _CORS_ORIGINS = [
     o.strip()

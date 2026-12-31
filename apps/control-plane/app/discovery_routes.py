@@ -3,6 +3,7 @@ evidence, investigations, graph queries, and memory."""
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import sqlite3
@@ -15,9 +16,13 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
 from app.auth import require_permission
+from app.durable_state import save_subsystem_snapshot
 from packages.common_models.rbac import Permission, Role
 from packages.discovery_contracts.api_contracts import API_VERSION, APIErrorCode
 from packages.discovery_contracts.models import SCHEMA_VERSION
+from packages.network_orchestration.live_discovery_specialists import (
+    run_live_specialist_investigation,
+)
 
 router = APIRouter(
     prefix="/api/v1/discovery",
@@ -29,6 +34,30 @@ router = APIRouter(
         409: {"description": "Conflict"},
     },
 )
+
+
+class SpecialistInvestigateRequest(BaseModel):
+    topic: str = Field(min_length=3, max_length=300)
+    enable_live_network: bool = True
+
+
+@router.post("/specialists/investigate")
+def run_live_discovery_specialists(
+    payload: SpecialistInvestigateRequest,
+    _role: WriteRole,
+) -> dict[str, Any]:
+    """Run all 7 live Discovery specialists (GitHub/arXiv/HN + L3 Catalog + Ollama)."""
+    inv_id = f"inv-{uuid.uuid4().hex[:10]}"
+    dossier = run_live_specialist_investigation(
+        inv_id,
+        payload.topic.strip(),
+        enable_live_network=payload.enable_live_network,
+    )
+    data = dossier.model_dump(mode="json")
+    with contextlib.suppress(Exception):
+        save_subsystem_snapshot("discovery_specialists_latest", data)
+    return data
+
 
 ReadRole = Annotated[Role, Depends(require_permission(Permission.ENV_CREATE))]
 WriteRole = Annotated[Role, Depends(require_permission(Permission.ENV_CREATE))]

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from datetime import datetime
 from typing import Annotated, Any
 
@@ -10,6 +11,11 @@ from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 from app.auth import require_permission
+from app.durable_state import (
+    delete_subsystem_snapshot,
+    load_subsystem_snapshot,
+    save_subsystem_snapshot,
+)
 from packages.common_models.rbac import Permission, Role
 from packages.foundry_ui.agent_observatory import (
     L3_VERIFIED_CAPABILITIES,
@@ -26,25 +32,63 @@ from packages.foundry_ui.agent_observatory import (
     TimelineEventType,
     ToolCallRecord,
     ToolCallStatus,
+    WorkflowTimelineEvent,
 )
 
 router = APIRouter(tags=["agent-observatory"])
 
 _SERVICE = AgentObservatoryService()
+_OBSERVATORY_SUBSYSTEM_KEY = "agent_observatory"
+_OBSERVATORY_HYDRATED_ID: int | None = None
 
 ReadRole = Annotated[Role, Depends(require_permission(Permission.PROJECT_READ))]
 WriteRole = Annotated[Role, Depends(require_permission(Permission.PROJECT_CREATE))]
 
 
+def _checkpoint_observatory_service(svc: AgentObservatoryService) -> None:
+    with contextlib.suppress(Exception):
+        payload = {
+            "seq": svc._seq,
+            "assignments": {k: v.model_dump(mode="json") for k, v in svc._assignments.items()},
+            "timeline": [ev.model_dump(mode="json") for ev in svc._timeline],
+        }
+        save_subsystem_snapshot(_OBSERVATORY_SUBSYSTEM_KEY, payload)
+
+
+def _hydrate_observatory_service(svc: AgentObservatoryService) -> None:
+    snap = load_subsystem_snapshot(_OBSERVATORY_SUBSYSTEM_KEY)
+    if not snap:
+        return
+    with contextlib.suppress(Exception):
+        raw_assignments = snap.get("assignments")
+        if isinstance(raw_assignments, dict):
+            for aid, raw_a in raw_assignments.items():
+                svc._assignments[str(aid)] = AgentAssignment.model_validate(raw_a)
+        raw_timeline = snap.get("timeline")
+        if isinstance(raw_timeline, list):
+            svc._timeline = [WorkflowTimelineEvent.model_validate(ev) for ev in raw_timeline]
+        raw_seq = snap.get("seq")
+        if isinstance(raw_seq, int):
+            svc._seq = max(svc._seq, raw_seq)
+
+
 def get_agent_observatory_service() -> AgentObservatoryService:
-    """Return the active in-process AgentObservatoryService."""
+    """Return the active AgentObservatoryService, hydrating from durable storage on cold start."""
+    global _OBSERVATORY_HYDRATED_ID
+    if id(_SERVICE) != _OBSERVATORY_HYDRATED_ID:
+        _OBSERVATORY_HYDRATED_ID = id(_SERVICE)
+        if not _SERVICE._assignments and not _SERVICE._timeline:
+            _hydrate_observatory_service(_SERVICE)
     return _SERVICE
 
 
 def reset_agent_observatory_service() -> AgentObservatoryService:
-    """Reset the in-process AgentObservatoryService (used in tests)."""
-    global _SERVICE
+    """Reset the AgentObservatoryService and clear durable checkpoint (used in tests)."""
+    global _SERVICE, _OBSERVATORY_HYDRATED_ID
     _SERVICE = AgentObservatoryService()
+    _OBSERVATORY_HYDRATED_ID = id(_SERVICE)
+    with contextlib.suppress(Exception):
+        delete_subsystem_snapshot(_OBSERVATORY_SUBSYSTEM_KEY)
     return _SERVICE
 
 
@@ -200,7 +244,9 @@ def upsert_assignment(
         supports_pause=payload.supports_pause,
         supports_cancel=payload.supports_cancel,
     )
-    stored = get_agent_observatory_service().record_assignment(assignment)
+    svc = get_agent_observatory_service()
+    stored = svc.record_assignment(assignment)
+    _checkpoint_observatory_service(svc)
     return stored.model_dump(mode="json")
 
 
@@ -233,13 +279,15 @@ def record_tool_call(
     _role: WriteRole,
 ) -> dict[str, Any]:
     """Record a tool call on an assignment (secrets and sensitive payloads auto-redacted)."""
+    svc = get_agent_observatory_service()
     try:
-        updated = get_agent_observatory_service().record_tool_call(
+        updated = svc.record_tool_call(
             assignment_id,
             ToolCallRecord(**payload.model_dump()),
         )
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    _checkpoint_observatory_service(svc)
     return updated.model_dump(mode="json")
 
 
@@ -250,13 +298,15 @@ def record_decision(
     _role: WriteRole,
 ) -> dict[str, Any]:
     """Record a decision and rationale on an assignment (auto-redacted)."""
+    svc = get_agent_observatory_service()
     try:
-        updated = get_agent_observatory_service().record_decision(
+        updated = svc.record_decision(
             assignment_id,
             AgentDecision(**payload.model_dump()),
         )
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    _checkpoint_observatory_service(svc)
     return updated.model_dump(mode="json")
 
 
@@ -267,13 +317,15 @@ def record_evidence(
     _role: WriteRole,
 ) -> dict[str, Any]:
     """Attach an output or evidence artifact to an assignment (auto-redacted)."""
+    svc = get_agent_observatory_service()
     try:
-        updated = get_agent_observatory_service().record_evidence(
+        updated = svc.record_evidence(
             assignment_id,
             EvidenceArtifact(**payload.model_dump()),
         )
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    _checkpoint_observatory_service(svc)
     return updated.model_dump(mode="json")
 
 
@@ -284,13 +336,15 @@ def update_budget(
     _role: WriteRole,
 ) -> dict[str, Any]:
     """Update real time, token, and cost consumption telemetry for an assignment."""
+    svc = get_agent_observatory_service()
     try:
-        updated = get_agent_observatory_service().record_budget(
+        updated = svc.record_budget(
             assignment_id,
             **payload.model_dump(),
         )
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    _checkpoint_observatory_service(svc)
     return updated.model_dump(mode="json")
 
 
@@ -301,8 +355,9 @@ def record_retry_or_failure(
     _role: WriteRole,
 ) -> dict[str, Any]:
     """Record a retry attempt or terminal failure state (auto-redacted)."""
+    svc = get_agent_observatory_service()
     try:
-        updated = get_agent_observatory_service().record_retry(
+        updated = svc.record_retry(
             assignment_id,
             payload.error_message,
             failure_category=payload.failure_category,
@@ -310,6 +365,7 @@ def record_retry_or_failure(
         )
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    _checkpoint_observatory_service(svc)
     return updated.model_dump(mode="json")
 
 
@@ -320,13 +376,15 @@ def create_approval_request(
     _role: WriteRole,
 ) -> dict[str, Any]:
     """Create a human approval request for an assignment (auto-redacted)."""
+    svc = get_agent_observatory_service()
     try:
-        updated = get_agent_observatory_service().request_approval(
+        updated = svc.request_approval(
             assignment_id,
             HumanApprovalRequest(assignment_id=assignment_id, **payload.model_dump()),
         )
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    _checkpoint_observatory_service(svc)
     return updated.model_dump(mode="json")
 
 
@@ -338,8 +396,9 @@ def resolve_approval_request(
     _role: WriteRole,
 ) -> dict[str, Any]:
     """Approve or reject a pending human approval request."""
+    svc = get_agent_observatory_service()
     try:
-        updated = get_agent_observatory_service().resolve_approval_request(
+        updated = svc.resolve_approval_request(
             assignment_id,
             request_id,
             approved=payload.approved,
@@ -348,6 +407,7 @@ def resolve_approval_request(
         )
     except KeyError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    _checkpoint_observatory_service(svc)
     return updated.model_dump(mode="json")
 
 
@@ -358,8 +418,9 @@ def pause_assignment(
     _role: WriteRole,
 ) -> dict[str, Any]:
     """Pause an agent assignment when pause control is advertised."""
+    svc = get_agent_observatory_service()
     try:
-        updated = get_agent_observatory_service().pause_assignment(
+        updated = svc.pause_assignment(
             assignment_id,
             actor=payload.actor,
             reason=payload.reason,
@@ -368,6 +429,7 @@ def pause_assignment(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ObservatoryControlError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    _checkpoint_observatory_service(svc)
     return updated.model_dump(mode="json")
 
 
@@ -378,8 +440,9 @@ def resume_assignment(
     _role: WriteRole,
 ) -> dict[str, Any]:
     """Resume a paused agent assignment."""
+    svc = get_agent_observatory_service()
     try:
-        updated = get_agent_observatory_service().resume_assignment(
+        updated = svc.resume_assignment(
             assignment_id,
             actor=payload.actor,
             reason=payload.reason,
@@ -388,6 +451,7 @@ def resume_assignment(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ObservatoryControlError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    _checkpoint_observatory_service(svc)
     return updated.model_dump(mode="json")
 
 
@@ -398,8 +462,9 @@ def cancel_assignment(
     _role: WriteRole,
 ) -> dict[str, Any]:
     """Cancel an agent assignment when cancel control is advertised."""
+    svc = get_agent_observatory_service()
     try:
-        updated = get_agent_observatory_service().cancel_assignment(
+        updated = svc.cancel_assignment(
             assignment_id,
             actor=payload.actor,
             reason=payload.reason,
@@ -408,6 +473,7 @@ def cancel_assignment(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
     except ObservatoryControlError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    _checkpoint_observatory_service(svc)
     return updated.model_dump(mode="json")
 
 

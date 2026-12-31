@@ -4,6 +4,23 @@ Canonical root changelog reconciling all recent milestones on `main` (`https://g
 
 ---
 
+## 2026-12-31 — ENVIOR v3 Unified Intelligence & Autonomy Engine (`PR-V3-01`–`PR-V3-05`)
+
+- **Repo-Aware Context Retrieval, Rule 001 Gate & 3× Self-Healing (`PR-V3-01`)**:
+  - Added `workers/intelligence/repo_context_retriever.py` (`gather_repo_intelligence_context`, `search_l3_catalog_capabilities`, `load_relevant_engineering_memory`, `verify_rule001_html_files`).
+  - Upgraded `scripts/envior_local_bridge.py` (`think_and_edit`) to ground Ollama prompts in target repo Software DNA, top-K existing files, permissive L3 capabilities (blocking copyleft AGPL/GPL), and Engineering Memory, plus a bounded 3× self-healing repair loop with duplicate-error loop-breaker and Rule 001 verification.
+- **Tier-4 Allowlisted Gemini Escalation (`PR-V3-02`)**:
+  - Added `workers/intelligence/tier4_escalation.py` enforcing `gemini-neon-low` / `gemini-hydrogen-low` allowlist, secret redaction (`redact_secrets`), and `RoutingBudget` as automatic fallback ONLY when `$0` local Ollama exhausts repair retries.
+- **Unified Autonomous Brain (`PR-V3-03`)**:
+  - Added `packages/network_orchestration/unified_autonomous_brain.py` connecting Local AI Bridge, Control Plane (`GET /api/v1/inbox/brain-status`), and Autonomous Runner on one SQLite WAL `CONTEXT -> BUILD_REPAIR -> VERIFY -> DECISION -> LEARN_PROMOTE` pipeline with automatic `PersistentLearningFlywheel` lesson & L3 capability promotion on approval.
+- **L3-Catalog-Composed Domain Scaffolder (`PR-V3-04`)**:
+  - Upgraded `packages/common_models/workspace_scaffolder.py` (`compose_l3_domain_app`) to compose domain-tailored FastAPI + SQLite WAL apps with RBAC (`app/auth.py`), hash-chained audit trail (`app/audit.py`), versioned migrations (`app/migrations.py`), SQL analytics (`app/analytics.py`), CycloneDX 1.5 `sbom.cyclonedx.json`, `PROVENANCE.md`, `DESIGN.md`, and built-in Rule 001 UI integrity tests.
+- **Durable RDS Subsystem Persistence & Live 7-Specialist Discovery (`PR-V3-05`)**:
+  - Added `apps/control-plane/app/durable_state.py` (`ControlPlaneSubsystemState` + `GET /api/v1/system/durability-status`) wired into `verification_center_routes.py`, `autonomy_approval_routes.py`, `discovery_routes.py`, and `main.py`.
+  - Added `packages/network_orchestration/live_discovery_specialists.py` wiring all 7 Discovery specialists to live GitHub/arXiv/HN + local L3 Catalog + Ollama synthesis via `POST /api/v1/discovery/specialists/investigate`.
+
+---
+
 ## 2026-12-31 — ENVIOR Identity Constitution (People, Process & Technology) & Runtime Memory Alignment (`PR-ID-01`–`PR-ID-04`)
 
 - **Identity Constitution & `AGENTS.md` Memory (`PR-ID-01`)**:
