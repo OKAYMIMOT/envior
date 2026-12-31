@@ -1,0 +1,14 @@
+title = "ENVIOR Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Allow 40-char Git commit SHAs in ingested OSS capability catalogs (false-positive for sourcegraph-access-token)"
+paths = [
+    '''^knowledge/ingestion/.*\.json$''',
+]
+regexTarget = "line"
+regexes = [
+    '''"commit_sha"\s*:\s*"[0-9a-fA-F]{40}"''',
+]
