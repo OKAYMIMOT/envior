@@ -342,3 +342,64 @@ def test_dna_analyzer_detects_electron_ipc_and_playwright_vitest(tmp_path: Path)
     assert "playwright" in dna["quality"]["test_frameworks"]
     assert "vitest" in dna["quality"]["test_frameworks"]
     assert dna["quality"]["test_file_count"] == 2
+
+
+def test_ensure_columns_migrates_legacy_engineering_memory_schema() -> None:
+    """Verify legacy engineering_memory tables missing P0-03 columns migrate cleanly before seeding."""
+    cp_dir = ROOT / "apps" / "control-plane"
+    if str(cp_dir) not in sys.path:
+        sys.path.insert(0, str(cp_dir))
+
+    from app.memory_routes import ensure_identity_memory_seeded
+    from sqlalchemy import inspect as sa_inspect
+    from sqlalchemy import text
+
+    from app.db import Base
+    from app.main import _ensure_columns
+
+    eng = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    # Create all other tables (e.g. audit_events), then drop and recreate legacy engineering_memory
+    Base.metadata.create_all(bind=eng)
+    with eng.begin() as conn:
+        conn.execute(text("DROP TABLE engineering_memory"))
+        conn.execute(
+            text(
+                """
+                CREATE TABLE engineering_memory (
+                    id VARCHAR(36) PRIMARY KEY,
+                    category VARCHAR(32) NOT NULL,
+                    title VARCHAR(200) NOT NULL,
+                    summary TEXT NOT NULL,
+                    evidence_refs_json TEXT NOT NULL DEFAULT '[]',
+                    confidence FLOAT NOT NULL DEFAULT 0.5,
+                    status VARCHAR(32) NOT NULL DEFAULT 'ACTIVE',
+                    reviewed BOOLEAN NOT NULL DEFAULT 0,
+                    created_at DATETIME
+                )
+                """
+            )
+        )
+
+    _ensure_columns(eng)
+    cols = {c["name"] for c in sa_inspect(eng).get_columns("engineering_memory")}
+    for expected_col in (
+        "memory_type",
+        "source",
+        "scope",
+        "outcome_links_json",
+        "expires_at",
+        "revalidated_at",
+    ):
+        assert expected_col in cols
+
+    session_factory = sessionmaker(bind=eng, autoflush=False, autocommit=False)
+    with session_factory() as db:
+        record, created = ensure_identity_memory_seeded(db)
+        assert created is True
+        assert record["memory_type"] == IDENTITY_MEMORY_TYPE
+        assert record["reviewed"] is True
+        assert record["confidence"] == 1.0

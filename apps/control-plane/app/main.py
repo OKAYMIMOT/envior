@@ -491,12 +491,32 @@ def _ensure_columns(eng: Engine | None = None) -> None:
     """Add columns introduced after a table was first created (no Alembic baseline for lab tables)."""
     eng = eng or engine
     insp = inspect(eng)
-    cols = {c["name"] for c in insp.get_columns("validation_reports")}
-    if "artifact_keys" not in cols:
-        with eng.begin() as conn:
-            conn.execute(
-                text("ALTER TABLE validation_reports ADD COLUMN artifact_keys TEXT DEFAULT '[]'")
-            )
+    table_names = set(insp.get_table_names())
+    if "validation_reports" in table_names:
+        cols = {c["name"] for c in insp.get_columns("validation_reports")}
+        if "artifact_keys" not in cols:
+            with eng.begin() as conn:
+                conn.execute(
+                    text(
+                        "ALTER TABLE validation_reports ADD COLUMN artifact_keys TEXT DEFAULT '[]'"
+                    )
+                )
+    if "engineering_memory" in table_names:
+        mem_cols = {c["name"] for c in insp.get_columns("engineering_memory")}
+        ts_type = "TIMESTAMP WITH TIME ZONE" if eng.dialect.name == "postgresql" else "DATETIME"
+        required_mem_columns: list[tuple[str, str]] = [
+            ("memory_type", "VARCHAR(64) NOT NULL DEFAULT 'engineering_lesson'"),
+            ("source", "VARCHAR(64) NOT NULL DEFAULT 'agent'"),
+            ("scope", "VARCHAR(32) NOT NULL DEFAULT 'shared'"),
+            ("outcome_links_json", "TEXT NOT NULL DEFAULT '[]'"),
+            ("expires_at", ts_type),
+            ("revalidated_at", ts_type),
+        ]
+        missing = [(name, ddl) for name, ddl in required_mem_columns if name not in mem_cols]
+        if missing:
+            with eng.begin() as conn:
+                for name, ddl in missing:
+                    conn.execute(text(f"ALTER TABLE engineering_memory ADD COLUMN {name} {ddl}"))
 
 
 app.router.lifespan_context = _lifespan
