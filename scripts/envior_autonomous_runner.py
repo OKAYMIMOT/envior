@@ -14,6 +14,7 @@ import os
 import re
 import socket
 import subprocess
+import sys
 import threading
 import time
 import urllib.request
@@ -23,6 +24,11 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(r"C:\Users\miles\ENVIOR")
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from packages.common_models.identity_memory import format_identity_prompt_block  # noqa: E402
+
 INBOX = ROOT / "project-inbox"
 WORKSPACES_DIR = ROOT / "workspaces"
 STATUS_FILE = INBOX / "runner_status.json"
@@ -53,7 +59,9 @@ def _extract_prs(md_text: str) -> list[str]:
         if m.strip()
     ]
     # 1. Explicit "PR X.Y — Title" headings
-    found = re.findall(r"^#{2,4}\s+(PR\s+[A-Za-z0-9._-]+\s+[—:-]\s+.+)$", md_text, flags=re.MULTILINE)
+    found = re.findall(
+        r"^#{2,4}\s+(PR\s+[A-Za-z0-9._-]+\s+[—:-]\s+.+)$", md_text, flags=re.MULTILINE
+    )
     if explicit_pr_titles:
         found = list(dict.fromkeys([*found, *explicit_pr_titles]))
     # 2. Explicit coded PR headings like "LM-01 — ...", "P0-01 — ...", "UI-01 — ...", "IA-02 — ..."
@@ -195,7 +203,11 @@ def _load_local_ingested_capabilities() -> list[dict[str, object]]:
             continue
         try:
             raw = json.loads(caps_file.read_text(encoding="utf-8"))
-            cap_list = raw.get("capabilities", []) if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
+            cap_list = (
+                raw.get("capabilities", [])
+                if isinstance(raw, dict)
+                else (raw if isinstance(raw, list) else [])
+            )
             for c in cap_list:
                 if isinstance(c, dict):
                     items.append(c)
@@ -218,7 +230,9 @@ def _check_envior_catalog() -> tuple[int, int]:
         remote_caps = []
     local_caps = _load_local_ingested_capabilities()
     total = len(remote_caps) + len(local_caps)
-    verified = sum(1 for c in remote_caps if c.get("maturity") in {"L3", "L4", "L5"}) + len(local_caps)
+    verified = sum(1 for c in remote_caps if c.get("maturity") in {"L3", "L4", "L5"}) + len(
+        local_caps
+    )
     return total, verified
 
 
@@ -484,9 +498,7 @@ def _execute_pr_worker(
             "status": "running",
         }
         state["current_pr"] = pr_title
-        state["logs"].append(
-            f"[START:{worker_id}:{SUBAGENT_MODEL}:{target_mode}] {pr_title}"
-        )  # type: ignore[attr-defined]
+        state["logs"].append(f"[START:{worker_id}:{SUBAGENT_MODEL}:{target_mode}] {pr_title}")  # type: ignore[attr-defined]
     _write_status(state)
 
     reused = _plan_pr_reuse(pr_title)
@@ -515,7 +527,9 @@ def _execute_pr_worker(
             f"and update {workspace_path}\\DESIGN.md if UI changed."
         )
 
+    identity_block = format_identity_prompt_block(ROOT)
     prompt = (
+        f"{identity_block}\n\n"
         f"[Subagent {worker_id} | Role: PR Builder | Model: {SUBAGENT_MODEL} | Target: {target_mode}] "
         f"Execute {pr_title} from C:\\Users\\miles\\ENVIOR\\project-inbox\\prs\\ and "
         f"C:\\Users\\miles\\ENVIOR\\project-inbox\\roadmap\\ in workspace {workspace_path}.{reuse_hint} "
@@ -551,6 +565,7 @@ def _execute_pr_worker(
             )  # type: ignore[attr-defined]
         _write_status(state)
         fix_prompt = (
+            f"{identity_block}\n\n"
             f"[Subagent {worker_id} | Role: Bug-Fixer | Model: {SUBAGENT_MODEL} | Target: {target_mode}] "
             f"Complete and fix {pr_title} ({pr_code}) in {workspace_path}. "
             f"Reason for repair: {failure_reason}\n"
@@ -586,7 +601,9 @@ def _execute_pr_worker(
                 "model": SUBAGENT_MODEL,
                 "target_mode": target_mode,
                 "verified_change": made_real_change,
-                "status": "done" if verified_ok else (f"error:{rc}" if rc != 0 else "error:no_changes"),
+                "status": "done"
+                if verified_ok
+                else (f"error:{rc}" if rc != 0 else "error:no_changes"),
                 "duration_seconds": secs,
                 "input_tokens": in_tok,
                 "output_tokens": out_tok,
@@ -732,7 +749,9 @@ def _find_existing_external_repo(project_slug: str) -> Path | None:
 
     # 3. Fallback to an existing workspace under ENVIOR/workspaces
     ws_candidate = WORKSPACES_DIR / project_slug
-    if ws_candidate.is_dir() and ((ws_candidate / ".git").exists() or (ws_candidate / "app").exists()):
+    if ws_candidate.is_dir() and (
+        (ws_candidate / ".git").exists() or (ws_candidate / "app").exists()
+    ):
         return ws_candidate
     return None
 
@@ -968,7 +987,11 @@ def main() -> None:
         git_log = ""
 
     # Only force-rebuild already-merged PRs when explicitly requested via ENVIOR_FORCE_REBUILD=1
-    force_rebuild = os.environ.get("ENVIOR_FORCE_REBUILD", "").strip().lower() in {"1", "true", "yes"}
+    force_rebuild = os.environ.get("ENVIOR_FORCE_REBUILD", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }
 
     # Execute phase-by-phase; delegate pending PRs within each phase to parallel subagents
     for phase, phase_prs in _group_prs_by_phase(prs, combined):
@@ -1177,9 +1200,9 @@ def _publish_and_reload_live(
     try:
         req = urllib.request.Request(
             "http://127.0.0.1:8787/preview/ensure",
-            data=json.dumps(
-                {"slug": project_slug, "port": assigned_port, "restart": True}
-            ).encode("utf-8"),
+            data=json.dumps({"slug": project_slug, "port": assigned_port, "restart": True}).encode(
+                "utf-8"
+            ),
             headers={"Content-Type": "application/json"},
             method="POST",
         )

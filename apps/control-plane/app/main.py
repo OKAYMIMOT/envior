@@ -60,7 +60,7 @@ from app.counterfactual_simulator_routes import (
 )
 from app.data_architecture_routes import router as data_architecture_router
 from app.database_changes_routes import router as database_changes_router
-from app.db import Base, engine, get_db
+from app.db import Base, SessionLocal, engine, get_db
 from app.dependency_scheduler_routes import router as dependency_scheduler_router
 from app.deployment_provider_routes import router as deployment_provider_router
 from app.digital_twin_routes import router as digital_twin_router
@@ -110,6 +110,7 @@ from app.learning_flywheel_routes import (
     router as learning_flywheel_router,
 )
 from app.local_model_benchmark_routes import router as local_model_benchmark_router
+from app.memory_routes import ensure_identity_memory_seeded
 from app.memory_routes import router as memory_router
 from app.migration_completion_routes import router as migration_completion_router
 from app.model_observatory_routes import router as model_observatory_router
@@ -478,6 +479,11 @@ def custom_swagger_ui() -> HTMLResponse:
 async def _lifespan(_app: FastAPI) -> AsyncIterator[None]:
     Base.metadata.create_all(bind=engine)
     _ensure_columns()
+    db = SessionLocal()
+    try:
+        ensure_identity_memory_seeded(db)
+    finally:
+        db.close()
     yield
 
 

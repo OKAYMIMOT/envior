@@ -5,6 +5,7 @@
 An API-first AI Software Foundry with a continuously expanding Software Intelligence Library and integrated POC Lab:
 **understand → evaluate → plan → compose → execute → validate → learn**.
 
+- **Authoritative Identity Constitution (People, Process & Technology):** [docs/product/ENVIOR_IDENTITY_PEOPLE_PROCESS_TECHNOLOGY.md](docs/product/ENVIOR_IDENTITY_PEOPLE_PROCESS_TECHNOLOGY.md) *(Read first; persisted in `/api/v1/engineering-memory/identity` and injected into Local AI Bridge & Autonomous Runner prompts)*
 - **Authoritative Product Direction:** [docs/handoffs/CURRENT_AGENT_HANDOFF.md](docs/handoffs/CURRENT_AGENT_HANDOFF.md)
 - **Implementation Gap Report & Roadmap:** [docs/product/ROADMAP.md](docs/product/ROADMAP.md)
 - **Live Control Plane:** `https://enviorlab.app`

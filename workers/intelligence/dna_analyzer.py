@@ -40,6 +40,9 @@ _JS_ROUTE_RE = re.compile(
     r"\b(?:app|router|fastify)\.(get|post|put|patch|delete)\s*\(\s*['\"`]([^'\"`]+)['\"`]",
     re.IGNORECASE,
 )
+_ELECTRON_IPC_RE = re.compile(
+    r"\bipcMain\.(handle|on)\s*\(\s*['\"`]([^'\"`]+)['\"`]",
+)
 _TS_MODEL_RE = re.compile(
     r"^\s*(?:export\s+)?(?:interface|type|class)\s+([A-Z][A-Za-z0-9_]*)\b", re.MULTILINE
 )
@@ -56,6 +59,16 @@ def _extract_js_ts(path: Path, rel: str) -> tuple[list[dict[str, Any]], list[dic
                 "method": m.group(1).upper(),
                 "path": m.group(2),
                 "handler": "js-route",
+                "evidence": f"{rel}:{line}",
+            }
+        )
+    for m in _ELECTRON_IPC_RE.finditer(text):
+        line = text.count("\n", 0, m.start()) + 1
+        routes.append(
+            {
+                "method": "IPC",
+                "path": m.group(2),
+                "handler": f"ipcMain.{m.group(1)}",
                 "evidence": f"{rel}:{line}",
             }
         )
@@ -161,6 +174,7 @@ def analyze_repository(
     dependencies: list[str] = []
     dockerfiles: list[str] = []
     test_files: list[str] = []
+    test_frameworks: set[str] = set()
     api_files: list[str] = []
     ast_routes: list[dict[str, Any]] = []
     ast_models: list[dict[str, Any]] = []
@@ -203,13 +217,29 @@ def analyze_repository(
             or ".spec." in path.name
         ):
             test_files.append(rel)
+            if path.suffix == ".py":
+                test_frameworks.add("pytest")
+            elif ".spec." in path.name:
+                test_frameworks.add("playwright")
+            elif ".test." in path.name:
+                test_frameworks.add("vitest/jest")
+        if path.name.startswith("playwright.config."):
+            test_frameworks.add("playwright")
+        elif path.name.startswith("vitest.config."):
+            test_frameworks.add("vitest")
+        elif path.name.startswith("jest.config."):
+            test_frameworks.add("jest")
         if path.name.endswith("_routes.py") or path.name == "main.py":
             api_files.append(rel)
         if path.suffix == ".py" and "tests" not in rel_parts:
             r, m = _extract_python_ast(path, rel)
             ast_routes.extend(r)
             ast_models.extend(m)
-        elif path.suffix.lower() in {".js", ".jsx", ".ts", ".tsx"} and ".test." not in path.name:
+        elif (
+            path.suffix.lower() in {".js", ".jsx", ".ts", ".tsx"}
+            and ".test." not in path.name
+            and ".spec." not in path.name
+        ):
             r, m = _extract_js_ts(path, rel)
             ast_routes.extend(r)
             ast_models.extend(m)
@@ -256,6 +286,7 @@ def analyze_repository(
         "quality": {
             "test_file_count": len(test_files),
             "sample_tests": test_files[:20],
+            "test_frameworks": sorted(test_frameworks),
             "confidence": "observed",
         },
         "deployment": {

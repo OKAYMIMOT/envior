@@ -8,12 +8,17 @@ and Harborlight-grade project scaffolding at $0 API cost.
 
 from __future__ import annotations
 
+import base64
+import contextlib
+import hashlib
 import hmac
 import json
 import os
 import re
+import sqlite3
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 import uuid
@@ -26,6 +31,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from packages.common_models.identity_memory import (  # noqa: E402
+    format_identity_prompt_block,
+    load_envior_identity_context,
+)
+
 PYTHON_EXE = str(REPO_ROOT / ".venv" / "Scripts" / "python.exe")
 if not Path(PYTHON_EXE).exists():
     PYTHON_EXE = sys.executable
@@ -50,8 +63,86 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# In-memory registry of pending/completed branch runs for Approve/Reject
-RUNS: dict[str, dict[str, Any]] = {}
+
+class BridgeRunStore:
+    """SQLite WAL-backed durable store for Local AI Bridge runs across restarts."""
+
+    def __init__(self, db_path: Path) -> None:
+        self.db_path = db_path
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        with contextlib.closing(self._connect()) as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS bridge_runs (
+                    run_id TEXT PRIMARY KEY,
+                    repo_slug TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    payload_json TEXT NOT NULL
+                )
+                """
+            )
+            conn.commit()
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(self.db_path)
+        conn.execute("PRAGMA journal_mode=WAL;")
+        return conn
+
+    def save(self, record: dict[str, Any]) -> None:
+        with contextlib.closing(self._connect()) as conn:
+            conn.execute(
+                """
+                INSERT INTO bridge_runs (run_id, repo_slug, status, created_at, payload_json)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(run_id) DO UPDATE SET
+                    status = excluded.status,
+                    payload_json = excluded.payload_json
+                """,
+                (
+                    str(record["run_id"]),
+                    str(record.get("repo_slug", "")),
+                    str(record.get("status", "unknown")),
+                    str(record.get("created_at", datetime.now(UTC).isoformat())),
+                    json.dumps(record),
+                ),
+            )
+            conn.commit()
+
+    def get(self, run_id: str) -> dict[str, Any] | None:
+        with contextlib.closing(self._connect()) as conn:
+            row = conn.execute(
+                "SELECT payload_json FROM bridge_runs WHERE run_id = ?",
+                (run_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        data = json.loads(str(row[0]))
+        return data if isinstance(data, dict) else None
+
+    def list_recent(self, limit: int = 50) -> list[dict[str, Any]]:
+        with contextlib.closing(self._connect()) as conn:
+            rows = conn.execute(
+                "SELECT payload_json FROM bridge_runs ORDER BY created_at DESC LIMIT ?",
+                (max(1, min(limit, 200)),),
+            ).fetchall()
+        out: list[dict[str, Any]] = []
+        for row in rows:
+            parsed = json.loads(str(row[0]))
+            if isinstance(parsed, dict):
+                out.append(parsed)
+        return out
+
+
+def _bridge_db_path() -> Path:
+    raw = os.environ.get("ENVIOR_BRIDGE_DB_PATH", "").strip()
+    if raw:
+        return Path(raw)
+    return REPO_ROOT / "data" / "local_bridge_runs.db"
+
+
+def _get_run_store() -> BridgeRunStore:
+    return BridgeRunStore(_bridge_db_path())
 
 
 def _expected_token() -> str:
@@ -68,6 +159,34 @@ def _expected_token() -> str:
     return ""
 
 
+def _verify_hs256_jwt(token: str, secrets: list[str]) -> bool:
+    """Verify HS256 JWT signature and expiry against configured local secrets."""
+    parts = token.split(".")
+    if len(parts) != 3:
+        return False
+    header_b64, payload_b64, sig_b64 = parts
+    try:
+        pad_sig = sig_b64 + "=" * (-len(sig_b64) % 4)
+        provided_sig = base64.urlsafe_b64decode(pad_sig)
+        pad_pay = payload_b64 + "=" * (-len(payload_b64) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(pad_pay))
+        if not isinstance(payload, dict):
+            return False
+    except Exception:
+        return False
+    exp = payload.get("exp")
+    if isinstance(exp, int | float) and exp < time.time():
+        return False
+    signing_input = f"{header_b64}.{payload_b64}".encode()
+    for secret in secrets:
+        if not secret:
+            continue
+        expected_sig = hmac.new(secret.encode("utf-8"), signing_input, hashlib.sha256).digest()
+        if hmac.compare_digest(provided_sig, expected_sig):
+            return True
+    return False
+
+
 def _require_bridge_auth(authorization: str | None = Header(default=None)) -> None:
     if os.environ.get("ENVIOR_BRIDGE_NO_AUTH", "").lower() == "true":
         return
@@ -77,10 +196,10 @@ def _require_bridge_auth(authorization: str | None = Header(default=None)) -> No
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Missing Bearer API token for Local AI Bridge.")
     provided = authorization.removeprefix("Bearer ").strip()
-    # Accept raw API token OR valid JWT issued from control plane (3 dot-separated parts)
     if hmac.compare_digest(provided, expected):
         return
-    if provided.count(".") == 2:
+    jwt_secrets = [s for s in (os.environ.get("ENVIOR_JWT_SECRET", "").strip(), expected) if s]
+    if _verify_hs256_jwt(provided, jwt_secrets):
         return
     raise HTTPException(status_code=401, detail="Invalid API token for Local AI Bridge.")
 
@@ -236,7 +355,7 @@ def _scaffold_harborlight_grade_app(ws_dir: Path, slug: str, title: str, prompt:
             "        now = datetime.now(UTC).isoformat()\n"
             "        with self._connect() as conn:\n"
             "            conn.execute(\n"
-            '                "INSERT INTO records (id, title, category, status, notes, created_at) VALUES (?, ?, ?, \'open\', ?, ?)",\n'
+            "                \"INSERT INTO records (id, title, category, status, notes, created_at) VALUES (?, ?, ?, 'open', ?, ?)\",\n"
             "                (rec_id, payload.title, payload.category, payload.notes, now),\n"
             "            )\n"
             "            conn.commit()\n"
@@ -249,7 +368,7 @@ def _scaffold_harborlight_grade_app(ws_dir: Path, slug: str, title: str, prompt:
             "        return [RecordRead(**dict(r)) for r in rows]\n\n"
             "    def complete(self, rec_id: str) -> RecordRead | None:\n"
             "        with self._connect() as conn:\n"
-            '            cur = conn.execute("UPDATE records SET status = \'completed\' WHERE id = ?", (rec_id,))\n'
+            "            cur = conn.execute(\"UPDATE records SET status = 'completed' WHERE id = ?\", (rec_id,))\n"
             "            conn.commit()\n"
             "            if cur.rowcount == 0:\n"
             "                return None\n"
@@ -367,6 +486,7 @@ class ScaffoldRequest(BaseModel):
 def health(_auth: None = Depends(_require_bridge_auth)) -> dict[str, Any]:
     ok, models = _ollama_models()
     repos = {k: str(v) for k, v in _discover_repos().items()}
+    identity = load_envior_identity_context(REPO_ROOT)
     return {
         "status": "ok",
         "ollama_reachable": ok,
@@ -375,7 +495,42 @@ def health(_auth: None = Depends(_require_bridge_auth)) -> dict[str, Any]:
         "code_model": CODE_MODEL,
         "fast_model": FAST_MODEL,
         "repos": repos,
+        "identity_loaded": identity.loaded_from_file,
+        "identity_sha256": identity.sha256,
+        "identity_source": identity.source_path,
+        "runs_db_path": str(_bridge_db_path()),
     }
+
+
+@app.get("/identity")
+def get_identity(_auth: None = Depends(_require_bridge_auth)) -> dict[str, Any]:
+    """Return ENVIOR's People, Process & Technology constitution loaded by Local AI Bridge."""
+    identity = load_envior_identity_context(REPO_ROOT)
+    return {
+        "title": identity.title,
+        "version": identity.version,
+        "sha256": identity.sha256,
+        "source_path": identity.source_path,
+        "loaded_from_file": identity.loaded_from_file,
+        "pillars": identity.pillars,
+        "prompt_digest": identity.prompt_digest,
+    }
+
+
+@app.get("/runs")
+def list_runs(limit: int = 50, _auth: None = Depends(_require_bridge_auth)) -> dict[str, Any]:
+    """List durable Local AI Bridge runs from SQLite WAL storage."""
+    runs = _get_run_store().list_recent(limit=limit)
+    return {"count": len(runs), "runs": runs}
+
+
+@app.get("/runs/{run_id}")
+def get_run(run_id: str, _auth: None = Depends(_require_bridge_auth)) -> dict[str, Any]:
+    """Inspect a single persisted Local AI Bridge run."""
+    run = _get_run_store().get(run_id)
+    if run is None:
+        raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+    return run
 
 
 @app.get("/repos")
@@ -404,14 +559,20 @@ def scaffold_project_endpoint(
         raise HTTPException(status_code=422, detail="Invalid project slug.")
     ws_root = Path(os.environ.get("ENVIOR_WORKSPACES_ROOT", str(REPO_ROOT / "workspaces")))
     ws_dir = ws_root / safe_slug
-    written = _scaffold_harborlight_grade_app(ws_dir, safe_slug, body.name.strip(), body.prompt.strip())
+    written = _scaffold_harborlight_grade_app(
+        ws_dir, safe_slug, body.name.strip(), body.prompt.strip()
+    )
 
     if body.init_git and not (ws_dir / ".git").exists():
         _run_proc(["git", "init", "-b", "main"], ws_dir, timeout=15)
         _run_proc(["git", "config", "user.email", "envior@local.dev"], ws_dir, timeout=10)
         _run_proc(["git", "config", "user.name", "ENVIOR Local AI"], ws_dir, timeout=10)
         _run_proc(["git", "add", "."], ws_dir, timeout=15)
-        _run_proc(["git", "commit", "-m", f"feat: bootstrap {safe_slug} via ENVIOR Hub"], ws_dir, timeout=15)
+        _run_proc(
+            ["git", "commit", "-m", f"feat: bootstrap {safe_slug} via ENVIOR Hub"],
+            ws_dir,
+            timeout=15,
+        )
 
     test_code, test_out = _run_proc([PYTHON_EXE, "-m", "pytest", "tests", "-v"], ws_dir, timeout=60)
     return {
@@ -448,7 +609,9 @@ def think_and_edit(
             base_branch = b.strip()
         _run_proc(["git", "checkout", "-b", branch_name], repo_dir, timeout=15)
 
-    # Stage 1: Think & Refine via local qwen3:8b
+    # Stage 1: Think & Refine via local qwen3:8b (grounded in ENVIOR Identity Constitution)
+    identity = load_envior_identity_context(REPO_ROOT)
+    identity_block = format_identity_prompt_block(REPO_ROOT)
     think_notes = ""
     edits: list[dict[str, str]] = []
     if body.explicit_edits:
@@ -457,16 +620,25 @@ def think_and_edit(
     else:
         ollama_ok, installed = _ollama_models()
         if body.use_ollama and ollama_ok:
-            t_model = THINK_MODEL if THINK_MODEL in installed else (installed[0] if installed else THINK_MODEL)
+            t_model = (
+                THINK_MODEL
+                if THINK_MODEL in installed
+                else (installed[0] if installed else THINK_MODEL)
+            )
             c_model = CODE_MODEL if CODE_MODEL in installed else t_model
             plan_prompt = (
+                f"{identity_block}\n\n"
                 f"You are ENVIOR's principal software architect refining repo '{slug}'.\n"
                 f"Goal: {body.prompt}\n"
                 "Respond in 3 concise bullet points: (1) Root refinement idea, (2) Target file(s) to create or refine, (3) Verification check."
             )
-            think_notes = _ollama_generate(t_model, plan_prompt, timeout=60) or f"Refinement plan for: {body.prompt}"
+            think_notes = (
+                _ollama_generate(t_model, plan_prompt, timeout=60)
+                or f"Refinement plan for: {body.prompt}"
+            )
 
             code_prompt = (
+                f"{identity_block}\n\n"
                 f"You are ENVIOR's local code editor for repo '{slug}'.\n"
                 f"Goal: {body.prompt}\n"
                 f"Plan:\n{think_notes}\n\n"
@@ -478,10 +650,17 @@ def think_and_edit(
             parsed = _extract_json_block(raw_code)
             if parsed and isinstance(parsed.get("files"), list):
                 for item in parsed["files"]:
-                    if isinstance(item, dict) and item.get("path") and isinstance(item.get("content"), str):
+                    if (
+                        isinstance(item, dict)
+                        and item.get("path")
+                        and isinstance(item.get("content"), str)
+                    ):
                         edits.append({"path": str(item["path"]), "content": str(item["content"])})
         if not edits:
-            think_notes = think_notes or f"Refining {slug} with concrete implementation spec for: {body.prompt}"
+            think_notes = (
+                think_notes
+                or f"Refining {slug} with concrete implementation spec for: {body.prompt}"
+            )
             edits = [
                 {
                     "path": f"docs/refinements/refinement_{stamp}.md",
@@ -493,20 +672,39 @@ def think_and_edit(
                 }
             ]
 
-    # Stage 2: Apply edits safely inside repo_dir
+    # Stage 2: Apply edits safely inside repo_dir (snapshot pre-existing state for clean hygiene)
     changed_files: list[str] = []
+    file_snapshots: dict[str, dict[str, Any]] = {}
     for edit in edits:
         target = _safe_rel_path(repo_dir, edit["path"])
+        rel = str(target.relative_to(repo_dir)).replace("\\", "/")
+        existed_before = target.exists()
+        was_tracked = False
+        if is_git:
+            rc_ls, _ = _run_proc(
+                ["git", "ls-files", "--error-unmatch", "--", rel], repo_dir, timeout=10
+            )
+            was_tracked = rc_ls == 0
+        previous_content = (
+            target.read_text(encoding="utf-8", errors="replace") if existed_before else None
+        )
+        file_snapshots[rel] = {
+            "existed_before": existed_before,
+            "was_tracked": was_tracked,
+            "previous_content": previous_content,
+        }
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(edit["content"], encoding="utf-8")
-        changed_files.append(str(target.relative_to(repo_dir)).replace("\\", "/"))
+        changed_files.append(rel)
 
     # Stage 3: Verify (run ruff on any edited .py files + pytest if tests/ exists)
     verify_logs: list[str] = []
     tests_passed = True
     py_files = [f for f in changed_files if f.endswith(".py")]
     if py_files:
-        rc_ruff, out_ruff = _run_proc([PYTHON_EXE, "-m", "ruff", "check", *py_files], repo_dir, timeout=60)
+        rc_ruff, out_ruff = _run_proc(
+            [PYTHON_EXE, "-m", "ruff", "check", *py_files], repo_dir, timeout=60
+        )
         verify_logs.append(f"[ruff check] exit={rc_ruff}\n{out_ruff or 'All checks passed!'}")
         if rc_ruff != 0:
             tests_passed = False
@@ -518,7 +716,14 @@ def think_and_edit(
             tests_passed = False
     elif slug == "envior":
         rc_pt, out_pt = _run_proc(
-            [PYTHON_EXE, "-m", "pytest", "-q", "tests/test_project_inbox_routes.py", "tests/test_product_viewer_preview.py"],
+            [
+                PYTHON_EXE,
+                "-m",
+                "pytest",
+                "-q",
+                "tests/test_project_inbox_routes.py",
+                "tests/test_product_viewer_preview.py",
+            ],
             repo_dir,
             timeout=90,
         )
@@ -526,11 +731,12 @@ def think_and_edit(
         if rc_pt != 0:
             tests_passed = False
 
-    # Capture real git diff (including untracked files via git add -N)
+    # Capture real git diff strictly scoped to changed_files (leave unrelated dirty files untouched)
     git_diff = ""
-    if is_git:
+    if is_git and changed_files:
         for rel in changed_files:
-            _run_proc(["git", "add", "-N", rel], repo_dir, timeout=10)
+            if not file_snapshots.get(rel, {}).get("was_tracked", False):
+                _run_proc(["git", "add", "-N", "--", rel], repo_dir, timeout=10)
         _, git_diff = _run_proc(["git", "diff", "--", *changed_files], repo_dir, timeout=15)
 
     record = {
@@ -541,15 +747,18 @@ def think_and_edit(
         "base_branch": base_branch,
         "branch": branch_name,
         "prompt": body.prompt,
+        "identity_sha256": identity.sha256,
         "think_notes": think_notes,
         "changed_files": changed_files,
+        "file_snapshots": file_snapshots,
         "git_diff": git_diff or "(no diff)",
         "tests_passed": tests_passed,
         "test_output": "\n\n".join(verify_logs) or "Verification checks passed.",
         "status": "awaiting_decision",
         "created_at": datetime.now(UTC).isoformat(),
     }
-    RUNS[run_id] = record
+    store = _get_run_store()
+    store.save(record)
 
     if body.auto_push and tests_passed and is_git:
         decision = approve_and_push(
@@ -561,6 +770,7 @@ def think_and_edit(
         )
         record["status"] = decision["status"]
         record["commit_sha"] = decision.get("commit_sha")
+        store.save(record)
 
     return record
 
@@ -569,29 +779,60 @@ def think_and_edit(
 def approve_and_push(
     body: RunDecisionRequest, _auth: None = Depends(_require_bridge_auth)
 ) -> dict[str, Any]:
-    run = RUNS.get(body.run_id)
+    store = _get_run_store()
+    run = store.get(body.run_id)
     if run is None:
         raise HTTPException(status_code=404, detail=f"Run '{body.run_id}' not found.")
     if not run["tests_passed"]:
-        raise HTTPException(status_code=422, detail="Cannot approve & push a run whose tests failed.")
+        raise HTTPException(
+            status_code=422, detail="Cannot approve & push a run whose tests failed."
+        )
     repo_dir = Path(run["repo_path"])
     if not run["is_git"]:
         run["status"] = "approved"
+        store.save(run)
         return {"status": "approved", "run_id": body.run_id, "pushed": False, "commit_sha": None}
 
-    msg = (body.commit_message or f"feat({run['repo_slug']}): ENVIOR autonomous refinement ({body.run_id})").strip()
-    _run_proc(["git", "add", "--", *run["changed_files"]], repo_dir, timeout=15)
-    rc_c, out_c = _run_proc(["git", "commit", "-m", msg], repo_dir, timeout=20)
+    changed = list(run.get("changed_files") or [])
+    if not changed:
+        raise HTTPException(status_code=422, detail="No changed files recorded for this run.")
+
+    msg = (
+        body.commit_message
+        or f"feat({run['repo_slug']}): ENVIOR autonomous refinement ({body.run_id})"
+    ).strip()
+    _run_proc(["git", "add", "--", *changed], repo_dir, timeout=15)
+    # Commit strictly ONLY the run's changed files so unrelated staged/dirty changes are never swept in
+    rc_c, out_c = _run_proc(
+        ["git", "commit", "--only", "-m", msg, "--", *changed], repo_dir, timeout=20
+    )
     if rc_c != 0:
         raise HTTPException(status_code=500, detail=f"git commit failed: {out_c}")
 
     base = run["base_branch"]
     branch = run["branch"]
-    _run_proc(["git", "checkout", base], repo_dir, timeout=15)
-    rc_m, out_m = _run_proc(["git", "merge", "--no-ff", branch, "-m", f"merge: {msg}"], repo_dir, timeout=20)
-    if rc_m != 0:
-        raise HTTPException(status_code=500, detail=f"git merge failed: {out_m}")
-    _run_proc(["git", "branch", "-d", branch], repo_dir, timeout=10)
+    # Preserve any unrelated pre-staged index changes across checkout/merge so merge never fails
+    _, staged_out = _run_proc(["git", "diff", "--cached", "--name-only"], repo_dir, timeout=10)
+    stashed_unrelated = False
+    if staged_out.strip():
+        rc_st, _ = _run_proc(
+            ["git", "stash", "push", "--staged", "-m", f"envior-bridge-preserve-{body.run_id}"],
+            repo_dir,
+            timeout=15,
+        )
+        stashed_unrelated = rc_st == 0
+
+    try:
+        _run_proc(["git", "checkout", base], repo_dir, timeout=15)
+        rc_m, out_m = _run_proc(
+            ["git", "merge", "--no-ff", branch, "-m", f"merge: {msg}"], repo_dir, timeout=20
+        )
+        if rc_m != 0:
+            raise HTTPException(status_code=500, detail=f"git merge failed: {out_m}")
+        _run_proc(["git", "branch", "-d", branch], repo_dir, timeout=10)
+    finally:
+        if stashed_unrelated:
+            _run_proc(["git", "stash", "pop", "--index"], repo_dir, timeout=15)
     _, sha = _run_proc(["git", "rev-parse", "--short", "HEAD"], repo_dir, timeout=10)
 
     pushed = False
@@ -601,6 +842,8 @@ def approve_and_push(
         pushed = rc_p == 0
 
     run["status"] = "pushed" if pushed else "approved_merged"
+    run["commit_sha"] = sha.strip()
+    store.save(run)
     return {
         "status": run["status"],
         "run_id": body.run_id,
@@ -614,21 +857,31 @@ def approve_and_push(
 def reject_and_revert(
     body: RunDecisionRequest, _auth: None = Depends(_require_bridge_auth)
 ) -> dict[str, Any]:
-    run = RUNS.get(body.run_id)
+    store = _get_run_store()
+    run = store.get(body.run_id)
     if run is None:
         raise HTTPException(status_code=404, detail=f"Run '{body.run_id}' not found.")
     repo_dir = Path(run["repo_path"])
+    snapshots: dict[str, dict[str, Any]] = dict(run.get("file_snapshots") or {})
     if run["is_git"]:
-        _run_proc(["git", "reset", "--hard"], repo_dir, timeout=15)
-        for rel in run["changed_files"]:
-            p = repo_dir / rel
-            if p.exists():
-                rc_t, _ = _run_proc(["git", "ls-files", "--error-unmatch", rel], repo_dir, timeout=10)
-                if rc_t != 0:
-                    p.unlink(missing_ok=True)
+        # Surgically revert ONLY run["changed_files"] — never run destructive repo-wide git reset --hard
+        for rel in run.get("changed_files") or []:
+            snap = snapshots.get(rel, {})
+            _run_proc(["git", "reset", "HEAD", "--", rel], repo_dir, timeout=10)
+            p = _safe_rel_path(repo_dir, rel)
+            if snap.get("existed_before"):
+                prev = snap.get("previous_content")
+                if isinstance(prev, str):
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_text(prev, encoding="utf-8")
+                elif snap.get("was_tracked"):
+                    _run_proc(["git", "checkout", "HEAD", "--", rel], repo_dir, timeout=10)
+            else:
+                p.unlink(missing_ok=True)
         _run_proc(["git", "checkout", run["base_branch"]], repo_dir, timeout=15)
         _run_proc(["git", "branch", "-D", run["branch"]], repo_dir, timeout=10)
     run["status"] = "rejected_reverted"
+    store.save(run)
     return {"status": "rejected_reverted", "run_id": body.run_id, "branch_deleted": run["branch"]}
 
 
@@ -636,5 +889,8 @@ if __name__ == "__main__":
     import uvicorn
 
     port = int(os.environ.get("ENVIOR_BRIDGE_PORT", "8787"))
-    print(f"ENVIOR Local AI Bridge listening on http://127.0.0.1:{port} (Ollama: {OLLAMA_BASE})", flush=True)
+    print(
+        f"ENVIOR Local AI Bridge listening on http://127.0.0.1:{port} (Ollama: {OLLAMA_BASE})",
+        flush=True,
+    )
     uvicorn.run(app, host="127.0.0.1", port=port)

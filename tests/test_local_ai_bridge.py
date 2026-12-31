@@ -17,6 +17,7 @@ def test_scaffold_and_think_edit_reject_and_approve(tmp_path: Path, monkeypatch)
     ws_root = tmp_path / "workspaces"
     ws_root.mkdir()
     monkeypatch.setenv("ENVIOR_WORKSPACES_ROOT", str(ws_root))
+    monkeypatch.setenv("ENVIOR_BRIDGE_DB_PATH", str(tmp_path / "bridge_runs.db"))
     monkeypatch.setenv("ENVIOR_BRIDGE_NO_AUTH", "true")
 
     import scripts.envior_local_bridge as bridge
@@ -58,7 +59,10 @@ def test_scaffold_and_think_edit_reject_and_approve(tmp_path: Path, monkeypatch)
             "prompt": "Add CHANGELOG.md documenting v1.0 release",
             "use_ollama": False,
             "explicit_edits": [
-                {"path": "CHANGELOG.md", "content": "# Changelog\n\n- v1.0.0 Initial Harborlight-grade release\n"}
+                {
+                    "path": "CHANGELOG.md",
+                    "content": "# Changelog\n\n- v1.0.0 Initial Harborlight-grade release\n",
+                }
             ],
         },
     )

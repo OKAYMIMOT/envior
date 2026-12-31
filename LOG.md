@@ -4,6 +4,22 @@ Canonical root changelog reconciling all recent milestones on `main` (`https://g
 
 ---
 
+## 2026-12-31 — ENVIOR Identity Constitution (People, Process & Technology) & Runtime Memory Alignment (`PR-ID-01`–`PR-ID-04`)
+
+- **Identity Constitution & `AGENTS.md` Memory (`PR-ID-01`)**:
+  - Authored [docs/product/ENVIOR_IDENTITY_PEOPLE_PROCESS_TECHNOLOGY.md](docs/product/ENVIOR_IDENTITY_PEOPLE_PROCESS_TECHNOLOGY.md) plus canonical roadmap/PR specs ([ENVIOR_IDENTITY_MEMORY_ROADMAP.md](docs/plans/ENVIOR_IDENTITY_MEMORY_ROADMAP.md), [ENVIOR_IDENTITY_MEMORY_PRS.md](docs/plans/ENVIOR_IDENTITY_MEMORY_PRS.md)).
+  - Added strict-typed loader `packages/common_models/identity_memory.py` (`load_envior_identity_context`, `format_identity_prompt_block`, `build_identity_memory_record`) and bundled the constitution into `apps/control-plane/Dockerfile`.
+- **Live Identity Memory Injection (`PR-ID-02`)**:
+  - Added idempotent `GET /api/v1/engineering-memory/identity` and `POST /api/v1/engineering-memory/seed-identity` in `apps/control-plane/app/memory_routes.py` plus automatic startup seeding in `apps/control-plane/app/main.py`.
+  - Wired ENVIOR's Identity Constitution into Local AI Bridge (`scripts/envior_local_bridge.py`: `qwen3:8b` & `qwen2.5-coder:14b` prompts, `GET /identity`, `GET /health`) and Autonomous Runner (`scripts/envior_autonomous_runner.py`).
+- **SQLite Bridge Durability, Surgical Git Hygiene & Cross-Language DNA (`PR-ID-03`)**:
+  - Replaced volatile in-memory `RUNS` dict in `scripts/envior_local_bridge.py` with SQLite WAL `BridgeRunStore` (`GET /runs`, `GET /runs/{run_id}`), and scoped `approve_and_push` / `reject_and_revert` strictly to explicit run files without touching unrelated dirty files.
+  - Extended `workers/intelligence/dna_analyzer.py` to extract Electron `ipcMain.handle`/`ipcMain.on` routes and Playwright/Vitest/Jest test frameworks.
+- **Verification & Sync (`PR-ID-04`)**:
+  - Added `tests/test_identity_memory_integration.py`, verified full `ruff`/`mypy`/`pytest` suites + independent verifier audit, deployed live to `https://enviorlab.app`, and synced the Identity Constitution to NotebookLM `"Envior"`.
+
+---
+
 ## 2026-12-18 — Canonical 4-Project Registry Cleanup & Control-Plane Delete Fix
 
 - **Control-Plane `delete_project` Fix (`d129fa5`)**:

@@ -10,18 +10,23 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Annotated, Any
 
-from app.auth import require_permission
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import BaseModel, Field, ValidationError
 from sqlalchemy import Boolean, DateTime, Float, String, Text, select
 from sqlalchemy.orm import Mapped, Session, mapped_column
 
+from app.auth import require_permission
 from app.db import Base, get_db
 from app.models import AuditEvent
 from packages.common_models.engineering_memory import (
     MemoryEntryCreate,
     MemoryType,
     ReusabilityScope,
+)
+from packages.common_models.identity_memory import (
+    IDENTITY_MEMORY_TYPE,
+    build_identity_memory_record,
+    load_envior_identity_context,
 )
 from packages.common_models.rbac import Permission, Role
 from workers.intelligence.memory_lifecycle import (
@@ -65,7 +70,9 @@ class EngineeringMemoryRecord(Base):
     confidence: Mapped[float] = mapped_column(Float, nullable=False, default=0.5)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="ACTIVE")
     reviewed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
-    memory_type: Mapped[str] = mapped_column(String(64), nullable=False, default="engineering_lesson")
+    memory_type: Mapped[str] = mapped_column(
+        String(64), nullable=False, default="engineering_lesson"
+    )
     source: Mapped[str] = mapped_column(String(64), nullable=False, default="agent")
     scope: Mapped[str] = mapped_column(String(32), nullable=False, default="shared")
     outcome_links_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
@@ -105,6 +112,124 @@ def _serialize(rec: EngineeringMemoryRecord) -> dict[str, Any]:
         "expires_at": rec.expires_at.isoformat() if rec.expires_at else None,
         "revalidated_at": rec.revalidated_at.isoformat() if rec.revalidated_at else None,
         "created_at": rec.created_at.isoformat() if rec.created_at else None,
+    }
+
+
+def ensure_identity_memory_seeded(db: Session) -> tuple[dict[str, Any], bool]:
+    """Idempotently persist ENVIOR's People, Process & Technology constitution in DB."""
+    spec = build_identity_memory_record()
+    stmt = (
+        select(EngineeringMemoryRecord)
+        .where(EngineeringMemoryRecord.memory_type == IDENTITY_MEMORY_TYPE)
+        .where(EngineeringMemoryRecord.scope == "shared")
+        .where(EngineeringMemoryRecord.status == "ACTIVE")
+        .order_by(EngineeringMemoryRecord.created_at.desc())
+    )
+    existing = db.scalars(stmt).first()
+    if existing is not None:
+        changed = False
+        if existing.summary != spec["summary"]:
+            existing.summary = spec["summary"]
+            changed = True
+        ev_json = json.dumps(spec["evidence_refs"])
+        if existing.evidence_refs_json != ev_json:
+            existing.evidence_refs_json = ev_json
+            changed = True
+        out_json = json.dumps(spec["outcome_links"])
+        if existing.outcome_links_json != out_json:
+            existing.outcome_links_json = out_json
+            changed = True
+        if not existing.reviewed or existing.confidence < 1.0:
+            existing.reviewed = True
+            existing.confidence = 1.0
+            changed = True
+        if changed:
+            existing.revalidated_at = _utcnow()
+            db.add(
+                AuditEvent(
+                    actor="system",
+                    action="memory.identity.refreshed",
+                    resource_type="engineering_memory",
+                    resource_id=existing.id,
+                )
+            )
+            db.commit()
+            db.refresh(existing)
+        return _serialize(existing), False
+
+    rec = EngineeringMemoryRecord(
+        category=spec["category"],
+        title=spec["title"],
+        summary=spec["summary"],
+        evidence_refs_json=json.dumps(spec["evidence_refs"]),
+        confidence=spec["confidence"],
+        reviewed=spec["reviewed"],
+        memory_type=spec["memory_type"],
+        source=spec["source"],
+        scope=spec["scope"],
+        outcome_links_json=json.dumps(spec["outcome_links"]),
+        revalidated_at=_utcnow(),
+    )
+    db.add(rec)
+    db.flush()
+    db.add(
+        AuditEvent(
+            actor="system",
+            action="memory.identity.seeded",
+            resource_type="engineering_memory",
+            resource_id=rec.id,
+        )
+    )
+    db.commit()
+    db.refresh(rec)
+    return _serialize(rec), True
+
+
+@router.get("/identity")
+def get_identity_constitution(db: DbSession) -> dict[str, Any]:
+    """Return ENVIOR's authoritative People, Process & Technology constitution and DB link."""
+    ctx = load_envior_identity_context()
+    stmt = (
+        select(EngineeringMemoryRecord)
+        .where(EngineeringMemoryRecord.memory_type == IDENTITY_MEMORY_TYPE)
+        .where(EngineeringMemoryRecord.scope == "shared")
+        .where(EngineeringMemoryRecord.status == "ACTIVE")
+        .order_by(EngineeringMemoryRecord.created_at.desc())
+    )
+    existing = db.scalars(stmt).first()
+    return {
+        "title": ctx.title,
+        "version": ctx.version,
+        "sha256": ctx.sha256,
+        "source_path": ctx.source_path,
+        "loaded_from_file": ctx.loaded_from_file,
+        "pillars": ctx.pillars,
+        "prompt_digest": ctx.prompt_digest,
+        "full_markdown": ctx.full_markdown,
+        "evidence_refs": ctx.evidence_refs,
+        "outcome_links": ctx.outcome_links,
+        "persisted": existing is not None,
+        "memory_record": _serialize(existing) if existing is not None else None,
+    }
+
+
+@router.post("/seed-identity", status_code=status.HTTP_200_OK)
+def seed_identity_constitution(db: DbSession, _role: CreateRole) -> dict[str, Any]:
+    """Idempotently persist or refresh ENVIOR's Identity Constitution in Engineering Memory."""
+    ctx = load_envior_identity_context()
+    record, created = ensure_identity_memory_seeded(db)
+    return {
+        "seeded": True,
+        "created": created,
+        "record": record,
+        "identity": {
+            "title": ctx.title,
+            "version": ctx.version,
+            "sha256": ctx.sha256,
+            "source_path": ctx.source_path,
+            "loaded_from_file": ctx.loaded_from_file,
+            "pillars": ctx.pillars,
+        },
     }
 
 
@@ -306,9 +431,7 @@ def mark_contradicted(memory_id: str, db: DbSession, _role: CreateRole) -> dict[
 
 
 def _get_lifecycle_store() -> EngineeringMemoryLifecycle:
-    db_path = Path(
-        os.environ.get("ENVIOR_MEMORY_LIFECYCLE_DB", "data/memory_lifecycle.db")
-    )
+    db_path = Path(os.environ.get("ENVIOR_MEMORY_LIFECYCLE_DB", "data/memory_lifecycle.db"))
     return EngineeringMemoryLifecycle(db_path)
 
 
@@ -341,9 +464,7 @@ class LifecycleRevalidateRequest(BaseModel):
 
 
 @router.post("/lifecycle", status_code=status.HTTP_201_CREATED)
-def write_lifecycle_memory(
-    payload: dict[str, Any], _role: CreateRole
-) -> dict[str, Any]:
+def write_lifecycle_memory(payload: dict[str, Any], _role: CreateRole) -> dict[str, Any]:
     """Write a typed, evidence-backed engineering memory entry."""
     store = _get_lifecycle_store()
     try:
