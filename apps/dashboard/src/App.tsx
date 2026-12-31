@@ -240,6 +240,31 @@ export function App() {
   const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
   const [quickToken, setQuickToken] = useState("");
   const [unlocking, setUnlocking] = useState(false);
+  const [startingSelfBuild, setStartingSelfBuild] = useState(false);
+
+  const handleRunAutonomousSelfBuild = async () => {
+    setStartingSelfBuild(true);
+    setError(null);
+    setSection("self-build");
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/inbox/self-build`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sync: false }),
+      });
+      if (!res.ok) {
+        const msg = await res.text().catch(() => res.statusText);
+        setError(`Autonomous build failed to start (${res.status}): ${msg}`);
+      } else {
+        setNotice("Autonomous ENVIOR Self-Build started — watch DscvrySrch, fresh PR/Roadmap, and Knowledge Library growth live below.");
+        void loadAll();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? `Autonomous build error: ${err.message}` : "Autonomous build error.");
+    } finally {
+      setStartingSelfBuild(false);
+    }
+  };
 
   const handleQuickUnlock = async (ev: React.FormEvent) => {
     ev.preventDefault();
@@ -818,6 +843,21 @@ export function App() {
               title="Toggle light/dark theme"
             >
               {theme === "dark" ? <Sun size={13} /> : <Moon size={13} />}
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => void handleRunAutonomousSelfBuild()}
+              disabled={startingSelfBuild}
+              title="Run Autonomous DscvrySrch -> Fresh PR & Roadmap -> ENVIOR Self-Build -> Knowledge Library Growth"
+              style={{
+                background: "linear-gradient(135deg, #10b981, #059669)",
+                color: "#ffffff",
+                borderColor: "#10b981",
+                fontWeight: 700,
+              }}
+            >
+              <Play size={13} /> {startingSelfBuild ? "Starting..." : "Run Autonomous Build"}
             </button>
           </div>
         </header>
