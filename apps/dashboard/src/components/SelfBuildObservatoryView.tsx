@@ -1,6 +1,18 @@
 import { useEffect, useState } from "react";
-import { BookOpen, CheckCircle2, FileText, Play, RefreshCw, Sparkles, Square } from "lucide-react";
-import { API_BASE } from "../api/client";
+import {
+  BookOpen,
+  CheckCircle2,
+  Cpu,
+  FileText,
+  GitBranch,
+  Play,
+  RefreshCw,
+  Sparkles,
+  Square,
+  ThumbsDown,
+  ThumbsUp,
+} from "lucide-react";
+import { API_BASE, getApiToken } from "../api/client";
 
 interface StageInfo {
   id: number;
@@ -51,7 +63,30 @@ interface InboxFile {
   content: string;
 }
 
+interface LocalEditRun {
+  run_id: string;
+  repo_slug: string;
+  branch: string;
+  prompt: string;
+  think_notes: string;
+  changed_files: string[];
+  git_diff: string;
+  tests_passed: boolean;
+  test_output: string;
+  status: string;
+}
+
+interface BridgeHealth {
+  status: string;
+  ollama_reachable: boolean;
+  ollama_models: string[];
+  think_model?: string;
+  code_model?: string;
+  repos: Record<string, string>;
+}
+
 const API_INBOX = `${API_BASE}/api/v1/inbox`;
+const LOCAL_BRIDGE = "http://127.0.0.1:8787";
 
 export function SelfBuildObservatoryView() {
   const [status, setStatus] = useState<SelfBuildStatus | null>(null);
@@ -59,8 +94,34 @@ export function SelfBuildObservatoryView() {
   const [prs, setPrs] = useState<InboxFile[]>([]);
   const [selectedDoc, setSelectedDoc] = useState<{ label: string; content: string } | null>(null);
   const [customGoal, setCustomGoal] = useState("");
+  const [targetRepo, setTargetRepo] = useState("envior");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+
+  // Local AI Bridge ($0 Ollama) state
+  const [bridge, setBridge] = useState<BridgeHealth | null>(null);
+  const [localRun, setLocalRun] = useState<LocalEditRun | null>(null);
+  const [deciding, setDeciding] = useState(false);
+
+  function bridgeHeaders(): Record<string, string> {
+    const token = getApiToken();
+    const h: Record<string, string> = { "Content-Type": "application/json" };
+    if (token) h["Authorization"] = `Bearer ${token}`;
+    return h;
+  }
+
+  async function probeBridge() {
+    try {
+      const res = await fetch(`${LOCAL_BRIDGE}/health`, { headers: bridgeHeaders() });
+      if (res.ok) {
+        setBridge((await res.json()) as BridgeHealth);
+      } else {
+        setBridge(null);
+      }
+    } catch {
+      setBridge(null);
+    }
+  }
 
   async function refreshAll() {
     try {
@@ -83,28 +144,95 @@ export function SelfBuildObservatoryView() {
 
   useEffect(() => {
     void refreshAll();
-    const id = window.setInterval(() => void refreshAll(), 2000);
+    void probeBridge();
+    const id = window.setInterval(() => void refreshAll(), 2500);
     return () => window.clearInterval(id);
   }, []);
 
   async function runSelfBuild() {
     setBusy(true);
-    setNotice("Starting fresh DscvrySrch -> PR & Roadmap -> ENVIOR Self-Fix -> Knowledge Library cycle...");
+    setLocalRun(null);
+    const goalText =
+      customGoal.trim() ||
+      `Analyze ${targetRepo}, think through the highest-leverage refinement, edit cleanly, verify with tests, and grow the Knowledge Library.`;
+    setNotice(
+      bridge?.ollama_reachable
+        ? `Running $0 Local AI (${bridge.think_model ?? "qwen3:8b"} + ${bridge.code_model ?? "qwen2.5-coder:14b"}) Think -> Edit -> Test + Fresh PR/Roadmap + Knowledge Library...`
+        : "Starting fresh DscvrySrch -> PR & Roadmap -> ENVIOR Self-Heal -> Knowledge Library cycle..."
+    );
     try {
+      // 1. Always run Control-Plane Fresh Roadmap + PR + Knowledge Library growth
       const res = await fetch(`${API_INBOX}/self-build`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ goal: customGoal.trim() || null, sync: false }),
+        body: JSON.stringify({ goal: goalText, sync: false }),
       });
-      if (res.ok) {
-        setCustomGoal("");
-        setNotice("Autonomous self-build cycle running — watch each stage update live below.");
-        await refreshAll();
-      } else {
-        setNotice(`Could not start cycle (HTTP ${res.status}).`);
+
+      // 2. If Local AI Bridge is online, execute real Ollama Think -> Branch -> Edit -> Pytest -> Diff!
+      if (bridge) {
+        const bRes = await fetch(`${LOCAL_BRIDGE}/ai/think-and-edit`, {
+          method: "POST",
+          headers: bridgeHeaders(),
+          body: JSON.stringify({
+            repo_slug: targetRepo,
+            prompt: goalText,
+            auto_push: false,
+            use_ollama: bridge.ollama_reachable,
+          }),
+        });
+        if (bRes.ok) {
+          const runData = (await bRes.json()) as LocalEditRun;
+          setLocalRun(runData);
+          setNotice(
+            runData.tests_passed
+              ? `Local AI finished editing ${runData.changed_files.length} file(s) on branch ${runData.branch} (Tests PASSED). Review the diff below to Approve & Push or Reject & Revert.`
+              : `Local AI finished on branch ${runData.branch} with test failures — review diff or Reject & Revert.`
+          );
+        }
+      } else if (res.ok) {
+        setNotice("Autonomous self-build cycle running — watch all 4 stages update live below.");
       }
+
+      setCustomGoal("");
+      await refreshAll();
+    } catch (err) {
+      setNotice(`Run error: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function decideLocalRun(decision: "approve" | "reject", pushRemote = true) {
+    if (!localRun) return;
+    setDeciding(true);
+    try {
+      const endpoint = decision === "approve" ? "/git/approve-push" : "/git/reject-revert";
+      const res = await fetch(`${LOCAL_BRIDGE}${endpoint}`, {
+        method: "POST",
+        headers: bridgeHeaders(),
+        body: JSON.stringify({
+          run_id: localRun.run_id,
+          push_remote: pushRemote,
+          commit_message: `feat(${localRun.repo_slug}): ${localRun.prompt.slice(0, 72)}`,
+        }),
+      });
+      const data = await res.json();
+      await fetch(`${API_INBOX}/runs/${encodeURIComponent(localRun.run_id)}/decision`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ decision, notes: JSON.stringify(data) }),
+      });
+      setLocalRun((prev) => (prev ? { ...prev, status: data.status || decision } : null));
+      setNotice(
+        decision === "approve"
+          ? `Approved & merged (${data.commit_sha ?? "ok"})${data.pushed ? " + pushed to origin!" : " locally."}`
+          : `Rejected & cleanly reverted branch ${localRun.branch}.`
+      );
+      await refreshAll();
+    } catch (err) {
+      setNotice(`Decision error: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setDeciding(false);
     }
   }
 
@@ -145,6 +273,7 @@ export function SelfBuildObservatoryView() {
   const knowledge = status?.knowledge_added ?? [];
   const isRunning = Boolean(status?.running);
   const autoLoopOn = Boolean(status?.auto_loop);
+  const repoOptions = bridge ? Object.keys(bridge.repos) : ["envior", "harborlight", "filmbrain", "movingon"];
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
@@ -152,12 +281,26 @@ export function SelfBuildObservatoryView() {
       <div className="card" style={{ padding: 20 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12 }}>
           <div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4, flexWrap: "wrap" }}>
               <Sparkles size={18} color="var(--accent)" />
-              <h1 style={{ margin: 0, fontSize: 21 }}>Autonomous Self-Build &amp; Discovery Loop</h1>
+              <h1 style={{ margin: 0, fontSize: 21 }}>Autonomous Self-Build &amp; Local AI Loop</h1>
+              <span
+                className="badge"
+                style={{
+                  background: bridge?.ollama_reachable ? "rgba(16,185,129,0.18)" : "rgba(245,158,11,0.18)",
+                  color: bridge?.ollama_reachable ? "#34d399" : "#fbbf24",
+                }}
+              >
+                <Cpu size={11} style={{ marginRight: 4 }} />
+                {bridge?.ollama_reachable
+                  ? `$0 Local AI Online (${bridge.think_model} + ${bridge.code_model})`
+                  : bridge
+                    ? "Local Bridge Online (Start Ollama)"
+                    : "Cloud Mode (Start Local Bridge for Git/Ollama Edits)"}
+              </span>
             </div>
             <p style={{ margin: 0, color: "var(--text-secondary)", fontSize: 13 }}>
-              Watch <strong>DscvrySrch</strong> and <strong>ENVIOR</strong> work on ENVIOR itself step-by-step: every run generates a fresh Roadmap &amp; PR, runs self-healing verification, and adds a new L3 capability to the Knowledge Library.
+              Every run thinks &amp; refines, generates a <strong>fresh numbered Roadmap &amp; PR</strong>, edits &amp; tests code on an isolated branch with <strong>Approve &amp; Push / Reject &amp; Revert</strong>, and adds <strong>+1 L3 Capability</strong> to the Knowledge Library.
             </p>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -168,7 +311,7 @@ export function SelfBuildObservatoryView() {
               disabled={busy || isRunning}
               style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
             >
-              <Play size={14} /> {isRunning ? "Self-Build Running..." : "Run Fresh Self-Build Cycle"}
+              <Play size={14} /> {busy || isRunning ? "Building..." : "Run Fresh Self-Build Cycle"}
             </button>
             <button
               type="button"
@@ -180,7 +323,7 @@ export function SelfBuildObservatoryView() {
                 color: autoLoopOn ? "var(--emerald)" : "var(--text)",
               }}
             >
-              <RefreshCw size={14} /> {autoLoopOn ? "Auto-Loop: ON (60s)" : "Enable Hands-Free Auto-Loop"}
+              <RefreshCw size={14} /> {autoLoopOn ? "Auto-Loop: ON (60s)" : "Hands-Free Auto-Loop"}
             </button>
             {(isRunning || autoLoopOn) && (
               <button type="button" className="btn" onClick={() => void stopAll()} disabled={busy}>
@@ -197,14 +340,26 @@ export function SelfBuildObservatoryView() {
           }}
           style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}
         >
+          <select
+            className="select"
+            value={targetRepo}
+            onChange={(e) => setTargetRepo(e.target.value)}
+            style={{ width: 170 }}
+          >
+            {repoOptions.map((r) => (
+              <option key={r} value={r}>
+                Target: {r}
+              </option>
+            ))}
+          </select>
           <input
             value={customGoal}
             onChange={(e) => setCustomGoal(e.target.value)}
-            placeholder="Optional custom goal for this cycle (leave blank to auto-pick next fresh ENVIOR improvement track)..."
+            placeholder="Optional refinement goal (leave blank for automatic DscvrySrch track rotation)..."
             style={{ flex: 1, minWidth: 260, padding: "8px 12px", borderRadius: 8, border: "1px solid var(--border)", fontSize: 13 }}
           />
           <button type="submit" className="btn" disabled={busy || isRunning}>
-            Launch With Goal
+            Think, Edit &amp; Verify
           </button>
         </form>
 
@@ -214,6 +369,73 @@ export function SelfBuildObservatoryView() {
           </div>
         )}
       </div>
+
+      {/* Live Local AI Diff + Approve & Push / Reject & Revert Gate */}
+      {localRun && (
+        <div className="card" style={{ padding: 18, borderColor: localRun.tests_passed ? "var(--emerald)" : "var(--amber)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 12 }}>
+            <div>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <GitBranch size={16} color="var(--emerald)" />
+                <strong>
+                  Local AI Branch: <code>{localRun.branch}</code> ({localRun.repo_slug})
+                </strong>
+                <span className="badge" style={{ background: localRun.tests_passed ? "rgba(16,185,129,0.2)" : "rgba(248,113,113,0.2)", color: localRun.tests_passed ? "#34d399" : "#f87171" }}>
+                  {localRun.tests_passed ? "TESTS PASSED" : "TESTS FAILED"}
+                </span>
+                <span className="badge">{localRun.status}</span>
+              </div>
+              <div style={{ fontSize: 12.5, color: "var(--text-secondary)", marginTop: 4 }}>
+                Edited files: {localRun.changed_files.join(", ")}
+              </div>
+            </div>
+            {localRun.status === "awaiting_decision" && (
+              <div style={{ display: "flex", gap: 8 }}>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  disabled={deciding || !localRun.tests_passed}
+                  onClick={() => void decideLocalRun("approve", true)}
+                  style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                >
+                  <ThumbsUp size={13} /> Approve, Merge &amp; Push
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  disabled={deciding}
+                  onClick={() => void decideLocalRun("reject", false)}
+                  style={{ color: "#f87171", borderColor: "rgba(248,113,113,0.4)", display: "inline-flex", alignItems: "center", gap: 6 }}
+                >
+                  <ThumbsDown size={13} /> Reject &amp; Revert
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="grid-2" style={{ gap: 12 }}>
+            <div>
+              <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Architect Thinking ({bridge?.think_model ?? "qwen3:8b"})</div>
+              <pre style={{ margin: 0, padding: 10, borderRadius: 8, background: "#0d1117", color: "#e6edf3", fontSize: 12, whiteSpace: "pre-wrap", maxHeight: 180, overflow: "auto" }}>
+                {localRun.think_notes}
+              </pre>
+            </div>
+            <div>
+              <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Real Verification Output (Ruff + Pytest)</div>
+              <pre style={{ margin: 0, padding: 10, borderRadius: 8, background: "#0d1117", color: "#e6edf3", fontSize: 12, whiteSpace: "pre-wrap", maxHeight: 180, overflow: "auto" }}>
+                {localRun.test_output}
+              </pre>
+            </div>
+          </div>
+
+          <div style={{ marginTop: 12 }}>
+            <div style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>Live Git Diff</div>
+            <pre style={{ margin: 0, padding: 12, borderRadius: 8, background: "#0d1117", color: "#93c5fd", fontSize: 12, whiteSpace: "pre-wrap", maxHeight: 260, overflow: "auto" }}>
+              {localRun.git_diff}
+            </pre>
+          </div>
+        </div>
+      )}
 
       {/* Live Metrics Strip */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12 }}>
@@ -235,12 +457,6 @@ export function SelfBuildObservatoryView() {
           <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>L3 Verified Capabilities</div>
           <div style={{ fontSize: 24, fontWeight: 700, marginTop: 4 }}>{status?.catalog_verified_l3 ?? 0}</div>
         </div>
-        <div className="card" style={{ padding: 14 }}>
-          <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>Loop Status</div>
-          <div style={{ fontSize: 15, fontWeight: 700, marginTop: 8, textTransform: "uppercase", color: isRunning ? "var(--amber)" : "var(--emerald)" }}>
-            {isRunning ? "Running" : status?.overall_status ?? "Ready"}
-          </div>
-        </div>
       </div>
 
       {/* Step-by-Step Live Stage Cards */}
@@ -252,79 +468,35 @@ export function SelfBuildObservatoryView() {
           </div>
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {stages.map((st) => {
-              const border =
-                st.status === "running"
-                  ? "var(--amber)"
-                  : st.status === "passed"
-                    ? "var(--emerald)"
-                    : "var(--border)";
-              return (
-                <div
-                  key={st.id}
-                  style={{
-                    border: `1px solid ${border}`,
-                    borderRadius: 10,
-                    padding: 14,
-                    background: st.status === "running" ? "rgba(245, 158, 11, 0.06)" : "transparent",
-                  }}
-                >
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <div>
-                      <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: "var(--amber)", letterSpacing: "0.06em" }}>
-                        {st.agent}
-                      </div>
-                      <div style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>{st.title}</div>
+            {stages.map((st) => (
+              <div
+                key={st.id}
+                style={{
+                  border: `1px solid ${st.status === "running" ? "var(--amber)" : st.status === "passed" ? "var(--emerald)" : "var(--border)"}`,
+                  borderRadius: 10,
+                  padding: 14,
+                }}
+              >
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                  <div>
+                    <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", color: "var(--amber)" }}>
+                      {st.agent}
                     </div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      {st.duration_s !== null && (
-                        <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{st.duration_s}s</span>
-                      )}
-                      <span
-                        className="badge"
-                        style={{
-                          textTransform: "uppercase",
-                          background:
-                            st.status === "passed"
-                              ? "rgba(16,185,129,0.18)"
-                              : st.status === "running"
-                                ? "rgba(245,158,11,0.18)"
-                                : "rgba(148,163,184,0.15)",
-                          color:
-                            st.status === "passed"
-                              ? "#34d399"
-                              : st.status === "running"
-                                ? "#fbbf24"
-                                : "var(--text-secondary)",
-                        }}
-                      >
-                        {st.status}
-                      </span>
-                    </div>
+                    <div style={{ fontSize: 15, fontWeight: 700, marginTop: 2 }}>{st.title}</div>
                   </div>
-                  <p style={{ margin: "6px 0 8px", fontSize: 12.5, color: "var(--text-secondary)" }}>
-                    {st.explanation}
-                  </p>
-                  {st.output && (
-                    <pre
-                      style={{
-                        margin: 0,
-                        padding: 10,
-                        borderRadius: 8,
-                        background: "#0d1117",
-                        color: "#e6edf3",
-                        fontSize: 12,
-                        whiteSpace: "pre-wrap",
-                        maxHeight: 160,
-                        overflow: "auto",
-                      }}
-                    >
-                      {st.output}
-                    </pre>
-                  )}
+                  <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                    {st.duration_s !== null && <span style={{ fontSize: 12, color: "var(--text-secondary)" }}>{st.duration_s}s</span>}
+                    <span className="badge" style={{ textTransform: "uppercase" }}>{st.status}</span>
+                  </div>
                 </div>
-              );
-            })}
+                <p style={{ margin: "6px 0 8px", fontSize: 12.5, color: "var(--text-secondary)" }}>{st.explanation}</p>
+                {st.output && (
+                  <pre style={{ margin: 0, padding: 10, borderRadius: 8, background: "#0d1117", color: "#e6edf3", fontSize: 12, whiteSpace: "pre-wrap", maxHeight: 150, overflow: "auto" }}>
+                    {st.output}
+                  </pre>
+                )}
+              </div>
+            ))}
           </div>
         )}
       </div>
@@ -338,10 +510,10 @@ export function SelfBuildObservatoryView() {
           </div>
           {knowledge.length === 0 ? (
             <div style={{ fontSize: 12.5, color: "var(--text-secondary)" }}>
-              No autonomous additions recorded yet — run a cycle to publish a verified L3 capability.
+              Run a cycle to publish a verified L3 capability.
             </div>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 280, overflowY: "auto" }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8, maxHeight: 260, overflowY: "auto" }}>
               {[...knowledge].reverse().map((k) => (
                 <div key={k.id} style={{ padding: 10, borderRadius: 8, border: "1px solid var(--border)", fontSize: 12.5 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -351,9 +523,6 @@ export function SelfBuildObservatoryView() {
                     </span>
                   </div>
                   <div style={{ color: "var(--text-secondary)", marginTop: 4 }}>{k.lesson}</div>
-                  <div style={{ fontSize: 11, color: "var(--text-secondary)", marginTop: 4 }}>
-                    PR: {k.pr_file} · Roadmap: {k.roadmap_file}
-                  </div>
                 </div>
               ))}
             </div>
@@ -365,7 +534,7 @@ export function SelfBuildObservatoryView() {
             <FileText size={16} color="var(--accent)" />
             <h3 style={{ margin: 0, fontSize: 15 }}>Generated Roadmaps &amp; PRs (Click to Inspect)</h3>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 280, overflowY: "auto" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 260, overflowY: "auto" }}>
             {[...prs.slice(0, 8).map((f) => ({ kind: "PR", file: f })), ...roadmaps.slice(0, 8).map((f) => ({ kind: "Roadmap", file: f }))].map(
               ({ kind, file }) => (
                 <button
@@ -394,19 +563,7 @@ export function SelfBuildObservatoryView() {
               Close
             </button>
           </div>
-          <pre
-            style={{
-              margin: 0,
-              padding: 12,
-              borderRadius: 8,
-              background: "#0d1117",
-              color: "#e6edf3",
-              fontSize: 12.5,
-              whiteSpace: "pre-wrap",
-              maxHeight: 320,
-              overflow: "auto",
-            }}
-          >
+          <pre style={{ margin: 0, padding: 12, borderRadius: 8, background: "#0d1117", color: "#e6edf3", fontSize: 12.5, whiteSpace: "pre-wrap", maxHeight: 320, overflow: "auto" }}>
             {selectedDoc.content}
           </pre>
         </div>

@@ -56,50 +56,23 @@ import {
   type ValidationReport,
 } from "./api/client";
 import { Cpu, Globe, Inbox, Library, Monitor } from "lucide-react";
-import { AgentObservatoryView } from "./components/AgentObservatoryView";
-import { AgyTerminalView } from "./components/AgyTerminalView";
-import { AiSafetyReliabilityView } from "./components/AiSafetyReliabilityView";
-import { AssemblyFloorView } from "./components/AssemblyFloorView";
 import { AssistantDrawer } from "./components/AssistantDrawer";
 import { BentoOverview } from "./components/BentoOverview";
 import { BlueprintView } from "./components/BlueprintView";
 import { CommandPalette, type PaletteItem } from "./components/CommandPalette";
-import { DatabaseChangesView } from "./components/DatabaseChangesView";
-import { DonationInventoryRulesView } from "./components/DonationInventoryRulesView";
-import { EvidenceOverOptimismView } from "./components/EvidenceOverOptimismView";
-import { EvolutionTimelineView } from "./components/EvolutionTimelineView";
 import { HomePortfolioPanel, type ProjectWorkspaceTab } from "./components/HomePortfolioWorkspace";
-import { IntegrationDesignView } from "./components/IntegrationDesignView";
-import { IntelligenceCommandCenterView } from "./components/IntelligenceCommandCenterView";
-import { IntelligenceLibraryView } from "./components/IntelligenceLibraryView";
-import { ModelObservatoryView } from "./components/ModelObservatoryView";
-import { ModularMonolithView } from "./components/ModularMonolithView";
-import { MovingOnLifecycleView } from "./components/MovingOnLifecycleView";
-import { PlatformArchitectureView } from "./components/PlatformArchitectureView";
-import { PreserveBeforeReplacingView } from "./components/PreserveBeforeReplacingView";
-import { PreviewsView } from "./components/PreviewsView";
-import { ProductionCertificationView } from "./components/ProductionCertificationView";
+import { KnowledgeHubView, type KnowledgeTab } from "./components/KnowledgeHubView";
+import { OperationsHubView, type OperationsTab } from "./components/OperationsHubView";
 import { ProductViewerView } from "./components/ProductViewerView";
 import { ProjectBriefStudioView } from "./components/ProjectBriefStudioView";
 import { ProjectHistoryView } from "./components/ProjectHistoryView";
 import { ProjectInboxView } from "./components/ProjectInboxView";
 import { ProjectPreviewWorkspace } from "./components/ProjectPreviewWorkspace";
-import { RepoTruthView } from "./components/RepoTruthView";
+import { ProjectStudioView } from "./components/ProjectStudioView";
 import { RequirementsTraceabilityView } from "./components/RequirementsTraceabilityView";
-import { ResourceNetworkView } from "./components/ResourceNetworkView";
-import { SecurityCorrectnessView } from "./components/SecurityCorrectnessView";
+import { TestRunsView } from "./components/SecondaryViews";
 import { SelfBuildObservatoryView } from "./components/SelfBuildObservatoryView";
-import { SoftwareGalaxyView } from "./components/SoftwareGalaxyView";
-import { StabilizationCenterView } from "./components/StabilizationCenterView";
-import { TenantOwnershipView } from "./components/TenantOwnershipView";
-import { VerificationCenterView } from "./components/VerificationCenterView";
-import {
-  ObservabilityView,
-  ReportsView,
-  SettingsView,
-  SimulationsView,
-  TestRunsView,
-} from "./components/SecondaryViews";
+import { SettingsHubView } from "./components/SettingsHubView";
 import { EnvironmentTopology } from "./components/TopologyView";
 import { BottomActivityDrawer, ContextInspectorPanel } from "./components/WorkspaceShellPanels";
 import { getProjectIconDataUrl, updateBrowserTabIdentity } from "./utils/favicon";
@@ -108,38 +81,24 @@ type Section =
   | "overview"
   | "projects"
   | "project-inbox"
-  | "self-build"
   | "product-viewer"
-  | "environments"
-  | "previews"
-  | "simulations"
-  | "verification-center"
-  | "reports"
+  | "self-build"
   | "intelligence-library"
-  | "software-galaxy"
-  | "assembly-floor"
-  | "model-observatory"
-  | "agent-observatory"
-  | "agy-terminal"
-  | "observability"
-  | "settings"
-  | "evolution-timeline"
-  | "stabilization-center"
-  | "production-certification"
-  | "security-correctness"
-  | "ai-safety-reliability"
-  | "evidence-over-optimism"
-  | "database-changes"
-  | "platform-architecture"
-  | "modular-monolith"
-  | "integration-design"
-  | "preserve-before-replacing"
-  | "repo-truth"
-  | "tenant-ownership"
-  | "intelligence-command"
-  | "resource-network"
-  | "donation-inventory-rules"
-  | "movingon-lifecycle";
+  | "environments"
+  | "settings";
+
+const LEGACY_SECTION_MAP: Record<string, { section: Section; opsTab?: OperationsTab; knowTab?: KnowledgeTab }> = {
+  previews: { section: "environments", opsTab: "previews" },
+  simulations: { section: "environments", opsTab: "simulations" },
+  "verification-center": { section: "environments", opsTab: "verification" },
+  reports: { section: "environments", opsTab: "reports" },
+  "agent-observatory": { section: "environments", opsTab: "agents" },
+  "agy-terminal": { section: "environments", opsTab: "terminal" },
+  "software-galaxy": { section: "intelligence-library", knowTab: "galaxy" },
+  "assembly-floor": { section: "intelligence-library", knowTab: "assembly" },
+  "model-observatory": { section: "intelligence-library", knowTab: "models" },
+  observability: { section: "settings" },
+};
 
 const NEXT_STATE: Record<string, string> = {
   REQUESTED: "VALIDATING",
@@ -151,71 +110,25 @@ const NEXT_STATE: Record<string, string> = {
   HEALTH_CHECK: "READY",
 };
 
-type NavGroup = "Workspace" | "PoC Lab & Testing" | "Intelligence" | "System" | "Labs & Governance";
+type NavGroup = "Workspace" | "AI Factory" | "Operations";
 
 const NAV_ITEMS: { id: Section; num: string; label: string; group: NavGroup; icon: typeof LayoutDashboard }[] = [
-  // Workspace
+  // Workspace (4)
   { id: "overview", num: "01", label: "Home Portfolio", group: "Workspace", icon: LayoutDashboard },
-  { id: "projects", num: "02", label: "Projects", group: "Workspace", icon: FolderKanban },
+  { id: "projects", num: "02", label: "Projects & Studio", group: "Workspace", icon: FolderKanban },
   { id: "project-inbox", num: "03", label: "Project Inbox", group: "Workspace", icon: Inbox },
-  { id: "self-build", num: "04", label: "Self-Build Loop", group: "Workspace", icon: Zap },
-  { id: "product-viewer", num: "05", label: "Product Viewer", group: "Workspace", icon: Monitor },
-  // PoC Lab & Testing
-  { id: "environments", num: "05", label: "PoC Lab", group: "PoC Lab & Testing", icon: FlaskConical },
-  { id: "previews", num: "06", label: "Live Previews", group: "PoC Lab & Testing", icon: Box },
-  { id: "simulations", num: "07", label: "Simulations", group: "PoC Lab & Testing", icon: Zap },
-  { id: "verification-center", num: "08", label: "Verification Center", group: "PoC Lab & Testing", icon: CheckCircle2 },
-  { id: "reports", num: "09", label: "Reports & Evidence", group: "PoC Lab & Testing", icon: FileText },
-  // Intelligence
-  { id: "intelligence-library", num: "10", label: "Intelligence Library", group: "Intelligence", icon: Library },
-  { id: "software-galaxy", num: "11", label: "Software Galaxy", group: "Intelligence", icon: Globe },
-  { id: "assembly-floor", num: "12", label: "Assembly Floor", group: "Intelligence", icon: Cpu },
-  { id: "model-observatory", num: "13", label: "Model Observatory", group: "Intelligence", icon: Server },
-  // System
-  { id: "agent-observatory", num: "14", label: "Agent Observatory", group: "System", icon: Bot },
-  { id: "agy-terminal", num: "15", label: "AGY Terminal", group: "System", icon: Play },
-  { id: "observability", num: "16", label: "Observability", group: "System", icon: Activity },
-  { id: "settings", num: "17", label: "Settings & Team", group: "System", icon: Settings },
-  // Labs & Governance
-  { id: "evolution-timeline", num: "18", label: "Evolution Timeline", group: "Labs & Governance", icon: Activity },
-  { id: "stabilization-center", num: "19", label: "Stabilization Center", group: "Labs & Governance", icon: Shield },
-  { id: "production-certification", num: "20", label: "Production Certification", group: "Labs & Governance", icon: CheckCircle2 },
-  { id: "security-correctness", num: "21", label: "Security Correctness", group: "Labs & Governance", icon: Shield },
-  { id: "ai-safety-reliability", num: "22", label: "AI Safety & Reliability", group: "Labs & Governance", icon: Shield },
-  { id: "evidence-over-optimism", num: "23", label: "Evidence Gate", group: "Labs & Governance", icon: FileText },
-  { id: "database-changes", num: "24", label: "Database Changes", group: "Labs & Governance", icon: Server },
-  { id: "platform-architecture", num: "25", label: "Platform Architecture", group: "Labs & Governance", icon: Box },
-  { id: "modular-monolith", num: "26", label: "Modular Monolith", group: "Labs & Governance", icon: Box },
-  { id: "integration-design", num: "27", label: "Integration Design", group: "Labs & Governance", icon: Zap },
-  { id: "preserve-before-replacing", num: "28", label: "Legacy Preservation", group: "Labs & Governance", icon: Shield },
-  { id: "repo-truth", num: "29", label: "Repo Truth Audit", group: "Labs & Governance", icon: Search },
-  { id: "tenant-ownership", num: "30", label: "Tenant Ownership", group: "Labs & Governance", icon: Shield },
-  { id: "intelligence-command", num: "31", label: "Intelligence Command", group: "Labs & Governance", icon: Bot },
-  { id: "resource-network", num: "32", label: "Resource Network", group: "Labs & Governance", icon: Globe },
-  { id: "donation-inventory-rules", num: "33", label: "Donation & Inventory", group: "Labs & Governance", icon: FolderKanban },
-  { id: "movingon-lifecycle", num: "34", label: "MovingOn Lifecycle", group: "Labs & Governance", icon: RefreshCw },
+  { id: "product-viewer", num: "04", label: "Product Viewer", group: "Workspace", icon: Monitor },
+  // AI Factory (2)
+  { id: "self-build", num: "05", label: "Self-Build Loop", group: "AI Factory", icon: Zap },
+  { id: "intelligence-library", num: "06", label: "Knowledge Library", group: "AI Factory", icon: Library },
+  // Operations (2)
+  { id: "environments", num: "07", label: "PoC Lab & Verification", group: "Operations", icon: FlaskConical },
+  { id: "settings", num: "08", label: "Settings & Local AI", group: "Operations", icon: Settings },
 ];
 
 const MODE_VISIBLE_SECTIONS: Record<ExperienceMode, Section[]> = {
-  guided: ["overview", "projects", "self-build", "environments", "previews", "reports"],
-  builder: [
-    "overview",
-    "projects",
-    "project-inbox",
-    "self-build",
-    "product-viewer",
-    "environments",
-    "previews",
-    "simulations",
-    "verification-center",
-    "reports",
-    "intelligence-library",
-    "software-galaxy",
-    "assembly-floor",
-    "model-observatory",
-    "agent-observatory",
-    "agy-terminal",
-  ],
+  guided: NAV_ITEMS.map((item) => item.id),
+  builder: NAV_ITEMS.map((item) => item.id),
   expert: NAV_ITEMS.map((item) => item.id),
 };
 
@@ -290,7 +203,18 @@ export function App() {
     }
   };
 
-  const setSection = (next: Section) => {
+  const [opsInitialTab, setOpsInitialTab] = useState<OperationsTab>("environments");
+  const [knowInitialTab, setKnowInitialTab] = useState<KnowledgeTab>("catalog");
+
+  const setSection = (rawNext: string) => {
+    const mapped = LEGACY_SECTION_MAP[rawNext];
+    const next: Section = mapped
+      ? mapped.section
+      : NAV_ITEMS.some((n) => n.id === rawNext)
+        ? (rawNext as Section)
+        : "overview";
+    if (mapped?.opsTab) setOpsInitialTab(mapped.opsTab);
+    if (mapped?.knowTab) setKnowInitialTab(mapped.knowTab);
     setSectionState(next);
     if (typeof window !== "undefined") {
       const targetHash = `#/${next}`;
@@ -728,7 +652,7 @@ export function App() {
           </button>
         </div>
 
-        {(["Workspace", "PoC Lab & Testing", "Intelligence", "System", "Labs & Governance"] as NavGroup[]).map((group) => {
+        {(["Workspace", "AI Factory", "Operations"] as NavGroup[]).map((group) => {
           const groupItems = visibleNavItems.filter((item) => item.group === group);
           if (groupItems.length === 0) return null;
           return (
@@ -1037,6 +961,15 @@ export function App() {
 
           {section === "projects" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+              <ProjectStudioView
+                projects={projects}
+                onCreated={loadAll}
+                onOpenPreview={(slug) => {
+                  const found = projects.find((p) => p.slug.toLowerCase() === slug.toLowerCase());
+                  if (found) setActiveProjectId(found.id);
+                  setSection("product-viewer");
+                }}
+              />
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
                 <div>
                   <h1 style={{ margin: 0, fontSize: 22 }}>Projects — Workload Registry</h1>
@@ -1235,6 +1168,19 @@ export function App() {
           )}
 
           {section === "environments" && (
+            <OperationsHubView
+              key={opsInitialTab}
+              initialTab={opsInitialTab}
+              projects={projects}
+              scopedProjects={scopedProjects}
+              environments={scopedEnvs}
+              simulations={scopedSims}
+              reports={scopedReports}
+              activeProjectId={activeProject?.id ?? projects[0]?.id ?? "envior"}
+              onRefresh={loadAll}
+              onNotify={notify}
+              onError={setError}
+              environmentsPanel={
             <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10 }}>
                 <div>
@@ -1395,35 +1341,14 @@ export function App() {
               </>
               )}
             </div>
-          )}
-
-          {section === "simulations" && (
-            <SimulationsView
-              environments={scopedEnvs}
-              projects={projects}
-              simulations={scopedSims}
-              onRefresh={loadAll}
-              onNotify={notify}
-              onError={setError}
-            />
-          )}
-
-          {section === "observability" && (
-            <ObservabilityView environments={scopedEnvs} auditEvents={auditEvents} />
-          )}
-
-          {section === "reports" && (
-            <ReportsView
-              projects={scopedProjects}
-              reports={scopedReports}
-              onRefresh={loadAll}
-              onNotify={notify}
-              onError={setError}
+              }
             />
           )}
 
           {section === "settings" && (
-            <SettingsView
+            <SettingsHubView
+              environments={scopedEnvs}
+              auditEvents={auditEvents}
               onAuthChange={(nextStatus) => {
                 setAuthStatus(nextStatus);
                 if (nextStatus?.authenticated) {
@@ -1432,13 +1357,6 @@ export function App() {
               }}
             />
           )}
-          {section === "previews" && (
-            <PreviewsView onNotify={(msg) => setNotice(msg)} onError={(msg) => setError(msg)} />
-          )}
-          {section === "verification-center" && (
-            <VerificationCenterView projectId={activeProject?.id ?? projects[0]?.id ?? "envior"} />
-          )}
-          {section === "model-observatory" && <ModelObservatoryView />}
           {section === "product-viewer" && (
             <ProductViewerView
               activeProject={projects.find((p) => p.id === activeProjectId) ?? null}
@@ -1448,28 +1366,9 @@ export function App() {
           )}
           {section === "project-inbox" && <ProjectInboxView />}
           {section === "self-build" && <SelfBuildObservatoryView />}
-          {section === "software-galaxy" && <SoftwareGalaxyView />}
-          {section === "intelligence-library" && <IntelligenceLibraryView />}
-          {section === "assembly-floor" && <AssemblyFloorView />}
-          {section === "agent-observatory" && <AgentObservatoryView />}
-          {section === "agy-terminal" && <AgyTerminalView />}
-          {section === "evolution-timeline" && <EvolutionTimelineView events={auditEvents} />}
-          {section === "stabilization-center" && <StabilizationCenterView />}
-          {section === "production-certification" && <ProductionCertificationView />}
-          {section === "security-correctness" && <SecurityCorrectnessView />}
-          {section === "ai-safety-reliability" && <AiSafetyReliabilityView />}
-          {section === "evidence-over-optimism" && <EvidenceOverOptimismView />}
-          {section === "database-changes" && <DatabaseChangesView />}
-          {section === "platform-architecture" && <PlatformArchitectureView />}
-          {section === "modular-monolith" && <ModularMonolithView />}
-          {section === "integration-design" && <IntegrationDesignView />}
-          {section === "preserve-before-replacing" && <PreserveBeforeReplacingView />}
-          {section === "repo-truth" && <RepoTruthView />}
-          {section === "tenant-ownership" && <TenantOwnershipView />}
-          {section === "intelligence-command" && <IntelligenceCommandCenterView />}
-          {section === "resource-network" && <ResourceNetworkView />}
-          {section === "donation-inventory-rules" && <DonationInventoryRulesView />}
-          {section === "movingon-lifecycle" && <MovingOnLifecycleView />}
+          {section === "intelligence-library" && (
+            <KnowledgeHubView key={knowInitialTab} initialTab={knowInitialTab} />
+          )}
         </main>
 
         <ContextInspectorPanel

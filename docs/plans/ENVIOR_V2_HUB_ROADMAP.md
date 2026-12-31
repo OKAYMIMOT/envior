@@ -1,0 +1,23 @@
+# ENVIOR v2 Hub — Canonical Roadmap (Local AI Foundry & Main Project Hub)
+
+## Mission & Architecture Standard
+Transform **ENVIOR** (`https://enviorlab.app` + local workspace `C:\Users\miles\ENVIOR`) into the canonical, professional-grade **Main Software Hub** for creating, prompting, editing, testing, approving/rejecting, and deploying all projects at **$0 AI API cost** using local Ollama models (`qwen3:8b`, `qwen2.5-coder:14b`, `qwen2.5:3b`) and Harborlight-grade engineering rigor.
+
+## Non-Negotiable Quality Standards (Permanent Memory)
+1. **Tight, Intentional Navigation**: Only **8 core hub sections** in the left sidebar across 3 groups (Workspace, AI Factory, Operations). No bloated 30+ item menus; specialized tools live inside clean sub-tabs or Diagnostics.
+2. **Zero-Error Product Viewer**: Every built workspace renders over **same-origin HTTPS** via `/api/v1/preview/{slug}` with `frame-ancestors 'self'` and graceful fallback/1-click local start—never hardcoded broken `localhost:8088` red error boxes.
+3. **Real Local AI Code-Editing ("Free Hack")**: Self-Build and Prompt-to-Edit execute real local **Ollama** reasoning (`qwen3:8b`) + code editing (`qwen2.5-coder:14b`), isolated Git branches, real `ruff` / `tsc` / `pytest` gates, full visual `git diff`, **Approve & Push** / **Reject & Revert**, and **+1 L3 Capability** in the Knowledge Library on every completed run.
+4. **Harborlight-Grade Reliability**: Every button completes as intended, raw DB/API state is verified (no tautological mocks), and every milestone is pushed to `origin/main` and verified live on `https://enviorlab.app`.
+
+---
+
+## Phased Delivery Roadmap
+
+| PR | Milestone | Core Deliverables | Exit Gate |
+|---|---|---|---|
+| **PR 1** | **Tightened 8-Section Hub Navigation** | Consolidate 35 sidebar items into 8 clean hub sections (`Home Portfolio`, `Projects & Studio`, `Project Inbox`, `Product Viewer`, `Self-Build Loop`, `Knowledge Library`, `PoC Lab & Verification`, `Settings & Local AI`) with unified sub-tabs for PoC Lab & System Diagnostics. | Zero broken routes, zero orphaned tabs, clean `tsc && vite build`. |
+| **PR 2** | **Zero-Error Product Viewer & Preview Proxy** | Add Control-Plane same-origin workspace preview server (`/api/v1/preview/workspaces`, `/api/v1/preview/{slug}/`), remove dead `localhost:8088`/`PulseFocus`/`FieldNotes` stubs, add live workspace selector + 1-click Local Bridge start + live API probe console. | `ProductViewerView` loads built workspaces (`incident-pulse-ops`, etc.) and probes `/health` & `/api/v1/capabilities/wired` with `200 OK` and zero mixed-content errors. |
+| **PR 3** | **Local AI Bridge (`envior_local_bridge.py`)** | Token-authenticated local bridge (`127.0.0.1:8787`, CORS for `https://enviorlab.app`) connecting directly to local Ollama (`qwen3:8b`, `qwen2.5-coder:14b`, `qwen2.5:3b`), local Git (`branch`, `diff`, `commit`, `push`, `revert`), local `ruff`/`pytest`/`npm run build`, and local project scaffolding. | Bridge unit/integration tests pass; live Ollama think + git diff + pytest + approve/reject endpoints verified. |
+| **PR 4** | **Autonomous Self-Build Loop (Think → Edit → Diff → Approve/Reject/Push → Learn)** | Upgrade `SelfBuildObservatoryView` + `project_inbox_routes.py` so every run produces a fresh `RM-###` & `PR-###`, executes local AI thinking & real file edits (or control-plane self-heal when cloud-only), shows full `git diff` + test output, supports **Approve & Push** / **Reject & Revert** / **Auto-Push**, and adds `+1 L3 Capability` to Knowledge Library. | 2 consecutive runs produce distinct `RM`/`PR` files, real diffs/verifications, working Approve/Reject/Push, and raw `GET /api/v1/capabilities` increases by `+2`. |
+| **PR 5** | **Main Hub Project Wizard & Prompt-to-Edit Studio** | Add Harborlight-grade **New Project Wizard** (scaffolds FastAPI + SQLite + UI + `DESIGN.md` + `tests/` + git repo) and **Prompt-to-Edit Studio** inside `Projects & Studio` so any project (Envior, Harborlight, FilmBrain, MovingOn, or new apps) can be prompted, edited, tested, diffed, and pushed/rejected directly from ENVIOR. | End-to-end test scaffolds a new Harborlight-grade app, prompts an edit, runs pytest, inspects diff, and verifies Approve/Reject cleanly. |
+| **PR 6** | **Full-Site Independent Verification & Live Production Deploy** | Independent verifier subagent audits every button across all 8 sections, runs full `ruff`, `tsc && vite build`, and `pytest` suites (reporting exact raw counts), commits & pushes to `origin/main`, and verifies live deployed bundle & endpoints directly on `https://enviorlab.app`. | 100% live endpoints 200 OK, new JS bundle verified on `https://enviorlab.app`, zero dead buttons, zero regressions. |

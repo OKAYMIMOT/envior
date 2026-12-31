@@ -120,3 +120,28 @@ def test_autonomous_self_build_creates_fresh_prs_and_grows_knowledge_library(
     stop_res = client.post("/api/v1/inbox/stop")
     assert stop_res.status_code == 200
     assert stop_res.json()["auto_loop"] is False
+
+    # Approve/Reject decision persists cleanly
+    dec_res = client.post(
+        "/api/v1/inbox/runs/run-test-001/decision",
+        json={"decision": "approve", "notes": "verified diff and pytest"},
+    )
+    assert dec_res.status_code == 200
+    assert dec_res.json()["decision"] == "approve"
+
+    # Workspace scaffold creates a live runnable preview immediately
+    ws_tmp = tmp_path / "ws"
+    monkeypatch.setenv("ENVIOR_WORKSPACES_ROOT", str(ws_tmp))
+    sc = client.post(
+        "/api/v1/inbox/scaffold-workspace",
+        json={
+            "slug": "hub-demo-app",
+            "name": "Hub Demo App",
+            "prompt": "Demonstrate instant Harborlight-grade scaffolding",
+        },
+    )
+    assert sc.status_code == 200
+    assert sc.json()["preview_url"] == "/api/v1/preview/hub-demo-app/"
+    prev = client.get("/api/v1/preview/hub-demo-app/")
+    assert prev.status_code == 200
+    assert "Hub Demo App" in prev.text

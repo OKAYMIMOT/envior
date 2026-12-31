@@ -591,6 +591,17 @@ class TerminalCommandRequest(BaseModel):
     command: str = Field(min_length=1, max_length=500)
 
 
+class RunDecisionBody(BaseModel):
+    decision: str = Field(pattern="^(approve|reject)$")
+    notes: str = Field(default="", max_length=1000)
+
+
+class WorkspaceScaffoldBody(BaseModel):
+    slug: str = Field(min_length=2, max_length=64)
+    name: str = Field(min_length=2, max_length=120)
+    prompt: str = Field(min_length=4, max_length=2000)
+
+
 @router.get("/list")
 def list_inbox_files() -> dict[str, list[dict[str, object]]]:
     root = _get_inbox_root()
@@ -850,4 +861,63 @@ def execute_control_plane_command(body: TerminalCommandRequest) -> dict[str, obj
             "or start the local AGY bridge for raw PowerShell commands."
         ),
         "stderr": "",
+    }
+
+
+@router.post("/runs/{run_id}/decision")
+def record_run_decision(run_id: str, body: RunDecisionBody) -> dict[str, object]:
+    """Persist an Approve or Reject decision for a self-build run into status + AuditEvent."""
+    root = _get_inbox_root()
+    state = _read_status(root)
+    decisions = dict(state.get("decisions", {})) if isinstance(state.get("decisions"), dict) else {}
+    decisions[run_id] = {
+        "decision": body.decision,
+        "notes": body.notes,
+        "decided_at": _utc_now(),
+    }
+    state["decisions"] = decisions
+    logs = list(state.get("logs", [])) if isinstance(state.get("logs"), list) else []
+    logs.append(f"[{_utc_now()}] Run {run_id} marked {body.decision.upper()} ({body.notes or 'operator decision'}).")
+    state["logs"] = logs[-40:]
+    _write_status(root, state)
+
+    try:
+        db = SessionLocal()
+        try:
+            db.add(
+                AuditEvent(
+                    actor="operator",
+                    action=f"envior.self_build.{body.decision}d",
+                    resource_type="self_build_run",
+                    resource_id=run_id,
+                )
+            )
+            db.commit()
+        finally:
+            db.close()
+    except Exception:
+        pass
+
+    return {"status": f"{body.decision}d", "run_id": run_id, "decision": body.decision}
+
+
+@router.post("/scaffold-workspace")
+def scaffold_workspace_from_hub(body: WorkspaceScaffoldBody) -> dict[str, object]:
+    """Scaffold a runnable Harborlight-grade workspace directly inside ENVIOR workspaces/."""
+    import re as _re
+
+    from packages.common_models.workspace_scaffolder import scaffold_harborlight_grade_app
+
+    safe_slug = _re.sub(r"[^a-z0-9\-_]", "-", body.slug.lower().strip()).strip("-")
+    if not safe_slug:
+        raise HTTPException(status_code=422, detail="Invalid project slug.")
+    ws_root = Path(os.environ.get("ENVIOR_WORKSPACES_ROOT", str(_REPO_ROOT / "workspaces")))
+    ws_dir = ws_root / safe_slug
+    files = scaffold_harborlight_grade_app(ws_dir, safe_slug, body.name.strip(), body.prompt.strip())
+    return {
+        "status": "scaffolded",
+        "slug": safe_slug,
+        "name": body.name.strip(),
+        "files": files,
+        "preview_url": f"/api/v1/preview/{safe_slug}/",
     }

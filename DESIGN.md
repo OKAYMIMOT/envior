@@ -34,20 +34,19 @@ ENVIOR uses a high-density, operational dark-first interface with a full light t
 ## 3. Layout Architecture
 
 - **App Shell (`.app-shell`)**: Two-column flex layout (`min-height: 100vh`)
-  - **Sidebar (`.sidebar`)**: Sticky `248px` rail with brand header (`28x28` rounded `8px` logo badge), 17 numbered navigation items (`01 Overview` through `17 Agent Observatory`), theme toggle, and assistant drawer trigger.
-  - **Main Viewport**: Hash-routed (`#/<section>`) active view with top connection status banner (`connecting` / `connected` / `degraded` / `offline`), global search, project switcher, and contextual action bar.
+  - **Sidebar (`.sidebar`)**: Sticky `248px` rail with brand header (`28x28` rounded `8px` logo badge) and **8 tightened core hub sections** grouped cleanly across **Workspace**, **AI Factory**, and **Operations**.
+  - **Main Viewport**: Hash-routed (`#/<section>`) active view with project switcher, global Command Palette (`Ctrl+K`), Inspector, Activity Drawer, AI Lab Assistant, and the 1-click green **Run Autonomous Build** button in the top-right header.
 
-## 4. Navigation Views (17 Sections)
+## 4. Navigation Views (8 Core Hub Sections)
 
-1. `overview` — Bento KPI overview & live activity
-2. `projects` — Project registry & creation form
-3. `environments` — Environment lifecycle, topology, and provisioning
-4. `tests` — Test runs & pass/fail logs
-5. `simulations` — Chaos & fault-injection runs
-6. `security` — Security findings & remediation
-7. `observability` — Audit events & telemetry
-8. `reports` — Validation reports & evidence
-9. `settings` — API token & team configuration
+1. `overview` — **Home Portfolio**: Canonical projects, active telemetry, quick-launch actions
+2. `projects` — **Projects & Studio**: Harborlight-grade New Project Wizard, `$0` Local AI Prompt-to-Edit Studio, Brief Studio, Requirements, Blueprint, Preview, History
+3. `project-inbox` — **Project Inbox**: Drop/generate fresh Roadmaps & PRs, inspect specs, launch autonomous builds
+4. `product-viewer` — **Product Viewer**: Same-origin `/api/v1/preview/{slug}` live workspace viewer & server-side `/health` / `/capabilities/wired` tester
+5. `self-build` — **Self-Build Loop**: Live DscvrySrch → Think (`qwen3:8b`) → Fresh Roadmap & PR → Code Edit (`qwen2.5-coder:14b`) → Diff → Approve & Push / Reject & Revert → Knowledge Library (+1 L3 Capability)
+6. `intelligence-library` — **Knowledge Library**: Unified tabs for Capabilities Catalog, Software Galaxy, Assembly Floor, and Model Observatory
+7. `environments` — **PoC Lab & Verification**: Unified tabs for Environments & Tests, Live Previews, Simulations, Verification Gates, Reports & Security, Agent Observatory, and Live Terminal
+8. `settings` — **Settings & Local AI**: Unified tabs for Auth/RBAC, Local AI Bridge (`$0` Ollama), Observability, and Advanced Governance Labs (17)
 10. `previews` — Live ECS/local preview deployments
 11. `product-viewer` — Embedded local/remote product iframe viewer with port detection
 12. `project-inbox` — Autonomous builder inbox & PR queue

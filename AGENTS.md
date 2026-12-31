@@ -28,5 +28,12 @@ Follow [docs/product/ROADMAP.md](docs/product/ROADMAP.md) in dependency order (P
 ## Model Policy (Mandatory)
 - **Planning / Architecture:** `gemini-neon-low` (Gemini Neon Low) ONLY.
 - **Task Execution / Coding / Repair:** `gemini-hydrogen-low` (Gemini Hydrogen Low) ONLY.
-- **Local Intelligence:** Local Ollama models ONLY.
+- **Local Intelligence:** Local Ollama models ONLY (`qwen3:8b`, `qwen2.5-coder:14b`, `qwen2.5:3b`).
 - **No other remote models are permitted.** Enforced in `workers/intelligence/model_routing.py` (`select_allowed_model`, `validate_remote_model`).
+
+## ENVIOR v2 Main Hub Standards (Permanent Learned Memory)
+- **Canonical Hub Roadmap & PRs:** [docs/plans/ENVIOR_V2_HUB_ROADMAP.md](docs/plans/ENVIOR_V2_HUB_ROADMAP.md) | [docs/plans/ENVIOR_V2_HUB_PRS.md](docs/plans/ENVIOR_V2_HUB_PRS.md)
+- **Tight 8-Section Navigation:** Keep the left sidebar strictly to 8 core hub sections across 3 groups (`Workspace`: Home Portfolio, Projects & Studio, Project Inbox, Product Viewer; `AI Factory`: Self-Build Loop, Knowledge Library; `Operations`: PoC Lab & Verification, Settings & Local AI). Never bloat the top-level sidebar with 20+ specialized audit tabs—house secondary tools cleanly inside sub-tabs.
+- **Zero-Error Product Viewer:** Never hardcode dead `localhost:8088` URLs or broken quick-launch ports. Serve built workspaces same-origin through `/api/v1/preview/{slug}` with `frame-ancestors 'self'` and graceful fallbacks.
+- **Real $0 Local AI Self-Build ("Free Hack"):** Every autonomous cycle must think & refine (`qwen3:8b`), generate a **fresh numbered Roadmap & PR**, perform real branch-isolated edits (`qwen2.5-coder:14b`), run real `ruff`/`tsc`/`pytest` gates, expose **Approve & Push** / **Reject & Revert**, and add **+1 verified L3 Capability** to the Knowledge Library.
+- **Harborlight-Grade Execution:** Never half-complete features; verify every button and raw API/DB state end-to-end and deploy live to `https://enviorlab.app`.
