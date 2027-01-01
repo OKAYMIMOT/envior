@@ -767,11 +767,13 @@ def think_and_edit(
         f"### {f.path}\n```\n{f.excerpt[:2000]}\n```" for f in ctx_bundle.retrieved_files[:2]
     )
     rich_context = (
+        f"=== ENVIOR IDENTITY CONSTITUTION (People · Process · Technology | sha={identity.sha256[:12]}) ===\n"
+        "Zero fake stubs, Rule 001 UI integrity, clean-license gate, verified diffs only.\n"
         f"=== TARGET REPO SOFTWARE DNA ===\n"
         f"Repo: {slug} | Languages: {', '.join(ctx_bundle.languages)} | License: {ctx_bundle.license_spdx}\n"
         f"=== RELEVANT EXISTING REPOSITORY FILES ===\n"
         f"{file_snippets}"
-    )[:3400]
+    )[:3600]
     brain = _get_unified_brain()
     brain.upsert_run(
         UnifiedBrainRun(
@@ -821,7 +823,7 @@ def think_and_edit(
                 f"Goal: {body.prompt}\n"
                 f"Plan: {think_notes[:400]}\n\n"
                 "Do NOT delete existing endpoints, imports, or functions.\n"
-                "Return ONLY JSON matching this schema:\n"
+                "Return ONLY a JSON object matching this schema:\n"
                 '{"summary": "...", "files": [{"path": "relative/path.py", "search": "exact 2-4 existing lines (or empty string for new file)", "replace": "those existing lines plus your new code"}]}'
             )
             raw_code = _ollama_generate(c_model, code_prompt, timeout=90) or ""
@@ -866,6 +868,7 @@ def think_and_edit(
                 "repo_slug": slug,
                 "branch": base_branch,
                 "prompt": body.prompt,
+                "identity_sha256": identity.sha256,
                 "think_notes": think_notes or err_msg,
                 "changed_files": [],
                 "git_diff": "",
