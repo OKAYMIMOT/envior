@@ -35,7 +35,6 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from packages.common_models.identity_memory import (  # noqa: E402
-    format_identity_prompt_block,
     load_envior_identity_context,
 )
 from packages.common_models.workspace_scaffolder import compose_l3_domain_app  # noqa: E402
@@ -60,7 +59,7 @@ if not Path(PYTHON_EXE).exists():
 
 OLLAMA_BASE = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
 THINK_MODEL = os.environ.get("ENVIOR_THINK_MODEL", "qwen3:8b")
-CODE_MODEL = os.environ.get("ENVIOR_CODE_MODEL", "qwen2.5-coder:14b")
+CODE_MODEL = os.environ.get("ENVIOR_CODE_MODEL", "qwen3:8b")
 FAST_MODEL = os.environ.get("ENVIOR_FAST_MODEL", "qwen2.5:3b")
 
 app = FastAPI(title="ENVIOR Local AI Bridge", version="2.0.0")
@@ -337,20 +336,46 @@ def _ollama_models() -> tuple[bool, list[str]]:
 _LAST_OLLAMA_ERROR: str = ""
 
 
+_EDIT_JSON_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "summary": {"type": "string"},
+        "files": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "path": {"type": "string"},
+                    "search": {"type": "string"},
+                    "replace": {"type": "string"},
+                },
+                "required": ["path", "search", "replace"],
+            },
+        },
+    },
+    "required": ["summary", "files"],
+}
+
+
 def _ollama_generate(model: str, prompt: str, timeout: int = 90) -> str | None:
     global _LAST_OLLAMA_ERROR
     _LAST_OLLAMA_ERROR = ""
+    is_json_call = "Return ONLY" in prompt
     body: dict[str, Any] = {
         "model": model,
         "prompt": prompt,
         "stream": False,
         "keep_alive": "10m",
-        "options": {"num_ctx": 8192, "temperature": 0.2},
+        "options": {
+            "num_ctx": 3072,
+            "num_predict": 800 if is_json_call else 140,
+            "temperature": 0.15,
+        },
     }
     if model.lower().startswith("qwen3"):
         body["think"] = False
-    if "Return ONLY" in prompt:
-        body["format"] = "json"
+    if is_json_call:
+        body["format"] = _EDIT_JSON_SCHEMA
     payload = json.dumps(body).encode("utf-8")
     req = urllib.request.Request(
         f"{OLLAMA_BASE}/api/generate",
@@ -396,6 +421,38 @@ def _extract_json_block(text: str) -> dict[str, Any] | None:
         return obj if isinstance(obj, dict) else None
     except json.JSONDecodeError:
         return None
+
+
+def _parse_edits_from_response(raw_text: str) -> list[dict[str, str]]:
+    """Parse flexible local-LLM JSON edit responses (files/edits list, search/replace, append, or content)."""
+    parsed = _extract_json_block(raw_text)
+    if not parsed:
+        return []
+    raw_items: list[Any] = []
+    for key in ("files", "edits", "changes"):
+        val = parsed.get(key)
+        if isinstance(val, list):
+            raw_items = val
+            break
+    if not raw_items and parsed.get("path"):
+        raw_items = [parsed]
+
+    out: list[dict[str, str]] = []
+    for item in raw_items:
+        if not isinstance(item, dict) or not item.get("path"):
+            continue
+        path = str(item["path"]).strip()
+        if isinstance(item.get("search"), str) and isinstance(item.get("replace"), str):
+            out.append({"path": path, "search": item["search"], "replace": item["replace"]})
+        elif isinstance(item.get("append"), str) and item["append"].strip():
+            out.append({"path": path, "search": "", "replace": item["append"]})
+        elif isinstance(item.get("content"), str):
+            out.append({"path": path, "content": item["content"]})
+        elif isinstance(item.get("code"), str):
+            out.append({"path": path, "content": item["code"]})
+        elif isinstance(item.get("replace"), str) and item["replace"].strip():
+            out.append({"path": path, "search": "", "replace": item["replace"]})
+    return out
 
 
 class ThinkEditRequest(BaseModel):
@@ -696,16 +753,25 @@ def think_and_edit(
                 base_branch = cur
         _run_proc(["git", "checkout", "-b", branch_name], repo_dir, timeout=15)
 
-    # Stage 0: Gather grounded compact Repo Context (Identity + Software DNA + Top-4 Files + L3 Catalog + Memory)
+    # Stage 0: Gather grounded compact Repo Context (Identity + Software DNA + Top-2 Files + L3 Catalog + Memory)
     identity = load_envior_identity_context(REPO_ROOT)
     ctx_bundle = gather_repo_intelligence_context(
         repo_dir,
         body.prompt,
         envior_root=REPO_ROOT,
-        max_files=4,
-        max_chars_per_file=900,
+        max_files=2,
+        max_chars_per_file=2000,
     )
-    rich_context = (ctx_bundle.prompt_context or format_identity_prompt_block(REPO_ROOT))[:4800]
+    # Keep the target file excerpt untruncated while keeping total prompt crisp for fast local Ollama
+    file_snippets = "\n\n".join(
+        f"### {f.path}\n```\n{f.excerpt[:2000]}\n```" for f in ctx_bundle.retrieved_files[:2]
+    )
+    rich_context = (
+        f"=== TARGET REPO SOFTWARE DNA ===\n"
+        f"Repo: {slug} | Languages: {', '.join(ctx_bundle.languages)} | License: {ctx_bundle.license_spdx}\n"
+        f"=== RELEVANT EXISTING REPOSITORY FILES ===\n"
+        f"{file_snippets}"
+    )[:3400]
     brain = _get_unified_brain()
     brain.upsert_run(
         UnifiedBrainRun(
@@ -752,39 +818,25 @@ def think_and_edit(
 
             code_prompt = (
                 f"{rich_context}\n\n"
-                f"You are ENVIOR's local code editor for repo '{slug}'.\n"
                 f"Goal: {body.prompt}\n"
-                f"Plan:\n{think_notes}\n\n"
-                "Return ONLY a JSON object with this exact schema:\n"
-                '{"summary": "...", "lesson": "...", "files": [{"path": "relative/path.py", "content": "full file content"}]}\n'
-                "Make real, minimal, working code edits strictly inside the repo. Do NOT create empty placeholder markdown files."
+                f"Plan: {think_notes[:400]}\n\n"
+                "Do NOT delete existing endpoints, imports, or functions.\n"
+                "Return ONLY JSON matching this schema:\n"
+                '{"summary": "...", "files": [{"path": "relative/path.py", "search": "exact 2-4 existing lines (or empty string for new file)", "replace": "those existing lines plus your new code"}]}'
             )
             raw_code = _ollama_generate(c_model, code_prompt, timeout=90) or ""
-            parsed = _extract_json_block(raw_code)
-            if parsed and isinstance(parsed.get("files"), list):
-                for item in parsed["files"]:
-                    if (
-                        isinstance(item, dict)
-                        and item.get("path")
-                        and isinstance(item.get("content"), str)
-                    ):
-                        edits.append({"path": str(item["path"]), "content": str(item["content"])})
+            edits = _parse_edits_from_response(raw_code)
+            if not edits:
+                print(
+                    f"[ENVIOR Bridge] Parsed 0 edits from {c_model} ({len(raw_code)} chars): {raw_code[:300]!r}",
+                    flush=True,
+                )
 
             # Fallback to Tier-4 allowlisted Gemini ONLY if local Ollama produced zero valid edits
             if not edits and body.allow_tier4_escalation:
                 esc_init = _TIER4_CLIENT.escalate(task_type="coding", prompt=code_prompt)
                 if esc_init.escalated and esc_init.output:
-                    parsed_esc = _extract_json_block(esc_init.output)
-                    if parsed_esc and isinstance(parsed_esc.get("files"), list):
-                        for item in parsed_esc["files"]:
-                            if (
-                                isinstance(item, dict)
-                                and item.get("path")
-                                and isinstance(item.get("content"), str)
-                            ):
-                                edits.append(
-                                    {"path": str(item["path"]), "content": str(item["content"])}
-                                )
+                    edits = _parse_edits_from_response(esc_init.output)
 
         if not edits:
             # NEVER fabricate a fake markdown stub file! Clean up empty branch and report honest failure.
@@ -853,11 +905,105 @@ def think_and_edit(
                     "previous_content": previous_content,
                 }
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(edit["content"], encoding="utf-8")
-            if rel not in changed_files:
+            before_text = (
+                target.read_text(encoding="utf-8", errors="replace") if target.exists() else None
+            )
+            if "search" in edit and "replace" in edit:
+                if target.exists():
+                    existing = before_text or ""
+                    if edit["search"] and edit["search"] in existing:
+                        target.write_text(
+                            existing.replace(edit["search"], edit["replace"], 1), encoding="utf-8"
+                        )
+                    elif not edit["search"].strip():
+                        target.write_text(
+                            existing.rstrip() + "\n\n" + edit["replace"].lstrip() + "\n",
+                            encoding="utf-8",
+                        )
+                    else:
+                        s_norm = edit["search"].strip()
+                        if s_norm and s_norm in existing:
+                            target.write_text(
+                                existing.replace(s_norm, edit["replace"].strip(), 1),
+                                encoding="utf-8",
+                            )
+                        else:
+                            # If replace contains genuinely new code (e.g., new route/function)
+                            # not already present, append only the non-duplicate new block.
+                            rep = edit["replace"].strip()
+                            if rep and rep not in existing and "from app.main import" not in rep:
+                                existing_lines = {
+                                    ln.strip() for ln in existing.splitlines() if ln.strip()
+                                }
+                                new_lines = [
+                                    ln
+                                    for ln in rep.splitlines()
+                                    if ln.strip() not in existing_lines
+                                    and not ln.strip().startswith(
+                                        ("from fastapi import", "app = FastAPI")
+                                    )
+                                ]
+                                if new_lines:
+                                    target.write_text(
+                                        existing.rstrip() + "\n\n\n" + "\n".join(new_lines) + "\n",
+                                        encoding="utf-8",
+                                    )
+                else:
+                    target.write_text(edit["replace"], encoding="utf-8")
+            else:
+                new_content = edit["content"]
+                # Guardrail: prevent small local models from accidentally wiping an existing file
+                if (
+                    target.exists()
+                    and not body.explicit_edits
+                    and len(new_content) < int(target.stat().st_size * 0.5)
+                    and target.stat().st_size > 200
+                ):
+                    existing = before_text or ""
+                    snippet_lines = [
+                        ln
+                        for ln in new_content.splitlines()
+                        if not ln.strip().startswith(("from fastapi import", "app = FastAPI"))
+                    ]
+                    merged = existing.rstrip() + "\n\n\n" + "\n".join(snippet_lines).strip() + "\n"
+                    target.write_text(merged, encoding="utf-8")
+                else:
+                    target.write_text(new_content, encoding="utf-8")
+            after_text = (
+                target.read_text(encoding="utf-8", errors="replace") if target.exists() else None
+            )
+            if after_text != before_text and rel not in changed_files:
                 changed_files.append(rel)
 
     _apply_edits(edits)
+
+    if not changed_files:
+        if is_git:
+            _run_proc(["git", "checkout", base_branch], repo_dir, timeout=15)
+            _run_proc(["git", "branch", "-D", branch_name], repo_dir, timeout=15)
+        err_msg = (
+            f"Patch produced zero actual file changes for '{body.prompt}'. "
+            "No-op edits are rejected rather than falsely reported as passing."
+        )
+        return {
+            "run_id": run_id,
+            "action_type": "code_edit",
+            "repo_slug": slug,
+            "branch": base_branch,
+            "prompt": body.prompt,
+            "think_notes": think_notes or err_msg,
+            "changed_files": [],
+            "git_diff": "",
+            "tests_passed": False,
+            "rule001_passed": False,
+            "test_output": err_msg,
+            "repair_attempts": 0,
+            "repair_history": [],
+            "escalation_used": False,
+            "escalation_model": "",
+            "status": "failed_no_edits",
+            "error": err_msg,
+        }
 
     # Stage 3: Verify + Bounded 3x Self-Healing Repair Loop (+ Tier-4 Gemini Escalation Fallback)
     tests_passed, rule001_passed, test_output = _verify_changed_files(repo_dir, slug, changed_files)
@@ -890,13 +1036,12 @@ def think_and_edit(
             if (repo_dir / rel).is_file()
         )
         repair_prompt = (
-            f"{rich_context}\n\n"
             f"REPAIR ATTEMPT {repair_attempts}/{body.max_repair_attempts} for repo '{slug}'.\n"
             f"Original goal: {body.prompt}\n"
-            f"Exact verification failure output:\n{test_output[:2500]}\n\n"
-            f"Current modified files:\n{current_files_blob}\n\n"
-            "Fix the root cause cleanly. Return ONLY JSON:\n"
-            '{"summary": "...", "files": [{"path": "relative/path", "content": "full corrected content"}]}'
+            f"Exact verification failure output:\n{test_output[:1600]}\n\n"
+            f"Current modified files:\n{current_files_blob[:2400]}\n\n"
+            "Fix the exact error shown above using a surgical search/replace patch.\n"
+            'Return ONLY JSON: {"summary": "...", "files": [{"path": "relative/path.py", "search": "exact broken line(s)", "replace": "fixed line(s)"}]}'
         )
 
         raw_repair = ""
@@ -917,16 +1062,7 @@ def think_and_edit(
         elif body.use_ollama and ollama_ok:
             raw_repair = _ollama_generate(c_model, repair_prompt, timeout=90) or ""
 
-        parsed_fix = _extract_json_block(raw_repair) if raw_repair else None
-        fix_edits: list[dict[str, str]] = []
-        if parsed_fix and isinstance(parsed_fix.get("files"), list):
-            for item in parsed_fix["files"]:
-                if (
-                    isinstance(item, dict)
-                    and item.get("path")
-                    and isinstance(item.get("content"), str)
-                ):
-                    fix_edits.append({"path": str(item["path"]), "content": str(item["content"])})
+        fix_edits = _parse_edits_from_response(raw_repair) if raw_repair else []
 
         if not fix_edits:
             repair_history.append(
@@ -939,19 +1075,11 @@ def think_and_edit(
             if not escalation_used and body.allow_tier4_escalation:
                 esc = _TIER4_CLIENT.escalate(task_type="repair", prompt=repair_prompt)
                 if esc.escalated and esc.output:
-                    parsed_esc = _extract_json_block(esc.output)
-                    if parsed_esc and isinstance(parsed_esc.get("files"), list):
-                        fix_edits = [
-                            {"path": str(i["path"]), "content": str(i["content"])}
-                            for i in parsed_esc["files"]
-                            if isinstance(i, dict)
-                            and i.get("path")
-                            and isinstance(i.get("content"), str)
-                        ]
-                        if fix_edits:
-                            escalation_used = True
-                            escalation_model = esc.policy_model
-                            repair_source = f"tier4:{esc.policy_model}"
+                    fix_edits = _parse_edits_from_response(esc.output)
+                    if fix_edits:
+                        escalation_used = True
+                        escalation_model = esc.policy_model
+                        repair_source = f"tier4:{esc.policy_model}"
                 else:
                     escalation_skipped_reason = esc.skipped_reason
             if not fix_edits:
@@ -981,29 +1109,23 @@ def think_and_edit(
         )
         esc = _TIER4_CLIENT.escalate(task_type="repair", prompt=esc_prompt)
         if esc.escalated and esc.output:
-            parsed_esc = _extract_json_block(esc.output)
-            if parsed_esc and isinstance(parsed_esc.get("files"), list):
-                esc_edits = [
-                    {"path": str(i["path"]), "content": str(i["content"])}
-                    for i in parsed_esc["files"]
-                    if isinstance(i, dict) and i.get("path") and isinstance(i.get("content"), str)
-                ]
-                if esc_edits:
-                    escalation_used = True
-                    escalation_model = esc.policy_model
-                    _apply_edits(esc_edits)
-                    tests_passed, rule001_passed, test_output = _verify_changed_files(
-                        repo_dir, slug, changed_files
-                    )
-                    repair_history.append(
-                        {
-                            "attempt": repair_attempts + 1,
-                            "source": f"tier4:{esc.policy_model}",
-                            "files_patched": [e["path"] for e in esc_edits],
-                            "tests_passed": tests_passed,
-                            "rule001_passed": rule001_passed,
-                        }
-                    )
+            esc_edits = _parse_edits_from_response(esc.output)
+            if esc_edits:
+                escalation_used = True
+                escalation_model = esc.policy_model
+                _apply_edits(esc_edits)
+                tests_passed, rule001_passed, test_output = _verify_changed_files(
+                    repo_dir, slug, changed_files
+                )
+                repair_history.append(
+                    {
+                        "attempt": repair_attempts + 1,
+                        "source": f"tier4:{esc.policy_model}",
+                        "files_patched": [e["path"] for e in esc_edits],
+                        "tests_passed": tests_passed,
+                        "rule001_passed": rule001_passed,
+                    }
+                )
         else:
             escalation_skipped_reason = esc.skipped_reason
 
