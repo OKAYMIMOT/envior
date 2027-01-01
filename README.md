@@ -3,6 +3,8 @@
 An **API + CLI-first AI Software Foundry** that analyzes repositories into evidence-linked Software DNA, curates a provenance-verified Capability Catalog, plans and assembles runnable applications with CycloneDX SBOMs, and validates them in isolated POC environments.
 
 - **Live Control Plane:** `https://enviorlab.app`
+- **Identity Constitution (People · Process · Technology):** [docs/product/ENVIOR_IDENTITY_PEOPLE_PROCESS_TECHNOLOGY.md](docs/product/ENVIOR_IDENTITY_PEOPLE_PROCESS_TECHNOLOGY.md)
+- **ENVIOR v3 Roadmap & PRs:** [docs/plans/ENVIOR_V3_INTELLIGENCE_AUTONOMY_ROADMAP.md](docs/plans/ENVIOR_V3_INTELLIGENCE_AUTONOMY_ROADMAP.md) | [docs/plans/ENVIOR_V3_INTELLIGENCE_AUTONOMY_PRS.md](docs/plans/ENVIOR_V3_INTELLIGENCE_AUTONOMY_PRS.md)
 - **Product Vision:** [docs/product/PRODUCT_VISION.md](docs/product/PRODUCT_VISION.md)
 - **System Architecture:** [docs/architecture/SYSTEM_ARCHITECTURE.md](docs/architecture/SYSTEM_ARCHITECTURE.md)
 - **Design System:** [DESIGN.md](DESIGN.md)
@@ -10,6 +12,13 @@ An **API + CLI-first AI Software Foundry** that analyzes repositories into evide
 - **Baseline & Release Sign-Off:** [docs/BASELINE_RECONCILIATION_PR0.md](docs/BASELINE_RECONCILIATION_PR0.md) | [docs/RELEASE_SIGNOFF_PR0_PR17.md](docs/RELEASE_SIGNOFF_PR0_PR17.md)
 - **Operator Runbook:** [docs/operations/RUNBOOK.md](docs/operations/RUNBOOK.md)
 - **Agent Instructions:** [AGENTS.md](AGENTS.md)
+
+## ENVIOR v3 Core Capabilities (`https://enviorlab.app` + Local AI Bridge `:8787`)
+
+- **Unified Autonomous Brain (`GET /api/v1/inbox/brain-status`, `GET /brain/status`):** Unifies Control Plane, Local AI Bridge (`scripts/envior_local_bridge.py`), and Autonomous Runner on one SQLite WAL `CONTEXT → BUILD_REPAIR → VERIFY → DECISION → LEARN_PROMOTE` pipeline.
+- **Real Command Intent Router & Live GitHub Feature Harvester (`POST /api/v1/inbox/harvest-github`, `POST /api/v1/inbox/command`):** Routes plain-English commands (e.g., `"go online on github and get a bunch of features"`) to live GitHub Search API harvesting (enforcing permissive-license gates), 7-specialist live Discovery (`POST /api/v1/discovery/specialists/investigate`), L3-composed domain scaffolding, or `$0` local Ollama surgical code editing.
+- **Fast `$0` Local Ollama + Tier-4 Gemini Fallback:** Uses structured JSON schema surgical `search`/`replace` patches (`qwen3:8b`, `think: false`), bounded 3× self-healing repair with loop-breaker, Rule 001 UI integrity gate, anti-truncation & zero-noop guardrails, and automatic fallback to allowlisted `gemini-neon-low` / `gemini-hydrogen-low` with secret redaction & strict budgets.
+- **Durable RDS Subsystem Persistence (`GET /api/v1/system/durability-status`):** Persists Verification Center, Autonomy Approval, Agent Observatory, and Discovery snapshots in PostgreSQL/SQLite with SHA-256 checksum verification.
 
 ## Primary Entry Point (`MDS` Command)
 

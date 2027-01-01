@@ -4,6 +4,18 @@ Canonical root changelog reconciling all recent milestones on `main` (`https://g
 
 ---
 
+## 2026-12-31 — Real Command Intent Routing, Live GitHub Feature Harvester & Fast Surgical Local Ollama (`da9b1d3`..`f4461ed`)
+
+- **Real Command Intent Router & Live GitHub Feature Harvester (`da9b1d3`)**:
+  - Added `packages/network_orchestration/live_github_harvester.py` (`classify_user_intent`, `extract_github_queries`, `harvest_github_features`) routing plain-English directives (`github_harvest`, `investigate`, `scaffold_app`, `code_edit`) to real execution engines.
+  - Added `POST /api/v1/inbox/harvest-github` and upgraded `POST /api/v1/inbox/self-build` + `POST /api/v1/inbox/command` (AGY Live Terminal) in `apps/control-plane/app/project_inbox_routes.py` so prompts like `"go online on github and get a bunch of features"` execute live GitHub Search API queries, enforce ENVIOR's clean-license gate (blocking GPL/AGPL/unknown), and persist real permissive capabilities directly into live RDS PostgreSQL Knowledge Library (`315` total capabilities).
+  - Upgraded `SelfBuildObservatoryView.tsx`, `AgyTerminalView.tsx`, and `ProjectStudioView.tsx` with Live Harvested GitHub Feature cards, a **Harvest GitHub Online** button, live elapsed progress timer, and explicit error surfacing (preserving user input on failure).
+- **Fast Structured-JSON Surgical Local Ollama & Zero-Noop Honesty (`3357a66`, `f4461ed`)**:
+  - Tuned `scripts/envior_local_bridge.py`: disabled slow thinking tokens (`think: false`), enforced Ollama Structured Output JSON Schema (`_EDIT_JSON_SCHEMA`), added surgical `search`/`replace` patches + anti-truncation + zero-noop guardrails, deleted the fake `docs/refinements/` stub fallback, added `GET /catalog/capabilities` (fixing UI `404`) and `Access-Control-Allow-Private-Network: true`, and preserved the compact `ENVIOR IDENTITY CONSTITUTION` header + `identity_sha256` on all runs.
+  - Verified live end-to-end: `https://enviorlab.app/api/v1/inbox/harvest-github` (`1.22s`, 8 permissive repos), local bridge GitHub harvest (`0.78s`), real `$0` local `qwen3:8b` code edit with verified Git diff passing `ruff` + `pytest` + Rule 001 on attempt 1 (`repairs=0`), CD `53058135824` GREEN, and CI `53072874752` 100% GREEN.
+
+---
+
 ## 2026-12-31 — ENVIOR v3 Unified Intelligence & Autonomy Engine (`PR-V3-01`–`PR-V3-05`)
 
 - **Repo-Aware Context Retrieval, Rule 001 Gate & 3× Self-Healing (`PR-V3-01`)**:
