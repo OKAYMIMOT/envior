@@ -233,12 +233,41 @@ def _build_parser() -> argparse.ArgumentParser:
     sub.add_parser("start", help="Start or bootstrap a Discovery cycle.")
     sub.add_parser("stop", help="Gracefully stop active cycle.")
     sub.add_parser("pause", help="Pause active cycle.")
-    sub.add_parser("resume", help="Resume paused or recovered cycle.")
+    resume_p = sub.add_parser("resume", help="Resume paused/recovered cycle or a unified terminal run ID.")
+    resume_p.add_argument("run_id", nargs="?", default=None, help="Optional unified run_id to resume.")
     sub.add_parser("history", help="Show persisted run history.")
+    sub.add_parser("runs", help="List persisted unified terminal runs across all 4 modes.")
     sub.add_parser("doctor", help="Run readiness and configuration checks.")
     proj_p = sub.add_parser("project", help="Inspect a specific project.")
     proj_p.add_argument("project_id", help="Project ID to inspect.")
+    run_p = sub.add_parser(
+        "run",
+        help="Execute a single-prompt unified Envior run (new_project, discovery_to_mvp, existing_project_test_repair, or self_build).",
+    )
+    run_p.add_argument("prompt", help="Natural-language instruction to execute.")
+    run_p.add_argument(
+        "--mode",
+        default="auto",
+        choices=["auto", "new_project", "discovery_to_mvp", "existing_project_test_repair", "self_build"],
+        help="Execution mode (defaults to auto-detect from prompt).",
+    )
+    run_p.add_argument("--repo", default=None, help="Optional target repository slug.")
+    run_p.add_argument("--project-slug", default=None, help="Optional project slug for new builds.")
+    run_p.add_argument("--budget-min", type=int, default=60, help="Measured time budget in minutes (default: 60).")
+    run_p.add_argument("--no-ollama", action="store_true", help="Disable local Ollama generation calls.")
+    run_p.add_argument("--bridge-url", default=None, help="Optional Local AI Bridge URL (e.g. http://127.0.0.1:8787).")
+    app_p = sub.add_parser("approve", help="Approve Draft PR / merge a unified terminal run.")
+    app_p.add_argument("run_id", help="Run ID to approve.")
+    app_p.add_argument("--push", action="store_true", help="Also push merged branch to origin.")
+    rej_p = sub.add_parser("reject", help="Reject and revert a unified terminal run.")
+    rej_p.add_argument("run_id", help="Run ID to reject.")
     return parser
+
+
+def _unified_runner_for(db_path: Path) -> Any:
+    from packages.network_orchestration.unified_terminal_runner import UnifiedTerminalRunner
+
+    return UnifiedTerminalRunner(db_path=db_path)
 
 
 def execute_mds(argv: Sequence[str] | None = None) -> tuple[int, dict[str, Any]]:
@@ -247,6 +276,79 @@ def execute_mds(argv: Sequence[str] | None = None) -> tuple[int, dict[str, Any]]
     db_path = Path(args.db_path) if args.db_path else _default_db_path()
     store = MDSStateStore(db_path)
     cmd = args.command or "start"
+
+    if cmd == "run":
+        from packages.network_orchestration.unified_terminal_runner import (
+            RunMode,
+            UnifiedRunRequest,
+        )
+
+        if args.bridge_url:
+            import urllib.request
+
+            req_payload = UnifiedRunRequest(
+                prompt=args.prompt,
+                mode=RunMode(args.mode),
+                repo_slug=args.repo,
+                project_slug=args.project_slug,
+                time_budget_minutes=args.budget_min,
+                use_ollama=not args.no_ollama,
+                sync=True,
+            ).model_dump(mode="json")
+            http_req = urllib.request.Request(
+                f"{args.bridge_url.rstrip('/')}/runs",
+                data=json.dumps(req_payload).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(http_req, timeout=300) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+            return (0 if data.get("tests_passed") else 1), data
+
+        runner = _unified_runner_for(db_path)
+        record = runner.start_run(
+            UnifiedRunRequest(
+                prompt=args.prompt,
+                mode=RunMode(args.mode),
+                repo_slug=args.repo,
+                project_slug=args.project_slug,
+                time_budget_minutes=args.budget_min,
+                use_ollama=not args.no_ollama,
+                sync=True,
+            )
+        )
+        payload = record.model_dump(mode="json")
+        payload["events"] = [e.model_dump(mode="json") for e in runner.store.get_events(record.run_id)]
+        return (0 if record.tests_passed else 1), payload
+
+    if cmd == "runs":
+        runner = _unified_runner_for(db_path)
+        runs = [r.model_dump(mode="json") for r in runner.store.list_runs(limit=50)]
+        return 0, {"count": len(runs), "runs": runs}
+
+    if cmd == "approve":
+        runner = _unified_runner_for(db_path)
+        try:
+            return 0, runner.approve_run(args.run_id, push_remote=bool(args.push))
+        except (KeyError, ValueError, RuntimeError) as exc:
+            return 1, {"error": str(exc)}
+
+    if cmd == "reject":
+        runner = _unified_runner_for(db_path)
+        try:
+            return 0, runner.reject_run(args.run_id)
+        except KeyError as exc:
+            return 1, {"error": str(exc)}
+
+    if cmd == "resume" and getattr(args, "run_id", None):
+        runner = _unified_runner_for(db_path)
+        try:
+            resumed = runner.resume_run(args.run_id, use_ollama=False, sync=True)
+            payload = resumed.model_dump(mode="json")
+            payload["events"] = [e.model_dump(mode="json") for e in runner.store.get_events(resumed.run_id)]
+            return (0 if resumed.tests_passed else 1), payload
+        except (KeyError, ValueError) as exc:
+            return 1, {"error": str(exc)}
 
     if cmd == "doctor":
         report = run_doctor(db_path)

@@ -28,6 +28,7 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -46,6 +47,11 @@ from packages.network_orchestration.unified_autonomous_brain import (  # noqa: E
     BrainStage,
     UnifiedAutonomousBrain,
     UnifiedBrainRun,
+)
+from packages.network_orchestration.unified_terminal_runner import (  # noqa: E402
+    RunMode,
+    UnifiedRunRequest,
+    UnifiedTerminalRunner,
 )
 from workers.intelligence.repo_context_retriever import (  # noqa: E402
     gather_repo_intelligence_context,
@@ -169,6 +175,12 @@ def _get_run_store() -> BridgeRunStore:
 
 def _get_unified_brain() -> UnifiedAutonomousBrain:
     return UnifiedAutonomousBrain()
+
+
+def _get_terminal_runner() -> UnifiedTerminalRunner:
+    db_override = os.environ.get("ENVIOR_TERMINAL_RUNS_DB", "").strip()
+    db_path = Path(db_override) if db_override else _bridge_db_path()
+    return UnifiedTerminalRunner(db_path=db_path, repo_root=REPO_ROOT)
 
 
 _TIER4_CLIENT = Tier4EscalationClient()
@@ -484,6 +496,32 @@ class BridgeHarvestRequest(BaseModel):
     enable_live_network: bool = True
 
 
+class ExecCommandRequest(BaseModel):
+    command: str = Field(min_length=1, max_length=4000)
+    mode: RunMode = RunMode.AUTO
+    repo_slug: str | None = None
+    project_slug: str | None = None
+    time_budget_minutes: int = Field(default=60, ge=1, le=240)
+    use_ollama: bool = True
+    sync: bool = True
+
+
+class TerminalResumeRequest(BaseModel):
+    explicit_edits: list[dict[str, str]] | None = None
+    use_ollama: bool = True
+    sync: bool = True
+
+
+class TerminalApproveRequest(BaseModel):
+    push_remote: bool = False
+    commit_message: str | None = None
+
+
+class ProductionApprovalRequest(BaseModel):
+    actor: str = "operator"
+    notes: str = ""
+
+
 @app.get("/catalog/capabilities")
 def local_catalog_capabilities() -> list[dict[str, Any]]:
     """Serve local Knowledge Library & harvested GitHub capabilities (eliminates UI 404)."""
@@ -633,18 +671,229 @@ def get_identity(_auth: None = Depends(_require_bridge_auth)) -> dict[str, Any]:
 
 @app.get("/runs")
 def list_runs(limit: int = 50, _auth: None = Depends(_require_bridge_auth)) -> dict[str, Any]:
-    """List durable Local AI Bridge runs from SQLite WAL storage."""
-    runs = _get_run_store().list_recent(limit=limit)
-    return {"count": len(runs), "runs": runs}
+    """List durable unified terminal runs + legacy Local AI Bridge runs from SQLite WAL storage."""
+    runner = _get_terminal_runner()
+    unified = [r.model_dump(mode="json") for r in runner.store.list_runs(limit=limit)]
+    seen = {str(r["run_id"]) for r in unified}
+    legacy = [r for r in _get_run_store().list_recent(limit=limit) if str(r.get("run_id")) not in seen]
+    combined = sorted(
+        [*unified, *legacy],
+        key=lambda item: str(item.get("updated_at") or item.get("created_at") or ""),
+        reverse=True,
+    )[: max(1, min(limit, 200))]
+    return {"count": len(combined), "runs": combined}
+
+
+@app.post("/runs")
+def create_terminal_run(
+    body: UnifiedRunRequest, _auth: None = Depends(_require_bridge_auth)
+) -> dict[str, Any]:
+    """Launch a single unified run across all 4 Envior modes (returns persistent run_id + events)."""
+    runner = _get_terminal_runner()
+    record = runner.start_run(body)
+    events = [e.model_dump(mode="json") for e in runner.store.get_events(record.run_id)]
+    payload = record.model_dump(mode="json")
+    payload["events"] = events
+    return payload
 
 
 @app.get("/runs/{run_id}")
 def get_run(run_id: str, _auth: None = Depends(_require_bridge_auth)) -> dict[str, Any]:
-    """Inspect a single persisted Local AI Bridge run."""
+    """Inspect a single persisted unified terminal run (with events) or legacy Local AI Bridge run."""
+    runner = _get_terminal_runner()
+    unified = runner.store.get_run(run_id)
+    if unified is not None:
+        payload = unified.model_dump(mode="json")
+        payload["events"] = [e.model_dump(mode="json") for e in runner.store.get_events(run_id)]
+        return payload
     run = _get_run_store().get(run_id)
     if run is None:
         raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
     return run
+
+
+@app.get("/runs/{run_id}/stream")
+def stream_run_events(
+    run_id: str,
+    after_seq: int = 0,
+    max_polls: int = 40,
+    _auth: None = Depends(_require_bridge_auth),
+) -> StreamingResponse:
+    """Stream persisted run stage events as Server-Sent Events (text/event-stream)."""
+    runner = _get_terminal_runner()
+    if runner.store.get_run(run_id) is None:
+        raise HTTPException(status_code=404, detail=f"Run '{run_id}' not found.")
+
+    def _event_gen():
+        cursor = after_seq
+        polls = 0
+        while polls < max(1, min(max_polls, 300)):
+            events = runner.store.get_events(run_id, after_seq=cursor)
+            for ev in events:
+                cursor = ev.seq
+                yield f"id: {ev.seq}\nevent: stage\ndata: {ev.model_dump_json()}\n\n"
+            current = runner.store.get_run(run_id)
+            if current is None or current.status != "running":
+                if current is not None:
+                    yield f"event: snapshot\ndata: {current.model_dump_json()}\n\n"
+                break
+            polls += 1
+            time.sleep(0.25)
+
+    return StreamingResponse(_event_gen(), media_type="text/event-stream")
+
+
+@app.post("/runs/{run_id}/resume")
+def resume_terminal_run(
+    run_id: str,
+    body: TerminalResumeRequest | None = None,
+    _auth: None = Depends(_require_bridge_auth),
+) -> dict[str, Any]:
+    """Resume a checkpointed or interrupted run without duplicating completed stages."""
+    runner = _get_terminal_runner()
+    req_body = body or TerminalResumeRequest()
+    try:
+        record = runner.resume_run(
+            run_id,
+            explicit_edits=req_body.explicit_edits,
+            use_ollama=req_body.use_ollama,
+            sync=req_body.sync,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    payload = record.model_dump(mode="json")
+    payload["events"] = [e.model_dump(mode="json") for e in runner.store.get_events(run_id)]
+    return payload
+
+
+@app.post("/runs/{run_id}/approve")
+def approve_terminal_run(
+    run_id: str,
+    body: TerminalApproveRequest | None = None,
+    _auth: None = Depends(_require_bridge_auth),
+) -> dict[str, Any]:
+    """Approve Draft PR & merge branch/worktree (production deploy remains a separate approval)."""
+    runner = _get_terminal_runner()
+    req_body = body or TerminalApproveRequest()
+    try:
+        return runner.approve_run(
+            run_id,
+            push_remote=req_body.push_remote,
+            commit_message=req_body.commit_message,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@app.post("/runs/{run_id}/reject")
+def reject_terminal_run(
+    run_id: str, _auth: None = Depends(_require_bridge_auth)
+) -> dict[str, Any]:
+    """Reject a run and cleanly revert branch or remove isolated worktree."""
+    runner = _get_terminal_runner()
+    try:
+        return runner.reject_run(run_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.post("/runs/{run_id}/approve-production")
+def approve_terminal_production(
+    run_id: str,
+    body: ProductionApprovalRequest | None = None,
+    _auth: None = Depends(_require_bridge_auth),
+) -> dict[str, Any]:
+    """Explicit separate approval gate for production deployment."""
+    runner = _get_terminal_runner()
+    req_body = body or ProductionApprovalRequest()
+    try:
+        return runner.approve_production_deploy(
+            run_id, actor=req_body.actor, notes=req_body.notes
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/exec")
+def exec_terminal_command(
+    body: ExecCommandRequest, _auth: None = Depends(_require_bridge_auth)
+) -> dict[str, Any]:
+    """Bridge terminal /exec entrypoint wired directly to unified runs, health, and repo inspection."""
+    raw = body.command.strip()
+    low = raw.lower()
+    if low in {"health", "status"}:
+        h = health(_auth=None)
+        return {
+            "exit_code": 0,
+            "stdout": json.dumps(h, indent=2),
+            "stderr": "",
+            "run_id": None,
+        }
+    if low in {"repos", "projects"}:
+        r = list_repos(_auth=None)
+        return {
+            "exit_code": 0,
+            "stdout": json.dumps(r, indent=2),
+            "stderr": "",
+            "run_id": None,
+        }
+    if low in {"runs", "history"}:
+        r = list_runs(limit=20, _auth=None)
+        lines = [
+            f"{item.get('run_id')} | {item.get('mode', 'edit')} | {item.get('repo_slug')} | {item.get('status')}"
+            for item in r["runs"]
+        ]
+        return {
+            "exit_code": 0,
+            "stdout": "\n".join(lines) or "(no runs yet)",
+            "stderr": "",
+            "run_id": None,
+        }
+    if low.startswith("resume "):
+        target_id = raw.split(" ", 1)[1].strip()
+        res = resume_terminal_run(target_id, TerminalResumeRequest(sync=body.sync), _auth=None)
+        return {
+            "exit_code": 0 if res.get("tests_passed") else 1,
+            "stdout": f"Resumed {target_id} -> status={res.get('status')} preview={res.get('preview_url') or 'n/a'}",
+            "stderr": str(res.get("error") or ""),
+            "run_id": target_id,
+            "run": res,
+        }
+
+    run_payload = create_terminal_run(
+        UnifiedRunRequest(
+            prompt=raw,
+            mode=body.mode,
+            repo_slug=body.repo_slug,
+            project_slug=body.project_slug,
+            time_budget_minutes=body.time_budget_minutes,
+            use_ollama=body.use_ollama,
+            sync=body.sync,
+        ),
+        _auth=None,
+    )
+    passed = bool(run_payload.get("tests_passed")) or run_payload.get("status") == "running"
+    summary_lines = [
+        f"Run ID: {run_payload['run_id']} | Mode: {run_payload['mode']} | Status: {run_payload['status']}",
+        f"Target: {run_payload['repo_slug']} | Branch: {run_payload.get('branch') or run_payload.get('base_branch')}",
+        f"Roadmap: {run_payload.get('roadmap_path') or 'n/a'} | Draft PR: {run_payload.get('draft_pr_path') or 'n/a'}",
+        f"Preview: {run_payload.get('preview_url') or 'n/a'} | Checks passed: {run_payload.get('tests_passed')}",
+    ]
+    return {
+        "exit_code": 0 if passed else 1,
+        "stdout": "\n".join(summary_lines),
+        "stderr": str(run_payload.get("error") or ""),
+        "run_id": run_payload["run_id"],
+        "run": run_payload,
+    }
 
 
 @app.get("/brain/status")

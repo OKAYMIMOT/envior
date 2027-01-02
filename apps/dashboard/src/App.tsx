@@ -57,6 +57,7 @@ import {
 } from "./api/client";
 import { Cpu, Globe, Inbox, Library, Monitor } from "lucide-react";
 import { AssistantDrawer } from "./components/AssistantDrawer";
+import { AgyTerminalView } from "./components/AgyTerminalView";
 import { BentoOverview } from "./components/BentoOverview";
 import { BlueprintView } from "./components/BlueprintView";
 import { CommandPalette, type PaletteItem } from "./components/CommandPalette";
@@ -832,6 +833,15 @@ export function App() {
 
           {section === "overview" && (
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+              <AgyTerminalView
+                projects={projects}
+                activeProjectSlug={activeProject?.slug ?? ""}
+                onOpenPreview={() => {
+                  setSection("product-viewer");
+                  setPreviewReloadKey((k) => k + 1);
+                }}
+                onRunComplete={loadAll}
+              />
               <HomePortfolioPanel
                 onSelectProject={(projectId) => {
                   setActiveProjectId(projectId);

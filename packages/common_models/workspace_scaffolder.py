@@ -391,7 +391,7 @@ def compose_l3_domain_app(
             '    prev_hash = str(prev_row[0]) if prev_row else "GENESIS"\n'
             "    now = datetime.now(UTC).isoformat()\n"
             '    payload = f"{prev_hash}|{action}|{actor}|{resource_id}|{now}"\n'
-            "    entry_hash = hashlib.sha256(payload.encode('utf-8')).hexdigest()\n"
+            "    entry_hash = hashlib.sha256(payload.encode()).hexdigest()\n"
             "    cur = conn.execute(\n"
             '        "INSERT INTO audit_chain (action, actor, resource_id, prev_hash, entry_hash, created_at) VALUES (?, ?, ?, ?, ?, ?)",\n'
             "        (action, actor, resource_id, prev_hash, entry_hash, now),\n"
@@ -407,7 +407,7 @@ def compose_l3_domain_app(
             "    for action, actor, resource_id, prev_hash, entry_hash, created_at in rows:\n"
             "        if prev_hash != expected_prev:\n"
             "            return False\n"
-            '        recomputed = hashlib.sha256(f"{prev_hash}|{action}|{actor}|{resource_id}|{created_at}".encode("utf-8")).hexdigest()\n'
+            '        recomputed = hashlib.sha256(f"{prev_hash}|{action}|{actor}|{resource_id}|{created_at}".encode()).hexdigest()\n'
             "        if recomputed != entry_hash:\n"
             "            return False\n"
             "        expected_prev = entry_hash\n"
@@ -574,8 +574,8 @@ def compose_l3_domain_app(
             "sys.path.insert(0, str(WS))\n"
             'for _m in [k for k in list(sys.modules) if k == "app" or k.startswith("app.")]:\n'
             "    del sys.modules[_m]\n\n"
-            "import app.main as main_mod  # noqa: E402\n"
-            "from app.store import AppStore  # noqa: E402\n\n\n"
+            "import app.main as main_mod\n"
+            "from app.store import AppStore\n\n\n"
             "def test_lifecycle_rbac_audit_and_analytics_parity(tmp_path: Path) -> None:\n"
             '    main_mod.store = AppStore(str(tmp_path / "test.db"))\n'
             "    client = TestClient(main_mod.app)\n"
@@ -611,7 +611,7 @@ def compose_l3_domain_app(
             "sys.path.insert(0, str(WS))\n"
             'for _m in [k for k in list(sys.modules) if k == "app" or k.startswith("app.")]:\n'
             "    del sys.modules[_m]\n\n"
-            "import app.main as main_mod  # noqa: E402\n\n\n"
+            "import app.main as main_mod\n\n\n"
             "class _Parser(HTMLParser):\n"
             "    def __init__(self) -> None:\n"
             "        super().__init__()\n"

@@ -10,7 +10,9 @@ handling, human approval gates, and crash/restart recovery.
 
 from __future__ import annotations
 
+import json
 import sqlite3
+import time
 from collections.abc import Callable
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -63,6 +65,7 @@ class DurableWorkflowJob(BaseModel):
     idempotency_key: str
     approved: bool = False
     completed_stages: list[WorkflowStage] = Field(default_factory=list)
+    stage_timings_s: dict[str, float] = Field(default_factory=dict)
     last_error: str | None = None
     updated_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
@@ -99,6 +102,18 @@ class UnifiedMDSWorkflowEngine:
                     event_type TEXT NOT NULL,
                     detail TEXT NOT NULL,
                     created_at TEXT NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS workflow_stage_outputs (
+                    project_id TEXT NOT NULL,
+                    stage TEXT NOT NULL,
+                    output_json TEXT NOT NULL,
+                    duration_s REAL NOT NULL DEFAULT 0.0,
+                    completed_at TEXT NOT NULL,
+                    PRIMARY KEY (project_id, stage)
                 )
                 """
             )
@@ -274,6 +289,58 @@ class UnifiedMDSWorkflowEngine:
             ).fetchall()
         return [{"event_type": r[0], "detail": r[1], "created_at": r[2]} for r in rows]
 
+    def list_jobs(self, limit: int = 50) -> list[DurableWorkflowJob]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT payload_json FROM workflow_jobs ORDER BY rowid DESC LIMIT ?",
+                (max(1, min(limit, 200)),),
+            ).fetchall()
+        return [DurableWorkflowJob.model_validate_json(r[0]) for r in rows]
+
+    def get_stage_output(
+        self, project_id: str, stage: WorkflowStage
+    ) -> tuple[dict[str, Any], float] | None:
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT output_json, duration_s FROM workflow_stage_outputs WHERE project_id = ? AND stage = ?",
+                (project_id, stage.value),
+            ).fetchone()
+        if row is None:
+            return None
+        parsed = json.loads(str(row[0]))
+        return (parsed if isinstance(parsed, dict) else {"value": parsed}), float(row[1])
+
+    def get_all_stage_outputs(self, project_id: str) -> dict[str, dict[str, Any]]:
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT stage, output_json FROM workflow_stage_outputs WHERE project_id = ?",
+                (project_id,),
+            ).fetchall()
+        out: dict[str, dict[str, Any]] = {}
+        for stage_name, raw_json in rows:
+            parsed = json.loads(str(raw_json))
+            out[str(stage_name)] = parsed if isinstance(parsed, dict) else {"value": parsed}
+        return out
+
+    def _save_stage_output(
+        self,
+        project_id: str,
+        stage: WorkflowStage,
+        output: dict[str, Any],
+        duration_s: float,
+    ) -> None:
+        now = datetime.now(UTC).isoformat()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO workflow_stage_outputs (project_id, stage, output_json, duration_s, completed_at)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(project_id, stage) DO NOTHING
+                """,
+                (project_id, stage.value, json.dumps(output, default=str), duration_s, now),
+            )
+            conn.commit()
+
     def execute_stage(
         self,
         project_id: str,
@@ -281,16 +348,39 @@ class UnifiedMDSWorkflowEngine:
         executors: dict[WorkflowStage, Callable[[DurableWorkflowJob], dict[str, Any]]],
         cost_usd: float = 0.0,
     ) -> tuple[DurableWorkflowJob, dict[str, Any]]:
-        """Dispatch the real executor for the job's current stage, then advance on success."""
+        """Dispatch the real executor for the job's current stage once, then advance on success.
+
+        Idempotent across crash/restart: if a persisted output already exists for the current
+        stage (e.g., process died after stage output committed but before stage pointer advanced),
+        the executor is NOT re-run; the cached output is reused and the pointer advances cleanly.
+        """
         job = self.get_job(project_id)
+        cached = self.get_stage_output(project_id, job.stage)
+        if cached is not None:
+            cached_output, cached_dur = cached
+            timings = dict(job.stage_timings_s)
+            timings[job.stage.value] = round(cached_dur, 4)
+            repaired = job.model_copy(update={"stage_timings_s": timings})
+            self._save(repaired, f"stage.replayed_checkpoint.{job.stage.value}", "skipped_duplicate")
+            advanced = self.advance(project_id, cost_usd=0.0)
+            return advanced, cached_output
+
         if job.stage not in executors:
             raise KeyError(f"No executor registered for stage '{job.stage.value}'")
+
+        t0 = time.monotonic()
         try:
             output = executors[job.stage](job)
         except Exception as exc:
             self.record_failure(project_id, f"{job.stage.value}: {exc}")
             raise
-        self._save(job, f"stage.executed.{job.stage.value}", str(output)[:500])
+        duration_s = round(time.monotonic() - t0, 4)
+
+        self._save_stage_output(project_id, job.stage, output, duration_s)
+        timings = dict(job.stage_timings_s)
+        timings[job.stage.value] = duration_s
+        timed_job = job.model_copy(update={"stage_timings_s": timings})
+        self._save(timed_job, f"stage.executed.{job.stage.value}", str(output)[:500])
         advanced = self.advance(project_id, cost_usd=cost_usd)
         return advanced, output
 
@@ -300,11 +390,33 @@ class UnifiedMDSWorkflowEngine:
         *,
         executors: dict[WorkflowStage, Callable[[DurableWorkflowJob], dict[str, Any]]],
     ) -> tuple[DurableWorkflowJob, dict[str, dict[str, Any]]]:
-        """Execute every remaining stage in order through real stage executors."""
-        outputs: dict[str, dict[str, Any]] = {}
+        """Execute every remaining stage in order through real stage executors without duplicating completed work."""
+        outputs: dict[str, dict[str, Any]] = self.get_all_stage_outputs(project_id)
         job = self.get_job(project_id)
         while job.status == WorkflowJobStatus.RUNNING:
             stage_name = job.stage.value
             job, out = self.execute_stage(project_id, executors=executors)
             outputs[stage_name] = out
         return job, outputs
+
+    def resume_from_checkpoint(
+        self,
+        project_id: str,
+        *,
+        executors: dict[WorkflowStage, Callable[[DurableWorkflowJob], dict[str, Any]]],
+    ) -> tuple[DurableWorkflowJob, dict[str, dict[str, Any]]]:
+        """Resume a paused or interrupted job from its exact checkpoint without re-running completed stages."""
+        job = self.get_job(project_id)
+        if job.status in {WorkflowJobStatus.CANCELLED, WorkflowJobStatus.DEAD_LETTER}:
+            raise ValueError(f"Cannot resume job in terminal state '{job.status.value}'")
+        if job.status == WorkflowJobStatus.COMPLETED:
+            return job, self.get_all_stage_outputs(project_id)
+        if job.status == WorkflowJobStatus.PAUSED:
+            job = self.resume(project_id)
+        else:
+            self._save(
+                job,
+                "job.checkpoint_resumed",
+                f"stage={job.stage.value} completed={len(job.completed_stages)}",
+            )
+        return self.run_all_stages(project_id, executors=executors)

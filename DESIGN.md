@@ -1004,3 +1004,21 @@ The Modular Monolith First Governance view (`#/modular-monolith`, `apps/dashboar
   2. **Governed Evaluation Runner**: Interactive form to run allowed AI actions (`classify`, `extract`, `summarize`, `forecast`, `recommend`) across standard or sensitive domains (`eligibility`, `acceptance`, `allocation`, `distribution`), with a toggle to simulate provider failures and verify deterministic fallback behavior.
   3. **Human Approval Queue**: Lists evaluations with inline `Approve` / `Reject` actions restricted to authorized human approver roles (`ops_manager`, `admin`, `case_supervisor`, `compliance_officer`).
   4. **Model & Provider Provenance Table**: Immutable audit log of `provenance_id`, `provider`, `model_id`, `model_version`, `prompt_hash`, validation result, and fallback status.
+
+
+## 15. Envior Command Terminal — Unified 4-Mode Entrypoint (`AgyTerminalView.tsx`)
+
+The **Envior Command Terminal** is the primary starting surface pinned at the top of **Home Portfolio (`overview`)** and also available under **Operations → Live Terminal**, connecting the dashboard, Local AI Bridge (`127.0.0.1:8787/runs`, `/exec`, `/stream`), Control Plane (`/api/v1/inbox/terminal-runs*`), and `MDS` CLI through one unified run contract:
+
+- **Color & Status Tokens**:
+  - Header badge & primary submit CTA: `--accent` (`#315c4b`, white foreground)
+  - Online local Ollama model & verified stage checks: `--emerald` (`#10b981`)
+  - Active running stage & elapsed clock highlight: `--sky` (`#06b6d4`)
+  - Separate Production Deploy approval gate & budget warning (`>85%`): `--amber` (`#d97706`)
+  - Resumable checkpoint / failed check alert & reject action: `--rose` (`#f43f5e`)
+  - Streaming terminal log surface: `#0d0f12` canvas with `#e6e9ef` copy and `1px solid var(--border-subtle)` border
+- **Typography**: `Inter` for controls, cards, and artifact tabs; `"JetBrains Mono", Consolas, monospace` (`12px–13px`) for prompt input, `run_id`, stage timing strip, 60-minute budget clock, streaming stage logs, `ROADMAP.md`, `DRAFT_PR.md`, and unified `git diff`.
+- **Layout & Accessibility**:
+  - Full-width command card (target switch, online Ollama badge, mode selector across all 4 modes, project scope selector, 60m budget selector, 4 flagship prompt presets, and single prompt composer).
+  - Two-column workspace grid (`minmax(0, 1fr) 290px`, `14px` gap): active run monitor (7-stage pipeline strip, visible 60-minute clock, resumable checkpoint banner, action/approval bar with separate Production Deploy approval gate, and 4 artifact tabs) alongside persistent cross-mode Run History sidebar.
+  - Streaming log uses `role="log" aria-live="polite"`; notices use `role="status" aria-live="polite"`; errors and checkpoints use `role="alert"`.

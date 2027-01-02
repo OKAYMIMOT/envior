@@ -103,7 +103,13 @@ export function OperationsHubView({
         />
       )}
       {tab === "agents" && <AgentObservatoryView />}
-      {tab === "terminal" && <AgyTerminalView />}
+      {tab === "terminal" && (
+        <AgyTerminalView
+          projects={projects}
+          activeProjectSlug={projects.find((p) => p.id === activeProjectId)?.slug ?? ""}
+          onRunComplete={onRefresh}
+        />
+      )}
     </div>
   );
 }

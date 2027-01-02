@@ -1528,3 +1528,200 @@ def scaffold_workspace_from_hub(body: WorkspaceScaffoldBody) -> dict[str, object
         "provenance_path": report.provenance_path,
         "preview_url": f"/api/v1/preview/{safe_slug}/",
     }
+
+
+class ControlPlaneTerminalRunBody(BaseModel):
+    prompt: str = Field(min_length=3, max_length=4000)
+    mode: str = "auto"
+    repo_slug: str | None = None
+    project_slug: str | None = None
+    time_budget_minutes: int = Field(default=60, ge=1, le=240)
+    use_ollama: bool = False
+    synthetic_data: bool | None = None
+    enable_live_network: bool = False
+    max_repair_attempts: int = Field(default=3, ge=0, le=5)
+    idempotency_key: str | None = None
+    explicit_edits: list[dict[str, str]] | None = None
+    sync: bool = True
+
+
+class ControlPlaneTerminalResumeBody(BaseModel):
+    explicit_edits: list[dict[str, str]] | None = None
+    use_ollama: bool = False
+    sync: bool = True
+
+
+class ControlPlaneTerminalApproveBody(BaseModel):
+    push_remote: bool = False
+    commit_message: str | None = None
+
+
+class ControlPlaneProdApprovalBody(BaseModel):
+    actor: str = "operator"
+    notes: str = ""
+
+
+def _get_cp_terminal_runner() -> Any:
+    from packages.network_orchestration.unified_terminal_runner import UnifiedTerminalRunner
+
+    db_env = os.environ.get("ENVIOR_TERMINAL_RUNS_DB", "").strip()
+    db_path = Path(db_env) if db_env else (_get_inbox_root() / "terminal_runs.db")
+    ws_root = Path(os.environ.get("ENVIOR_WORKSPACES_ROOT", str(_REPO_ROOT / "workspaces")))
+    return UnifiedTerminalRunner(
+        db_path=db_path,
+        repo_root=_REPO_ROOT,
+        workspaces_root=ws_root,
+    )
+
+
+@router.post("/terminal-runs")
+def create_cp_terminal_run(body: ControlPlaneTerminalRunBody) -> dict[str, object]:
+    """Start a unified 4-mode Envior terminal run on the Control Plane with persistent run_id."""
+    from packages.network_orchestration.unified_terminal_runner import (
+        RunMode,
+        UnifiedRunRequest,
+    )
+
+    runner = _get_cp_terminal_runner()
+    try:
+        mode_enum = RunMode(body.mode)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"Invalid run mode: {body.mode}") from exc
+    record = runner.start_run(
+        UnifiedRunRequest(
+            prompt=body.prompt,
+            mode=mode_enum,
+            repo_slug=body.repo_slug,
+            project_slug=body.project_slug,
+            time_budget_minutes=body.time_budget_minutes,
+            use_ollama=body.use_ollama,
+            synthetic_data=body.synthetic_data,
+            enable_live_network=body.enable_live_network,
+            max_repair_attempts=body.max_repair_attempts,
+            idempotency_key=body.idempotency_key,
+            explicit_edits=body.explicit_edits,
+            sync=body.sync,
+        )
+    )
+    payload = record.model_dump(mode="json")
+    payload["events"] = [e.model_dump(mode="json") for e in runner.store.get_events(record.run_id)]
+    return payload
+
+
+@router.get("/terminal-runs")
+def list_cp_terminal_runs(limit: int = 50) -> dict[str, object]:
+    """List persisted unified terminal runs across all 4 modes."""
+    runner = _get_cp_terminal_runner()
+    runs = [r.model_dump(mode="json") for r in runner.store.list_runs(limit=limit)]
+    return {"count": len(runs), "runs": runs}
+
+
+@router.get("/terminal-runs/{run_id}")
+def get_cp_terminal_run(run_id: str) -> dict[str, object]:
+    """Inspect a single persisted unified terminal run with streaming event log."""
+    runner = _get_cp_terminal_runner()
+    record = runner.store.get_run(run_id)
+    if record is None:
+        raise HTTPException(status_code=404, detail=f"Terminal run '{run_id}' not found.")
+    payload = record.model_dump(mode="json")
+    payload["events"] = [e.model_dump(mode="json") for e in runner.store.get_events(run_id)]
+    return payload
+
+
+@router.get("/terminal-runs/{run_id}/stream")
+def stream_cp_terminal_run(run_id: str, after_seq: int = 0, max_polls: int = 40) -> Any:
+    """Stream persisted stage events for a unified terminal run via SSE."""
+    from fastapi.responses import StreamingResponse
+
+    runner = _get_cp_terminal_runner()
+    if runner.store.get_run(run_id) is None:
+        raise HTTPException(status_code=404, detail=f"Terminal run '{run_id}' not found.")
+
+    def _gen():
+        cursor = after_seq
+        polls = 0
+        while polls < max(1, min(max_polls, 300)):
+            events = runner.store.get_events(run_id, after_seq=cursor)
+            for ev in events:
+                cursor = ev.seq
+                yield f"id: {ev.seq}\nevent: stage\ndata: {ev.model_dump_json()}\n\n"
+            cur = runner.store.get_run(run_id)
+            if cur is None or cur.status != "running":
+                if cur is not None:
+                    yield f"event: snapshot\ndata: {cur.model_dump_json()}\n\n"
+                break
+            polls += 1
+            time.sleep(0.25)
+
+    return StreamingResponse(_gen(), media_type="text/event-stream")
+
+
+@router.post("/terminal-runs/{run_id}/resume")
+def resume_cp_terminal_run(
+    run_id: str, body: ControlPlaneTerminalResumeBody | None = None
+) -> dict[str, object]:
+    """Resume a checkpointed or interrupted terminal run without duplicating completed stages."""
+    runner = _get_cp_terminal_runner()
+    req_body = body or ControlPlaneTerminalResumeBody()
+    try:
+        record = runner.resume_run(
+            run_id,
+            explicit_edits=req_body.explicit_edits,
+            use_ollama=req_body.use_ollama,
+            sync=req_body.sync,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    payload = record.model_dump(mode="json")
+    payload["events"] = [e.model_dump(mode="json") for e in runner.store.get_events(run_id)]
+    return payload
+
+
+@router.post("/terminal-runs/{run_id}/approve")
+def approve_cp_terminal_run(
+    run_id: str, body: ControlPlaneTerminalApproveBody | None = None
+) -> dict[str, object]:
+    """Approve Draft PR and merge branch/worktree (production deploy remains separate)."""
+    runner = _get_cp_terminal_runner()
+    req_body = body or ControlPlaneTerminalApproveBody()
+    try:
+        return runner.approve_run(
+            run_id,
+            push_remote=req_body.push_remote,
+            commit_message=req_body.commit_message,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=500, detail=str(exc)) from exc
+
+
+@router.post("/terminal-runs/{run_id}/reject")
+def reject_cp_terminal_run(run_id: str) -> dict[str, object]:
+    """Reject a unified terminal run and cleanly revert its branch/worktree."""
+    runner = _get_cp_terminal_runner()
+    try:
+        return runner.reject_run(run_id)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.post("/terminal-runs/{run_id}/approve-production")
+def approve_cp_terminal_production(
+    run_id: str, body: ControlPlaneProdApprovalBody | None = None
+) -> dict[str, object]:
+    """Explicit separate approval gate for production deployment."""
+    runner = _get_cp_terminal_runner()
+    req_body = body or ControlPlaneProdApprovalBody()
+    try:
+        return runner.approve_production_deploy(
+            run_id, actor=req_body.actor, notes=req_body.notes
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
