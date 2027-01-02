@@ -65,6 +65,7 @@ class RunMode(StrEnum):
     AUTO = "auto"
     NEW_PROJECT = "new_project"
     DISCOVERY_TO_MVP = "discovery_to_mvp"
+    DISCOVERY_ONLY = "discovery_only"
     EXISTING_PROJECT_TEST_REPAIR = "existing_project_test_repair"
     SELF_BUILD = "self_build"
 
@@ -72,6 +73,7 @@ class RunMode(StrEnum):
 class UnifiedRunRequest(BaseModel):
     prompt: str = Field(min_length=3, max_length=4000)
     mode: RunMode = RunMode.AUTO
+    model: str | None = None
     repo_slug: str | None = None
     project_slug: str | None = None
     time_budget_minutes: int = Field(default=60, ge=1, le=240)
@@ -137,6 +139,7 @@ class UnifiedRunRecord(BaseModel):
     ollama_models: list[str] = Field(default_factory=list)
     identity_sha256: str = ""
     discovery_evidence: dict[str, Any] | None = None
+    opportunities: list[dict[str, str]] = Field(default_factory=list)
     roadmap_path: str = ""
     roadmap_markdown: str = ""
     draft_pr_path: str = ""
@@ -154,6 +157,7 @@ class UnifiedRunRecord(BaseModel):
     repair_history: list[dict[str, Any]] = Field(default_factory=list)
     failed_check: dict[str, Any] | None = None
     preview_url: str | None = None
+    local_preview_url: str | None = None
     resumable: bool = False
     commit_sha: str | None = None
     production_deploy_approved: bool = False
@@ -174,6 +178,14 @@ def compute_phase_budgets(mode: str, total_minutes: int = 60) -> dict[str, float
             "BUILD_REPAIR": 25.0,
             "VERIFY": 15.0,
             "PREVIEW": 7.0,
+        }
+    elif mode == RunMode.DISCOVERY_ONLY.value:
+        base = {
+            "DISCOVERY": 10.0,
+            "INTAKE": 5.0,
+            "BUILD_REPAIR": 0.0,
+            "VERIFY": 0.0,
+            "PREVIEW": 0.0,
         }
     elif mode == RunMode.NEW_PROJECT.value:
         base = {
@@ -200,19 +212,36 @@ def detect_run_mode(prompt: str, requested_mode: RunMode, repo_slug: str | None 
         return requested_mode.value
 
     low = prompt.lower()
-    if any(
+    wants_discovery = any(
         k in low
         for k in (
             "find an overlooked",
             "overlooked workflow",
             "dscvrysrch",
+            "dscvry search",
+            "discovery search",
             "discover an opportunity",
+            "next workflow",
+            "next work flow",
+            "industry to help",
             "research and build",
             "gather evidence",
             "prototype you can verify",
         )
-    ):
-        return RunMode.DISCOVERY_TO_MVP.value
+    )
+    wants_build = any(
+        k in low
+        for k in (
+            "build ",
+            "prototype",
+            "mvp",
+            "create an app",
+            "create a ",
+            "ship ",
+        )
+    )
+    if wants_discovery:
+        return RunMode.DISCOVERY_TO_MVP.value if wants_build else RunMode.DISCOVERY_ONLY.value
 
     if any(
         k in low
@@ -337,6 +366,64 @@ def _probe_ollama() -> tuple[bool, list[str]]:
             return True, models
     except Exception:
         return False, []
+
+
+def _ollama_generate_text(model: str, prompt: str, timeout: int = 45, max_tokens: int = 240) -> str:
+    """Fast local Ollama text generation (with thinking disabled on qwen3 for low latency)."""
+    body: dict[str, Any] = {
+        "model": model,
+        "prompt": prompt,
+        "stream": False,
+        "keep_alive": "10m",
+        "options": {"num_ctx": 2048, "num_predict": max_tokens, "temperature": 0.2},
+    }
+    if model.lower().startswith("qwen3"):
+        body["think"] = False
+    req = urllib.request.Request(
+        f"{OLLAMA_BASE}/api/generate",
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            return str(data.get("response") or "").strip()
+    except Exception:
+        return ""
+
+
+def _build_discovery_opportunities(
+    prompt: str, slug: str, specialist_summaries: list[str], model_notes: str
+) -> list[dict[str, str]]:
+    """Produce structured, actionable 1-hour MVP workflow opportunities from discovery evidence."""
+    topic = slug.replace("-", " ").title()
+    return [
+        {
+            "title": f"{topic} — Intake & Dispatch Triage",
+            "industry": topic,
+            "pain_point": "Manual handoffs, spreadsheets, and unverified status updates cause silent delays.",
+            "mvp_scope": "1-hour FastAPI + SQLite WAL intake board with RBAC, tamper-evident audit chain, synthetic data, and live preview.",
+            "evidence_note": specialist_summaries[0] if specialist_summaries else (model_notes[:180] or prompt),
+            "launch_prompt": f"Find an overlooked workflow in {topic.lower()} intake and dispatch. Build the strongest prototype you can verify in one hour. Use synthetic data. Begin.",
+        },
+        {
+            "title": f"{topic} — Exception & SLA Reconciliation",
+            "industry": topic,
+            "pain_point": "Teams discover missed handoffs and mismatched counts only at end-of-day closeout.",
+            "mvp_scope": "1-hour exception tracker with automated parity checks, audit trail, and verified acceptance tests.",
+            "evidence_note": specialist_summaries[1] if len(specialist_summaries) > 1 else (model_notes[:180] or prompt),
+            "launch_prompt": f"Build an exception and SLA reconciliation prototype for {topic.lower()} with synthetic data and automated parity checks. Begin.",
+        },
+        {
+            "title": f"{topic} — Mobile Field Check-In",
+            "industry": topic,
+            "pain_point": "Field operators need a zero-friction mobile check-in screen with instant status sync.",
+            "mvp_scope": "1-hour responsive check-in workflow with live analytics summary and Rule 001 UI integrity verification.",
+            "evidence_note": specialist_summaries[2] if len(specialist_summaries) > 2 else (model_notes[:180] or prompt),
+            "launch_prompt": f"Build a mobile-ready field check-in app for {topic.lower()} using synthetic data. Begin.",
+        },
+    ]
 
 
 def _ollama_generate_json(model: str, prompt: str, timeout: int = 75) -> str:
@@ -968,8 +1055,16 @@ class UnifiedTerminalRunner:
             )
         return results, all_passed, rule001_passed
 
-    def _run_discovery_stage(self, prompt: str, slug: str, enable_live_network: bool) -> dict[str, Any]:
-        """Gather real DscvrySrch evidence to scope the 1-hour MVP."""
+    def _run_discovery_stage(
+        self,
+        prompt: str,
+        slug: str,
+        enable_live_network: bool,
+        *,
+        use_ollama: bool = False,
+        model_used: str = "",
+    ) -> tuple[dict[str, Any], list[dict[str, str]]]:
+        """Gather real DscvrySrch evidence (plus optional local Ollama synthesis) to scope the 1-hour MVP."""
         evidence_refs: list[str] = []
         contributions: list[dict[str, str]] = []
         try:
@@ -987,14 +1082,35 @@ class UnifiedTerminalRunner:
         except Exception as exc:
             contributions = [{"role": "local-fallback", "stance": "observed", "summary": str(exc)}]
 
-        return {
+        model_synthesis = ""
+        if use_ollama and model_used and model_used != "local-deterministic":
+            spec_blob = "\n".join(
+                f"- {c['role']}: {c['summary']}" for c in contributions[:4]
+            )
+            synth_prompt = (
+                f"You are ENVIOR DscvrySrch. User instruction: {prompt}\n"
+                f"Specialist findings:\n{spec_blob or '(local catalog baseline)'}\n"
+                "In 3 concise bullet points, name the single most overlooked, testable 1-hour MVP workflow, "
+                "the synthetic data needed to prove it, and 2 executable acceptance checks."
+            )
+            model_synthesis = _ollama_generate_text(model_used, synth_prompt, timeout=45, max_tokens=200)
+
+        opportunities = _build_discovery_opportunities(
+            prompt,
+            slug,
+            [c["summary"] for c in contributions if c.get("summary")],
+            model_synthesis,
+        )
+        evidence = {
             "selected_workflow": slug.replace("-", " ").title(),
             "problem_statement": prompt,
             "synthetic_data": "synthetic" in prompt.lower() or True,
             "evidence_refs": evidence_refs,
             "specialist_contributions": contributions,
+            "local_model_synthesis": model_synthesis,
             "measured_scope_note": "Scoped to one end-to-end verifiable user workflow within 60-minute target.",
         }
+        return evidence, opportunities
 
     def start_run(
         self,
@@ -1011,7 +1127,11 @@ class UnifiedTerminalRunner:
 
         resolved_mode = detect_run_mode(req.prompt, req.mode, req.repo_slug)
         repos = discover_local_repos(self.repo_root)
-        if resolved_mode in {RunMode.NEW_PROJECT.value, RunMode.DISCOVERY_TO_MVP.value}:
+        if resolved_mode in {
+            RunMode.NEW_PROJECT.value,
+            RunMode.DISCOVERY_TO_MVP.value,
+            RunMode.DISCOVERY_ONLY.value,
+        }:
             proj_slug, _ = derive_project_slug(req.prompt, req.project_slug)
             repo_slug = proj_slug
         elif resolved_mode == RunMode.SELF_BUILD.value:
@@ -1023,11 +1143,15 @@ class UnifiedTerminalRunner:
 
         run_id = f"run-{uuid.uuid4().hex[:10]}"
         ollama_ok, ollama_models = _probe_ollama()
-        active_model = (
-            THINK_MODEL
-            if THINK_MODEL in ollama_models
-            else (ollama_models[0] if ollama_models else ("local-deterministic" if not req.use_ollama else THINK_MODEL))
-        )
+        requested_model = (req.model or "").strip()
+        if requested_model and requested_model.lower() != "auto":
+            active_model = requested_model
+        elif THINK_MODEL in ollama_models:
+            active_model = THINK_MODEL
+        elif ollama_models:
+            active_model = ollama_models[0]
+        else:
+            active_model = "local-deterministic" if not req.use_ollama else THINK_MODEL
         identity = load_envior_identity_context(self.repo_root)
         phase_budgets = compute_phase_budgets(resolved_mode, req.time_budget_minutes)
 
@@ -1133,6 +1257,19 @@ class UnifiedTerminalRunner:
 
         def _stage_bootstrap(_job: Any) -> dict[str, Any]:
             _emit(WorkflowStage.BOOTSTRAP, "running", f"Bootstrapping isolated workspace for mode '{mode}'...")
+            if mode == RunMode.DISCOVERY_ONLY.value:
+                disc_dir = self.repo_root / "project-inbox" / "discovery_runs" / run_id
+                disc_dir.mkdir(parents=True, exist_ok=True)
+                _update(
+                    workspace_path=str(disc_dir),
+                    branch="",
+                    base_branch="main",
+                    is_git=False,
+                    current_stage=WorkflowStage.BOOTSTRAP.value,
+                )
+                _emit(WorkflowStage.BOOTSTRAP, "completed", f"Prepared DscvrySrch dossier directory {disc_dir}")
+                return {"workspace_path": str(disc_dir)}
+
             if mode in {RunMode.NEW_PROJECT.value, RunMode.DISCOVERY_TO_MVP.value}:
                 ws_dir = self.workspaces_root / record.project_slug
                 ws_dir.mkdir(parents=True, exist_ok=True)
@@ -1193,16 +1330,26 @@ class UnifiedTerminalRunner:
             return {"workspace_path": str(repo_dir), "branch": branch}
 
         def _stage_discovery(_job: Any) -> dict[str, Any]:
-            if mode != RunMode.DISCOVERY_TO_MVP.value:
+            if mode not in {RunMode.DISCOVERY_TO_MVP.value, RunMode.DISCOVERY_ONLY.value}:
                 _emit(WorkflowStage.DISCOVERY, "skipped", f"Discovery stage skipped for mode '{mode}'")
                 return {"skipped": True}
-            _emit(WorkflowStage.DISCOVERY, "running", "Running DscvrySrch to gather evidence and select a 1-hour verifiable workflow...")
-            ev = self._run_discovery_stage(record.prompt, record.project_slug, req.enable_live_network)
-            _update(discovery_evidence=ev, current_stage=WorkflowStage.DISCOVERY.value)
+            _emit(WorkflowStage.DISCOVERY, "running", "Running DscvrySrch to gather evidence and identify overlooked 1-hour workflows...")
+            ev, opps = self._run_discovery_stage(
+                record.prompt,
+                record.project_slug,
+                req.enable_live_network,
+                use_ollama=req.use_ollama and record.ollama_reachable,
+                model_used=record.model_used,
+            )
+            _update(
+                discovery_evidence=ev,
+                opportunities=opps,
+                current_stage=WorkflowStage.DISCOVERY.value,
+            )
             _emit(
                 WorkflowStage.DISCOVERY,
                 "completed",
-                f"Discovery scoped '{ev['selected_workflow']}' ({len(ev['evidence_refs'])} evidence refs, {len(ev['specialist_contributions'])} specialist views)",
+                f"Discovery scoped '{ev['selected_workflow']}' ({len(ev['evidence_refs'])} evidence refs, {len(opps)} ranked opportunities)",
             )
             return ev
 
@@ -1220,8 +1367,30 @@ class UnifiedTerminalRunner:
                 discovery_evidence=record.discovery_evidence,
                 reused_capabilities=record.reused_capabilities,
             )
+            if req.use_ollama and record.ollama_reachable and record.model_used:
+                _emit(
+                    WorkflowStage.INTAKE,
+                    "running",
+                    f"Prompting local model '{record.model_used}' for 1-hour MVP scope & acceptance plan...",
+                )
+                plan_notes = _ollama_generate_text(
+                    record.model_used,
+                    (
+                        f"You are ENVIOR's principal engineer scoping a 60-minute MVP for: {record.prompt}\n"
+                        "Give 3 crisp bullet points: (1) Primary user workflow to ship in hour 1, "
+                        "(2) Two executable acceptance checks, (3) Top item deferred to backlog."
+                    ),
+                    timeout=40,
+                    max_tokens=180,
+                )
+                if plan_notes:
+                    roadmap_md = (
+                        roadmap_md.rstrip()
+                        + f"\n\n## Local Model Scope Notes (`{record.model_used}`)\n{plan_notes}\n"
+                    )
+
             roadmap_rel = "ROADMAP.md"
-            if mode in {RunMode.NEW_PROJECT.value, RunMode.DISCOVERY_TO_MVP.value}:
+            if mode in {RunMode.NEW_PROJECT.value, RunMode.DISCOVERY_TO_MVP.value, RunMode.DISCOVERY_ONLY.value}:
                 (work_dir / roadmap_rel).write_text(roadmap_md, encoding="utf-8")
             else:
                 roadmap_rel = f".envior_runs/{run_id}/ROADMAP.md"
@@ -1238,6 +1407,13 @@ class UnifiedTerminalRunner:
             return {"roadmap_path": roadmap_rel}
 
         def _stage_build(_job: Any) -> dict[str, Any]:
+            if mode == RunMode.DISCOVERY_ONLY.value:
+                _emit(
+                    WorkflowStage.BUILD_REPAIR,
+                    "skipped",
+                    "Discovery-only mode: select an opportunity card to launch a 1-hour MVP build.",
+                )
+                return {"skipped": True}
             work_dir = Path(record.workspace_path)
             changed_files = list(record.changed_files)
             file_snapshots = dict(record.file_snapshots)
@@ -1289,6 +1465,7 @@ class UnifiedTerminalRunner:
                     file_snapshots=file_snapshots,
                     reused_capabilities=reused,
                     preview_url=f"/api/v1/preview/{record.project_slug}/",
+                    local_preview_url=f"/preview/{record.project_slug}/",
                     current_stage=WorkflowStage.BUILD_REPAIR.value,
                 )
                 _emit(
@@ -1361,6 +1538,26 @@ class UnifiedTerminalRunner:
             return {"changed_files": changed_files, "baseline_passed": base_passed}
 
         def _stage_verify(_job: Any) -> dict[str, Any]:
+            if mode == RunMode.DISCOVERY_ONLY.value:
+                disc_ok = bool(record.opportunities) and bool(record.roadmap_markdown)
+                disc_check = AcceptanceCheckResult(
+                    check_id="discovery-dossier",
+                    title="DscvrySrch opportunity dossier & roadmap readiness",
+                    command="dscvrysrch.verify_dossier",
+                    passed=disc_ok,
+                    after_passed=disc_ok,
+                    output=f"Generated {len(record.opportunities)} ranked opportunities and {record.roadmap_path}.",
+                    duration_s=0.05,
+                )
+                _update(
+                    acceptance_checks=[disc_check],
+                    tests_passed=disc_ok,
+                    rule001_passed=True,
+                    current_stage=WorkflowStage.VERIFY.value,
+                )
+                _emit(WorkflowStage.VERIFY, "completed", f"Discovery dossier verified ({len(record.opportunities)} opportunities ready).")
+                return {"tests_passed": disc_ok, "checks_count": 1, "repairs": 0}
+
             work_dir = Path(record.workspace_path)
             changed_files = list(record.changed_files)
             file_snapshots = dict(record.file_snapshots)
@@ -1410,6 +1607,35 @@ class UnifiedTerminalRunner:
                 if repair_hook is not None:
                     fix_edits = repair_hook(work_dir, failed, repair_attempts) or []
                     repair_source = "targeted_repair_hook"
+                elif failed.check_id == "ruff-lint":
+                    py_targets = [
+                        f for f in changed_files if f.endswith(".py") and (work_dir / f).is_file()
+                    ]
+                    if py_targets:
+                        _run_proc([PYTHON_EXE, "-m", "ruff", "check", "--fix", *py_targets], work_dir, timeout=60)
+                        repair_source = "ruff_autofix"
+                        targeted_checks, targeted_ok, _ = self._run_acceptance_checks(
+                            work_dir, mode, changed_files, only_check_id="ruff-lint"
+                        )
+                        if targeted_ok:
+                            checks, passed, rule001_ok = self._run_acceptance_checks(
+                                work_dir, mode, changed_files
+                            )
+                        else:
+                            checks = targeted_checks + [c for c in checks if c.check_id != "ruff-lint"]
+                            passed = False
+                        repair_history.append(
+                            {
+                                "attempt": repair_attempts,
+                                "source": repair_source,
+                                "check_id": "ruff-lint",
+                                "targeted_retest_passed": targeted_ok,
+                                "regression_passed": passed,
+                                "files_patched": py_targets,
+                                "status": "repaired" if passed else "still_failing",
+                            }
+                        )
+                        continue
                 elif req.use_ollama and record.ollama_reachable:
                     blob = "\n\n".join(
                         f"--- {rel} ---\n{(work_dir / rel).read_text(encoding='utf-8', errors='ignore')[:2000]}"

@@ -119,6 +119,13 @@ def test_workflow_engine_restart_recovery_never_duplicates_completed_stages(
 def test_mode_detection_and_60_min_phase_budgets() -> None:
     assert (
         detect_run_mode(
+            "Run DscvrySrch to find the next overlooked workflow or industry to help.",
+            RunMode.AUTO,
+        )
+        == RunMode.DISCOVERY_ONLY.value
+    )
+    assert (
+        detect_run_mode(
             "Find an overlooked workflow in food donation logistics. Build the strongest prototype you can verify in one hour. Use synthetic data. Begin.",
             RunMode.AUTO,
         )
@@ -196,6 +203,24 @@ def test_new_project_and_discovery_to_mvp_end_to_end(tmp_path: Path, monkeypatch
     prod = runner.approve_production_deploy(rec1.run_id, actor="miles", notes="Ready for prod")
     assert prod["status"] == "production_approved"
     assert prod["production_deploy_approved"] is True
+
+    # Mode 2b: Discovery-only ("just run DscvrySrch looking for the next workflow or industry to help")
+    rec_disc = runner.start_run(
+        UnifiedRunRequest(
+            prompt="Run DscvrySrch to find the next overlooked workflow in cold-chain clinic logistics.",
+            mode=RunMode.AUTO,
+            model="qwen2.5-coder:14b",
+            use_ollama=False,
+            enable_live_network=False,
+            sync=True,
+        )
+    )
+    assert rec_disc.mode == RunMode.DISCOVERY_ONLY.value
+    assert rec_disc.model_used == "qwen2.5-coder:14b"
+    assert rec_disc.tests_passed is True
+    assert len(rec_disc.opportunities) == 3
+    assert all(opp.get("launch_prompt") for opp in rec_disc.opportunities)
+    assert rec_disc.roadmap_markdown
 
     # Mode 2: Discovery -> 1h MVP with synthetic data
     rec2 = runner.start_run(
@@ -378,7 +403,19 @@ def test_local_bridge_control_plane_and_mds_cli_unified_contract(
     run_id = created["run_id"]
     assert created["tests_passed"] is True
     assert created["preview_url"] == "/api/v1/preview/bridge-tool-lib/"
+    assert created["local_preview_url"] == "/preview/bridge-tool-lib/"
     assert len(created["events"]) >= 5
+
+    # Local Bridge serves live interactive preview + proxied API writes directly!
+    local_prev = b_client.get(created["local_preview_url"])
+    assert local_prev.status_code == 200
+    assert "Create Record" in local_prev.text
+    assert "/preview/bridge-tool-lib" in local_prev.text
+    local_post = b_client.post(
+        "/preview/bridge-tool-lib/api/v1/records",
+        json={"title": "Saw #09", "category": "tools", "quantity": 1},
+    )
+    assert local_post.status_code == 201
 
     # Cross-endpoint parity: GET /runs, GET /runs/{id}, and GET /brain/status all agree
     r_list = b_client.get("/runs").json()

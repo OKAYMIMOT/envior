@@ -248,9 +248,17 @@ def _build_parser() -> argparse.ArgumentParser:
     run_p.add_argument(
         "--mode",
         default="auto",
-        choices=["auto", "new_project", "discovery_to_mvp", "existing_project_test_repair", "self_build"],
+        choices=[
+            "auto",
+            "new_project",
+            "discovery_to_mvp",
+            "discovery_only",
+            "existing_project_test_repair",
+            "self_build",
+        ],
         help="Execution mode (defaults to auto-detect from prompt).",
     )
+    run_p.add_argument("--model", default=None, help="Optional local Ollama model name (e.g. qwen3:8b, qwen2.5-coder:14b).")
     run_p.add_argument("--repo", default=None, help="Optional target repository slug.")
     run_p.add_argument("--project-slug", default=None, help="Optional project slug for new builds.")
     run_p.add_argument("--budget-min", type=int, default=60, help="Measured time budget in minutes (default: 60).")
@@ -289,6 +297,7 @@ def execute_mds(argv: Sequence[str] | None = None) -> tuple[int, dict[str, Any]]
             req_payload = UnifiedRunRequest(
                 prompt=args.prompt,
                 mode=RunMode(args.mode),
+                model=args.model,
                 repo_slug=args.repo,
                 project_slug=args.project_slug,
                 time_budget_minutes=args.budget_min,
@@ -310,6 +319,7 @@ def execute_mds(argv: Sequence[str] | None = None) -> tuple[int, dict[str, Any]]
             UnifiedRunRequest(
                 prompt=args.prompt,
                 mode=RunMode(args.mode),
+                model=args.model,
                 repo_slug=args.repo,
                 project_slug=args.project_slug,
                 time_budget_minutes=args.budget_min,

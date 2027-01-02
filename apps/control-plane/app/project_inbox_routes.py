@@ -1533,6 +1533,7 @@ def scaffold_workspace_from_hub(body: WorkspaceScaffoldBody) -> dict[str, object
 class ControlPlaneTerminalRunBody(BaseModel):
     prompt: str = Field(min_length=3, max_length=4000)
     mode: str = "auto"
+    model: str | None = None
     repo_slug: str | None = None
     project_slug: str | None = None
     time_budget_minutes: int = Field(default=60, ge=1, le=240)
@@ -1591,6 +1592,7 @@ def create_cp_terminal_run(body: ControlPlaneTerminalRunBody) -> dict[str, objec
         UnifiedRunRequest(
             prompt=body.prompt,
             mode=mode_enum,
+            model=body.model,
             repo_slug=body.repo_slug,
             project_slug=body.project_slug,
             time_budget_minutes=body.time_budget_minutes,

@@ -9,11 +9,13 @@ import {
   FileText,
   GitBranch,
   History,
+  Monitor,
   Play,
   RefreshCw,
   Rocket,
   RotateCcw,
   ShieldCheck,
+  Sparkles,
   Terminal,
   ThumbsDown,
   ThumbsUp,
@@ -25,9 +27,10 @@ type RunModeOption =
   | "auto"
   | "new_project"
   | "discovery_to_mvp"
+  | "discovery_only"
   | "existing_project_test_repair"
   | "self_build";
-type ArtifactTab = "stream" | "checks" | "roadmap" | "pr";
+type ArtifactTab = "stream" | "checks" | "roadmap" | "pr" | "preview";
 
 interface BridgeHealth {
   status: string;
@@ -93,8 +96,17 @@ interface UnifiedRun {
     selected_workflow?: string;
     problem_statement?: string;
     evidence_refs?: string[];
+    local_model_synthesis?: string;
     specialist_contributions?: Array<{ role: string; stance: string; summary: string }>;
   } | null;
+  opportunities?: Array<{
+    title: string;
+    industry: string;
+    pain_point: string;
+    mvp_scope: string;
+    evidence_note: string;
+    launch_prompt: string;
+  }>;
   roadmap_path?: string;
   roadmap_markdown?: string;
   draft_pr_path?: string;
@@ -109,6 +121,7 @@ interface UnifiedRun {
   repair_history?: RepairEntry[];
   failed_check?: AcceptanceCheck | null;
   preview_url?: string | null;
+  local_preview_url?: string | null;
   resumable?: boolean;
   commit_sha?: string | null;
   production_deploy_approved?: boolean;
@@ -142,6 +155,7 @@ const STAGE_SEQUENCE = [
 
 const MODE_LABELS: Record<string, string> = {
   auto: "Auto-detect Mode",
+  discovery_only: "DscvrySrch Only",
   discovery_to_mvp: "Discovery -> MVP",
   new_project: "New Project",
   existing_project_test_repair: "Test & Repair Repo",
@@ -155,6 +169,13 @@ const PROMPT_PRESETS: Array<{
   repo: string;
   prompt: string;
 }> = [
+  {
+    id: "discovery-only",
+    label: "DscvrySrch (Find Next Workflow)",
+    mode: "discovery_only",
+    repo: "",
+    prompt: "Run DscvrySrch to find the next overlooked workflow or industry to help.",
+  },
   {
     id: "discovery-food",
     label: "Discovery -> 1h MVP (Food Logistics)",
@@ -224,6 +245,7 @@ export function AgyTerminalView({
   const [bridgeUrl, setBridgeUrl] = useState("http://127.0.0.1:8787");
   const [bridgeHealth, setBridgeHealth] = useState<BridgeHealth | null>(null);
   const [mode, setMode] = useState<RunModeOption>("auto");
+  const [selectedModel, setSelectedModel] = useState<string>("auto");
   const [selectedRepo, setSelectedRepo] = useState(activeProjectSlug);
   const [timeBudgetMin, setTimeBudgetMin] = useState(60);
   const [prompt, setPrompt] = useState("");
@@ -234,6 +256,7 @@ export function AgyTerminalView({
 
   const [runs, setRuns] = useState<UnifiedRun[]>([]);
   const [activeRun, setActiveRun] = useState<UnifiedRun | null>(null);
+  const [liveTickOffset, setLiveTickOffset] = useState(0);
   const [artifactTab, setArtifactTab] = useState<ArtifactTab>("stream");
   const logEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -336,12 +359,95 @@ export function AgyTerminalView({
     void loadRuns();
   }, [target]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Stream / poll active running job until completion or checkpoint
+  // Live 1-second stopwatch while run is active
+  useEffect(() => {
+    setLiveTickOffset(0);
+    if (!activeRun || activeRun.status !== "running") return;
+    const t0 = Date.now();
+    const tick = window.setInterval(() => {
+      setLiveTickOffset(Math.floor((Date.now() - t0) / 1000));
+    }, 1000);
+    return () => window.clearInterval(tick);
+  }, [activeRun?.run_id, activeRun?.status, activeRun?.elapsed_s]);
+
+  // Live SSE streaming from /runs/{run_id}/stream (with automatic polling fallback)
   useEffect(() => {
     if (!activeRun || activeRun.status !== "running") return;
     let cancelled = false;
+    const controller = new AbortController();
     const currentId = activeRun.run_id;
-    const timer = window.setInterval(() => {
+    const streamUrl =
+      target === "local-bridge"
+        ? `${cleanBridge}/runs/${encodeURIComponent(currentId)}/stream`
+        : `${API_BASE}/api/v1/inbox/terminal-runs/${encodeURIComponent(currentId)}/stream`;
+
+    void (async () => {
+      try {
+        const res = await fetch(streamUrl, {
+          headers: authHeaders(),
+          signal: controller.signal,
+        });
+        if (!res.ok || !res.body) return;
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        while (!cancelled) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const frames = buffer.split("\n\n");
+          buffer = frames.pop() ?? "";
+          for (const frame of frames) {
+            let evType = "stage";
+            let dataStr = "";
+            for (const line of frame.split("\n")) {
+              if (line.startsWith("event:")) evType = line.slice(6).trim();
+              if (line.startsWith("data:")) dataStr += line.slice(5).trim();
+            }
+            if (!dataStr) continue;
+            try {
+              const parsed = JSON.parse(dataStr);
+              if (evType === "snapshot" && parsed.run_id) {
+                setActiveRun((prev) => ({
+                  ...parsed,
+                  events: prev?.events ?? [],
+                }));
+                void loadRuns();
+                onRunComplete?.();
+              } else if (evType === "stage" && typeof parsed.seq === "number") {
+                setActiveRun((prev) => {
+                  if (!prev || prev.run_id !== currentId) return prev;
+                  const existing = prev.events ?? [];
+                  if (existing.some((e) => e.seq === parsed.seq)) return prev;
+                  return {
+                    ...prev,
+                    current_stage: parsed.stage || prev.current_stage,
+                    elapsed_s: typeof parsed.elapsed_s === "number" ? parsed.elapsed_s : prev.elapsed_s,
+                    events: [...existing, parsed as StageEvent],
+                  };
+                });
+              }
+            } catch {
+              // ignore partial JSON frame
+            }
+          }
+        }
+      } catch {
+        // Fallback polling below handles any SSE disconnect gracefully
+      }
+      if (!cancelled) {
+        const fresh = await fetchRunDetail(currentId);
+        if (fresh) {
+          setActiveRun(fresh);
+          if (fresh.status !== "running") {
+            void loadRuns();
+            onRunComplete?.();
+          }
+        }
+      }
+    })();
+
+    const pollFallback = window.setInterval(() => {
       void (async () => {
         const fresh = await fetchRunDetail(currentId);
         if (!cancelled && fresh) {
@@ -352,12 +458,14 @@ export function AgyTerminalView({
           }
         }
       })();
-    }, 1000);
+    }, 2500);
+
     return () => {
       cancelled = true;
-      window.clearInterval(timer);
+      controller.abort();
+      window.clearInterval(pollFallback);
     };
-  }, [activeRun?.run_id, activeRun?.status, fetchRunDetail, loadRuns, onRunComplete]);
+  }, [activeRun?.run_id, activeRun?.status, target, cleanBridge, authHeaders, fetchRunDetail, loadRuns, onRunComplete]);
 
   useEffect(() => {
     if (artifactTab === "stream") {
@@ -396,6 +504,7 @@ export function AgyTerminalView({
         body: JSON.stringify({
           prompt: instruction,
           mode: effMode,
+          model: selectedModel === "auto" ? null : selectedModel,
           repo_slug: effRepo || null,
           time_budget_minutes: timeBudgetMin,
           use_ollama: target === "local-bridge",
@@ -505,8 +614,15 @@ export function AgyTerminalView({
 
   const completedStages = new Set(activeRun?.completed_stages ?? []);
   const totalBudgetSec = (activeRun?.time_budget_minutes ?? timeBudgetMin) * 60;
-  const elapsedSec = activeRun?.elapsed_s ?? 0;
+  const elapsedSec = (activeRun?.elapsed_s ?? 0) + (activeRun?.status === "running" ? liveTickOffset : 0);
   const budgetPct = Math.min(100, Math.round((elapsedSec / Math.max(1, totalBudgetSec)) * 100));
+  const resolvedPreviewHref = activeRun
+    ? target === "local-bridge" && activeRun.local_preview_url
+      ? `${cleanBridge}${activeRun.local_preview_url}`
+      : activeRun.preview_url
+        ? `${API_BASE}${activeRun.preview_url}`
+        : null
+    : null;
 
   return (
     <section
@@ -634,11 +750,29 @@ export function AgyTerminalView({
             style={{ fontSize: 12, padding: "5px 8px" }}
           >
             <option value="auto">Mode: Auto-detect</option>
-            <option value="new_project">Mode: New Project</option>
+            <option value="discovery_only">Mode: DscvrySrch Only</option>
             <option value="discovery_to_mvp">Mode: Discovery -&gt; 1h MVP</option>
+            <option value="new_project">Mode: New Project</option>
             <option value="existing_project_test_repair">Mode: Test &amp; Repair Repo</option>
             <option value="self_build">Mode: Self-Build Worktree</option>
           </select>
+
+          {target === "local-bridge" && (
+            <select
+              aria-label="Local Ollama model"
+              className="select"
+              value={selectedModel}
+              onChange={(e) => setSelectedModel(e.target.value)}
+              style={{ fontSize: 12, padding: "5px 8px" }}
+            >
+              <option value="auto">Model: Auto ({bridgeHealth?.think_model || "qwen3:8b"})</option>
+              {(bridgeHealth?.ollama_models ?? []).map((m) => (
+                <option key={m} value={m}>
+                  Model: {m}
+                </option>
+              ))}
+            </select>
+          )}
 
           <select
             aria-label="Target project"
@@ -924,19 +1058,26 @@ export function AgyTerminalView({
 
               {/* Action & Approval Bar */}
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-                {activeRun.preview_url && (
+                {resolvedPreviewHref && (
                   <>
-                    {onOpenPreview && (
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      onClick={() => setArtifactTab("preview")}
+                    >
+                      <Monitor size={12} /> Show Live Preview
+                    </button>
+                    {onOpenPreview && target === "control-plane" && (
                       <button
                         type="button"
-                        className="btn btn-primary btn-sm"
+                        className="btn btn-sm"
                         onClick={() => onOpenPreview(activeRun.project_slug)}
                       >
                         Open in Product Viewer
                       </button>
                     )}
                     <a
-                      href={`${API_BASE}${activeRun.preview_url}`}
+                      href={resolvedPreviewHref}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn btn-sm"
@@ -1050,7 +1191,67 @@ export function AgyTerminalView({
                 >
                   <FileCode2 size={12} /> Draft PR &amp; Diff
                 </button>
+                {resolvedPreviewHref && (
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${artifactTab === "preview" ? "btn-primary" : ""}`}
+                    onClick={() => setArtifactTab("preview")}
+                  >
+                    <Monitor size={12} /> Live Preview
+                  </button>
+                )}
               </div>
+
+              {/* Ranked DscvrySrch Opportunities with 1-Click 1h MVP Launch */}
+              {(activeRun.opportunities ?? []).length > 0 && (
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+                    gap: 10,
+                  }}
+                >
+                  {(activeRun.opportunities ?? []).map((opp, idx) => (
+                    <div
+                      key={idx}
+                      style={{
+                        padding: 12,
+                        borderRadius: 10,
+                        background: "var(--bg-elevated)",
+                        border: "1px solid var(--border-subtle)",
+                        display: "flex",
+                        flexDirection: "column",
+                        justifyContent: "space-between",
+                        gap: 8,
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontSize: 12.5, fontWeight: 700, color: "var(--text-primary)" }}>
+                          <Sparkles size={12} color="var(--sky)" style={{ marginRight: 5 }} />
+                          {opp.title}
+                        </div>
+                        <div style={{ marginTop: 4, fontSize: 11.5, color: "var(--text-secondary)" }}>
+                          {opp.pain_point}
+                        </div>
+                        <div style={{ marginTop: 4, fontSize: 11, color: "var(--text-muted)" }}>
+                          {opp.mvp_scope}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        disabled={submitting}
+                        onClick={() => {
+                          setMode("discovery_to_mvp");
+                          void launchRun(opp.launch_prompt, "discovery_to_mvp", "");
+                        }}
+                      >
+                        <Play size={11} /> Build in 1 Hour
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {/* Tab Content */}
               {artifactTab === "stream" && (
@@ -1219,6 +1420,25 @@ export function AgyTerminalView({
                       {activeRun.git_diff}
                     </pre>
                   )}
+                </div>
+              )}
+
+              {artifactTab === "preview" && resolvedPreviewHref && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>
+                    Live interactive preview: <code>{resolvedPreviewHref}</code>
+                  </div>
+                  <iframe
+                    title={`Live preview for ${activeRun.project_slug}`}
+                    src={resolvedPreviewHref}
+                    style={{
+                      width: "100%",
+                      height: 460,
+                      borderRadius: 10,
+                      border: "1px solid var(--border-strong)",
+                      background: "#0c1118",
+                    }}
+                  />
                 </div>
               )}
             </>

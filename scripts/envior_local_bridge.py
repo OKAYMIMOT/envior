@@ -12,6 +12,7 @@ import base64
 import contextlib
 import hashlib
 import hmac
+import importlib.util
 import json
 import os
 import re
@@ -28,7 +29,8 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import StreamingResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.testclient import TestClient as FastApiTestClient
 from pydantic import BaseModel, Field
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -499,6 +501,7 @@ class BridgeHarvestRequest(BaseModel):
 class ExecCommandRequest(BaseModel):
     command: str = Field(min_length=1, max_length=4000)
     mode: RunMode = RunMode.AUTO
+    model: str | None = None
     repo_slug: str | None = None
     project_slug: str | None = None
     time_budget_minutes: int = Field(default=60, ge=1, le=240)
@@ -872,6 +875,7 @@ def exec_terminal_command(
         UnifiedRunRequest(
             prompt=raw,
             mode=body.mode,
+            model=body.model,
             repo_slug=body.repo_slug,
             project_slug=body.project_slug,
             time_budget_minutes=body.time_budget_minutes,
@@ -894,6 +898,85 @@ def exec_terminal_command(
         "run_id": run_payload["run_id"],
         "run": run_payload,
     }
+
+
+def _load_local_workspace_asgi(ws_dir: Path) -> Any | None:
+    """Dynamically load a locally scaffolded workspace FastAPI app for /preview/{slug}/."""
+    main_py = ws_dir / "app" / "main.py"
+    if not main_py.exists():
+        return None
+    ws_str = str(ws_dir.resolve())
+    saved_path = list(sys.path)
+    saved_app_mods = {k: v for k, v in sys.modules.items() if k == "app" or k.startswith("app.")}
+    try:
+        for k in list(saved_app_mods):
+            del sys.modules[k]
+        sys.path = [ws_str] + [p for p in saved_path if p != ws_str]
+        spec = importlib.util.spec_from_file_location("app.main", main_py)
+        if spec is None or spec.loader is None:
+            return None
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["app.main"] = mod
+        spec.loader.exec_module(mod)
+        return getattr(mod, "app", None)
+    finally:
+        for k in [m for m in list(sys.modules) if m == "app" or m.startswith("app.")]:
+            del sys.modules[k]
+        sys.modules.update(saved_app_mods)
+        sys.path = saved_path
+
+
+def _inject_local_preview_shim(html_body: str, prefix: str) -> str:
+    shim = (
+        f"<script>(function(){{const P={json.dumps(prefix)};const orig=window.fetch.bind(window);"
+        "window.fetch=function(u,o){if(typeof u==='string'&&u.startsWith('/api/')){return orig(P+u,o);}"
+        "return orig(u,o);};})();</script>"
+    )
+    if "<head>" in html_body:
+        return html_body.replace("<head>", f"<head>{shim}", 1)
+    return shim + html_body
+
+
+@app.api_route("/preview/{slug}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+@app.api_route("/preview/{slug}/{subpath:path}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"])
+async def local_workspace_preview(
+    slug: str, request: Request, subpath: str = ""
+) -> Response:
+    """Serve live interactive previews of locally built workspaces directly from the Local AI Bridge."""
+    safe = re.sub(r"[^a-z0-9\-_]", "", slug.lower().strip())
+    if not safe:
+        raise HTTPException(status_code=422, detail="Invalid workspace slug.")
+    ws_root = Path(os.environ.get("ENVIOR_WORKSPACES_ROOT", str(REPO_ROOT / "workspaces")))
+    ws_dir = ws_root / safe
+    ws_app = _load_local_workspace_asgi(ws_dir)
+    if ws_app is None:
+        raise HTTPException(status_code=404, detail=f"Workspace preview '{safe}' not found.")
+
+    target_path = "/" + subpath.lstrip("/")
+    if request.url.query:
+        target_path = f"{target_path}?{request.url.query}"
+    body_bytes = await request.body()
+    fwd_headers = {
+        k: v
+        for k, v in request.headers.items()
+        if k.lower() not in {"host", "content-length", "connection"}
+    }
+    client = FastApiTestClient(ws_app)
+    resp = client.request(
+        request.method,
+        target_path,
+        content=body_bytes if body_bytes else None,
+        headers=fwd_headers,
+    )
+    ct = resp.headers.get("content-type", "")
+    if "text/html" in ct:
+        patched = _inject_local_preview_shim(resp.text, f"/preview/{safe}")
+        return HTMLResponse(content=patched, status_code=resp.status_code)
+    return Response(
+        content=resp.content,
+        status_code=resp.status_code,
+        media_type=ct.split(";")[0] if ct else None,
+    )
 
 
 @app.get("/brain/status")
